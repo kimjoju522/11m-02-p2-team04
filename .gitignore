@@ -1,3 +1,13 @@
 .DS_Store
 .claude/worktrees/
 .superpowers/
+
+# 환경 변수 (비밀 값은 커밋하지 않기)
+.env
+.env.local
+.env.*.local
+
+# 의존성 / 빌드
+node_modules/
+dist/
+.next/
