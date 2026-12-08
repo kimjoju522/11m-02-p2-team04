@@ -259,8 +259,8 @@ chore : .gitignore에 .DS_Store 추가
 | 기획·설계 문서 | `docs/superpowers/specs/` | "왜, 무엇을 만드나" 정리 |
 | 구현 계획 | `docs/superpowers/plans/` | 단계별 작업 순서 |
 | 리서치·회의록 | `docs/notes/` | 리서치 노트, 회의록, 피드백 |
-| 발표 자료 | `공명 ppt 양식/` | .pptx, .potx, 미리보기 이미지 |
-| 로고·이미지 | `공명 로고/` | .png, .jpg, .svg |
+| 발표 자료 | `design/ppt/` | .pptx, .potx, 미리보기 이미지 |
+| 로고·이미지 | `design/logo/` | .png, .jpg, .svg |
 
 ## 파일 이름
 

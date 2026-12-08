@@ -28,12 +28,12 @@
 
 | 날짜 | 작업물 | 위치 | 상태 | 관련 링크 | 메모 |
 |---|---|---|---|---|---|
-| 2026-12-08 | 공명 P0 웹 시안 (운영관리자 + 전승자 확인 화면) | [`prototype/`](prototype/) | 🔍 검토 중 | [PR #1](https://github.com/skyapple11-ui/11m-02-p2-team04/pull/1) | 고산농악 원데이 클래스 시연. 테스트 16개 통과 |
-| 2026-12-08 | Git 정리 기준표 (git-convention.md) | [`git-convention.md`](git-convention.md) | 🔍 검토 중 | [PR #2](https://github.com/skyapple11-ui/11m-02-p2-team04/pull/2) | 브랜치·커밋·PR·파일 정리 규칙, PR 템플릿. 개인 브랜치 하나 규칙 추가 |
-| 2026-12-08 | P0 웹 시안 설계 문서 | [`docs/superpowers/specs/`](docs/superpowers/specs/2026-12-08-gongmyeong-p0-prototype-design.md) | ✅ 완료 | PR #1에 포함 | 화면 구성, 예시 데이터, 하지 않는 것 |
-| 2026-12-08 | P0 웹 시안 구현 계획 | [`docs/superpowers/plans/`](docs/superpowers/plans/2026-12-08-gongmyeong-p0-prototype.md) | ✅ 완료 | PR #1에 포함 | 단계별 구현 순서 |
-| 2026-12-08 | 공명 발표 양식 (PPT) | `공명 ppt 양식/` | 💾 내 컴퓨터에만 | - | 발표양식 .pptx, 흑칠자개 템플릿 .potx, 미리보기 |
-| 2026-12-08 | 공명 로고 | `공명 로고/` | 💾 내 컴퓨터에만 | - | 로고 이미지 2종 (.png) |
+| 2026-12-08 | 공명 P0 웹 시안 (운영관리자 + 전승자 확인 화면) | [`prototype/`](prototype/) | ✅ 완료 | - | 고산농악 원데이 클래스 시연. 테스트 16개 통과 |
+| 2026-12-08 | Git 정리 기준표 (git-convention.md) | [`git-convention.md`](git-convention.md) | ✅ 완료 | - | 브랜치·커밋·PR·파일 정리 규칙, PR 템플릿. 개인 브랜치 하나 규칙 추가 |
+| 2026-12-08 | P0 웹 시안 설계 문서 | [`docs/superpowers/specs/`](docs/superpowers/specs/2026-12-08-gongmyeong-p0-prototype-design.md) | ✅ 완료 | - | 화면 구성, 예시 데이터, 하지 않는 것 |
+| 2026-12-08 | P0 웹 시안 구현 계획 | [`docs/superpowers/plans/`](docs/superpowers/plans/2026-12-08-gongmyeong-p0-prototype.md) | ✅ 완료 | - | 단계별 구현 순서 |
+| 2026-12-08 | 공명 발표 양식 (PPT) | [`design/ppt/`](design/ppt/) | ✅ 완료 | - | 발표양식 .pptx, 흑칠자개 템플릿 .potx, 전체 미리보기 .jpg |
+| 2026-12-08 | 공명 로고 | [`design/logo/`](design/logo/) | ✅ 완료 | - | v1 분리형(한글·한자 나란히), v2 겹침형. 1254px .png |
 
 **상태 표시**
 
