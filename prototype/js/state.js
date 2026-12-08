@@ -46,8 +46,11 @@ export function canPublish(review) {
     && !review.some((r) => r.elderAnswer && r.elderAnswer.ok === false);
 }
 
-export function nextFontStep(step) {
-  return step >= 3 ? 1 : step + 1;
+// 전승자 화면 글씨 크기: 1(작게)~5(가장 크게). 끝에서 멈추고 돌아가지 않는다.
+export const FONT_STEPS = 5;
+export function stepFont(step, delta) {
+  const cur = Number.isFinite(step) ? step : 3;
+  return Math.min(FONT_STEPS, Math.max(1, cur + delta));
 }
 
 // 질문지를 고친 뒤 검수를 다시 만들 때: 값이 그대로면 전승자 답을 유지하고, 바뀌었으면 다시 묻는다.

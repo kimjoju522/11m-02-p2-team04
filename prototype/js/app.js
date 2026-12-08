@@ -2,7 +2,7 @@
 import { REQUESTS, HERITAGE, QUESTIONS } from './data.js';
 import {
   validateAnswer, buildReview, pendingElderItems, applyElderAnswer,
-  canPublish, nextFontStep, mergeReview, createTapGuard,
+  canPublish, stepFont, FONT_STEPS, mergeReview, createTapGuard,
 } from './state.js';
 import { makePlan, renderPoster, renderCards, HASHTAGS, esc } from './render.js';
 import { speak, stopSpeaking, findKoreanVoice } from './speech.js';
@@ -16,10 +16,10 @@ const examples = () => Object.fromEntries(QUESTIONS.map((q) => [q.id, q.example]
 const S = {
   screen: 'home', step: 0, returnToResult: false, backup: null, error: '', gen: 0,
   answers: examples(), review: null, plan: null, card: 0,
-  elder: { queue: [], i: 0, fs: store.get('fs', 3), hc: store.get('hc', false), sound: 'unknown', error: '' },
+  elder: { queue: [], i: 0, fs: stepFont(store.get('fs', 3), 0), sizeReturn: null, hc: store.get('hc', false), sound: 'unknown', error: '' },
 };
-const ELDER = ['elder-start', 'elder-item', 'elder-fix', 'elder-done'];
-const FS_NAME = { 1: '크게', 2: '더 크게', 3: '아주 크게' };
+const ELDER = ['elder-size', 'elder-start', 'elder-item', 'elder-fix', 'elder-done'];
+const FS_NAME = { 1: '작게', 2: '보통', 3: '크게', 4: '더 크게', 5: '가장 크게' };
 const app = document.getElementById('app');
 let genTimer = null;
 const tapGuard = createTapGuard(700); // 어르신 두 번 누름 방지
@@ -135,7 +135,7 @@ function elderShell(inner, foot) {
   const e = S.elder;
   return `<div class="elder" data-fs="${e.fs}" data-hc="${e.hc ? 1 : 0}">
     <header class="ebar"><span class="etitle">선생님 확인</span>
-      <button class="etool" data-act="fs" aria-label="글씨 크기 바꾸기. 지금은 ${FS_NAME[e.fs]}"><b>가</b>A <span>${FS_NAME[e.fs]}</span></button>
+      ${S.screen === 'elder-size' ? '' : `<button class="etool" data-act="fs" aria-label="글씨 크기 다시 맞추기. 지금은 ${FS_NAME[e.fs]}"><b>가</b>A <span>글씨 크기</span></button>`}
       <button class="etool" data-act="hc" aria-pressed="${e.hc}">${e.hc ? '고대비 끄기' : '고대비 켜기'}</button></header>
     ${e.sound === 'unsupported' ? NOSOUND : ''}
     <main class="epage">${inner}</main>
@@ -145,6 +145,19 @@ function elderShell(inner, foot) {
 const NOSOUND = '<p class="enosound" role="status">이 기기에서는 소리를 낼 수 없어요. 화면 글씨를 읽어 드려 주세요.</p>';
 const current = () => S.review.find((r) => r.id === S.elder.queue[S.elder.i]);
 
+function elderSize() {
+  const fs = S.elder.fs;
+  const bars = Array.from({ length: FONT_STEPS }, (_, i) => `<i class="${i < fs ? 'on' : ''}" style="height:${14 + i * 7}px"></i>`).join('');
+  return elderShell(`<p class="ecount">글씨 크기 맞추기</p>
+      <p class="esizeprev">크기 조정</p>
+      <p class="emid">이 글씨가 잘 보이세요?</p>
+      <div class="elevel" role="img" aria-label="${FONT_STEPS}단계 중 ${fs}단계, ${FS_NAME[fs]}">${bars}<span>${FS_NAME[fs]}</span></div>
+      <div class="esizebtns">
+        <button class="ebtn back" data-act="size" data-d="-1" ${fs <= 1 ? 'disabled' : ''} aria-label="글씨 작게"><b class="eminus">가</b>작게</button>
+        <button class="ebtn back" data-act="size" data-d="1" ${fs >= FONT_STEPS ? 'disabled' : ''} aria-label="글씨 크게"><b class="eplus">가</b>크게</button>
+      </div>`,
+    '<button class="ebtn go" data-act="size-ok">이 크기로 할게요</button>');
+}
 function elderStart() {
   const n = S.elder.queue.length;
   return elderShell(`<p class="ehello">${esc(HERITAGE.holder)},</p><p class="ebig">확인하실 것이<br>${n}개 있어요</p><p class="emid">하나씩 읽어 드릴게요.</p>`,
@@ -181,7 +194,7 @@ const readItem = () => { const r = current(); say(`${r.label}. ${plain(r.value)}
 
 /* ---------- 그리기와 이동 ---------- */
 const VIEWS = { home, form, generating, result, published,
-  'elder-start': elderStart, 'elder-item': elderItem, 'elder-fix': elderFix, 'elder-done': elderDone };
+  'elder-size': elderSize, 'elder-start': elderStart, 'elder-item': elderItem, 'elder-fix': elderFix, 'elder-done': elderDone };
 
 function render() {
   app.innerHTML = VIEWS[S.screen]();
@@ -252,8 +265,16 @@ const ACT = {
   card(b) { scrollCard(Number(b.dataset.d)); },
   elder() {
     S.elder.queue = pendingElderItems(S.review).map((r) => r.id); S.elder.i = 0;
-    go('elder-start');
-    say(`선생님, 확인하실 것이 ${S.elder.queue.length}개 있어요. 시작하기를 눌러 주세요.`);
+    S.elder.sizeReturn = 'elder-start';
+    go('elder-size'); // 전승자 모드에 들어오면 글씨 크기부터 맞춘다
+    say('선생님, 먼저 글씨 크기를 맞춰 볼게요. 크게나 작게를 눌러, 잘 보이는 크기를 골라 주세요.');
+  },
+  size(b) { S.elder.fs = stepFont(S.elder.fs, Number(b.dataset.d)); store.set('fs', S.elder.fs); render(); },
+  'size-ok'() {
+    const back = S.elder.sizeReturn ?? 'elder-start';
+    go(back);
+    if (back === 'elder-start') say(`선생님, 확인하실 것이 ${S.elder.queue.length}개 있어요. 시작하기를 눌러 주세요.`);
+    if (back === 'elder-item') readItem();
   },
   'elder-go'() { go('elder-item'); readItem(); },
   listen() { readItem(); },
@@ -267,7 +288,7 @@ const ACT = {
   },
   'elder-end'() { go('result'); },
   'elder-exit'() { go('result'); toast('남은 항목은 다음에 이어서 확인해요'); },
-  fs() { S.elder.fs = nextFontStep(S.elder.fs); store.set('fs', S.elder.fs); render(); },
+  fs() { stopSpeaking(); S.elder.sizeReturn = S.screen; go('elder-size'); },
   hc() { S.elder.hc = !S.elder.hc; store.set('hc', S.elder.hc); render(); },
   publish() { if (canPublish(S.review)) go('published'); },
   restart() { S.answers = examples(); S.review = null; S.plan = null; S.step = 0; S.card = 0; go('home'); },

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { HERITAGE, QUESTIONS, REQUESTS } from '../js/data.js';
 import {
   validateAnswer, buildReview, pendingElderItems,
-  applyElderAnswer, canPublish, nextFontStep,
+  applyElderAnswer, canPublish, stepFont, FONT_STEPS,
 } from '../js/state.js';
 
 const baseAnswers = () => Object.fromEntries(QUESTIONS.map(q => [q.id, q.example]));
@@ -70,10 +70,17 @@ test('canPublish: 참가비 mismatch가 남아 있으면 false', () => {
   assert.equal(canPublish(r), false);
 });
 
-test('nextFontStep: 1→2→3→1 순환', () => {
-  assert.equal(nextFontStep(1), 2);
-  assert.equal(nextFontStep(2), 3);
-  assert.equal(nextFontStep(3), 1);
+test('stepFont: 5단계, 크게/작게로 한 단계씩, 끝에서 멈춤(돌아가지 않음)', () => {
+  assert.equal(FONT_STEPS, 5);
+  assert.equal(stepFont(3, 1), 4);
+  assert.equal(stepFont(3, -1), 2);
+  assert.equal(stepFont(5, 1), 5);
+  assert.equal(stepFont(1, -1), 1);
+});
+
+test('stepFont: 저장된 값이 이상하면 기본 3단계로', () => {
+  assert.equal(stepFont(undefined, 0), 3);
+  assert.equal(stepFont(9, 0), 5);
 });
 
 test('mergeReview: 값이 그대로인 항목은 전승자 답을 유지, 바뀐 항목은 다시 확인', async () => {

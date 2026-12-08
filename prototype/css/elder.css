@@ -6,8 +6,11 @@
   min-height:100dvh;display:flex;flex-direction:column;background:var(--e-bg);color:var(--e-ink);
   font-size:var(--e-text);line-height:1.45;
 }
-.elder[data-fs="2"]{--e-text:26px;--e-val:52px;--e-big:40px}
-.elder[data-fs="3"]{--e-text:30px;--e-val:64px;--e-big:46px}
+.elder[data-fs="1"]{--e-text:20px;--e-val:34px;--e-big:30px}
+.elder[data-fs="2"]{--e-text:24px;--e-val:42px;--e-big:36px}
+.elder[data-fs="3"]{--e-text:28px;--e-val:52px;--e-big:42px}
+.elder[data-fs="4"]{--e-text:32px;--e-val:60px;--e-big:48px}
+.elder[data-fs="5"]{--e-text:36px;--e-val:68px;--e-big:54px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .elder{--e-bg:#191613;--e-ink:#fbf6ee;--e-muted:#cfc5b8;--e-line:#4a433b;--e-yes:#1f7a4d;--e-no:#b3261e;--e-go:#2a6aa0}}
 :root[data-theme=dark] .elder{--e-bg:#191613;--e-ink:#fbf6ee;--e-muted:#cfc5b8;--e-line:#4a433b;--e-yes:#1f7a4d;--e-no:#b3261e;--e-go:#2a6aa0}
 .elder[data-hc="1"]{--e-bg:#000;--e-ink:#ffeb3b;--e-muted:#fff;--e-line:#fff;--e-yes:#00e676;--e-no:#ff5252;--e-go:#40c4ff}
@@ -44,3 +47,15 @@
 .elder[data-hc="1"] .ebtn.yes,.elder[data-hc="1"] .ebtn.no,.elder[data-hc="1"] .ebtn.go{color:#000}
 .eexit{background:none;border:0;color:var(--e-muted);font-size:14px;text-decoration:underline;padding:10px 16px max(14px,env(safe-area-inset-bottom));min-height:44px}
 @media (max-width:320px){.efoot{grid-template-columns:1fr}}
+
+/* 글씨 크기 맞추기 화면 */
+.esizeprev{margin:4px 0 0;font-size:var(--e-val);line-height:1.1;font-weight:900;letter-spacing:-.02em;transition:font-size .15s}
+.elevel{display:flex;align-items:flex-end;gap:6px;margin:6px 0 4px}
+.elevel i{width:22px;border-radius:5px;background:var(--e-line)}
+.elevel i.on{background:var(--e-go)}
+.elevel span{margin-left:10px;font-size:20px;font-weight:800}
+.esizebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.esizebtns .ebtn{min-height:96px;flex-direction:column;gap:0;line-height:1.1}
+.esizebtns .ebtn:disabled{opacity:.35}
+.eminus{font-size:22px}.eplus{font-size:40px}
+@media (prefers-reduced-motion:reduce){.esizeprev{transition:none}}
