@@ -2,7 +2,7 @@
 import { REQUESTS, HERITAGE, QUESTIONS } from './data.js';
 import {
   validateAnswer, buildReview, pendingElderItems, applyElderAnswer,
-  canPublish, nextFontStep, mergeReview,
+  canPublish, nextFontStep, mergeReview, createTapGuard,
 } from './state.js';
 import { makePlan, renderPoster, renderCards, HASHTAGS, esc } from './render.js';
 import { speak, stopSpeaking, findKoreanVoice } from './speech.js';
@@ -14,7 +14,7 @@ const store = {
 
 const examples = () => Object.fromEntries(QUESTIONS.map((q) => [q.id, q.example]));
 const S = {
-  screen: 'home', step: 0, returnToResult: false, error: '', gen: 0,
+  screen: 'home', step: 0, returnToResult: false, backup: null, error: '', gen: 0,
   answers: examples(), review: null, plan: null, card: 0,
   elder: { queue: [], i: 0, fs: store.get('fs', 3), hc: store.get('hc', false), sound: 'unknown', error: '' },
 };
@@ -22,6 +22,7 @@ const ELDER = ['elder-start', 'elder-item', 'elder-fix', 'elder-done'];
 const FS_NAME = { 1: '크게', 2: '더 크게', 3: '아주 크게' };
 const app = document.getElementById('app');
 let genTimer = null;
+const tapGuard = createTapGuard(700); // 어르신 두 번 누름 방지
 
 const LOGO = `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="4" fill="var(--red)"/><circle cx="13" cy="13" r="8" fill="none" stroke="var(--red)" stroke-width="2" opacity=".55"/><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--red)" stroke-width="2" opacity=".25"/></svg>`;
 const SPEAKER = `<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -189,6 +190,7 @@ function render() {
 function go(screen) {
   if (ELDER.includes(S.screen) && !ELDER.includes(screen)) stopSpeaking();
   S.screen = screen; S.error = '';
+  tapGuard.arm(performance.now());
   if (screen === 'result') S.card = 0;
   render(); window.scrollTo(0, 0);
 }
@@ -225,7 +227,9 @@ const ACT = {
     S.step = 0; S.returnToResult = false; go('form');
   },
   prev() {
-    if (S.returnToResult) { S.returnToResult = false; go('result'); return; }
+    if (S.returnToResult) { // 고치기를 취소하면 원래 값으로 되돌린다
+      S.answers[S.backup.id] = S.backup.value; S.returnToResult = false; go('result'); return;
+    }
     if (S.step === 0) go('home'); else { S.step -= 1; go('form'); }
   },
   next() {
@@ -240,7 +244,11 @@ const ACT = {
     }
     if (S.step === QUESTIONS.length - 1) startGenerating(); else { S.step += 1; go('form'); }
   },
-  fix(b) { S.step = QUESTIONS.findIndex((q) => q.id === b.dataset.id); S.returnToResult = true; go('form'); },
+  fix(b) {
+    const id = b.dataset.id;
+    S.step = QUESTIONS.findIndex((q) => q.id === id); S.backup = { id, value: S.answers[id] };
+    S.returnToResult = true; go('form');
+  },
   card(b) { scrollCard(Number(b.dataset.d)); },
   elder() {
     S.elder.queue = pendingElderItems(S.review).map((r) => r.id); S.elder.i = 0;
@@ -267,7 +275,9 @@ const ACT = {
 
 app.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]');
-  if (b && !b.disabled) ACT[b.dataset.act]?.(b);
+  if (!b || b.disabled) return;
+  if (ELDER.includes(S.screen) && !tapGuard.allowed(performance.now())) return;
+  ACT[b.dataset.act]?.(b);
 });
 app.addEventListener('input', (e) => {
   if (e.target.id === 'ans') S.answers[QUESTIONS[S.step].id] = e.target.value;

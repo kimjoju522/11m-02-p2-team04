@@ -57,3 +57,12 @@ export function mergeReview(oldReview, newReview) {
     return o && o.value === n.value && n.status === 'elder' ? { ...n, elderAnswer: o.elderAnswer } : n;
   });
 }
+
+// 화면이 바뀐 직후의 두 번째 누름이 다음 화면 버튼에 떨어지지 않게 잠깐 막는다.
+export function createTapGuard(ms) {
+  let until = -Infinity;
+  return {
+    arm(now) { until = now + ms; },
+    allowed(now) { return now >= until; },
+  };
+}

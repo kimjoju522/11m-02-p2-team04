@@ -23,14 +23,20 @@ export async function findKoreanVoice() {
   return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ko')) ?? null;
 }
 
+// 부를 때마다 번호를 올려, 목소리를 기다리는 사이 새 요청이나 멈춤이 오면 옛 요청은 읽지 않는다.
+let seq = 0;
+
 export function stopSpeaking() {
+  seq += 1;
   if (isSpeechSupported()) synth.cancel();
 }
 
 export async function speak(text, { rate = 0.85 } = {}) {
   if (!isSpeechSupported()) return 'unsupported';
   synth.cancel(); // 이전 읽기를 끊고 겹쳐 읽지 않는다
+  const id = ++seq;
   const voice = await findKoreanVoice();
+  if (id !== seq) return 'cancelled';
   if (!voice) return 'unsupported';
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text);

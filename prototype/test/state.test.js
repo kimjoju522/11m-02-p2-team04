@@ -92,3 +92,12 @@ test('buildReview: 항목 이름은 짧은 이름(전승자 화면용)', () => {
   assert.equal(item(r, 'place').label, '수업 장소');
   assert.equal(item(r, 'program').label, '수업 내용');
 });
+
+test('createTapGuard: 화면이 바뀐 뒤 700ms 동안 누름을 막는다 (두 번 누름 방지)', async () => {
+  const { createTapGuard } = await import('../js/state.js');
+  const g = createTapGuard(700);
+  assert.equal(g.allowed(0), true);
+  g.arm(1000);
+  assert.equal(g.allowed(1500), false);
+  assert.equal(g.allowed(1701), true);
+});

@@ -7,20 +7,21 @@ LAYOUT: 폰 한 열(최대 560px). 한 화면 한 가지 일, 큰 버튼은 아�
 */
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#fbf9f4,#151311);
-  --paper:light-dark(#ffffff,#211e1b);
-  --ink:light-dark(#1d1a17,#f3eee6);
-  --muted:light-dark(#615a52,#b4aca1);
-  --line:light-dark(#e6dfd3,#3a352f);
-  --red:light-dark(#c4302b,#ef6a5f);
-  --red-ink:#ffffff;
-  --blue:light-dark(#1f5a86,#7fb4dc);
-  --yellow:light-dark(#e9a91c,#f2c14e);
-  --ok:light-dark(#1f7a4d,#5fcf97);
-  --warn:light-dark(#9a6400,#f2c14e);
-  --bad:light-dark(#b3261e,#ff8a80);
+  --bg:#fbf9f4;--paper:#ffffff;--ink:#1d1a17;--muted:#615a52;--line:#e6dfd3;
+  --red:#c4302b;--blue:#1f5a86;--yellow:#e9a91c;
+  --btn-red:#c4302b;--btn-blue:#1f5a86;--red-ink:#ffffff;
+  --ok:#1f7a4d;--warn:#9a6400;--bad:#b3261e;
   --radius:14px;
 }
+/* 어두운 화면: light-dark()는 iOS 17.4 이하에서 안 되므로 미디어 쿼리로 쓴다 */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#151311;--paper:#211e1b;--ink:#f3eee6;--muted:#b4aca1;--line:#3a352f;
+  --red:#ef6a5f;--blue:#7fb4dc;--yellow:#f2c14e;--btn-red:#b8302a;--btn-blue:#2a6aa0;
+  --ok:#5fcf97;--warn:#f2c14e;--bad:#ff8a80}}
+:root[data-theme=dark]{
+  --bg:#151311;--paper:#211e1b;--ink:#f3eee6;--muted:#b4aca1;--line:#3a352f;
+  --red:#ef6a5f;--blue:#7fb4dc;--yellow:#f2c14e;--btn-red:#b8302a;--btn-blue:#2a6aa0;
+  --ok:#5fcf97;--warn:#f2c14e;--bad:#ff8a80}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -53,14 +54,14 @@ h2{font-size:20px;margin:28px 0 10px;letter-spacing:-.01em}
 .req .say{font-size:20px;font-weight:700;line-height:1.3}
 .req .out{font-size:14px;color:var(--muted);grid-column:1}
 .req .tag{grid-row:1/3;grid-column:2;font-size:13px;color:var(--muted);white-space:nowrap}
-.req .go{grid-row:1/3;grid-column:2;width:36px;height:36px;border-radius:50%;background:var(--red);color:var(--red-ink);display:grid;place-items:center;font-weight:800}
+.req .go{grid-row:1/3;grid-column:2;width:36px;height:36px;border-radius:50%;background:var(--btn-red);color:var(--red-ink);display:grid;place-items:center;font-weight:800}
 .req .ready{border-color:var(--red);box-shadow:0 2px 0 var(--red)}
 
 /* 버튼 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 22px;border-radius:12px;
   border:1.5px solid var(--line);background:var(--paper);font-size:18px;font-weight:700}
-.btn.primary{background:var(--red);border-color:var(--red);color:var(--red-ink)}
-.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary{background:var(--btn-red);border-color:var(--btn-red);color:var(--red-ink)}
+.btn.blue{background:var(--btn-blue);border-color:var(--btn-blue);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.sm{min-height:44px;font-size:15px;padding:0 14px}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px max(14px,env(safe-area-inset-bottom))}
