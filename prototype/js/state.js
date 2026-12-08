@@ -17,7 +17,7 @@ const ELDER_REASON = {
 export function buildReview(answers, heritage) {
   return QUESTIONS.map((q) => {
     const raw = answers[q.id] ?? '';
-    const base = { id: q.id, label: q.label, value: String(raw), elderAnswer: null };
+    const base = { id: q.id, label: q.short, value: String(raw), elderAnswer: null };
     if (q.id === 'fee') {
       const same = toNumber(raw) === heritage.feeAtDB;
       return {
@@ -48,4 +48,12 @@ export function canPublish(review) {
 
 export function nextFontStep(step) {
   return step >= 3 ? 1 : step + 1;
+}
+
+// 질문지를 고친 뒤 검수를 다시 만들 때: 값이 그대로면 전승자 답을 유지하고, 바뀌었으면 다시 묻는다.
+export function mergeReview(oldReview, newReview) {
+  return newReview.map((n) => {
+    const o = oldReview.find((r) => r.id === n.id);
+    return o && o.value === n.value && n.status === 'elder' ? { ...n, elderAnswer: o.elderAnswer } : n;
+  });
 }

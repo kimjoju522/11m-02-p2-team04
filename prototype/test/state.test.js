@@ -75,3 +75,20 @@ test('nextFontStep: 1→2→3→1 순환', () => {
   assert.equal(nextFontStep(2), 3);
   assert.equal(nextFontStep(3), 1);
 });
+
+test('mergeReview: 값이 그대로인 항목은 전승자 답을 유지, 바뀐 항목은 다시 확인', async () => {
+  const { mergeReview } = await import('../js/state.js');
+  let old = buildReview(baseAnswers(), HERITAGE);
+  old = applyElderAnswer(applyElderAnswer(old, 'place', true), 'program', false, '장구 대신 북');
+  const fresh = buildReview({ ...baseAnswers(), program: '북 장단 배우기 (예시)' }, HERITAGE);
+  const merged = mergeReview(old, fresh);
+  assert.deepEqual(item(merged, 'place').elderAnswer, { ok: true, note: '' });
+  assert.equal(item(merged, 'program').elderAnswer, null);
+  assert.deepEqual(pendingElderItems(merged).map(x => x.id), ['program']);
+});
+
+test('buildReview: 항목 이름은 짧은 이름(전승자 화면용)', () => {
+  const r = buildReview(baseAnswers(), HERITAGE);
+  assert.equal(item(r, 'place').label, '수업 장소');
+  assert.equal(item(r, 'program').label, '수업 내용');
+});
