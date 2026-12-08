@@ -13,7 +13,7 @@
 |---|---|
 | 내 브랜치는 하나 | 김승희의 개인 브랜치는 **`kimseunghee` 하나뿐**입니다. 새 브랜치를 만들지 않습니다 |
 | 만드는 건 전부 여기에 | 웹 시안, 문서, 디자인, 설정 등 **모든 작업물은 `kimseunghee`에만** 커밋·push합니다 |
-| 팀에 낼 때 | **`kimseunghee` → `main`** 으로 PR을 냅니다. `main`에 직접 push하지 않습니다 |
+| 지금은 main 안 건드림 | **당분간(2026-12-08부터) `main`에는 PR도 push도 하지 않고 `kimseunghee`에만 올립니다.** 나중에 팀에 낼 때가 되면 `kimseunghee` → `main` PR로 냅니다 |
 | 다른 브랜치가 생기면 | 내용을 `kimseunghee`에 합치고, 그 브랜치는 지웁니다 |
 | Claude Code 임시 브랜치 | 채팅마다 생기는 `claude/…` 브랜치는 내 컴퓨터용입니다. GitHub에 올리지 않고 작업이 끝나면 `kimseunghee`로 옮깁니다 |
 | 머지할 때 | PR 머지 화면의 **Delete branch는 누르지 않습니다** (개인 브랜치가 지워짐) |
