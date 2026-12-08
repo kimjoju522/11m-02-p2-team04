@@ -1,0 +1,87 @@
+{
+  "heritage": {
+    "category": "소목장",
+    "masterName": "최만석",
+    "masterTitle": "보유자"
+  },
+  "class": {
+    "title": "내 손으로 짜는 나무 차받침",
+    "product": "느티나무 차받침 1개",
+    "level": "입문",
+    "targetAge": "성인(만 19세 이상)",
+    "minPeople": 4,
+    "maxPeople": 8
+  },
+  "schedule": {
+    "date": "2027-01-16",
+    "startTime": "14:00",
+    "endTime": "16:30"
+  },
+  "place": {
+    "name": "공명 나무공방 (가상)",
+    "address": "대구광역시 ○○구 ○○로 00 (가상 주소)"
+  },
+  "fee": {
+    "amount": 45000,
+    "materialsIncluded": true
+  },
+  "costs": {
+    "perPerson": [
+      {
+        "item": "재료비(판재·오일·사포)",
+        "amount": 15000
+      }
+    ],
+    "fixed": [
+      {
+        "item": "전승자 강사료",
+        "amount": 100000
+      },
+      {
+        "item": "다과",
+        "amount": 30000
+      }
+    ],
+    "salesFeeRate": 3,
+    "targetProfit": 80000,
+    "profitShare": [
+      {
+        "who": "전승자",
+        "rate": 60
+      },
+      {
+        "who": "보존회 운영비",
+        "rate": 40
+      }
+    ]
+  },
+  "materials": {
+    "providedByHost": [
+      "느티나무 판재(재단된 것)",
+      "끌",
+      "사포(거친 것, 고운 것)",
+      "천연 오일",
+      "작업용 장갑",
+      "앞치마"
+    ],
+    "broughtByParticipant": [
+      "편한 옷",
+      "긴 머리는 묶을 끈"
+    ]
+  },
+  "recruit": {
+    "method": "공명 웹 신청 페이지에서 신청",
+    "deadline": "2027-01-13",
+    "refundPolicy": "클래스 3일 전까지 전액 환불, 이후 환불 불가"
+  },
+  "staff": [
+    {
+      "role": "운영관리자",
+      "name": "박정숙"
+    }
+  ],
+  "masterMessage": "나무는 급하게 다루면 꼭 티가 나요. 천천히 결을 따라가는 맛을 한번 느껴 보고 갔으면 좋겠어요.",
+  "safetyNotes": [
+    "끌은 반드시 몸 바깥 방향으로 밀어서 쓴다"
+  ]
+}

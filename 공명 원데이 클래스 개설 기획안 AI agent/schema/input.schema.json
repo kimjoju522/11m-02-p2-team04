@@ -1,0 +1,384 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "원데이 클래스 개설 기획안 입력",
+  "description": "운영관리자가 입력하는 값. required에 있는 항목이 모두 채워져야 AI를 호출한다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "heritage",
+    "class",
+    "schedule",
+    "place",
+    "fee",
+    "materials",
+    "recruit",
+    "staff",
+    "costs"
+  ],
+  "properties": {
+    "heritage": {
+      "title": "종목·전승자",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "masterName"
+      ],
+      "properties": {
+        "category": {
+          "title": "종목",
+          "type": "string",
+          "minLength": 1,
+          "description": "예: 소목장"
+        },
+        "masterName": {
+          "title": "전승자(강사) 이름",
+          "type": "string",
+          "minLength": 1
+        },
+        "masterTitle": {
+          "title": "전승자 구분",
+          "type": "string",
+          "enum": [
+            "보유자",
+            "전승교육사",
+            "이수자",
+            "전수생",
+            "기타"
+          ]
+        }
+      }
+    },
+    "class": {
+      "title": "클래스",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "product",
+        "level",
+        "targetAge",
+        "minPeople",
+        "maxPeople"
+      ],
+      "properties": {
+        "title": {
+          "title": "클래스명",
+          "type": "string",
+          "minLength": 1
+        },
+        "product": {
+          "title": "완성품(참가자가 만들어 가는 것)",
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "title": "난이도",
+          "type": "string",
+          "enum": [
+            "입문",
+            "초급",
+            "중급"
+          ]
+        },
+        "targetAge": {
+          "title": "대상 연령",
+          "type": "string",
+          "minLength": 1,
+          "description": "예: 성인(만 19세 이상)"
+        },
+        "minPeople": {
+          "title": "최소 인원",
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxPeople": {
+          "title": "최대 인원(정원)",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "schedule": {
+      "title": "일시",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "startTime",
+        "endTime"
+      ],
+      "properties": {
+        "date": {
+          "title": "날짜",
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "YYYY-MM-DD"
+        },
+        "startTime": {
+          "title": "시작 시간",
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "HH:MM"
+        },
+        "endTime": {
+          "title": "종료 시간",
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "HH:MM"
+        }
+      }
+    },
+    "place": {
+      "title": "장소",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "address"
+      ],
+      "properties": {
+        "name": {
+          "title": "장소 이름",
+          "type": "string",
+          "minLength": 1
+        },
+        "address": {
+          "title": "주소",
+          "type": "string",
+          "minLength": 1
+        },
+        "directions": {
+          "title": "오시는 길",
+          "type": "string"
+        }
+      }
+    },
+    "fee": {
+      "title": "참가비",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "materialsIncluded"
+      ],
+      "properties": {
+        "amount": {
+          "title": "1인 참가비(원)",
+          "type": "integer",
+          "minimum": 0
+        },
+        "materialsIncluded": {
+          "title": "재료비 포함 여부",
+          "type": "boolean"
+        }
+      }
+    },
+    "costs": {
+      "title": "비용·수익 구조",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "7번 '참가비와 수익 구조'를 계산하는 값. 모두 운영관리자가 입력한다. AI는 이 값을 만들지 않는다.",
+      "required": [
+        "perPerson",
+        "fixed",
+        "salesFeeRate"
+      ],
+      "properties": {
+        "perPerson": {
+          "title": "1인당 변동비",
+          "type": "array",
+          "description": "참가자가 1명 늘 때마다 드는 돈. 예: 재료비, 포장. 없으면 빈 배열 []",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "item",
+              "amount"
+            ],
+            "properties": {
+              "item": {
+                "title": "변동비 항목",
+                "type": "string",
+                "minLength": 1
+              },
+              "amount": {
+                "title": "1인당 금액(원)",
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "fixed": {
+          "title": "회당 고정비",
+          "type": "array",
+          "description": "인원과 상관없이 1회 열 때 드는 돈. 예: 강사료, 대관료, 다과. 없으면 빈 배열 []",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "item",
+              "amount"
+            ],
+            "properties": {
+              "item": {
+                "title": "고정비 항목",
+                "type": "string",
+                "minLength": 1
+              },
+              "amount": {
+                "title": "회당 금액(원)",
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "salesFeeRate": {
+          "title": "판매·결제 수수료율(%)",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 99,
+          "description": "참가비에서 플랫폼·결제 수수료로 빠지는 비율. 없으면 0"
+        },
+        "targetProfit": {
+          "title": "회당 목표 이익(원)",
+          "type": "integer",
+          "minimum": 0,
+          "description": "선택. 넣으면 목표를 채우는 데 필요한 인원을 계산한다"
+        },
+        "profitShare": {
+          "title": "이익 배분",
+          "type": "array",
+          "description": "선택. 남은 이익을 누가 몇 %씩 가져가는지. 비율의 합은 100",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "who",
+              "rate"
+            ],
+            "properties": {
+              "who": {
+                "title": "배분 대상",
+                "type": "string",
+                "minLength": 1
+              },
+              "rate": {
+                "title": "비율(%)",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      }
+    },
+    "materials": {
+      "title": "준비물",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providedByHost",
+        "broughtByParticipant"
+      ],
+      "properties": {
+        "providedByHost": {
+          "title": "주최 준비물(재료·도구)",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "broughtByParticipant": {
+          "title": "참가자 준비물",
+          "type": "array",
+          "description": "없으면 빈 배열 []",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "recruit": {
+      "title": "모집",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "deadline",
+        "refundPolicy"
+      ],
+      "properties": {
+        "method": {
+          "title": "신청 방법",
+          "type": "string",
+          "minLength": 1
+        },
+        "deadline": {
+          "title": "신청 마감일",
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "YYYY-MM-DD"
+        },
+        "refundPolicy": {
+          "title": "환불·취소 기준",
+          "type": "string",
+          "minLength": 1
+        },
+        "contact": {
+          "title": "문의처",
+          "type": "string"
+        }
+      }
+    },
+    "staff": {
+      "title": "당일 운영 인원",
+      "type": "array",
+      "minItems": 1,
+      "description": "전승자 외에 당일 현장에 있는 사람. 최소 1명.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "name"
+        ],
+        "properties": {
+          "role": {
+            "title": "역할",
+            "type": "string",
+            "minLength": 1,
+            "description": "예: 운영관리자, 보조"
+          },
+          "name": {
+            "title": "이름",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "masterMessage": {
+      "title": "전승자가 전하고 싶은 말",
+      "type": "string"
+    },
+    "safetyNotes": {
+      "title": "전승자가 알려준 안전 주의사항",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "notes": {
+      "title": "그 밖의 참고사항",
+      "type": "string"
+    }
+  }
+}
