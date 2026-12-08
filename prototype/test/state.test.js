@@ -1,0 +1,77 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { HERITAGE, QUESTIONS, REQUESTS } from '../js/data.js';
+import {
+  validateAnswer, buildReview, pendingElderItems,
+  applyElderAnswer, canPublish, nextFontStep,
+} from '../js/state.js';
+
+const baseAnswers = () => Object.fromEntries(QUESTIONS.map(q => [q.id, q.example]));
+const item = (review, id) => review.find(r => r.id === id);
+
+test('data: 요청 5종 중 하루 수업(class)만 시연 가능', () => {
+  assert.equal(REQUESTS.length, 5);
+  assert.deepEqual(REQUESTS.filter(r => r.ready).map(r => r.id), ['class']);
+});
+
+test('data: 질문지는 7문항, 정해진 순서', () => {
+  assert.deepEqual(QUESTIONS.map(q => q.id),
+    ['date', 'time', 'place', 'capacity', 'fee', 'program', 'quote']);
+});
+
+test('validateAnswer: 공백만 있으면 "적어 주세요"', () => {
+  assert.deepEqual(validateAnswer('  '), { ok: false, message: '적어 주세요' });
+  assert.deepEqual(validateAnswer(''), { ok: false, message: '적어 주세요' });
+  assert.equal(validateAnswer('1월 18일').ok, true);
+});
+
+test('buildReview: 참가비가 DB 기준과 다르면 mismatch', () => {
+  const r = buildReview({ ...baseAnswers(), fee: '30000' }, HERITAGE);
+  assert.equal(HERITAGE.feeAtDB, 25000);
+  assert.equal(item(r, 'fee').status, 'mismatch');
+});
+
+test('buildReview: 참가비를 DB 기준과 같게 고치면 ok (쉼표·원 포함해도)', () => {
+  assert.equal(item(buildReview({ ...baseAnswers(), fee: '25000' }, HERITAGE), 'fee').status, 'ok');
+  assert.equal(item(buildReview({ ...baseAnswers(), fee: '25,000원' }, HERITAGE), 'fee').status, 'ok');
+});
+
+test('buildReview: 장소·체험 내용은 전승자 확인 필요, 나머지는 ok', () => {
+  const r = buildReview(baseAnswers(), HERITAGE);
+  assert.equal(item(r, 'place').status, 'elder');
+  assert.equal(item(r, 'program').status, 'elder');
+  for (const id of ['date', 'time', 'capacity', 'quote']) assert.equal(item(r, id).status, 'ok');
+  assert.ok(r.every(x => x.elderAnswer === null));
+  assert.equal(pendingElderItems(r).length, 2);
+});
+
+test('applyElderAnswer: 답한 항목은 다시 묻지 않고 원본은 그대로', () => {
+  const r = buildReview(baseAnswers(), HERITAGE);
+  const r2 = applyElderAnswer(r, 'place', true);
+  assert.deepEqual(pendingElderItems(r2).map(x => x.id), ['program']);
+  assert.equal(item(r, 'place').elderAnswer, null);
+  assert.deepEqual(item(r2, 'place').elderAnswer, { ok: true, note: '' });
+});
+
+test('canPublish: 전승자 확인 모두 맞아요 + 참가비 일치일 때만 true', () => {
+  let r = buildReview({ ...baseAnswers(), fee: '25000' }, HERITAGE);
+  assert.equal(canPublish(r), false);
+  r = applyElderAnswer(r, 'place', true);
+  assert.equal(canPublish(r), false);
+  const allOk = applyElderAnswer(r, 'program', true);
+  assert.equal(canPublish(allOk), true);
+  const oneFix = applyElderAnswer(r, 'program', false, '장구 대신 북');
+  assert.equal(canPublish(oneFix), false);
+});
+
+test('canPublish: 참가비 mismatch가 남아 있으면 false', () => {
+  let r = buildReview({ ...baseAnswers(), fee: '30000' }, HERITAGE);
+  r = applyElderAnswer(applyElderAnswer(r, 'place', true), 'program', true);
+  assert.equal(canPublish(r), false);
+});
+
+test('nextFontStep: 1→2→3→1 순환', () => {
+  assert.equal(nextFontStep(1), 2);
+  assert.equal(nextFontStep(2), 3);
+  assert.equal(nextFontStep(3), 1);
+});
