@@ -15,34 +15,32 @@
 
 | 언제 | 누가 | 무엇을 |
 | --- | --- | --- |
-| 평소 | 각자 | **내 개인 브랜치**에서 작업하고 커밋 → push. 이 단계에서는 `main`이 바뀌지 않는다 |
-| 하나가 완성되면 | 만든 사람 | 개인 브랜치(또는 작업 브랜치) → **main으로 PR**. 팀원 1명이 확인하면 머지 |
+| 평소 | 각자 | **내 개인 브랜치 하나**에서만 작업하고 커밋 → push. 이 단계에서는 `main`이 바뀌지 않는다 |
+| 팀에 낼 때 | 만든 사람 | **개인 브랜치 → main**으로 PR. 팀원 1명이 확인하면 머지 |
 | 발표·제출 전 | 팀 전체 | `main`만 보면 최종본이 되도록 필요한 PR을 모두 머지해 둔다 |
 
+> ⚠️ **개인 브랜치는 한 사람당 딱 하나.** 새 브랜치를 만들지 않는다.
 > ⚠️ **`main`에 직접 push하지 않는다.** `main`은 PR로만 바뀐다.
 
 ---
 
 # 🌿 Branch Strategy
 
-- 팀원마다 **개인 브랜치 하나**를 가진다. 내가 만드는 것은 먼저 여기에 모은다.
-- 크게 따로 검토받을 작업(웹 시안, 발표 자료 한 벌 등)은 **작업 브랜치**를 따로 만들어 PR 하나로 낸다.
-- **작업물 하나 = 작업 브랜치 하나 = PR 하나.** 여러 작업물을 한 PR에 몰아 넣지 않는다.
+- 팀원마다 **개인 브랜치를 딱 하나**만 가진다. 김승희는 **`kimseunghee`** 하나뿐이다.
+- **내가 만드는 모든 것은 무조건 내 개인 브랜치에만 넣는다.** 웹 시안, 문서, 디자인, 설정 모두 같다.
+- `feat/…`, `docs/…` 같은 작업 브랜치나 이름이 다른 브랜치를 **새로 만들지 않는다.**
+- 실수로 다른 브랜치가 생겼다면 내용을 개인 브랜치에 합치고 그 브랜치는 지운다.
 
 ---
 
 # 📂 Branch Structure
 
 ```
-main          - 팀 최종본 (발표·제출 기준)
+main          - 팀 최종본 (발표·제출 기준). PR로만 바뀐다
 
-개인 브랜치    - kimseunghee, HYUNHEE, LYJ, Minji, minju, king ...
-
-작업 브랜치
-feat/*        - 웹 시안·기능
-fix/*         - 고치기
-docs/*        - 기획·리서치 문서
-design/*      - 로고·PPT·이미지
+개인 브랜치    - 한 사람당 하나
+  kimseunghee   (김승희)
+  HYUNHEE, LYJ, Minji, minju, king ... (각 팀원)
 ```
 
 ---
@@ -51,48 +49,16 @@ design/*      - 로고·PPT·이미지
 
 | 브랜치 | 설명 |
 | --- | --- |
-| main | 팀 최종본. PR로만 바뀐다 |
-| 개인 브랜치 (이름) | 각자의 작업 공간. 자유롭게 커밋·push |
-| feat | 웹 시안, 화면, 기능 만들기 |
-| fix | 잘못된 것 고치기 |
-| docs | 기획서, 리서치 노트, 회의록, 설계 문서 |
-| design | 로고, 발표 양식(PPT), 포스터, 카드뉴스 이미지 |
+| main | 팀 최종본. 개인 브랜치에서 온 PR로만 바뀐다 |
+| 개인 브랜치 (이름) | 각자의 유일한 작업 공간. 만드는 것은 전부 여기에 커밋·push |
 
----
+### ❌ 만들지 않는 브랜치
 
-# 🏷 Branch Naming Rule
-
-작업 브랜치 이름은 **작업 종류 / 작업 이름**으로 짓는다.
-
-### 형식
-
-```
-feat/작업명
-fix/이슈명
-docs/문서명
-design/디자인명
-```
-
-- 작업명은 **영어 소문자**, 단어 사이는 `-` (예: `elder-check-screen`)
-- 이름만 보고 **무엇을 만드는지** 알 수 있게 짓는다 (`feat/work`, `feat/test` 같은 이름 금지)
-- 개인 브랜치 이름은 이미 정한 것을 그대로 쓴다
-
-### 예시
-
-```
-feat/p0-ui-prototype
-feat/elder-font-size
-
-fix/cardnews-date-typo
-
-docs/gosan-nongak-research
-docs/1208-meeting-note
-
-design/gongmyeong-logo
-design/presentation-template
-```
-
-> 참고: 이 규칙 이전에 만든 `gongmyeong-p0-ui-prototype` 브랜치는 새 규칙으로 치면 `feat/p0-ui-prototype`이다.
+| 이런 브랜치 | 대신 |
+| --- | --- |
+| `feat/…`, `fix/…`, `docs/…`, `design/…` | 개인 브랜치에 커밋하고, 종류는 **커밋 메시지 type**으로 구분 |
+| `kimseunghee-2`, `seunghee-test` 같은 두 번째 개인 브랜치 | 기존 개인 브랜치 하나에서 계속 작업 |
+| 다른 사람 개인 브랜치에 push | 내 개인 브랜치에 커밋하고 PR로 `main`에 낸다 |
 
 ---
 
@@ -110,15 +76,7 @@ git pull origin main
 
 ---
 
-## 2️⃣ (따로 검토받을 작업이면) 작업 브랜치 만들기
-
-```bash
-git checkout -b feat/작업명
-```
-
----
-
-## 3️⃣ 작업 후 commit
+## 2️⃣ 작업 후 commit
 
 ```bash
 git add 바꾼파일
@@ -130,35 +88,34 @@ git commit -m "feat : prototype/elder 전승자 확인 화면 글씨 크기 5단
 
 ---
 
-## 4️⃣ push
+## 3️⃣ push (개인 브랜치로만)
 
 ```bash
-git push origin kimseunghee      # 개인 브랜치
-git push origin feat/작업명       # 작업 브랜치
+git push origin kimseunghee
 ```
 
 ---
 
-## 5️⃣ Pull Request 만들기
+## 4️⃣ Pull Request 만들기
 
-- **개인 브랜치 또는 작업 브랜치 → main**으로 PR을 만든다 (push한 사람이 직접)
+- **개인 브랜치(kimseunghee) → main**으로 PR을 만든다 (push한 사람이 직접)
+- 하나를 끝낼 때마다 PR을 내면 검토가 쉽다. PR이 열려 있는 동안 개인 브랜치에 커밋을 더 올리면 그 PR에 함께 들어간다
 - 제목과 본문은 아래 [PR 규칙](#-pull-request-규칙)을 따른다
 
 ---
 
-## 6️⃣ Merge (PR 만든 사람이 끝까지)
+## 5️⃣ Merge (PR 만든 사람이 끝까지)
 
 1. GitHub → **Pull requests** → 내 PR 열기
 2. **Files changed**에서 바뀐 내용 확인, 팀원 1명에게 확인(Approve) 받기
 3. 초록 버튼 **Merge pull request** → **Confirm merge**
    - "This branch has conflicts"(충돌)가 뜨면 머지하지 말고 Claude에게 "충돌 풀어줘"
-4. 작업 브랜치였다면 **Delete branch**로 지운다 (개인 브랜치는 지우지 않는다)
+4. ⚠️ 머지 화면에 뜨는 **Delete branch 버튼은 누르지 않는다** (개인 브랜치가 지워진다)
 5. 내 컴퓨터 정리
 
 ```bash
 git checkout kimseunghee
 git pull origin main
-git branch -d feat/작업명
 ```
 
 > 머지가 끝난 PR은 **Closed** 목록으로 옮겨지고 보라색 **Merged** 표시가 붙는다. 실패가 아니다.
@@ -167,9 +124,12 @@ git branch -d feat/작업명
 
 # 🚨 Branch 규칙
 
+- **개인 브랜치는 한 사람당 하나.** 새 브랜치를 만들지 않는다
+- **만드는 모든 것은 내 개인 브랜치에만** 커밋·push한다
 - **`main` 직접 push 금지.** PR로만 머지한다
 - **다른 사람의 개인 브랜치에 push하지 않는다**
 - PR은 **팀원 1명 확인 후** 머지한다
+- 머지 후 **Delete branch를 누르지 않는다**
 
 > 저장소 관리자 설정 (한 번만): GitHub → Settings → Branches → **Add branch ruleset**
 > → 대상 `main` → **Require a pull request before merging** 체크 → 저장.
@@ -234,7 +194,7 @@ chore : .gitignore에 .DS_Store 추가
 
 # 🔀 Pull Request 규칙
 
-모든 작업은 **PR을 통해 `main`으로 머지**한다.
+모든 작업은 **개인 브랜치에서 PR을 통해 `main`으로 머지**한다.
 
 ## PR 제목 규칙
 
@@ -244,7 +204,7 @@ chore : .gitignore에 .DS_Store 추가
 
 ### 예시
 
-- [feat] 공명 P0 웹 시안: 운영관리자 화면 + 전승자 확인 화면
+- [feat] 공명 P0 웹 시안: 운영관리자 화면 + 전승자 확인 화면 (kimseunghee → main)
 - [design] 공명 로고·발표 양식 추가
 - [docs] 고산농악 리서치 노트 추가
 - [fix] 카드뉴스 날짜 오타 수정
@@ -318,14 +278,16 @@ chore : .gitignore에 .DS_Store 추가
 
 # 🤖 Claude Code로 작업할 때
 
+Claude Code 앱은 채팅마다 `claude/…` 같은 **임시 브랜치를 내 컴퓨터에 자동으로 만든다.** 이 브랜치는 GitHub에 올리지 않고, 작업이 끝나면 내용을 개인 브랜치로 옮긴다.
+
 작업을 마치고 Claude Code에 아래처럼 말하면 된다.
 
-> "다 했어. git-convention.md 규칙대로 커밋하고 push해줘. PR도 main으로 만들어줘."
+> "다 했어. git-convention.md 규칙대로 **kimseunghee 브랜치에** 커밋하고 push해줘. PR은 kimseunghee → main으로 만들어줘."
 
 Claude에게 맡길 때 확인할 것:
 
-1. **지금 브랜치** — `main`에서 작업했다면 개인 브랜치나 작업 브랜치로 옮겨 달라고 한다
+1. **브랜치** — 커밋·push가 `kimseunghee`로 가는지 본다. `claude/…`, `feat/…` 같은 브랜치가 GitHub에 올라가면 안 된다
 2. **커밋할 파일 목록** — 올리면 안 되는 파일(키, 실명 자료)이 섞이지 않았는지 본다
 3. **커밋 메시지** — `type : (위치/작업) 설명` 형식인지 본다
-4. **PR** — 보내는 곳(base)이 `main`인지, 제목이 `[타입] …` 형식인지 본다
-5. **머지** — 팀원 확인(Approve) 후 직접 머지한다
+4. **PR** — `kimseunghee` → `main` 방향인지, 제목이 `[타입] …` 형식인지 본다
+5. **머지** — 팀원 확인(Approve) 후 직접 머지하고, Delete branch는 누르지 않는다
