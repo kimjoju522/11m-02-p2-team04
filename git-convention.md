@@ -80,7 +80,7 @@ git pull origin main
 
 ```bash
 git add 바꾼파일
-git commit -m "feat : prototype/elder 전승자 확인 화면 글씨 크기 5단계 추가"
+git commit -m "feat : 웹시안/elder 전승자 확인 화면 글씨 크기 5단계 추가"
 ```
 
 - API 키 파일(`.env`), 전승자 실명·연락처는 **절대 커밋하지 않는다**
@@ -174,16 +174,16 @@ type : (위치/작업) + 설명
 ### 예시
 
 ```
-feat : prototype/elder 전승자 확인 화면 글씨 크기 5단계 추가
-feat : prototype/admin 운영관리자 질문지 한 화면 한 문항으로 변경
+feat : 웹시안/elder 전승자 확인 화면 글씨 크기 5단계 추가
+feat : 웹시안/admin 운영관리자 질문지 한 화면 한 문항으로 변경
 
-fix : prototype/review 참가비 검수 기준값 오류 수정
+fix : 웹시안/review 참가비 검수 기준값 오류 수정
 fix : docs/plan 일정 날짜 오타 수정
 
 design : 공명 로고 v2 추가
 design : 공명 발표 양식 흑칠자개 템플릿 추가
 
-docs : specs P0 웹 시안 설계 문서 추가
+docs : 기획문서 P0 웹 시안 설계 문서 추가
 docs : research/gosan 고산농악 리서치 노트 추가
 
 rename : 공명 로고 이미지 파일 이름 정리
@@ -253,24 +253,25 @@ chore : .gitignore에 .DS_Store 추가
 
 ## 폴더
 
+폴더는 **`번호_한글이름`** 으로 짓는다. 번호 순서대로 보면 작업 흐름이 보인다.
+
 | 종류 | 폴더 | 예시 |
 | --- | --- | --- |
-| 웹 시안·코드 | `prototype/` | 화면 HTML·CSS·JS, 테스트 |
-| 기획·설계 문서 | `docs/superpowers/specs/` | "왜, 무엇을 만드나" 정리 |
-| 구현 계획 | `docs/superpowers/plans/` | 단계별 작업 순서 |
-| 리서치·회의록 | `docs/notes/` | 리서치 노트, 회의록, 피드백 |
-| 발표 자료 | `design/ppt/` | .pptx, .potx, 미리보기 이미지 |
-| 로고·이미지 | `design/logo/` | .png, .jpg, .svg |
+| 웹 시안·코드 | `01_웹시안/` | 화면 HTML·CSS·JS, 테스트 |
+| 기획·설계·회의 문서 | `02_기획문서/` | 설계, 구현 계획, 회의록, 리서치 노트 |
+| 발표 자료 | `03_디자인/발표양식/` | .pptx, .potx, 미리보기 이미지 |
+| 로고·이미지 | `03_디자인/로고/` | .png, .jpg, .svg |
+| 새 종류 | `04_…` 다음 번호로 새 폴더 | `04_리서치/`, `05_영상/` |
 
 ## 파일 이름
 
 | 대상 | 규칙 | 예시 |
 | --- | --- | --- |
-| 문서 | `YYYY-MM-DD-주제.md` | `2026-12-08-gongmyeong-p0-prototype-design.md` |
-| 이미지·디자인 | `공명_내용_버전` | `공명_로고_v2.png`, `공명_발표양식_최종.pptx` |
+| 문서 | `YYYY-MM-DD_주제.md` | `2026-12-08_P0웹시안_설계.md` |
+| 이미지·디자인 | `공명_내용_버전` | `공명_로고_v2_겹침형.png`, `공명_발표양식.pptx` |
 | 코드 | 영어 소문자 (기능 이름) | `speech.js`, `elder.css` |
 
-- 띄어쓰기 대신 `_`(밑줄)이나 `-`(빼기)를 쓴다
+- 띄어쓰기 대신 `_`(밑줄)을 쓴다
 - 자동으로 생긴 이름(`exec-86aa…png` 등)은 커밋 전에 알아보기 쉬운 이름으로 바꾼다
 - 지우는 대신 README 정리표 상태를 🗄 보관으로 바꾼다
 
