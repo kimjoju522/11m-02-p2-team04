@@ -189,6 +189,20 @@ Supabase에 넣는 담당자: (팀에서 정하기)
 | `planning` | 기획 |
 | `common_rules` | 공통 규칙 |
 | `output_format` | 출력 형식 |
+| `daegu` | 대구 |
+| `andong_mungyeong` | 안동·문경 |
+| `jeju` | 제주 |
+| `heritage` | 무형유산 |
+| `overview` | 전체 조사 |
+| `successors` | 계승자 |
+| `evidence` | 근거 자료 |
+| `promotion_channels` | 홍보 채널 |
+| `swot` | 강점·약점·기회·위협 분석 |
+| `overall` | 전반 |
+| `promotion` | 홍보·상품화 |
+| `combined` | 통합 |
+| `corrections` | 수정 사항 |
+| `operations` | 운영 |
 
 새 영어 이름을 만들면 이 표에 뜻을 추가한다.
 

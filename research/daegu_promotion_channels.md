@@ -1,0 +1,130 @@
+# 대구 무형유산 홈페이지·SNS·홍보 현황
+
+> 구분: 조사 · 기본 지침: CONTRIBUTING 8장 · 진행: 초안 v1 · 최종 수정: 2026-12-08 16:14 · 최종 수정자: HYUNHEE
+> 목차: [README.md](README.md)
+
+## 요약
+
+- 보존회 공식 채널은 일부 종목에만 있고, 상당수는 멈춰 있거나 찾지 못했다.
+- 공예·음식 종목은 전수교육관과 국가유산진흥원이 대신 홍보한다.
+- 전수생 모집 공고는 판소리 한 건만 확인했다.
+
+## 목차
+
+- [개요](#개요)
+- [1. 공연 계열 12종목 채널](#1-공연-계열-12종목-채널)
+- [2. 홍보 방식 (공연 계열)](#2-홍보-방식-공연-계열)
+- [3. 공예·음식 7종목 채널](#3-공예음식-7종목-채널)
+- [4. 홍보 방식 (공예·음식)](#4-홍보-방식-공예음식)
+- [5. 공통 채널 (대구무형유산전수교육관)](#5-공통-채널-대구무형유산전수교육관)
+- [6. 요약](#6-요약)
+
+## 개요
+
+- 기준일: 2026-12-08 / Aside 웹 조사
+- 19종목 조사 완료. 단, **인스타그램·페이스북·밴드 검색은 로그인 화면에 막혀 확인 못 함**
+- 구독자 수·영상 수는 2026-12-08 화면 확인값
+- 아래 링크는 Aside 조사 결과를 옮긴 것이며, 하나씩 다시 열어 검증하지 않음
+- "못 찾음"은 없다는 뜻이 아니라 검색에서 나오지 않았다는 뜻
+
+## 1. 공연 계열 12종목 채널
+
+| 종목 | 보존회·전승자 채널 | 운영 주체 | 최근 게시 | 기관 소개 |
+|---|---|---|---|---|
+| 고산농악 | [유튜브](https://www.youtube.com/channel/UCfycX4ZaXOqKRk-xI4h5ozA) · [다음 카페](https://m.cafe.daum.net/gosannongak) | 보존회 | 유튜브 2025-01-08 | [전수교육관](https://dgmh.co.kr/~gosannongak) |
+| 욱수농악 | [유튜브](https://www.youtube.com/@욱수농악) · [네이버 카페](https://cafe.naver.com/uksu03) · [다음 카페](https://m.cafe.daum.net/uksu) · [전승교육사 블로그](https://blog.naver.com/omspuri) | 보존회, 전승자 | 유튜브 2025-05-14, 카페 2023-08-26 | [전수교육관](https://dgmh.co.kr/~uksunongak) |
+| 날뫼북춤 | 보존회 공식 못 찾음 | – | – | [서구청](https://www.dgs.go.kr/tour/contents.do?mid=0401060000) |
+| 천왕메기 | 보존회 공식 못 찾음 | – | – | [서구청](https://www.dgs.go.kr/tour/contents.do?mid=0401070000) |
+| 가곡 | 보존회 공식 못 찾음 | – | – | [전수교육관](https://dgmh.co.kr/~gagok) |
+| 영제시조 | [홈페이지](https://yeongjesijo.com/) · [유튜브 영판](https://www.youtube.com/@영판영제시조) · [전수자 채널](https://www.youtube.com/@dongchon) | 보존회, 전승자 | 홈페이지 사진첩 2026-06-28, 영판 최근 1년 21개 | [전수교육관](https://dgmh.co.kr/~yeongjesijo) |
+| 공산농요 | 보존회 공식 못 찾음 | – | – | [전수교육관](https://dgmh.co.kr/~gongsannongyo) |
+| 판소리 (이명희 계열) | [유튜브](https://www.youtube.com/channel/UC797sOcRygfshgpteOEhkhw) · [블로그](https://blog.naver.com/ynpansori) | 보존회, 전승교육사 | 유튜브 2026-08-29, 블로그 2026-03-19 | – |
+| 판소리 (주운숙 계열) | [보존회 영상](https://youtu.be/-byrZWbOTt4) · [회원 블로그](https://blog.naver.com/park16584) | 보존회, 회원 | 보존회 2020-10-13, 회원 2026-12-01 | – |
+| 살풀이춤 | 보존회 공식 못 찾음 | – | – | [전수교육관](https://dgmh.co.kr/~salpurichum) |
+| 달성하빈들소리 | [유튜브 영상](https://youtu.be/7ZRhHi7APgE) · [네이버 카페](https://cafe.naver.com/dalsunghabin) | 보존회 (추정) | 유튜브 2026-03-05, 카페 2022-03-08 | [전수교육관](https://dgmh.co.kr/~dalseonghabin) |
+| 수건춤 | 보존회 공식 못 찾음 | – | – | [전수교육관](https://dgmh.co.kr/~sugeonchum) |
+| 동부민요 | [보유자 유튜브](https://www.youtube.com/@dongbuminyo) | 보유자 개인 | 2026-10-17 (5~10월 15건 이상, 조회 2천~2.8만) | [전수교육관](https://dgmh.co.kr/~dongbuminyo) |
+
+## 2. 홍보 방식 (공연 계열)
+
+| 종목 | 어떻게 알리나 | 신청 방법·문의처 | 예시 |
+|---|---|---|---|
+| 고산농악 | 수성구 보도자료 → 언론, 구청 블로그 | 없음 | [정월대보름 기사](https://www.newspim.com/news/view/20260226000727) · [구청 블로그](https://blog.naver.com/suseongblog/224442837042) |
+| 욱수농악 | 구청 블로그, 자체 카페는 멈춤 | 없음 | [구청 블로그](https://blog.naver.com/suseongblog/224442837042) |
+| 날뫼북춤 | 서구청 페이지에 연간 행사 안내 | 문의처만 있음 | [서구청](https://www.dgs.go.kr/tour/contents.do?mid=0307000000) |
+| 천왕메기 | 서구청 보도자료, 행사 뒤 기사 | 없음 | [기사](https://www.dailydgnews.com/news/article.html?no=244514) |
+| 가곡 | 남구 보도자료 → 언론 | 예매처 있음 | [기사](https://www.pressian.com/pages/articles/2026102911421009187) |
+| 영제시조 | 언론, 보존회 홈페이지·유튜브 | **홈페이지에 상시 교육 장소·요일·연락처 공개** | [홈페이지](https://yeongjesijo.com/pages/education) · [매일신문](https://www.imaeil.com/page/view/2026052009585105478) |
+| 공산농요 | 박물관 자료 → 언론 | 없음 | [대구신문](https://www.idaegu.co.kr/news/articleView.html?idxno=539716) |
+| 판소리 | 블로그, 언론, 유튜브 | **블로그에 전화 문의 있음** | [판소리 교실 모집](https://blog.naver.com/ynpansori) · [심청가 12.20](https://www.imaeil.com/page/view/2026120315232702173) |
+| 살풀이춤 | 전수교육관 유튜브(행사 뒤) | 없음 | [영상](https://youtu.be/1oTz8CWkxgg) |
+| 달성하빈들소리 | 자체 유튜브(행사 뒤) | 없음 | [영상](https://youtu.be/7ZRhHi7APgE) |
+| 수건춤 | 언론, 문화 블로그 | 문화 블로그에 문의처 있음 | [매일신문](https://www.imaeil.com/page/view/2026082114542639844) · [블로그](https://blog.naver.com/sagaknews/224377918175) |
+| 동부민요 | 서구문화원 → 언론, 보유자 유튜브 | 전화 예약 안내(번호는 기사에 없음) | [기사](https://www.kyongbuk.co.kr/news/articleView.html?idxno=4079293) |
+
+### 유튜브 규모 비교
+
+| 채널 | 운영 | 구독자 | 영상 | 최근 1년 |
+|---|---|---|---|---|
+| [동부민요 박수관](https://www.youtube.com/@dongbuminyo) | 보유자 개인 | 2,530 | 43 | 22 |
+| [대구무형유산전수교육관](https://www.youtube.com/@대구무형유산전수교육) | 기관 | 635 | 135 | 15 |
+| [이명희영남판소리보존회](https://www.youtube.com/channel/UC797sOcRygfshgpteOEhkhw) | 보존회 | 377 | 69 | 4 |
+| [영판(영제시조)](https://www.youtube.com/@영판영제시조) | 보존회 | 238 | 168 | 21 |
+| [고산농악보존회](https://www.youtube.com/@고산농악보존회) | 보존회 | 53 | 20 | 0 |
+| [주운숙 판소리보존회](https://www.youtube.com/@대구시무형문화재제8) | 보존회 | 32 | 4 | 0 |
+| [욱수농악](https://www.youtube.com/@욱수농악) | 보존회(추정) | 9 | 5 | 0 |
+| [달성하빈들소리](https://www.youtube.com/@달성하빈들소리) | 보존회(추정) | 2 | 1 | 1 |
+
+### 네이버 지도 (공연 계열)
+
+- 등록 있음: 고산농악보존회, 날뫼북춤, 욱수농악보존회, 비산천왕메기, 주운숙판소리연구소, 정정미판소리전수교육관, 동부민요보존회
+- 검색 결과 없음: 가곡, 영제시조, 공산농요, 살풀이춤, 달성하빈들소리, 수건춤
+
+## 3. 공예·음식 7종목 채널
+
+| 종목 | 채널 | 운영 주체 | 규모 | 최근 게시 | 기관 소개 |
+|---|---|---|---|---|---|
+| 하향주 | [제품 사이트](https://hahyangju.imweb.me/) · [새 사이트](https://hahyang-ju.imweb.me/) | 업체(보유자 법인) | – | 새 사이트 "2027년" 재개 예고 | [전수교육관](https://dgmh.co.kr/~hahyangju) |
+| 하향주 | [인스타](https://www.instagram.com/gkgidwn/) (공식 여부 미확인) | 미확인 | 팔로워 21 | 2018-09-03 | – |
+| 대고장 | [공방 블로그](https://m.blog.naver.com/wg8805) · [네이버 플레이스](https://m.place.naver.com/place/21854967/home) | 전승자(추정), 공방 | 이웃 7 | 2016-07-25 | [전수교육관](https://dgmh.co.kr/~daegojang) |
+| 단청장 | 보존회·보유자 채널 못 찾음 | – | – | – | [전수교육관](https://dgmh.co.kr/~dancheongjang) |
+| 모필장 | [삼우당필방](https://www.samwoodang.com) · [당근 프로필](https://www.daangn.com/kr/local-profile/%EC%82%BC%EC%9A%B0%EB%8B%B9%ED%95%84%EB%B0%A9-7p3ob4cbgscg/) | 업체(보유자) | 단골 6 | 홈페이지 공지 2023-06-02 | [전수교육관](http://dgmh.co.kr/~mopiljang) |
+| 창호장 | [이수자 인스타](https://www.instagram.com/golden_classic_window/) | 전승자 개인 | 팔로워 150 | 2026-11-21 | [전수교육관](https://dgmh.co.kr/~changhojang) |
+| 소목장 | [엄동환 인스타](https://www.instagram.com/namu__gongbang/) · [김기한 인스타](https://www.instagram.com/hanzzaim/) · [협동조합 블로그](https://blog.naver.com/dgpg1917) | 이수자, 협동조합 | 410 / 1,551 / 이웃 9 | 블로그 2026-11-25 | [전수교육관](https://dgmh.co.kr/~somokjang) |
+| 조각장 | [보유자 블로그](https://blog.naver.com/cheonmisa) · [천미사 플레이스](https://m.place.naver.com/place/16160890/home) | 보유자·업체 | 이웃 19 | 2021-05-14 | – |
+
+## 4. 홍보 방식 (공예·음식)
+
+| 종목 | 어떻게 알리나 | 신청 방법·문의처 | 예시 |
+|---|---|---|---|
+| 하향주 | 최근 1년 홍보 못 찾음 | 해당 없음 | [2021 체험 보도자료](https://info.daegu.go.kr/newshome/mtnmain.php?mtnkey=articleview&aid=248078) |
+| 대고장 | 전수교육관이 통합예약·Threads에 게시 | 신청 있음, 문의처는 예약 페이지에만 | [통합예약](https://yeyak.daegu.go.kr/expr/list/DSS_INST_00000108) |
+| 단청장 | 전수교육관 교육시간표·인스타, 전시 공간 블로그 | 일부만 있음 | [초급반](https://dgmh.co.kr/~eduschedule/view?p=1&article_id=1347) · [개인전](https://m.blog.naver.com/PostView.naver?blogId=mohohouse&logNo=224442384628) |
+| 모필장 | 전수교육관 홈페이지·인스타·통합예약. 업체는 판매 글만 | 홈페이지 포스터에 모두 있음 | [10월 체험](https://dgmh.co.kr/~work01/view?p=1&article_id=1369) |
+| 창호장 | 전수교육관 인스타, 소개 블로그, 이수자 인스타 | 전수교육관 글에 전화 신청 | [교육 안내](https://www.instagram.com/dgmh7755/p/DW8fZSvkYNQ/) |
+| 소목장 | 국가유산진흥원, 협동조합 블로그 | 모두 있음. **짜임교실 6만 원 모집** | [공개행사](https://www.kh.or.kr/cont/view/all/day/menu/361?idx=110515) · [짜임교실](https://m.blog.naver.com/dgpg1917/224491576144) |
+| 조각장 | 국가유산진흥원, 전수교육관, 전시 공간 인스타 | 진흥원 글에만 모두 있음 | [작품전](https://www.kh.or.kr/cont/view/all/day/menu/361?idx=110677) |
+
+## 5. 공통 채널 (대구무형유산전수교육관)
+
+| 채널 | 규모 | 최근 게시 | 반응 |
+|---|---|---|---|
+| [홈페이지](https://dgmh.co.kr) | 공지 116, 모집 129 | 모집 2026-10-14 | – |
+| [인스타 @dgmh7755](https://www.instagram.com/dgmh7755/) | 팔로워 990, 게시물 421 | 2026-11-17 | 최근 글 좋아요 0~4 |
+| [유튜브](https://www.youtube.com/channel/UCcZ1gCFCUtjG-E9WFI5ujvw) | 구독자 635, 영상 135 | 2026-11-10 | 최근 영상 조회 64~216 |
+
+- 최근 1년 유튜브 영상 15개는 모두 공연이며 **공예·음식 영상은 0개**
+- 연합회 별도 채널은 못 찾음
+
+## 6. 요약
+
+- 보존회 공식 채널은 일부 종목에만 있고, 상당수는 멈춰 있거나 못 찾음
+- 공예·음식은 홍보를 대부분 전수교육관과 국가유산진흥원이 대신함
+- **전수생 모집 공고는 판소리 한 건만 확인.** 영제시조는 공고는 아니지만 상시 교육 안내가 있고, 소목장은 "수시 모집" 배너가 있었다는 블로그 언급만 있음
+- 유료 상품·체험 사례도 있음: 모필장 필방 판매, 소목장 짜임교실. "상품화 기반이 전혀 없다"고 쓰면 안 됨
+
+## 변경 기록
+
+| 버전 | 날짜 | 작성자 | 변경 내용과 이유 |
+|---|---|---|---|
+| v1 | 2026-12-08 | HYUNHEE | 처음 올림: 영어 파일명으로 바꾸고 머릿말·요약 추가 |
