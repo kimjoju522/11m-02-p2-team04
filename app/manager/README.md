@@ -1,6 +1,6 @@
 # manager (운영 매니저 웹)
 
-> 구분: 디자인 · 기본 지침: CONTRIBUTING 8장 · 진행: 초안 v4 · 최종 수정: 2026-12-10 03:00 · 최종 수정자: 김승희
+> 구분: 디자인 · 기본 지침: CONTRIBUTING 8장 · 진행: 초안 v5 · 최종 수정: 2026-12-10 04:00 · 최종 수정자: 김승희
 > 목차: [README.md](../README.md)
 
 ## 문서 목록
@@ -11,7 +11,41 @@
 
 ## 실행 방법
 
-링크가 바뀌거나 만료되지 않게 **포트를 5173으로 고정**해서 연다. `app/manager` 폴더에서 아래 한 줄을 실행하고 `http://localhost:5173`으로 들어간다.
+링크가 바뀌거나 만료되지 않게 **포트를 5173으로 고정**해서 연다. 평소에는 아래 '자동 실행'을 등록해 두고 `http://localhost:5173`만 열면 된다.
+
+### 자동 실행 (macOS, 컴퓨터를 켜면 저절로 뜸)
+
+`~/Library/LaunchAgents/kr.gongmyeong.manager-web.plist`를 만들어 로그인할 때 서버를 띄우고, 꺼지면 다시 켠다. 이 파일은 컴퓨터마다 따로 만드는 설정이라 저장소에는 올리지 않는다. 경로는 자기 컴퓨터의 `app/manager` 폴더로 바꿔서 쓴다.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>kr.gongmyeong.manager-web</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/bin/python3</string><string>-m</string><string>http.server</string>
+    <string>5173</string><string>--bind</string><string>127.0.0.1</string>
+    <string>--directory</string><string>/내/컴퓨터/경로/app/manager</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+</dict></plist>
+```
+
+```bash
+# 등록 (한 번만)
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/kr.gongmyeong.manager-web.plist
+# 끄고 지우기
+launchctl bootout gui/$(id -u)/kr.gongmyeong.manager-web && rm ~/Library/LaunchAgents/kr.gongmyeong.manager-web.plist
+```
+
+- 꺼져도 약 10초 뒤에 다시 켜진다. 로그를 남기려면 `StandardOutPath`·`StandardErrorPath`를 더한다.
+- 5173번을 이미 쓰는 서버가 있으면 먼저 끈다. 자동 실행을 등록한 뒤에는 아래 직접 실행을 하지 않는다.
+- `kimseunghee`처럼 `app/manager`가 있는 브랜치에서만 화면이 뜬다. 없는 브랜치로 바꾸면 안 열리니 돌아온다.
+
+### 직접 실행 (자동 실행을 쓰지 않을 때)
+
+`app/manager` 폴더에서 아래 한 줄을 실행하고 `http://localhost:5173`으로 들어간다.
 
 ```bash
 python3 -m http.server 5173 --bind 127.0.0.1
@@ -42,3 +76,4 @@ python3 -m http.server 5173 --bind 127.0.0.1
 | v2 | 2026-12-10 | 김승희 | 직원 전용 입장(접근 코드)과 ‘지금 할 일’ 안내, 버튼 색 의미 통일을 더함: 매니저가 헤매지 않고 쓰게 하려고 |
 | v3 | 2026-12-10 | 김승희 | 공용 접근 코드를 직원별 아이디·비밀번호 로그인으로 바꾸고, 관리자용 직원 계정 관리를 더함: 누가 들어왔는지 구분하려고 |
 | v4 | 2026-12-10 | 김승희 | `app/manager/`로 옮김: main의 폴더 규칙(화면 코드는 `app/`, 폴더명은 영어)에 맞추려고 |
+| v5 | 2026-12-10 | 김승희 | 실행 방법에 macOS 자동 실행(LaunchAgent) 등록·해제를 더함: 컴퓨터를 켜면 저절로 열리게 하려고 |
