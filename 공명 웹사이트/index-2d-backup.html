@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="claude:search" content="공명(孔明)은 대구 무형유산 전승자의 말이 원데이 클래스와 굿즈 펀딩이 되어 20~50대에게 닿게 하는 콘텐츠·상품화 컨설팅 AI 에이전트다. 다루는 종목은 7종목 — 조각장·소목장·창호장·단청장·대고장·모필장·하향주. 페이지는 원데이 클래스, 굿즈·펀딩, 게임·테스트 세 메뉴와 문제, 에이전트 8개, 이용 흐름, 목표를 담는다." />
+<title>공명:孔明 — 사라지기 전에, 알려지게</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;500&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
+<style>
+  /* ===== 디자인 토큰 (여기만 바꾸면 전체 톤이 바뀝니다) — 검정과 흰색만 씁니다 ===== */
+  :root {
+    --black: #000000;
+    --white: #ffffff;
+    --bg: rgba(0,0,0,.08);    /* 바깥 캔버스 (검정을 옅게) */
+    --paper: var(--white);    /* 페이지 흰 면 */
+    --ink: var(--black);      /* 본문/헤드라인 */
+    --muted: rgba(0,0,0,.55); /* 보조 텍스트 */
+    --line: var(--black);     /* 구분선 */
+    --photo: rgba(0,0,0,.18); /* 이미지 자리 기본색 */
+    --pad: clamp(20px, 4vw, 56px);
+    --font: "Inter", "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--white) linear-gradient(var(--bg), var(--bg));
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+  }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .page {
+    width: 100%;
+    margin: 0;
+    background: var(--paper);
+    container-type: inline-size;
+    overflow: clip;
+  }
+
+  /* ===== 상단 바 ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 18px var(--pad);
+    background: rgba(255,255,255,.86);
+    backdrop-filter: blur(8px);
+  }
+  .topbar .left { display: flex; gap: 22px; }
+  /* 왼쪽 위 메뉴: 원데이 클래스 / 굿즈·펀딩 / 게임·테스트 */
+  .topbar .menu { gap: clamp(14px, 1.7vw, 30px); align-items: center; }
+  .menu a {
+    display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap;
+    color: var(--ink); text-decoration: none; font-size: clamp(14px, .95vw, 17px); font-weight: 500;
+    letter-spacing: -.01em; padding: 6px 0; border-bottom: 1.5px solid transparent; transition: border-color .2s;
+  }
+  .menu a .mi { font-size: .72em; font-weight: 400; color: var(--muted); letter-spacing: .02em; }
+  .menu a:hover, .menu a[aria-current] { border-bottom-color: var(--ink); }
+  .menu a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  /* 화면 전환: 처음 화면에는 메뉴 세 칸을 숨기고, 메뉴 화면에서는 그 칸만 보임 */
+  body[data-view="home"] main > .svc { display: none; }
+  body:not([data-view="home"]) main > :is(section, nav):not(.is-view, .crumb) { display: none; }
+  .crumb { display: none; }
+  body:not([data-view="home"]) .crumb { display: flex; }
+  .crumb { gap: 8px; align-items: baseline; padding: clamp(20px, 2.4vw, 40px) var(--pad) 14px; font-size: clamp(13px, .8vw, 15px); color: var(--muted); }
+  .crumb a { color: var(--ink); text-decoration: none; border-bottom: 1px solid currentColor; }
+  body:not([data-view="home"]) .svc { min-height: 70svh; }
+  .topbar .right { justify-self: end; }
+  .icon-btn {
+    width: 22px; height: 22px; display: grid; place-items: center;
+    background: none; border: 0; cursor: pointer; color: var(--ink);
+  }
+  .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.4; }
+  .logo { display: block; height: 76px; }
+  .logo img { width: auto; height: 100%; object-fit: contain; }
+  /* 오른쪽 위: 마이페이지 */
+  .my {
+    display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: clamp(14px, .95vw, 17px); font-weight: 500;
+    color: var(--ink); background: none; border: 1px solid var(--ink); padding: 7px 12px 7px 10px; cursor: pointer;
+  }
+  .my svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+  .my-n { min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; font-size: 11px; background: var(--ink); color: var(--white); border-radius: 10px; }
+  .my-n[data-zero] { background: none; color: var(--muted); border: 1px solid rgba(0,0,0,.25); }
+  .my:hover, .my:focus-visible { background: var(--ink); color: var(--white); outline: none; }
+  .my:hover .my-n, .my:focus-visible .my-n { background: var(--white); color: var(--ink); }
+  .my.bump { animation: bump .5s ease; }
+  @keyframes bump { 40% { transform: scale(1.08); } }
+
+  /* ===== 히어로 ===== */
+  .hero {
+    --top: 112px;                          /* 상단 바 높이 */
+    --hl: min(28cqi, 26svh);               /* 헤드라인 글자 크기: 너비와 높이 중 작은 쪽에 맞춤 */
+    min-height: calc(100svh - var(--top));
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 16px 0 clamp(8px, 1.5vw, 24px);
+    position: relative;
+  }
+  /* 산과 안개는 히어로 전체(태극기 + 헤드라인 뒤)에 깔림 */
+  .backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .backdrop canvas { display: block; width: 100% !important; height: 100% !important; }
+  .hero > .object, .hero > .headline { position: relative; z-index: 1; }
+  .object { /* 가로는 화면 전체(산이 가로로 펼쳐짐), 높이는 예전 정사각형 크기 그대로 */
+    width: 100%;
+    height: clamp(200px, calc(100svh - var(--top) - 2.16 * var(--hl) - 64px), 600px);
+  }
+  .object canvas { width: 100% !important; height: 100% !important; }
+  .headline {
+    font-weight: 400;
+    font-size: var(--hl);
+    line-height: 1.08;
+    letter-spacing: -.055em;
+    text-transform: uppercase;
+    margin-top: 0;
+    padding: 0 clamp(4px, .6vw, 12px);
+  }
+  .headline span { display: block; white-space: nowrap; }
+  .headline span:last-child { text-align: right; margin-right: .06em; } /* 자간을 좁힌 만큼 마지막 글자가 밖으로 나가지 않게 */
+
+  /* ===== 라벨 + 본문 2단 ===== */
+  .intro {
+    display: grid; grid-template-columns: 1fr 2fr; gap: 32px;
+    padding: clamp(48px, 7vw, 96px) var(--pad);
+  }
+  .label {
+    font-size: clamp(14px, .85vw, 17px); font-weight: 600; letter-spacing: .02em; text-transform: uppercase;
+    padding-left: clamp(0px, 6vw, 80px);
+  }
+  .body {
+    font-size: clamp(16px, 1.1vw, 22px); line-height: 1.75; color: var(--ink); max-width: 46em;
+  }
+  .body p + p { margin-top: 14px; }
+  .body .muted { color: var(--muted); }
+
+  /* ===== 이미지 자리 (img 태그를 넣으면 교체됩니다) ===== */
+  .ph {
+    position: relative; background: var(--photo);
+  }
+  .collage .ph:has(img) { background: none; }
+  .ph::after { /* 이미지가 없을 때 보이는 자리 표시 */
+    content: attr(data-label);
+    position: absolute; left: 14px; top: 12px;
+    font-size: 12px; letter-spacing: .02em; text-transform: uppercase; color: rgba(0,0,0,.5);
+  }
+  .ph img { position: absolute; inset: 0; object-fit: contain; } /* 공공누리 제4유형(변경 금지): 사진을 자르지 않음 */
+  /* 종목 이름과 지정 번호 */
+  .ph figcaption {
+    position: absolute; left: 0; top: 100%; z-index: 1; /* 사진을 가리지 않도록 사진 아래에 */
+    color: var(--black);
+    padding: 10px 0 0 0; display: flex; flex-direction: column; gap: 1px;
+  }
+  .ph figcaption b { font-size: clamp(15px, 1.25vw, 24px); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+  .ph figcaption span { font-size: clamp(11px, .75vw, 14px); color: var(--muted); }
+  .ph:has(img)::after { content: none; }
+  /* 창문 그림자 느낌의 기본 텍스처 */
+  .ph.shadow {
+    background:
+      linear-gradient(115deg, transparent 0 34%, rgba(0,0,0,.10) 34% 37%, transparent 37% 62%, rgba(0,0,0,.08) 62% 65%, transparent 65%),
+      linear-gradient(25deg, transparent 0 48%, rgba(0,0,0,.07) 48% 50%, transparent 50%),
+      linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.26));
+
+  }
+  .ph.soft { background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,.14), rgba(0,0,0,.34)); }
+  .ph.light { background: rgba(0,0,0,.07); }
+
+  /* ===== 콜라주 ===== */
+  .collage {
+    position: relative;
+    height: clamp(780px, 86cqi, 2400px);
+  }
+  .collage .ph { position: absolute; height: auto; aspect-ratio: var(--ar, 4 / 3); } /* 칸 비율 = 사진 비율 */
+  .c1 { left: 0;    top: 0;    width: 40%; height: 26%; }
+  .c2 { right: 6%;  top: 8%;   width: 17%; height: 16%; }
+  .c3 { left: 43%;  top: 28%;  width: 21%; height: 15%; }
+  .c4 { right: 0;   top: 52%;  width: 33%; height: 28%; }
+  .c5 { left: 6%;   top: 66%;  width: 18%; height: 20%; }
+
+  /* 스크롤 등장 */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform .9s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ===== Crafted 섹션 ===== */
+  .crafted { padding: 0 var(--pad) clamp(64px, 8vw, 120px); }
+  .crafted .rule { border: 0; border-top: 1px solid var(--line); }
+  .crafted h2 {
+    font-size: clamp(20px, 2.2vw, 40px); font-weight: 400; letter-spacing: -.01em;
+    text-transform: uppercase; padding: 12px 0 12px calc(33.33% + 11px);
+  }
+  .crafted .cols {
+    display: grid; grid-template-columns: 1fr 2fr; gap: 32px; padding-top: 20px;
+  }
+
+  /* 누르면 종목 설명이 열리는 사진 */
+  .collage .ph[role="button"] { cursor: pointer; }
+  .collage .ph[role="button"] img { transition: opacity .25s; }
+  .collage .ph[role="button"]:hover img { opacity: .82; }
+  .collage .ph[role="button"]:hover figcaption b,
+  .collage .ph[role="button"]:focus-visible figcaption b { text-decoration: underline; text-underline-offset: 4px; }
+  .collage .ph[role="button"]:focus-visible { outline: 2px solid var(--black); outline-offset: 6px; }
+  .ph figcaption b::after { content: " →"; }
+
+  .info { margin: auto; border: 0; padding: 0; width: min(1080px, 92vw); max-height: 90svh; background: var(--white); color: var(--black); }
+  .info::backdrop { background: rgba(0,0,0,.72); }
+  .info-in { display: grid; grid-template-columns: 1.15fr 1fr; }
+  .info-ph { background: var(--black); display: flex; align-items: center; justify-content: center; min-height: 320px; }
+  .info-ph img { position: static; width: 100%; height: auto; max-height: 80svh; object-fit: contain; }
+  .info-tx { padding: 36px 36px 30px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; max-height: 90svh; }
+  .info-no { font-size: clamp(13px, .8vw, 15px); color: var(--muted); letter-spacing: .02em; }
+  .info-tx h3 { margin: 0; font-size: clamp(28px, 2.6vw, 48px); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+  .info-tx p { margin: 0; font-size: clamp(15px, 1vw, 19px); line-height: 1.75; }
+  .info-more { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(0,0,0,.12); display: flex; flex-direction: column; gap: 8px; font-size: clamp(13px, .8vw, 15px); color: var(--muted); }
+  .info-more a { color: var(--black); font-weight: 500; }
+  .info-in.noimg { grid-template-columns: 1fr; }
+  .info-in.noimg .info-ph { display: none; }
+  .hand { padding: 0 var(--pad) clamp(48px, 6vw, 96px); display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 20px; }
+  .hand-t { font-size: clamp(14px, .85vw, 17px); font-weight: 600; letter-spacing: .02em; }
+  .hand-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hand-list button { font: inherit; font-size: clamp(14px, .9vw, 17px); padding: 8px 14px; border: 1px solid var(--black); background: var(--white); color: var(--black); cursor: pointer; }
+  .hand-list button:hover, .hand-list button:focus-visible { background: var(--black); color: var(--white); outline: none; }
+  /* ===== 메뉴 세 칸: 클래스 · 굿즈·펀딩 · 게임·테스트 ===== */
+  .svc { padding: 0 var(--pad) clamp(64px, 8vw, 120px); }
+  .svc .rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
+  .svc-head { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; align-items: baseline; padding: 14px 0; }
+  .svc-no { margin: 0; font-size: clamp(13px, .8vw, 15px); color: var(--muted); letter-spacing: .04em; }
+  .svc-head h2 { margin: 0; font-size: clamp(26px, 3vw, 56px); font-weight: 400; letter-spacing: -.03em; line-height: 1.1; }
+  .svc-head h2 small { display: block; margin-top: 10px; font-size: clamp(15px, 1vw, 19px); letter-spacing: 0; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 0; border-left: 1px solid rgba(0,0,0,.14); margin-top: 24px; }
+  .card { display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 18px; border: 1px solid rgba(0,0,0,.14); border-left: 0; margin-top: -1px; min-height: 230px; }
+  .card-k { margin: 0; font-size: clamp(13px, .8vw, 15px); color: var(--muted); }
+  .card h3 { margin: 0; font-size: clamp(19px, 1.35vw, 25px); font-weight: 500; letter-spacing: -.02em; line-height: 1.3; }
+  .card p { margin: 0; font-size: clamp(14px, .9vw, 17px); line-height: 1.65; }
+  .card .keep { color: var(--muted); }
+  .card-f { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 10px; padding-top: 12px; }
+  .card-f button { white-space: nowrap; }
+  .card-f .acts { display: flex; gap: 14px; align-items: center; margin-left: auto; }
+  .card-f .go { text-decoration: none; background: var(--ink); color: var(--white); padding: 7px 12px; }
+  .card-f .go[disabled] { background: none; color: var(--muted); border: 1px solid rgba(0,0,0,.2); cursor: default; }
+  .card-f .go.done { background: none; color: var(--ink); border: 1px solid var(--ink); }
+  .card .when { color: var(--ink); font-weight: 500; }
+  .meter { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .meter i { flex: 1; height: 3px; background: rgba(0,0,0,.12); position: relative; }
+  .meter i b { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+  .chip { font-size: 12px; padding: 4px 9px; border: 1px solid var(--ink); white-space: nowrap; }
+  .chip.on { background: var(--ink); color: var(--white); }
+  .card-f button { font: inherit; font-size: clamp(13px, .8vw, 15px); background: none; border: 0; padding: 4px 0; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+  .svc-note { margin: 16px 0 0; font-size: clamp(13px, .8vw, 15px); line-height: 1.7; color: var(--muted); max-width: 60em; }
+  .play { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 24px; border: 1px solid var(--ink); }
+  .play > article { padding: clamp(22px, 2.4vw, 40px); display: flex; flex-direction: column; gap: 14px; }
+  .play > article + article { border-left: 1px solid var(--ink); }
+  .play > article.dark { background: var(--ink); color: var(--white); }
+  .play h3 { margin: 0; font-size: clamp(24px, 2.2vw, 40px); font-weight: 500; letter-spacing: -.03em; line-height: 1.15; }
+  .play p { margin: 0; font-size: clamp(15px, 1vw, 18px); line-height: 1.7; }
+  .play .meta { font-size: clamp(13px, .8vw, 15px); opacity: .7; }
+  .types, .steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+  .types li { border: 1px solid currentColor; padding: 8px 12px; font-size: clamp(13px, .85vw, 16px); line-height: 1.45; }
+  .types li b { display: block; font-weight: 600; }
+  .steps li { font-size: clamp(13px, .85vw, 16px); }
+  .steps li + li::before { content: "→ "; opacity: .6; }
+  .play .chip { align-self: flex-start; margin-top: auto; border-color: currentColor; }
+  /* ===== 신청·펀딩 창, 마이페이지 ===== */
+  .sheet { margin: auto; border: 0; padding: 0; width: min(520px, 94vw); background: var(--white); color: var(--ink); }
+  .sheet::backdrop, .mypage::backdrop { background: rgba(0,0,0,.6); }
+  .sheet form { padding: 28px 26px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .sheet .k { font-size: 13px; color: var(--muted); margin: 0; }
+  .sheet h3 { margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -.03em; }
+  .sheet dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15px; border-top: 1px solid rgba(0,0,0,.12); padding-top: 12px; }
+  .sheet dt { color: var(--muted); }
+  .sheet dd { margin: 0; }
+  .qty { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(0,0,0,.12); padding-top: 12px; font-size: 15px; }
+  .qty > div { display: flex; align-items: center; border: 1px solid var(--ink); }
+  .qty button { font: inherit; width: 36px; height: 34px; border: 0; background: none; cursor: pointer; }
+  .qty output { min-width: 34px; text-align: center; font-weight: 500; }
+  .sheet .total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 500; }
+  .sheet .fine { font-size: 12.5px; line-height: 1.6; color: var(--muted); margin: 0; }
+  .sheet .row { display: flex; gap: 8px; margin-top: 4px; }
+  .btn-d, .btn-l { flex: 1; font: inherit; font-size: 15px; font-weight: 500; padding: 13px; cursor: pointer; border: 1px solid var(--ink); }
+  .btn-d { background: var(--ink); color: var(--white); }
+  .btn-l { background: var(--white); color: var(--ink); }
+
+  .mypage { margin: 0 0 0 auto; height: 100dvh; max-height: none; max-width: none; width: min(560px, 100vw); border: 0; padding: 0; background: var(--white); color: var(--ink); }
+  .mypage[open] { display: flex; flex-direction: column; animation: slidein .28s ease; }
+  @keyframes slidein { from { transform: translateX(40px); opacity: 0; } }
+  .mp-top { padding: 22px 24px 0; display: flex; justify-content: space-between; align-items: center; }
+  .mp-top h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+  .mp-x { font: inherit; font-size: 14px; border: 0; background: none; cursor: pointer; padding: 6px; }
+  .mp-me { padding: 18px 24px 20px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--ink); }
+  .mp-av { width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: var(--white); display: grid; place-items: center; font-size: 20px; flex: none; }
+  .mp-me input { font: inherit; font-size: 24px; font-weight: 500; letter-spacing: -.03em; border: 0; border-bottom: 1px dashed transparent; padding: 0; width: 100%; background: none; }
+  .mp-me input:hover, .mp-me input:focus { border-bottom-color: rgba(0,0,0,.4); outline: none; }
+  .mp-me small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .mp-sum { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid rgba(0,0,0,.12); }
+  .mp-sum button { font: inherit; background: none; border: 0; padding: 16px 8px 14px; cursor: pointer; text-align: center; color: var(--ink); border-bottom: 2px solid transparent; }
+  .mp-sum button + button { border-left: 1px solid rgba(0,0,0,.12); }
+  .mp-sum b { display: block; font-size: 26px; font-weight: 500; letter-spacing: -.03em; }
+  .mp-sum span { font-size: 13px; color: var(--muted); }
+  .mp-sum button[aria-selected="true"] { border-bottom-color: var(--ink); }
+  .mp-sum button[aria-selected="true"] span { color: var(--ink); font-weight: 600; }
+  .mp-list { flex: 1; overflow-y: auto; padding: 4px 24px 24px; }
+  .rec { padding: 18px 0; border-bottom: 1px solid rgba(0,0,0,.1); display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
+  .rec .k { font-size: 12.5px; color: var(--muted); }
+  .rec h4 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -.02em; grid-column: 1; }
+  .rec .st { grid-column: 2; grid-row: 1 / span 2; align-self: start; font-size: 12px; padding: 4px 8px; border: 1px solid var(--ink); white-space: nowrap; }
+  .rec .st.on { background: var(--ink); color: var(--white); }
+  .rec .st.off { border-color: rgba(0,0,0,.25); color: var(--muted); }
+  .rec p { margin: 0; grid-column: 1 / -1; font-size: 14px; line-height: 1.6; }
+  .rec .meter { grid-column: 1 / -1; }
+  .rec .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 4px; }
+  .rec .acts button { font: inherit; font-size: 13.5px; background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+  .rec .acts button.demo { color: var(--muted); }
+  .rec textarea { grid-column: 1 / -1; font: inherit; font-size: 14px; border: 1px solid rgba(0,0,0,.3); padding: 10px; resize: vertical; min-height: 64px; }
+  .rec blockquote { grid-column: 1 / -1; margin: 4px 0 0; padding-left: 12px; border-left: 2px solid var(--ink); font-size: 14px; line-height: 1.6; }
+  .rec.gone h4, .rec.gone p { color: var(--muted); }
+  .mp-empty { padding: 48px 0; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.7; }
+  .mp-empty a { color: var(--ink); font-weight: 500; }
+  .mp-foot { padding: 14px 24px 18px; border-top: 1px solid rgba(0,0,0,.12); font-size: 12.5px; line-height: 1.6; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; align-items: flex-end; }
+  .mp-foot button { font: inherit; font-size: 12.5px; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; white-space: nowrap; padding: 0; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); z-index: 60; background: var(--ink); color: var(--white); padding: 12px 16px; font-size: 14px; display: flex; gap: 14px; align-items: center; opacity: 0; pointer-events: none; transition: .25s; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button { font: inherit; font-size: 14px; color: var(--white); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
+  .info-x:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
+  .info-x { position: absolute; top: 12px; right: 14px; z-index: 2; border: 0; background: var(--white); color: var(--black); font: inherit; font-size: 14px; padding: 6px 10px; cursor: pointer; }
+  footer a { color: inherit; }
+  footer {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 20px var(--pad) 28px; font-size: clamp(13px, .8vw, 16px); color: var(--muted);
+    border-top: 1px solid rgba(0,0,0,.08);
+  }
+
+  /* 메뉴가 로고 옆에 다 들어가지 않는 폭: 메뉴를 로고 아래 한 줄로 */
+  @media (max-width: 1100px) {
+    .topbar { grid-template-areas: ". logo right" "menu menu menu"; row-gap: 8px; padding-bottom: 10px; }
+    .topbar .left { grid-area: menu; justify-content: center; }
+    .logo { grid-area: logo; }
+    .topbar .right { grid-area: right; }
+    .hero { --top: 160px; }
+  }
+
+  /* ===== 모바일 ===== */
+  @media (max-width: 720px) {
+    .my-t { display: none; }
+    .my { padding: 7px 9px; }
+    .mypage { width: 100vw; }
+    /* 메뉴는 세 칸 탭으로 */
+    .topbar .menu { gap: 0; border: 1px solid var(--ink); width: 100%; }
+    .card { min-height: 0; }
+    .menu a { flex: 1; justify-content: center; padding: 9px 0; border-bottom: 0; font-size: 14px; }
+    .menu a + a { border-left: 1px solid var(--ink); }
+    .menu a .mi { display: none; }
+    .menu a[aria-current] { background: var(--ink); color: var(--white); }
+    .svc-head { grid-template-columns: 1fr; gap: 6px; }
+    .play { grid-template-columns: 1fr; }
+    .play > article + article { border-left: 0; border-top: 1px solid var(--ink); }
+    .intro, .crafted .cols { grid-template-columns: 1fr; gap: 14px; }
+    .label { padding-left: 0; }
+    .crafted h2 { padding-left: 0; }
+    /* 모바일: 사진이 겹치지 않게 위에서 아래로 엇갈려 놓기 */
+    .collage { height: auto; display: flex; flex-direction: column; gap: 76px; padding-bottom: 72px; }
+    .collage .ph { position: relative; left: auto; right: auto; top: auto; }
+    .c1 { width: 88%; }
+    .c2 { width: 58%; align-self: flex-end; }
+    .c3 { width: 78%; margin-left: 6%; }
+    .c4 { width: 88%; align-self: flex-end; }
+    .c5 { width: 58%; margin-left: 4%; }
+    .logo { height: 56px; }
+    .hero { --hl: 28cqi; min-height: 0; padding-top: 24px; }
+    .object { height: min(340px, 64vw); margin-bottom: 32px; }
+    footer { flex-direction: column; }
+    .info-in { grid-template-columns: 1fr; }
+    .info-ph { min-height: 0; }
+    .info-tx { padding: 24px 22px 24px; max-height: none; }
+    .info { max-height: 92svh; overflow-y: auto; }
+  }
+  /* =====================================================================
+     전시실 — 사유의 방처럼 어두운 방에 일곱 점을 한 점씩 놓는다.
+     흰 화면 → (스크롤) 먹빛으로 잠김 → 가로로 걸어가며 한 점씩 조명 → 누르면 확대되며 밝은 상세
+     ===================================================================== */
+  :root { --serif: "Noto Serif KR", "Nanum Myeongjo", serif; --night: #000; }
+
+  /* 상단 바: 전시실 안에서는 먹빛으로 */
+  .topbar { transition: background-color .6s ease, color .6s ease; }
+  body.in-hall .topbar { background: #050505; }
+  body.in-hall .topbar .menu a, body.in-hall .topbar .my { color: var(--white); }
+  body.in-hall .topbar .my { border-color: rgba(255,255,255,.6); }
+  body.in-hall .topbar .menu a .mi { color: rgba(255,255,255,.5); }
+  body.in-hall .topbar .menu a:hover, body.in-hall .topbar .menu a[aria-current] { border-bottom-color: var(--white); }
+  body.in-hall .topbar .logo img { filter: invert(1); }
+  body.in-hall .my-n[data-zero] { color: rgba(255,255,255,.6); border-color: rgba(255,255,255,.3); }
+
+  /* 1) 히어로: 웅장한 대문 */
+  .hero.gate-hero {
+    position: relative; display: block; padding: 0; overflow: hidden;
+    height: max(620px, calc(100svh - 112px)); min-height: 0;
+    background: linear-gradient(#fff 0 78%, #f3f3f2 78% 100%);
+  }
+  .sky { position: absolute; left: 0; right: 0; top: 4%; height: 50%; pointer-events: none; }
+  .sky img {
+    width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(.9); opacity: .32;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent), linear-gradient(#000 60%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+            mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent), linear-gradient(#000 60%, transparent);
+  }
+  .gate {
+    position: absolute; left: 50%; bottom: 0; translate: -50% 0;
+    height: 94%; aspect-ratio: 1.18; max-width: 98vw;
+    display: flex; flex-direction: column; align-items: center;
+    transition: transform 1.3s cubic-bezier(.7, 0, .25, 1), opacity 1s ease 0.25s;
+  }
+  .gate-roof { display: block; width: 100%; height: 24%; margin-bottom: -1px; position: relative; z-index: 2; }
+  .gate-body {
+    width: 70%; height: 61%; display: grid;
+    grid-template-columns: 7.5% 1fr 7.5%; grid-template-rows: 16% 1fr;
+  }
+  .post {
+    grid-row: 1 / 3;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 7px),
+      linear-gradient(90deg, #121212, #2c2c2c 42%, #1a1a1a 70%, #0c0c0c);
+  }
+  .post-r { grid-column: 3; }
+  .lintel {
+    grid-column: 2; display: grid; place-items: center;
+    background: linear-gradient(#1d1d1d, #101010); border-bottom: 6px solid #070707;
+  }
+  .plate {
+    font-family: var(--serif); font-weight: 500; color: #ececec; letter-spacing: .5em; padding-left: .5em;
+    font-size: clamp(16px, 2.6svh, 30px); padding: .35em .45em .35em .95em;
+    background: #050505; border: 2px solid #4a4a4a; box-shadow: inset 0 0 0 4px #050505, inset 0 0 0 5px #333;
+  }
+  .door-way { grid-column: 2; position: relative; perspective: 2200px; perspective-origin: 50% 45%; }
+  .leaf {
+    position: absolute; top: 0; bottom: 0; width: 50%; border: 0; padding: 0; cursor: pointer;
+    transform-style: preserve-3d; backface-visibility: hidden;
+    background:
+      /* 띠장: 가로 버팀목 세 줄 + 쇠 징 */
+      radial-gradient(circle, #6d6d6d 0 2.2px, transparent 3px) 0 15.6% / 16.6% 6% repeat-x,
+      radial-gradient(circle, #6d6d6d 0 2.2px, transparent 3px) 0 50.6% / 16.6% 6% repeat-x,
+      radial-gradient(circle, #6d6d6d 0 2.2px, transparent 3px) 0 85.6% / 16.6% 6% repeat-x,
+      linear-gradient(transparent 14%, #090909 14% 19%, transparent 19% 49%, #090909 49% 54%, transparent 54% 84%, #090909 84% 89%, transparent 89%),
+      /* 널판 */
+      repeating-linear-gradient(90deg, transparent 0 calc(16.66% - 2px), rgba(0,0,0,.7) calc(16.66% - 2px) 16.66%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 5px),
+      linear-gradient(90deg, #1e1d1c, #262524 50%, #1b1a19);
+    transition: transform 1.7s cubic-bezier(.55, 0, .2, 1);
+  }
+  .leaf-l { left: 0; transform-origin: 0 50%; box-shadow: inset -2px 0 0 #050505; }
+  .leaf-r { right: 0; transform-origin: 100% 50%; box-shadow: inset 2px 0 0 #050505; }
+  /* 문고리: 국화정과 둥근 고리 */
+  .ring { position: absolute; top: 47%; width: 9%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, #8a8a8a 0 18%, #3a3a3a 19% 30%, transparent 31%); }
+  .ring::after { content: ""; position: absolute; left: 50%; top: 45%; width: 150%; aspect-ratio: 1; translate: -50% 0;
+    border-radius: 50%; border: 3px solid #7a7a7a; box-shadow: 0 2px 0 #111; }
+  .leaf-l .ring { right: 7%; }
+  .leaf-r .ring { left: 7%; }
+  /* 문을 누르고 싶게: 올리면 살짝 틈이 벌어짐 */
+  .gate-hero:not(.is-open) .door-way:hover .leaf-l, .gate-hero:not(.is-open) .leaf:focus-visible ~ .leaf-r { transform: rotateY(9deg); }
+  .gate-hero:not(.is-open) .door-way:hover .leaf-r { transform: rotateY(-9deg); }
+  .gate-hero:not(.is-open) .leaf-l:focus-visible { transform: rotateY(9deg); outline: 2px solid #fff; outline-offset: -8px; }
+  .gate-hero.is-open .leaf-l { transform: rotateY(104deg); }
+  .gate-hero.is-open .leaf-r { transform: rotateY(-104deg); }
+  .sill { width: 74%; height: 2.2%; background: linear-gradient(#262626, #0e0e0e); }
+  .stairs { width: 100%; height: 12.8%; display: flex; flex-direction: column; align-items: center; }
+  .stairs i { display: block; height: 50%; background: linear-gradient(#e6e6e4, #d2d2cf); border-top: 1px solid #fff; box-shadow: 0 1px 0 #b9b9b6; }
+  .stairs i:first-child { width: 80%; }
+  .stairs i:last-child { width: 90%; }
+  .gate-hint {
+    position: absolute; left: 50%; bottom: 2.4%; translate: -50% 0; z-index: 3;
+    font-size: 15px; letter-spacing: .02em; color: #3a3a3a; white-space: nowrap; pointer-events: none;
+    transition: opacity .4s;
+  }
+  .gate-hero.is-open .gate-hint { opacity: 0; }
+
+  /* 2) 문 안: 먹빛 박물관 전시실. 처음엔 문 틈(--ct --cr --cb --cl)만큼만 보임 */
+  .museum {
+    position: absolute; inset: 0; z-index: 0; background: #050505; color: #fff;
+    clip-path: inset(var(--ct, 30%) var(--cr, 40%) var(--cb, 14%) var(--cl, 40%));
+    transition: clip-path 1.3s cubic-bezier(.7, 0, .25, 1);
+  }
+  .gate { z-index: 1; }
+  .gate-hero:not(.is-open) .museum { visibility: hidden; }
+  .gate-hero.entered .museum { clip-path: inset(0); z-index: 2; }
+  .gate-hero.entered .gate { transform: scale(2.4); opacity: 0; pointer-events: none; }
+  .ms-wall { position: absolute; inset: 0 0 34% 0;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), rgba(255,255,255,.025) calc(12.5% - 1px) 12.5%),
+      radial-gradient(70% 90% at 50% 30%, #161616, #080808 75%); }
+  .ms-ceiling { position: absolute; left: 0; right: 0; top: 0; height: 9%;
+    background:
+      radial-gradient(circle, rgba(255,247,232,.85) 0 2px, rgba(255,247,232,.18) 3px, transparent 9px) 6.25% 50% / 12.5% 100% repeat-x,
+      linear-gradient(#0d0d0d, #080808); border-bottom: 1px solid rgba(255,255,255,.05); }
+  .ms-floor { position: absolute; inset: 66% 0 0 0;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 calc(16% - 1px), rgba(255,255,255,.03) calc(16% - 1px) 16%),
+      linear-gradient(#0f0d0b, #060505);
+    border-top: 1px solid rgba(255,255,255,.07); }
+  .ms-cases { position: absolute; inset: 0; }
+  .museum > *:not(.ms-wall, .ms-ceiling, .ms-floor) { opacity: 0; transition: opacity .9s ease .7s; }
+  .gate-hero.entered .museum > * { opacity: 1; }
+  .gate-hero.is-open .museum .ms-cases { opacity: 1; transition-delay: .2s; }
+
+  /* 진열장 */
+  .case { position: absolute; display: flex; flex-direction: column; }
+  .case.back  { left: 27%; width: 46%; top: 14%; height: 46%; --base: 13%; }
+  .case.left  { left: 4.5%; width: 16%; top: 13%; height: 68%; --base: 30%; }
+  .case.right { right: 4.5%; width: 16%; top: 13%; height: 68%; --base: 30%; }
+  .case.front { left: 31%; width: 38%; top: 64%; height: 34%; --base: 26%; }
+  .glass {
+    flex: 1; min-height: 0; position: relative; display: flex; align-items: flex-end; justify-content: space-around; gap: 4%;
+    padding: 5% 5% 3%;
+    border: 1px solid rgba(255,255,255,.16); border-bottom: 0;
+    background:
+      linear-gradient(112deg, transparent 38%, rgba(255,255,255,.045) 44%, transparent 50%),
+      radial-gradient(80% 90% at 50% 0%, rgba(255,245,228,.16), transparent 72%),
+      linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.015));
+  }
+  .glass::before { content: ""; position: absolute; left: 6%; right: 6%; top: 0; height: 2px;
+    background: rgba(255,248,236,.75); box-shadow: 0 0 18px 3px rgba(255,244,226,.28); }
+  .case.back .glass { padding-left: 0; padding-right: 0; gap: 0; }
+  .case.back .ex + .ex { border-left: 1px solid rgba(255,255,255,.08); }
+  .case.back .ex { flex: 1; justify-content: center; }
+  .base { flex: none; height: var(--base); position: relative;
+    background: linear-gradient(#171717, #0a0a0a 60%, #070707); border-top: 1px solid rgba(255,255,255,.12); }
+  .base::after { content: ""; position: absolute; left: -12%; right: -12%; top: 100%; height: 26px;
+    background: radial-gradient(50% 100% at 50% 0%, rgba(255,244,226,.07), transparent); }
+  .plaque { position: absolute; left: 50%; top: 18%; translate: -50% 0; white-space: nowrap;
+    font-size: 12px; letter-spacing: .04em; color: rgba(255,255,255,.62);
+    padding: 5px 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.03); }
+  /* 작품 */
+  .ex { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center;
+    border: 0; padding: 0 0 26px; background: none; color: inherit; cursor: pointer; min-width: 0; }
+  .ex img { width: auto; height: var(--eh, 70%); max-width: 100%; object-fit: contain;
+    filter: brightness(.8) saturate(.8) drop-shadow(0 10px 14px rgba(0,0,0,.6));
+    transition: filter .6s cubic-bezier(.16, 1, .3, 1), transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .ex .n { position: absolute; left: 50%; bottom: 4px; translate: -50% 0; white-space: nowrap;
+    font-size: 13px; color: rgba(255,255,255,.55); transition: color .3s; }
+  .ex:hover img, .ex:focus-visible img { filter: brightness(1.06) saturate(1) drop-shadow(0 14px 20px rgba(0,0,0,.6)); transform: translateY(-4px); }
+  .ex:hover .n, .ex:focus-visible .n { color: #fff; }
+  .ex:focus-visible { outline: 1px solid rgba(255,255,255,.7); outline-offset: -2px; }
+  .case.right .glass, .case.left .glass { align-items: center; }
+  .case.right .ex, .case.left .ex { align-items: center; }
+
+  .ms-exit {
+    position: absolute; z-index: 3; top: 18px; left: var(--pad);
+    display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px;
+    font: inherit; font-size: 15px; font-weight: 500; color: #fff; background: rgba(0,0,0,.5);
+    border: 1px solid rgba(255,255,255,.45); cursor: pointer;
+  }
+  .ms-exit svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+  .ms-exit:hover, .ms-exit:focus-visible { background: #fff; color: #000; outline: none; }
+  .ms-hint { position: absolute; right: var(--pad); top: 30px; font-size: 14px; color: rgba(255,255,255,.5); }
+
+  /* 3) 상세: 누른 작품이 커지며 밝은 방으로 */
+  .zoom-ghost { position: fixed; z-index: 60; object-fit: contain; pointer-events: none; transition: all .75s cubic-bezier(.7, 0, .2, 1); }
+  .room {
+    position: fixed; inset: 0; z-index: 50; overflow-y: auto; overscroll-behavior: contain;
+    background: var(--white); color: var(--black);
+    opacity: 0; transition: opacity .45s ease;
+  }
+  .room[hidden] { display: none; }
+  .room.open { opacity: 1; }
+  .room-x {
+    position: fixed; z-index: 3; top: 18px; left: var(--pad);
+    display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px;
+    font: inherit; font-size: 15px; font-weight: 500; color: var(--white);
+    background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.5); backdrop-filter: blur(6px); cursor: pointer;
+  }
+  .room-x svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+  .room-x:hover, .room-x:focus-visible { background: var(--white); color: var(--black); outline: none; }
+  .room-ph { position: relative; margin: 0; height: 74svh; background: var(--night); display: grid; place-items: center; overflow: hidden; }
+  .room-ph img { width: auto; height: 58svh; max-width: 86%; object-fit: contain; filter: drop-shadow(0 30px 60px rgba(255,255,255,.06)); }
+  .room-ph::before { content: ""; position: absolute; inset: 0; background: radial-gradient(40% 55% at 50% 45%, rgba(255,255,255,.12), transparent 75%); pointer-events: none; }
+  .room-ph figcaption { position: absolute; right: var(--pad); bottom: 18px; font-size: 13px; color: rgba(255,255,255,.55); text-align: right; }
+  .room.zooming .room-ph img { visibility: hidden; }
+
+  .room-body {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: clamp(40px, 6vw, 120px);
+    padding: clamp(40px, 5vw, 88px) var(--pad) clamp(80px, 8vw, 140px);
+    max-width: 1440px; margin: 0 auto;
+  }
+  .room-head { display: flex; align-items: baseline; gap: 22px; flex-wrap: wrap; }
+  .room-head h2 { font-size: clamp(56px, 7.4vw, 128px); font-weight: 400; letter-spacing: -.055em; line-height: 1.05; }
+  .room-head .hj { font-family: var(--serif); font-weight: 300; font-size: clamp(22px, 2vw, 34px); letter-spacing: .32em; color: var(--muted); }
+  .room-k { margin-top: 14px; font-size: clamp(15px, 1vw, 17px); color: var(--muted); }
+  .room-sec { margin-top: clamp(40px, 4vw, 64px); padding-top: 22px; border-top: 1px solid var(--black);
+    display: grid; grid-template-columns: minmax(120px, 11rem) minmax(0, 1fr); gap: 16px 32px; }
+  .room-sec h3 { font-size: 15px; font-weight: 600; }
+  .room-sec p { font-size: clamp(17px, 1.15vw, 20px); line-height: 1.8; max-width: 40em; }
+  .room-sec .lede { font-family: var(--serif); font-weight: 300; font-size: clamp(20px, 1.5vw, 26px); line-height: 1.75; }
+  .room-tech { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+  .room-tech li { padding: 10px 16px; border: 1px solid rgba(0,0,0,.3); font-size: 16px; }
+  .room-wait { padding: 22px 24px; background: rgba(0,0,0,.04); border-left: 2px solid var(--black); font-size: 16px; line-height: 1.75; color: rgba(0,0,0,.7); max-width: 40em; }
+  .room-wait b { display: block; color: var(--black); margin-bottom: 4px; }
+  .room-src { margin-top: 28px; font-size: 15px; }
+  .room-src a { color: var(--black); font-weight: 500; text-underline-offset: 4px; }
+
+  /* 오른쪽: 따라오는 원데이 클래스 신청 칸 */
+  .room-class { position: sticky; top: 96px; align-self: start; border: 1px solid var(--black); padding: 28px 26px 24px; background: var(--white); }
+  .room-class .k { font-size: 14px; color: var(--muted); }
+  .room-class h3 { margin-top: 8px; font-size: clamp(24px, 1.8vw, 30px); font-weight: 500; letter-spacing: -.03em; line-height: 1.25; }
+  .room-class .d { margin-top: 10px; font-size: 16px; line-height: 1.65; color: rgba(0,0,0,.75); }
+  .room-class dl { margin-top: 20px; display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; font-size: 16px; padding-top: 18px; border-top: 1px solid rgba(0,0,0,.15); }
+  .room-class dt { color: var(--muted); }
+  .room-class dd { font-variant-numeric: tabular-nums; }
+  .room-seat { margin-top: 18px; display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+  .room-seat i { flex: 1; height: 2px; background: rgba(0,0,0,.12); position: relative; }
+  .room-seat i b { position: absolute; inset: 0 auto 0 0; background: var(--black); }
+  .room-go {
+    margin-top: 22px; width: 100%; min-height: 56px; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+    background: var(--black); color: var(--white); border: 1px solid var(--black); transition: transform .3s cubic-bezier(.16, 1, .3, 1), background .3s;
+  }
+  .room-go:hover { transform: translateY(-2px); }
+  .room-go:active { transform: translateY(0) scale(.99); }
+  .room-go:focus-visible { outline: 2px solid var(--black); outline-offset: 3px; }
+  .room-go:disabled { background: var(--white); color: var(--muted); border-color: rgba(0,0,0,.25); cursor: default; transform: none; }
+  .room-go.done { background: var(--white); color: var(--black); }
+  .room-class .fine { margin-top: 14px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+  .room-next { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(0,0,0,.15); display: flex; justify-content: space-between; gap: 12px; }
+  .room-next button { font: inherit; font-size: 15px; background: none; border: 0; padding: 8px 0; cursor: pointer; color: var(--black); border-bottom: 1px solid transparent; }
+  .room-next button:hover, .room-next button:focus-visible { border-bottom-color: var(--black); outline: none; }
+
+  /* 휴대폰·움직임 줄이기: 가로 걸음 대신 세로로 한 점씩 */
+  @media (max-width: 720px) {
+    .hero.gate-hero { height: 78svh; }
+    .gate { height: auto; width: 96vw; }
+    .gate-hero.entered { height: auto; }
+    .gate-hero.entered .gate, .gate-hero.entered .sky { display: none; }
+    .gate-hero.entered .museum { position: relative; inset: auto; padding: 84px 16px 40px; }
+    .ms-ceiling, .ms-floor, .ms-wall { display: none; }
+    .ms-cases { position: relative; display: grid; gap: 18px; }
+    .case { position: relative; left: auto !important; right: auto !important; top: auto !important; width: 100% !important; height: 300px !important; }
+    .ms-hint { position: static; margin: 0 0 14px; }
+    .room-body { grid-template-columns: 1fr; }
+    .room-class { position: relative; top: 0; }
+    .room-sec { grid-template-columns: 1fr; }
+    .room-ph { height: 52svh; }
+    .room-ph img { height: 40svh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zoom-ghost, .room, .leaf, .gate, .museum, .case .ex img { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+
+    <!-- 상단 바 -->
+    <header class="topbar">
+      <nav class="left menu" aria-label="주요 메뉴">
+        <a href="#/class"><span class="mi">01</span>원데이 클래스</a>
+        <a href="#/goods"><span class="mi">02</span>굿즈·펀딩</a>
+        <a href="#/play"><span class="mi">03</span>게임·테스트</a>
+      </nav>
+      <a class="logo" href="#/" aria-label="공명 처음 화면으로"><img src="logo.png" alt="공명 孔明" /></a>
+      <div class="right">
+        <button class="my" id="my-btn" type="button" aria-haspopup="dialog" aria-label="마이페이지 열기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6"/></svg>
+          <span class="my-t">마이</span><span class="my-n" id="my-n">0</span>
+        </button>
+      </div>
+    </header>
+    <nav class="crumb" aria-label="현재 위치"><a href="#/">처음으로</a><span aria-hidden="true">/</span><span id="crumb-t"></span></nav>
+
+    <!-- 히어로: 웅장한 대문. 문을 누르면 열리고, 안은 먹빛 박물관 전시실 -->
+    <section class="hero gate-hero" id="gate-hero" aria-label="공명 전시실 대문">
+      <div class="sky" aria-hidden="true"><img src="images/mountain_pano.jpg" alt="" /></div>
+
+      <!-- 문 안: 전시실 (처음엔 문 틈 크기로만 보임) -->
+      <div class="museum" id="museum" aria-hidden="true">
+        <div class="ms-ceiling" aria-hidden="true"></div>
+        <div class="ms-wall" aria-hidden="true"></div>
+        <div class="ms-floor" aria-hidden="true"></div>
+        <div class="ms-cases" id="ms-cases"></div>
+        <button class="ms-exit" type="button" id="ms-exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>문 닫고 나가기</button>
+        <p class="ms-hint">진열장 속 작품을 누르면 가까이 볼 수 있습니다</p>
+      </div>
+
+      <!-- 대문 -->
+      <div class="gate" id="gate">
+        <svg class="gate-roof" viewBox="0 0 1000 230" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient>
+            <pattern id="tiles" width="16" height="230" patternUnits="userSpaceOnUse"><rect width="16" height="230" fill="url(#tile)"/><rect x="0" width="2.2" height="230" fill="#000" opacity=".55"/></pattern>
+          </defs>
+          <!-- 용마루 -->
+          <path d="M300 22 Q500 10 700 22 L706 40 Q500 30 294 40 Z" fill="#000"/>
+          <!-- 기와 지붕: 처마 끝이 살짝 들림 -->
+          <path d="M296 38 Q500 28 704 38 L860 150 Q930 176 1000 150 Q960 196 870 200 Q500 186 130 200 Q40 196 0 150 Q70 176 140 150 Z" fill="url(#tiles)"/>
+          <!-- 막새 줄 -->
+          <path d="M8 156 Q70 182 140 156 Q500 172 860 156 Q930 182 992 156" fill="none" stroke="#000" stroke-width="7"/>
+          <!-- 서까래 끝 -->
+          <g fill="#3b3b3b">
+            <rect x="150" y="196" width="700" height="12"/>
+          </g>
+          <g fill="#0d0d0d">
+            <rect x="160" y="208" width="680" height="22"/>
+          </g>
+        </svg>
+        <div class="gate-body">
+          <span class="post post-l" aria-hidden="true"></span>
+          <div class="lintel" aria-hidden="true"><span class="plate">孔明</span></div>
+          <div class="door-way" id="door-way">
+            <button class="leaf leaf-l" type="button" aria-label="대문 열고 전시실 들어가기"><span class="ring"></span></button>
+            <button class="leaf leaf-r" type="button" tabindex="-1" aria-hidden="true"><span class="ring"></span></button>
+          </div>
+          <span class="post post-r" aria-hidden="true"></span>
+        </div>
+        <div class="sill" aria-hidden="true"></div>
+        <div class="stairs" aria-hidden="true"><i></i><i></i></div>
+      </div>
+      <p class="gate-hint" id="gate-hint">문을 눌러 들어가세요</p>
+    </section>
+
+    <!-- 라벨 + 본문 : 프로젝트 개요 -->
+    <section class="intro">
+      <p class="label">공명:孔明</p>
+      <div class="body">
+        <p>공명은 전승자의 말이 원데이 클래스와 굿즈 펀딩이 되어 20~50대에게 닿게 하는 콘텐츠·상품화 컨설팅 AI 에이전트입니다.
+          대구에서 이어지는 만들고 빚는 무형유산 일곱 종목이 사라지기 전에 알려지게 합니다.</p>
+        <p>보존회 운영관리자가 전승자의 요청을 질문지에 따라 입력하면, 에이전트가 클래스 개설 기획안이나 굿즈 펀딩 기획안을
+          세우고 인스타그램 캐러셀과 포스트를 만듭니다. 사실 확인을 거쳐 게시된 결과물은 이 웹에 공개되고, 테스트와
+          미니게임으로 들어온 20~50대에게 추천됩니다.</p>
+        <p class="muted">이름의 뜻 — 전승자의 소리가 20~50대에게 울려 퍼지고, 그 반응(신청, 펀딩 참여, 계승)이 다시 전승자에게
+          돌아오는 구조. 다루는 종목은 조각장·소목장·창호장·단청장·대고장·모필장·하향주 일곱 가지입니다.</p>
+      </div>
+    </section>
+
+    <!-- 작품 상세: 누른 작품이 커지며 열림 -->
+    <div class="room" id="room" role="dialog" aria-modal="true" aria-labelledby="room-name" hidden>
+      <button class="room-x" type="button" id="room-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>전시실로 돌아가기</button>
+      <figure class="room-ph"><img id="room-img" alt="" /><figcaption id="room-credit"></figcaption></figure>
+      <div class="room-body">
+        <article>
+          <div class="room-head"><h2 id="room-name"></h2><span class="hj" id="room-hj"></span></div>
+          <p class="room-k" id="room-k"></p>
+          <section class="room-sec"><h3>이 유산은</h3><p class="lede" id="room-desc"></p></section>
+          <section class="room-sec"><h3>기법과 재료</h3><ul class="room-tech" id="room-tech"></ul></section>
+          <section class="room-sec"><h3>장인 이야기</h3>
+            <div class="room-wait"><b>보존회 확인 뒤 싣습니다</b><span id="room-story"></span></div>
+          </section>
+          <p class="room-src"><a id="room-link" target="_blank" rel="noopener">국가유산포털에서 자세히 보기</a></p>
+        </article>
+        <aside class="room-class" aria-labelledby="rc-h">
+          <p class="k">원데이 클래스</p>
+          <h3 id="rc-h"></h3>
+          <p class="d" id="rc-d"></p>
+          <dl id="rc-dl"></dl>
+          <div class="room-seat" id="rc-seat"></div>
+          <button class="room-go" type="button" id="rc-go"></button>
+          <p class="fine">날짜·금액·정원은 시연용 예시입니다.</p>
+          <div class="room-next"><button type="button" id="room-prev"></button><button type="button" id="room-next"></button></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- 메뉴 01 : 원데이 클래스 (카드는 아래 스크립트의 CLASSES로 채움) -->
+    <section class="svc" id="class" aria-labelledby="class-h">
+      <hr class="rule" />
+      <div class="svc-head">
+        <p class="svc-no">01 · 원데이 클래스</p>
+        <h2 id="class-h">두 시간, 보유자의 공방에서<small>직접 배우고, 만든 것을 들고 갑니다. 하향주는 빚기·시음 체험입니다.</small></h2>
+      </div>
+      <hr class="rule" />
+      <div class="cards" id="class-cards"></div>
+      <p class="svc-note">클래스 이름과 하는 일은 초안이고, 날짜·금액·정원은 시연용 예시입니다. 실제로는 운영관리자가 보유자에게 확인한 뒤 운영매니저 웹에서 게시하면 이곳에 바로 뜹니다.
+        장소 후보는 대구 무형유산 전수교육관 공방 6실(소목장·단청장·모필장·창호장·조각장·대고장)입니다.</p>
+    </section>
+
+    <!-- 메뉴 02 : 굿즈·펀딩 -->
+    <section class="svc" id="goods" aria-labelledby="goods-h">
+      <hr class="rule" />
+      <div class="svc-head">
+        <p class="svc-no">02 · 굿즈·펀딩</p>
+        <h2 id="goods-h">모이면 만듭니다<small>보유자의 무늬와 솜씨를 일상 물건으로. 목표 인원이 모이면 제작에 들어갑니다.</small></h2>
+      </div>
+      <hr class="rule" />
+      <div class="cards" id="goods-cards"></div>
+      <p class="svc-note">굿즈 이름과 구성은 초안이고, 금액·목표 인원·참여 인원은 시연용 예시입니다. 실제로는 보유자 확인 뒤 운영매니저 웹에서 펀딩 기획안·목표 인원·금액과 함께 게시됩니다.
+        사진이 공공누리 제4유형(변경금지·상업적 이용금지)인 종목은 사진을 굿즈에 쓰지 않고, 무늬를 새로 그려 씁니다.</p>
+    </section>
+
+    <!-- 메뉴 03 : 게임·테스트 -->
+    <section class="svc" id="play" aria-labelledby="play-h">
+      <hr class="rule" />
+      <div class="svc-head">
+        <p class="svc-no">03 · 게임·테스트</p>
+        <h2 id="play-h">나와 닮은 무형유산 찾기<small>1분 테스트와 미니게임으로 시작해, 맞는 클래스와 굿즈로 이어집니다.</small></h2>
+      </div>
+      <hr class="rule" />
+      <div class="play">
+        <article class="dark">
+          <p class="meta">테스트 · 문항 8개 · 1분 · 가입 없음</p>
+          <h3>내가 무형문화유산이 된다면?</h3>
+          <p>쉬는 날 끌리는 것, 쥐고 싶은 도구, 두 시간 뒤 남았으면 하는 것을 고르면 나와 닮은 유형이 나옵니다.
+            결과 카드에서 그 유형의 클래스와 굿즈로 바로 갑니다.</p>
+          <ul class="types">
+            <li><b>결을 읽는 사람</b>소목장 · 창호장 · 대고장</li>
+            <li><b>무늬 새기는 사람</b>단청장 · 모필장 · 조각장</li>
+          </ul>
+          <span class="chip">준비 중</span>
+        </article>
+        <article>
+          <p class="meta">미니게임 · 종목마다 한 판</p>
+          <h3>무형문화유산 제작</h3>
+          <p>만드는 순서를 맞춰 작품 하나를 완성합니다. 다 만든 작품은 카드로 저장해 공유할 수 있습니다. 예를 들어 대고장 판은 이렇게 갑니다.</p>
+          <ol class="steps">
+            <li>생가죽 불리기</li><li>털 뽑기</li><li>두께 맞추기</li><li>북통 짜기</li><li>칠과 단청</li>
+          </ol>
+          <span class="chip">준비 중</span>
+        </article>
+      </div>
+      <p class="svc-note">테스트 결과에는 하향주를 넣지 않았습니다. 생산을 멈췄다는 보도가 있어 지금 체험할 수 있는지 먼저 확인해야 합니다.</p>
+    </section>
+
+    <!-- 라벨 + 본문 (반복) : 요청 2종 -->
+    <section class="intro">
+      <p class="label">전승자의 말 두 가지</p>
+      <div class="body">
+        <p><b>01 "하루 수업을 열고 싶다"</b> — 원데이 클래스 개설 기획안, 인스타그램 캐러셀·포스트 → 클래스 신청, 보유자와의 만남</p>
+        <p><b>02 "우리 걸로 굿즈를 만들고 싶다"</b> — 굿즈 펀딩 기획안, 인스타그램 캐러셀·포스트 → 펀딩 참여</p>
+        <p class="muted">게시된 클래스와 굿즈는 이 웹의 원데이 클래스·굿즈·펀딩 메뉴에 바로 뜹니다.</p>
+      </div>
+    </section>
+
+    <!-- Crafted 섹션 : 왜 공명인가 -->
+    <section class="crafted">
+      <hr class="rule" />
+      <h2>장인은 남아 있는데, 만날 길이 끊겨 있다.</h2>
+      <hr class="rule" />
+      <div class="cols">
+        <p class="label">문제</p>
+        <div class="body">
+          <p>공예는 '보는' 콘텐츠에 머물기 쉽습니다. 대구 무형유산제전의 기능 종목 전시는 2024년 6개 종목에서 2025년
+            1종목(창호장), 2026년 2종목으로 줄었습니다. 이 7종목은 직접 만들어 보고 들고 갈 때 사람이 오는 종목입니다.</p>
+          <p><b>① 모른다</b> — 대구 무형유산 전수교육관 인스타그램 팔로워 990명.<br>
+            <b>② 만날 곳이 없다</b> — 공방 6실이 있지만 2026년 체험 회차는 4·5·6·7·9월에 열렸고, 참가자 수는 집계된 자료가 없음.<br>
+            <b>③ 이을 사람이 없다</b> — 대구 이수자 193명, 경남의 약 1/3. 국가 2종목(조각장·소목장)에는 대구 지역 전승교육사가 없음.<br>
+            <b>④ 먹고살 길이 없다</b> — 굿즈 판매액, 체험 매출 자료가 없음. 문경은 찻사발 빚기 체험형 축제로 직접 경제효과 162억 원(2024).</p>
+          <p class="muted">알려지지 않으면 오지 않고, 오지 않으면 공방이 비고, 공방이 비면 배울 사람이 없습니다.
+            공명은 이 고리 중 ① 알리기와 ④ 상품화를 동시에 끊는 지점에 들어갑니다. 전승자는 고령이라 화면을 쓰기 어렵고
+            상품화 경험도 없어, 운영관리자가 중간에 있고 에이전트는 컨설팅 역할을 합니다.</p>
+        </div>
+      </div>
+      <div class="cols">
+        <p class="label">함께하는 사람</p>
+        <div class="body">
+          <p><b>전승자</b> — 무형유산을 지니고 이어 가는 사람(보유자·전승교육사·이수자). 전화나 만남으로 하고 싶은 일을
+            말하고, 결과는 읽어 드리는 요약본으로 확인합니다. 화면은 쓰지 않습니다.</p>
+          <p><b>운영관리자</b> — 보존회 소속, 1명이 전승자 5명을 담당. 요청 선택 → 질문지 입력 → 결과 확인 → 게시.
+            외주 없이 클래스·펀딩 기획안과 인스타그램 게시물을 완성해 게시합니다.</p>
+          <p><b>20~50대</b> — 축 1 즐기는 사람, 축 2 배우는 사람(계승반). 테스트와 미니게임으로 들어와 나에게 맞는 클래스·굿즈를
+            추천받아 신청, 펀딩 참여, 상담으로 이어집니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Crafted 섹션 (반복) : 에이전트 -->
+    <section class="crafted">
+      <hr class="rule" />
+      <h2>여덟 에이전트가 함께 일합니다.</h2>
+      <hr class="rule" />
+      <div class="cols">
+        <p class="label">에이전트 구성</p>
+        <div class="body">
+          <p><b>01 메인 기획</b> — 요청 판단 → 질문지 생성 → 빠진 정보 되묻기 → 공통 기획안(타깃 축, 한 줄 메시지, 말투, 필수 정보)</p>
+          <p><b>02 클래스 기획</b> — 두 시간에 하는 일, 남는 것, 시간·장소·정원·금액을 묶어 원데이 클래스 개설 기획안으로</p>
+          <p><b>03 굿즈 펀딩 기획</b> — 종목의 무늬와 도구에서 굿즈 후보 3개, 가격대, 목표 인원, 유사 사례를 도출해 펀딩 기획안으로</p>
+          <p><b>04 캐러셀</b> — 인스타그램 캐러셀 5~7장과 글, 해시태그</p>
+          <p><b>05 포스트</b> — 인스타그램 단일 게시물 1장과 글</p>
+          <p><b>06 연결</b> — 클래스 신청·펀딩 참여 응대. 답장 초안과 전승자에게 전할 요약</p>
+          <p><b>07 사실 확인</b> — 날짜, 금액, 장소, 설명을 입력·DB와 대조해 '전승자 확인 필요' / '입력과 다름' 표시. 생성과 다른 호출로 실행</p>
+          <p><b>08 큐레이션</b> — 테스트·미니게임 결과 → 결과 유형 카드 → 게시된 클래스·굿즈 안에서만 추천</p>
+        </div>
+      </div>
+      <div class="cols">
+        <p class="label">운영 규칙</p>
+        <div class="body">
+          <p>지휘는 하나 — 메인만 보조를 부르고, 보조끼리는 부르지 않습니다. 같은 기획안으로 모든 산출물의 메시지와 말투를
+            맞춥니다. "캐러셀만 짧게" 같은 요청에는 해당 보조만 다시 실행합니다. 소비 쪽은 게시된 것만 보여 주고 새 사실을
+            지어내지 않습니다. 이미지는 실제 사진 + 틀 + 문구로 만들어 도구와 작품이 왜곡되지 않게 합니다. 한 번 확인한 종목·전승자
+            정보는 다시 묻지 않습니다. 메인 기획과 사실 확인은 상위 모델, 나머지는 경량 모델을 쓰고 요청 1건당 비용을 기록합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Crafted 섹션 (반복) : 이용 흐름 -->
+    <section class="crafted">
+      <hr class="rule" />
+      <h2>말 한마디가 공방이 되기까지.</h2>
+      <hr class="rule" />
+      <div class="cols">
+        <p class="label">이용 흐름</p>
+        <div class="body">
+          <p><b>01 전승자 → 운영관리자</b> — 전화나 만남으로 요청을 전합니다. "하루 수업을 열고 싶다."</p>
+          <p><b>02 운영관리자 → 에이전트</b> — 큰 버튼 2개(원데이 클래스 / 굿즈 펀딩) 중 요청을 고르고, 질문지에 한 문항씩 답합니다. 종목·전승자 정보는 DB에서 불러옵니다.</p>
+          <p><b>03 에이전트</b> — 메인 기획이 공통 기획안을 만들고, 보조 에이전트들이 동시에 산출물을 만들고, 사실 확인이 검수합니다.</p>
+          <p><b>04 운영관리자 확인</b> — 미리 보기와 검수 표시를 보고, 필요한 항목은 전승자에게 읽어 드려 확인받은 뒤 게시합니다.</p>
+          <p><b>05 20~50대</b> — 테스트·미니게임 → 결과 카드 → 추천된 클래스·굿즈 → 클래스 신청·펀딩 참여.</p>
+          <p><b>06 선순환</b> — 신청 결과가 연결 에이전트를 거쳐 운영관리자와 전승자에게 돌아가고, 다음 요청으로 이어집니다.</p>
+        </div>
+      </div>
+      <div class="cols">
+        <p class="label">사용자 웹 세 메뉴</p>
+        <div class="body">
+          <p><b>01 원데이 클래스</b> — 두 시간, 보유자에게 직접 배우고 결과물을 가져갑니다. 하향주는 빚기·시음 체험.</p>
+          <p><b>02 굿즈·펀딩</b> — 보유자의 무늬와 솜씨를 담은 굿즈. 목표 인원이 모이면 만듭니다.</p>
+          <p><b>03 게임·테스트</b> — '내가 무형문화유산이 된다면?' 문항 8개, 1분 테스트와 만드는 순서를 맞추는 미니게임
+            '무형문화유산 제작'. 공유하기 좋은 결과 카드.</p>
+          <p><b>계승 로드맵</b> — 전수교육 시작 → 전수장학생(6개월 이상, 월 17만 원) → 이수자(3년 이상) → 전승교육사(이수 후 5년,
+            월 55만 원) → 보유자(월 120만 원). 단계와 기간, 지원금을 보고 상담을 신청합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Crafted 섹션 (반복) : 목표 -->
+    <section class="crafted">
+      <hr class="rule" />
+      <h2>성과를 낸 지역을 기준으로.</h2>
+      <hr class="rule" />
+      <div class="cols">
+        <p class="label">해결 목표</p>
+        <div class="body">
+          <p>다른 지역에서 실제로 성과가 난 수치를 먼저 확인하고, 대구가 그 수준을 향해 접촉 → 굿즈 펀딩 → 원데이 클래스 →
+            교육자·교육생을 늘리도록 목표를 세웁니다.</p>
+          <p><b>① 접촉</b> — 안동 관람객 약 160만 명, 상설공연 주 6회 / 대구 인스타 990명 → 캐러셀·포스트 노출, 팔로우, 테스트 참여 인원<br>
+            <b>② 굿즈 펀딩</b> — 문경 직접 경제효과 162억 원, 통영 보유자·디자이너 상품 개발 / 대구 매출 측정 자료 없음 → 펀딩 개설 수, 참여 인원과 금액<br>
+            <b>③ 원데이 클래스</b> — 고성 탈놀이배움터 약 500명/년 / 대구 참가자 집계 없음 → 클래스 개설 수, 신청 인원<br>
+            <b>④ 교육자·교육생</b> — 이수자 서울 2,227명, 경남 568명 / 대구 193명 → 상담 신청, 전수교육 시작 인원</p>
+          <p class="muted">목표 수치는 벤치마크 판별과 대구 기준선이 확보된 뒤 확정합니다. 프로젝트 기간에는 7종목 중 1종목을 골라 시범 목표만 정합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 종목 설명 창 (사진을 누르면 열림) -->
+    <dialog class="info" id="info" aria-labelledby="info-name">
+      <button class="info-x" type="button" data-close>닫기 ✕</button>
+      <div class="info-in">
+        <div class="info-ph"><img id="info-img" alt="" /></div>
+        <div class="info-tx">
+          <div class="info-no" id="info-no"></div>
+          <h3 id="info-name"></h3>
+          <p id="info-desc"></p>
+          <div class="info-more">
+            <a id="info-link" target="_blank" rel="noopener">국가유산포털에서 자세히 보기 ↗</a>
+            <span id="info-credit"></span>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 클래스 신청 / 펀딩 참여 창 -->
+    <dialog class="sheet" id="sheet" aria-labelledby="sheet-h">
+      <form method="dialog" id="sheet-form">
+        <p class="k" id="sheet-k"></p>
+        <h3 id="sheet-h"></h3>
+        <dl id="sheet-dl"></dl>
+        <div class="qty"><span id="qty-l">인원</span><div><button type="button" data-q="-1" aria-label="하나 줄이기">−</button><output id="qty">1</output><button type="button" data-q="1" aria-label="하나 늘리기">+</button></div></div>
+        <div class="total"><span>합계</span><span id="sheet-total"></span></div>
+        <p class="fine" id="sheet-fine"></p>
+        <div class="row"><button class="btn-l" value="cancel" type="submit">닫기</button><button class="btn-d" value="ok" type="submit" id="sheet-ok"></button></div>
+      </form>
+    </dialog>
+
+    <!-- 마이페이지 (오른쪽에서 열림) -->
+    <dialog class="mypage" id="mypage" aria-labelledby="mp-h">
+      <div class="mp-top"><h2 id="mp-h">마이페이지</h2><button class="mp-x" type="button" data-mp-close>닫기 ✕</button></div>
+      <div class="mp-me">
+        <div class="mp-av" aria-hidden="true">공</div>
+        <div style="flex:1"><input id="mp-nick" aria-label="내 이름 바꾸기" maxlength="16" /><small id="mp-since"></small></div>
+      </div>
+      <div class="mp-sum" role="tablist" aria-label="내 기록">
+        <button role="tab" data-tab="upcoming" aria-selected="true"><b id="c-upcoming">0</b><span>신청한 클래스</span></button>
+        <button role="tab" data-tab="attended" aria-selected="false"><b id="c-attended">0</b><span>들은 클래스</span></button>
+        <button role="tab" data-tab="fund" aria-selected="false"><b id="c-fund">0</b><span>펀딩한 굿즈</span></button>
+      </div>
+      <div class="mp-list" id="mp-list" role="tabpanel"></div>
+      <div class="mp-foot"><span>기록은 이 브라우저에 저장되어 다시 열어도 남아 있습니다. 실제 서비스에서는 로그인하면 어느 기기에서나 보입니다.</span><button type="button" id="mp-clear">기록 지우기</button></div>
+    </dialog>
+    <div class="toast" id="toast" role="status"><span id="toast-t"></span><button type="button" id="toast-go">마이페이지 보기</button></div>
+
+    <footer>
+      <span>© 2026 공명:孔明 — AX 크리에이티브 트랙 · 팀 공명<br>
+        사진·종목 정보: 국가유산청 <a href="https://www.heritage.go.kr" target="_blank" rel="noopener">국가유산포털</a> · 공공누리(유형은 각 사진 설명에 표기). 사진은 자르거나 바꾸지 않았습니다.<br>
+        전시실 작품 사진: <a href="https://www.emuseum.go.kr" target="_blank" rel="noopener">e뮤지엄</a>(국립중앙박물관·국립민속박물관·국립국악원·울주민속박물관 소장) · 공공누리 제1유형. 전시실에 맞게 배경을 지우고 잘랐습니다. 대구 보유자의 작품이 아닌 유형 예시입니다.</span>
+      <span>전통에 공명하다</span>
+    </footer>
+  </main>
+
+  <!-- 이번 프로젝트는 7종목만 다룹니다:
+       조각장·소목장(국가무형유산, 대구 보유자), 창호장·단청장·대고장·모필장·하향주(대구광역시 무형유산).
+       사진이 있는 종목 중 다섯 개가 열 때마다 무작위로 사진 칸에 들어갑니다. 설명은 국가유산청 설명을 줄여 쓴 것입니다. -->
+  <script>
+    const LICENSE = { D: '공공누리 제4유형(출처표시·상업적 이용금지·변경금지)', A: '공공누리 제1유형(출처표시)' };
+    const HERITAGE = [
+      { no: 11, name: '하향주', gu: '달성군', year: 1996, img: 'images/hahyang.jpg', lic: 'D',
+        desc: '국화·찹쌀·누룩과 비슬산 물로 빚어 연꽃 향이 난다는 술입니다. 신라 때 도성암을 다시 지으며 빚기 시작했다고 전하며, 유가 음동 밀양 박씨 종가에서 시어머니와 며느리로 이어 빚어 왔습니다.' },
+      { no: 12, name: '대고장', gu: '북구', year: 1996, img: 'images/daego.jpg', lic: 'D',
+        desc: '큰북을 만드는 기술과 그 장인입니다. 소금에 절인 생가죽을 불리고 털을 뽑아 두께를 맞추고, 오동이나 육송으로 북통을 짜서 칠과 단청을 올려 완성합니다.' },
+      { no: 14, name: '단청장', gu: '수성구', year: 1999, img: 'images/dancheong.jpg', lic: 'A',
+        desc: '청·적·황·백·흑 다섯 색으로 건물과 공예품에 무늬와 그림을 그리는 기술과 그 장인입니다. 선만 긋는 긋기단청부터 오색으로 화려하게 칠하는 금단청까지 여러 종류가 있습니다.' },
+      { no: 15, name: '모필장', gu: '달서구', year: 2004, img: 'images/mopil.jpg', lic: 'D',
+        desc: '붓을 만드는 기술과 그 장인입니다. 족제비 꼬리털로 만든 황모붓, 노루 겨드랑이털로 만든 장액붓 등 3대에 걸친 가업으로 이어 온 제작 기법이 특징입니다.' },
+      { no: 17, name: '창호장', gu: '동구', year: 2012, img: 'images/changho.jpg', lic: 'D',
+        desc: '전통 건축의 문과 창을 짜는 장인입니다. 정밀한 이음과 맞춤, 정확한 비례로 건축의 완성도를 높이며, 전국에 몇 남지 않아 전승 기반이 약한 분야입니다.' },
+      { nat: 35, name: '조각장', gu: '수성구', img: '', lic: '',
+        desc: '금속 그릇과 물건의 겉면에 정으로 무늬를 새기는 기술과 그 장인입니다. 쪼아서 새기는 평각, 무늬만 남기고 오려 내는 투각, 홈을 파고 금·은실을 박아 넣는 상감입사 같은 기법이 있고, 재료로는 주로 은을 씁니다.' },
+      { nat: 55, name: '소목장', gu: '동구', img: '', lic: '',
+        desc: '창호와 장롱·궤·경대·문갑 같은 나무 가구를 짜는 목수와 그 기술입니다. 고려 때부터 쓰인 이름이며, 무늬 있는 나뭇결을 그대로 살려 자연스러운 아름다움을 드러내는 전통 목공예 기법입니다.' },
+    ];
+    const portal = (h) => h.nat
+      ? `https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=17&ccbaAsno=${String(h.nat).padStart(6, '0')}0000000&ccbaCtcd=ZZ`
+      : `https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=22&ccbaAsno=${String(h.no).padStart(6, '0')}0000000&ccbaCtcd=22`;
+    const label = (h) => h.nat ? `국가무형유산 · 대구에서 전승` : `대구광역시 무형유산 제${h.no}호 · ${h.year}년 지정`;
+
+    // 사진이 있는 종목을 섞어서 다섯 칸에 넣기 (열 때마다 달라짐)
+    const pool = HERITAGE.filter((h) => h.img);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+
+    const dlg = document.getElementById('info');
+    function openInfo(h) {
+      dlg.querySelector('.info-in').classList.toggle('noimg', !h.img);   // 사진이 아직 없는 종목은 글만
+      if (h.img) { document.getElementById('info-img').src = h.img; document.getElementById('info-img').alt = h.name; }
+      document.getElementById('info-no').textContent = `${label(h)} · ${h.gu}`;
+      document.getElementById('info-name').textContent = h.name;
+      document.getElementById('info-desc').textContent = h.desc;
+      document.getElementById('info-link').href = portal(h);
+      document.getElementById('info-credit').textContent = h.img ? `사진: 국가유산청 국가유산포털 · ${LICENSE[h.lic]}` : '설명: 국가유산청 국가유산포털';
+      dlg.showModal();
+    }
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+
+    const list = document.getElementById('hand-list');
+    if (list) HERITAGE.forEach((h) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = h.name;
+      b.addEventListener('click', () => openInfo(h));
+      list.appendChild(b);
+    });
+
+    // ===== 메뉴 01·02 카드 =====
+    // 클래스 이름·하는 일은 공명_서비스_콘텐츠.md 7장 초안. 날짜·금액·정원·굿즈 금액·목표는 시연용 예시.
+    const CLASSES = [
+      { id: 'c-jogak',   h: '조각장', t: '은반지에 무늬 새기기', d: '은반지에 정으로 무늬를 새깁니다.', k: '반지', when: '2026-12-13T14:00', price: 45000, cap: 8, taken: 5, note: '2026년 4월 체험 선례' },
+      { id: 'c-somok',   h: '소목장', t: '못 없이 짜는 받침', d: '나무를 짜 맞춰 작은 받침을 만듭니다.', k: '나무 받침', when: '2026-12-19T11:00', price: 30000, cap: 10, taken: 3 },
+      { id: 'c-changho', h: '창호장', t: '작은 창살 액자', d: '살을 짜 맞춰 한 뼘 크기 창살을 만듭니다.', k: '창살 액자', when: '2026-12-20T14:00', price: 30000, cap: 10, taken: 4 },
+      { id: 'c-dancheong', h: '단청장', t: '단청 무늬 받침', d: '단청 무늬에 다섯 색을 올려 봅니다.', k: '받침', when: '2026-12-27T11:00', price: 25000, cap: 12, taken: 9 },
+      { id: 'c-daego',   h: '대고장', t: '작은 북 메우기', d: '북통에 가죽을 메워 봅니다.', k: '작은 북', when: '2027-01-09T14:00', price: 35000, cap: 8, taken: 2 },
+      { id: 'c-mopil',   h: '모필장', t: '내 붓 한 자루', d: '털을 고르고 붓대에 매어 봅니다.', k: '붓', when: '2027-01-10T14:00', price: 35000, cap: 10, taken: 2 },
+      { id: 'c-hahyang', h: '하향주', t: '하향주 빚기·시음', d: '찹쌀과 누룩으로 술 빚는 과정을 보고 맛봅니다. 만 19세 이상.', k: '빚기 기록 카드', note: '체험 가능 여부 확인 중' },
+    ];
+    const GOODS = [
+      { id: 'g-dancheong', h: '단청장', t: '단청 무늬 마스킹테이프', d: '다섯 색 무늬를 일상 문구로.', price: 9000, goal: 50, base: 34, until: '2027-01-15' },
+      { id: 'g-changho', h: '창호장', t: '창살 무늬 코스터', d: '살 짜임 무늬를 나무 코스터에.', price: 15000, goal: 40, base: 12, until: '2027-01-22' },
+      { id: 'g-mopil',   h: '모필장', t: '보유자가 맨 작은 붓', d: '붓 한 자루와 쓰는 법 카드.', price: 22000, goal: 30, base: 8, until: '2027-01-29' },
+      { id: 'g-somok',   h: '소목장', t: '짜맞춤 펜꽂이', d: '못 없이 짜 맞춘 나무 펜꽂이.', price: 26000, goal: 30, base: 11, until: '2027-02-05' },
+      { id: 'g-jogak',   h: '조각장', t: '은 무늬 책갈피', d: '정으로 새긴 무늬를 은 책갈피에.', price: 28000, goal: 30, base: 30, until: '2027-01-29' },
+      { id: 'g-daego',   h: '대고장', t: '작은 북 오브제', d: '가죽을 메운 작은 북.', price: 32000, goal: 25, base: 6, until: '2027-02-12' },
+      { id: 'g-hahyang', h: '하향주', t: '하향주 빚는 날 엽서', d: '빚는 과정을 그린 엽서 세트.', price: 8000, goal: 60, base: 21, until: '2027-02-12' },
+    ];
+    const byName = Object.fromEntries(HERITAGE.map((h) => [h.name, h]));
+    const won = (n) => n.toLocaleString('ko-KR') + '원';
+    const DAY = ['일', '월', '화', '수', '목', '금', '토'];
+    const fmtWhen = (iso) => { const d = new Date(iso); return `${d.getMonth() + 1}.${d.getDate()} (${DAY[d.getDay()]})${iso.includes('T') ? ' ' + iso.slice(11, 16) : ''}`; };
+
+    // ===== 내 기록: 이 브라우저(localStorage)에 저장 — 실제 서비스에서는 Supabase =====
+    const KEY = 'gongmyeong.my.v1';
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
+    let my = load() || { nick: '공명 회원', since: new Date().toISOString(), records: [] };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(my)); } catch {} };
+    const now = () => new Date();
+    const classOf = (r) => CLASSES.find((c) => c.id === r.item);
+    const goodsOf = (r) => GOODS.find((g) => g.id === r.item);
+    function classState(r) {                       // 신청 → (날짜가 지나거나 운영관리자가 표시하면) 들음
+      if (r.canceled) return 'canceled';
+      if (r.attended || new Date(classOf(r).when) < now()) return 'attended';
+      return 'upcoming';
+    }
+    const live = (type) => my.records.filter((r) => r.type === type && !r.canceled);
+    const myClass = (id) => my.records.find((r) => r.type === 'class' && r.item === id && !r.canceled);
+    const fundedQty = (id) => live('fund').filter((r) => r.item === id).reduce((a, r) => a + r.qty, 0);
+    const takenNow = (c) => c.taken + (myClass(c.id) ? myClass(c.id).qty : 0);
+    const joinedNow = (g) => g.base + fundedQty(g.id);
+
+    function card(c, kind) {
+      const a = document.createElement('article'); a.className = 'card'; a.dataset.id = c.id;
+      a.innerHTML = `<p class="card-k"></p><h3></h3><p class="d"></p><p class="keep"></p><div class="slot"></div>
+        <div class="card-f"><span class="chip"></span><div class="acts"><button type="button" class="see">종목 보기</button><button type="button" class="go"></button></div></div>`;
+      a.querySelector('.card-k').textContent = `${c.h} · ${label(byName[c.h]).split(' · ')[0]}`;
+      a.querySelector('h3').textContent = c.t;
+      a.querySelector('.d').textContent = c.d;
+      a.querySelector('.see').addEventListener('click', () => openInfo(byName[c.h]));
+      a.querySelector('.go').addEventListener('click', () => (kind === 'class' ? applyClass : joinFund)(c));
+      return a;
+    }
+    function paintCards() {
+      document.querySelectorAll('#class-cards .card').forEach((a) => {
+        const c = CLASSES.find((x) => x.id === a.dataset.id), mine = myClass(c.id), go = a.querySelector('.go'), chip = a.querySelector('.chip');
+        a.querySelector('.keep').textContent = c.when ? `${fmtWhen(c.when)} · ${won(c.price)} · 들고 가는 것 ${c.k}` : `들고 가는 것 — ${c.k}`;
+        a.querySelector('.keep').className = c.when ? 'keep when' : 'keep';
+        const left = c.cap ? c.cap - takenNow(c) : 0;
+        chip.textContent = c.when ? (c.note || `남은 자리 ${left} / ${c.cap}`) : c.note; chip.classList.toggle('on', !!c.note && !!c.when);
+        go.disabled = !c.when || (!mine && left <= 0); go.classList.toggle('done', !!mine);
+        go.textContent = !c.when ? '회차 준비 중' : mine ? (classState(mine) === 'attended' ? '수강 완료 ✓' : '신청함 ✓') : left <= 0 ? '마감' : '신청하기';
+      });
+      document.querySelectorAll('#goods-cards .card').forEach((a) => {
+        const g = GOODS.find((x) => x.id === a.dataset.id), q = fundedQty(g.id), n = joinedNow(g), go = a.querySelector('.go');
+        a.querySelector('.keep').textContent = `${won(g.price)} · ${fmtWhen(g.until)} 마감`;
+        a.querySelector('.keep').className = 'keep when';
+        a.querySelector('.slot').innerHTML = `<div class="meter"><span>참여 ${n}</span><i><b style="width:${Math.min(100, n / g.goal * 100)}%"></b></i><span>목표 ${g.goal}</span></div>`;
+        a.querySelector('.chip').textContent = n >= g.goal ? '목표 달성' : `${Math.round(n / g.goal * 100)}%`;
+        a.querySelector('.chip').classList.toggle('on', n >= g.goal);
+        go.classList.toggle('done', q > 0); go.textContent = q > 0 ? `참여함 ${q}개 ✓` : '펀딩 참여';
+      });
+    }
+    const cc = document.getElementById('class-cards');
+    if (cc) CLASSES.forEach((c) => cc.appendChild(card(c, 'class')));
+    const gc = document.getElementById('goods-cards');
+    if (gc) GOODS.forEach((c) => gc.appendChild(card(c, 'fund')));
+
+    // ===== 신청·펀딩 창 =====
+    const sheet = document.getElementById('sheet');
+    let pending = null, qty = 1;
+    function openSheet(cfg) {
+      pending = cfg; qty = 1;
+      document.getElementById('sheet-k').textContent = cfg.k;
+      document.getElementById('sheet-h').textContent = cfg.title;
+      document.getElementById('sheet-dl').innerHTML = cfg.rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+      document.getElementById('qty-l').textContent = cfg.unit;
+      document.getElementById('sheet-fine').textContent = cfg.fine;
+      document.getElementById('sheet-ok').textContent = cfg.ok;
+      paintQty(); sheet.showModal();
+    }
+    function paintQty() {
+      document.getElementById('qty').textContent = qty;
+      document.getElementById('sheet-total').textContent = won(pending.price * qty);
+    }
+    sheet.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => {
+      qty = Math.max(1, Math.min(pending.max, qty + Number(b.dataset.q))); paintQty();
+    }));
+    sheet.addEventListener('close', () => { if (sheet.returnValue === 'ok' && pending) pending.done(qty); pending = null; sheet.returnValue = ''; });
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+
+    function applyClass(c) {
+      if (myClass(c.id)) return openMy('upcoming');
+      if (!c.when) return;
+      openSheet({
+        k: `${c.h} · 원데이 클래스 신청`, title: c.t, price: c.price, unit: '인원', ok: '신청하기',
+        max: Math.min(4, c.cap - takenNow(c)),
+        rows: [['날짜', fmtWhen(c.when)], ['장소', '대구 무형유산 전수교육관 공방 (예시)'], ['금액', `1명 ${won(c.price)}`], ['들고 가는 것', c.k]],
+        fine: '시연 페이지라 결제와 연락처 입력은 하지 않습니다. 실제 서비스에서는 연락처를 받아 이틀 안에 연락드립니다. 신청 기록은 마이페이지에 남습니다.',
+        done: (q) => { my.records.unshift({ id: Date.now().toString(36), type: 'class', item: c.id, qty: q, at: new Date().toISOString() }); commit(`${c.t} 신청했어요`, 'upcoming'); },
+      });
+    }
+    function joinFund(g) {
+      openSheet({
+        k: `${g.h} · 굿즈 펀딩 참여`, title: g.t, price: g.price, unit: '수량', ok: '펀딩 참여하기', max: 5,
+        rows: [['금액', `1개 ${won(g.price)}`], ['마감', fmtWhen(g.until)], ['지금', `${joinedNow(g)}명 참여 · 목표 ${g.goal}명`]],
+        fine: '목표 인원이 모이면 제작에 들어가고, 모이지 않으면 결제되지 않습니다. 시연 페이지라 실제 결제는 하지 않습니다.',
+        done: (q) => { my.records.unshift({ id: Date.now().toString(36), type: 'fund', item: g.id, qty: q, at: new Date().toISOString() }); commit(`${g.t} 펀딩에 참여했어요`, 'fund'); },
+      });
+    }
+
+    // ===== 마이페이지 =====
+    const mp = document.getElementById('mypage'), mpList = document.getElementById('mp-list'), myBtn = document.getElementById('my-btn');
+    let tab = 'upcoming';
+    function counts() {
+      const cls = my.records.filter((r) => r.type === 'class');
+      return { upcoming: cls.filter((r) => classState(r) === 'upcoming').length, attended: cls.filter((r) => classState(r) === 'attended').length, fund: live('fund').length };
+    }
+    function paintBadge() {
+      const c = counts(), n = c.upcoming + c.fund, el = document.getElementById('my-n');
+      el.textContent = n; el.toggleAttribute('data-zero', n === 0);
+      myBtn.setAttribute('aria-label', `마이페이지 열기 — 신청한 클래스 ${c.upcoming}개, 펀딩한 굿즈 ${c.fund}개`);
+    }
+    const esc = (t) => String(t).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+    function recHTML(r) {
+      const at = new Date(r.at), atS = `${at.getMonth() + 1}.${at.getDate()}`;
+      if (r.type === 'class') {
+        const c = classOf(r), st = classState(r);
+        const stT = { upcoming: '신청 완료', attended: '수강 완료', canceled: '취소함' }[st];
+        let acts = '';
+        if (st === 'upcoming') acts = `<button data-act="cancel">신청 취소</button><button data-act="attend" class="demo">시연: 다녀온 것으로 표시</button>`;
+        if (st === 'attended' && !r.review) acts = `<button data-act="review">후기 남기기</button>`;
+        return `<div class="rec${st === 'canceled' ? ' gone' : ''}" data-rid="${r.id}">
+          <span class="k">${c.h} · 원데이 클래스 · ${atS} 신청</span><span class="st ${st === 'attended' ? 'on' : st === 'canceled' ? 'off' : ''}">${stT}</span>
+          <h4>${c.t}</h4>
+          <p>${fmtWhen(c.when)} · ${r.qty}명 · ${won(c.price * r.qty)} · ${st === 'attended' ? '들고 간 것' : '들고 갈 것'} ${c.k}</p>
+          ${r.review ? `<blockquote>${esc(r.review)}</blockquote>` : ''}
+          ${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+      }
+      const g = goodsOf(r), n = joinedNow(g), ok = n >= g.goal;
+      const stT = r.canceled ? '취소함' : ok ? '목표 달성 · 제작 예정' : '펀딩 진행 중';
+      return `<div class="rec${r.canceled ? ' gone' : ''}" data-rid="${r.id}">
+        <span class="k">${g.h} · 굿즈 펀딩 · ${atS} 참여</span><span class="st ${r.canceled ? 'off' : ok ? 'on' : ''}">${stT}</span>
+        <h4>${g.t}</h4>
+        <p>${r.qty}개 · ${won(g.price * r.qty)} · ${fmtWhen(g.until)} 마감</p>
+        ${r.canceled ? '' : `<div class="meter"><span>참여 ${n}</span><i><b style="width:${Math.min(100, n / g.goal * 100)}%"></b></i><span>목표 ${g.goal}</span></div>`}
+        ${r.canceled ? '' : `<div class="acts"><button data-act="cancel">참여 취소</button></div>`}</div>`;
+    }
+    const EMPTY = {
+      upcoming: '아직 신청한 클래스가 없어요.<br><a href="#/class" data-mp-close>원데이 클래스 보러 가기 →</a>',
+      attended: '들은 클래스가 여기에 쌓여요.<br>다녀온 뒤 후기를 남길 수 있어요.',
+      fund: '아직 참여한 펀딩이 없어요.<br><a href="#/goods" data-mp-close>굿즈·펀딩 보러 가기 →</a>',
+    };
+    function paintMy() {
+      const c = counts();
+      ['upcoming', 'attended', 'fund'].forEach((k) => { document.getElementById('c-' + k).textContent = c[k]; });
+      mp.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+      const recs = my.records.filter((r) => tab === 'fund' ? r.type === 'fund'
+        : r.type === 'class' && (tab === 'attended' ? classState(r) === 'attended' : classState(r) !== 'attended'));
+      mpList.innerHTML = recs.length ? recs.map(recHTML).join('') : `<div class="mp-empty">${EMPTY[tab]}</div>`;
+      document.getElementById('mp-nick').value = my.nick;
+      const s = new Date(my.since); document.getElementById('mp-since').textContent = `${s.getFullYear()}.${s.getMonth() + 1}.${s.getDate()}부터 함께 · 이름을 눌러 바꿀 수 있어요`;
+    }
+    function openMy(t) { if (t) tab = t; paintMy(); if (!mp.open) mp.showModal(); }
+    function commit(msg, t) {
+      save(); paintBadge(); paintCards(); if (mp.open) paintMy();
+      if (msg) {
+        document.getElementById('toast-t').textContent = msg; const to = document.getElementById('toast');
+        to.classList.add('show'); clearTimeout(to._t); to._t = setTimeout(() => to.classList.remove('show'), 4200);
+        document.getElementById('toast-go').onclick = () => { to.classList.remove('show'); openMy(t); };
+        myBtn.classList.remove('bump'); void myBtn.offsetWidth; myBtn.classList.add('bump');
+      }
+    }
+    myBtn.addEventListener('click', () => openMy());
+    mp.addEventListener('click', (e) => {
+      if (e.target === mp || e.target.closest('[data-mp-close]')) return mp.close();
+      const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; return paintMy(); }
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const r = my.records.find((x) => x.id === b.closest('[data-rid]').dataset.rid);
+      if (b.dataset.act === 'cancel') { r.canceled = true; commit(); }
+      if (b.dataset.act === 'attend') { r.attended = true; tab = 'attended'; commit('들은 클래스로 옮겼어요', 'attended'); }
+      if (b.dataset.act === 'review') {
+        const box = document.createElement('textarea'); box.placeholder = '어땠나요? 한두 줄이면 충분해요'; box.maxLength = 300;
+        const ok = document.createElement('button'); ok.textContent = '후기 저장'; ok.type = 'button';
+        b.parentElement.replaceChildren(ok); ok.parentElement.before(box); box.focus();
+        ok.addEventListener('click', () => { if (box.value.trim()) { r.review = box.value.trim(); commit('후기를 남겼어요', 'attended'); } });
+      }
+    });
+    document.getElementById('mp-nick').addEventListener('change', (e) => { my.nick = e.target.value.trim() || '공명 회원'; save(); });
+    // 공유 페이지에서는 confirm()이 막혀 있어, 두 번 눌러야 지워지게 함
+    const clr = document.getElementById('mp-clear');
+    clr.addEventListener('click', () => {
+      if (!clr.dataset.arm) { clr.dataset.arm = '1'; clr.textContent = '한 번 더 누르면 모두 지워져요'; clearTimeout(clr._t); clr._t = setTimeout(() => { delete clr.dataset.arm; clr.textContent = '기록 지우기'; }, 3500); return; }
+      delete clr.dataset.arm; clr.textContent = '기록 지우기';
+      my = { nick: my.nick, since: my.since, records: [] }; commit();
+    });
+    paintCards(); paintBadge();
+
+    // 메뉴를 누르면 아래로 스크롤하지 않고 그 메뉴 화면으로 바꿈 (#/class, #/goods, #/play, 처음 화면은 #/)
+    const VIEWS = { class: '원데이 클래스', goods: '굿즈·펀딩', play: '게임·테스트' };
+    const menuLinks = [...document.querySelectorAll('.menu a')];
+    function viewOf(h) { const k = (h || '').replace(/^#\/?/, ''); return VIEWS[k] ? k : 'home'; }
+    function show(v) {
+      document.body.dataset.view = v;
+      document.querySelectorAll('main > .svc').forEach((el) => el.classList.toggle('is-view', el.id === v));
+      menuLinks.forEach((l) => viewOf(l.getAttribute('href')) === v ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
+      document.getElementById('crumb-t').textContent = VIEWS[v] || '';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#/"]'); if (!a || e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      const v = viewOf(a.getAttribute('href'));
+      try { if (location.hash !== a.getAttribute('href')) history.pushState(null, '', a.getAttribute('href')); } catch (_) {}
+      show(v);
+    });
+    window.addEventListener('popstate', () => show(viewOf(location.hash)));
+    window.addEventListener('hashchange', () => show(viewOf(location.hash)));
+    show(viewOf(location.hash));
+
+    document.querySelectorAll('.collage [data-slot]').forEach((fig, i) => {
+      const h = pool[i % pool.length];
+      if (!h) return;
+      const img = fig.querySelector('img');
+      img.onload = () => { // 칸 비율을 사진 비율에 맞춤 (세로 사진은 정사각 칸 안에 잘리지 않게)
+        const r = Math.max(img.naturalWidth / img.naturalHeight, 1);
+        fig.style.setProperty('--ar', String(r));
+      };
+      img.src = h.img; img.alt = h.name;
+      fig.querySelector('figcaption b').textContent = h.name;
+      fig.querySelector('figcaption span').textContent = label(h);
+      fig.setAttribute('role', 'button');
+      fig.setAttribute('tabindex', '0');
+      fig.setAttribute('aria-label', `${h.name} 설명 보기`);
+      fig.addEventListener('click', () => openInfo(h));
+      fig.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openInfo(h); } });
+    });
+
+    // ===== 전시실 =====
+    // 작품 사진은 대구 보유자의 작품이 아니라 같은 종류의 '유형 예시'입니다 (e뮤지엄, 공공누리 제1유형).
+    // 기법과 재료는 위 HERITAGE 설명(국가유산청 설명 요약)에서만 뽑았습니다. 장인 이야기는 보존회 확인 전이라 비워 둡니다.
+    const HALL = [
+      { name: '조각장', hj: '彫刻匠', img: 'images/hall/jogak.webp', h: 34, work: '청동 은입사 봉황문 향합', from: '국립중앙박물관',
+        tech: ['평각 — 쪼아서 새기기', '투각 — 오려 내기', '상감입사 — 금·은실 박기', '재료: 주로 은'],
+        story: '대구 수성구에서 정으로 무늬를 새겨 온 보유자의 이야기가 들어갈 자리입니다. 처음 정을 잡은 때, 가장 오래 걸린 무늬, 지금 가르치는 사람에 대해 듣습니다.' },
+      { name: '소목장', hj: '小木匠', img: 'images/hall/somok.webp', h: 30, work: '반닫이', from: '국립중앙박물관',
+        tech: ['나뭇결 그대로 살리기', '못 없이 짜 맞추기', '장롱·궤·경대·문갑'],
+        story: '나무를 고르는 눈과 짜맞춤 손끝에 대한 보유자의 말이 들어갈 자리입니다.' },
+      { name: '창호장', hj: '窓戶匠', img: 'images/hall/changho.webp', h: 50, kind: 'soft', work: '함남고원 양천사 대웅전 꽃살문', from: '국립중앙박물관',
+        tech: ['정밀한 이음과 맞춤', '정확한 비례', '전통 건축의 문과 창'],
+        story: '전국에 몇 남지 않은 창호장으로서 살을 짜 온 시간에 대한 이야기가 들어갈 자리입니다.' },
+      { name: '단청장', hj: '丹靑匠', img: 'images/hall/dancheong.webp', h: 46, kind: 'wall', work: '서까래 단청문양', from: '국립민속박물관',
+        tech: ['청·적·황·백·흑 다섯 색', '선만 긋는 긋기단청', '화려한 금단청'],
+        story: '다섯 색을 고르고 무늬를 올리는 보유자의 작업 이야기가 들어갈 자리입니다.' },
+      { name: '대고장', hj: '大鼓匠', img: 'images/hall/daego.webp', h: 36, work: '개량용고', from: '국립국악원',
+        tech: ['생가죽 불리기', '털 뽑기', '두께 맞추기', '북통 짜기 — 오동·육송', '칠과 단청'],
+        story: '큰북 하나에 들어가는 가죽과 나무, 그리고 소리를 맞추는 일에 대한 보유자의 이야기가 들어갈 자리입니다.' },
+      { name: '모필장', hj: '毛筆匠', img: 'images/hall/mopil.webp', h: 8, work: '붓', from: '울주민속박물관',
+        tech: ['황모붓 — 족제비 꼬리털', '장액붓 — 노루 겨드랑이털', '3대에 걸친 가업'],
+        story: '3대째 이어 온 붓 매는 집안의 이야기가 들어갈 자리입니다.' },
+      { name: '하향주', hj: '荷香酒', img: 'images/hall/hahyang.webp', h: 40, work: '술춘 (술 담는 그릇)', from: '울주민속박물관',
+        tech: ['국화·찹쌀·누룩', '비슬산 물', '시어머니에서 며느리로'],
+        story: '밀양 박씨 종가에서 이어 빚어 온 술과 그 집안 여성들의 이야기가 들어갈 자리입니다.' },
+    ];
+    // ===== 히어로 대문 → 먹빛 박물관 전시실 =====
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const hero = document.getElementById('gate-hero');
+    const gateEl = document.getElementById('gate');
+    const doorWay = document.getElementById('door-way');
+    const museum = document.getElementById('museum');
+    // 진열장 배치: 뒷벽 긴 장 / 양옆 높은 유리장 / 앞 낮은 진열대 (HALL의 번호)
+    const CASES = [
+      { k: 'back',  items: [0, 5, 6], eh: { 0: '64%', 5: '18%', 6: '90%' } },
+      { k: 'left',  items: [2],       eh: { 2: '92%' } },
+      { k: 'right', items: [3],       eh: { 3: '88%' } },
+      { k: 'front', items: [1, 4],    eh: { 1: '80%', 4: '96%' } },
+    ];
+    document.getElementById('ms-cases').innerHTML = CASES.map((c) => `
+      <div class="case ${c.k}">
+        <div class="glass">${c.items.map((i) => `<button class="ex" type="button" data-i="${i}" style="--eh:${c.eh[i]}" aria-label="${HALL[i].name} 가까이 보기">
+          <img src="${HALL[i].img}" alt="${HALL[i].name} 유형 예시 — ${HALL[i].work}" /><span class="n">${HALL[i].name}</span></button>`).join('')}</div>
+        <div class="base"><p class="plaque">${c.items.map((i) => `${HALL[i].name} ${HALL[i].hj}`).join('  ·  ')}</p></div>
+      </div>`).join('');
+    museum.querySelectorAll('.ex').forEach((b) => b.addEventListener('click', () => openRoom(Number(b.dataset.i), b.querySelector('img'))));
+
+    // 문 틈 크기만큼만 전시실이 보이도록 자르고, 확대 기준점을 문 한가운데로
+    function syncDoor() {
+      if (hero.classList.contains('entered')) return;
+      const h = hero.getBoundingClientRect(), d = doorWay.getBoundingClientRect(), g = gateEl.getBoundingClientRect();
+      museum.style.setProperty('--ct', `${d.top - h.top}px`);
+      museum.style.setProperty('--cr', `${h.right - d.right}px`);
+      museum.style.setProperty('--cb', `${h.bottom - d.bottom}px`);
+      museum.style.setProperty('--cl', `${d.left - h.left}px`);
+      gateEl.style.transformOrigin = `${d.left - g.left + d.width / 2}px ${d.top - g.top + d.height * .45}px`;
+    }
+    let busy = false;
+    function openGate() {
+      if (busy || hero.classList.contains('is-open')) return;
+      busy = true; syncDoor();
+      hero.classList.add('is-open');
+      museum.setAttribute('aria-hidden', 'false');
+      setTimeout(() => {
+        hero.classList.add('entered'); busy = false; paintBar();
+        document.getElementById('ms-exit').focus({ preventScroll: true });
+      }, calm.matches ? 0 : 1250);
+    }
+    function closeGate() {
+      if (busy || !hero.classList.contains('entered')) return;
+      busy = true;
+      hero.classList.remove('entered'); paintBar();
+      setTimeout(() => {
+        hero.classList.remove('is-open'); museum.setAttribute('aria-hidden', 'true'); busy = false;
+        doorWay.querySelector('.leaf-l').focus({ preventScroll: true });
+      }, calm.matches ? 0 : 1150);
+    }
+    doorWay.querySelectorAll('.leaf').forEach((b) => b.addEventListener('click', openGate));
+    document.getElementById('ms-exit').addEventListener('click', closeGate);
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && room.hidden && !document.querySelector('dialog[open]')) closeGate();
+    });
+    // 전시실 안에 있는 동안 상단 바도 먹빛
+    function paintBar() {
+      const r = hero.getBoundingClientRect();
+      document.body.classList.toggle('in-hall', hero.classList.contains('entered') && r.bottom > 120);
+    }
+    addEventListener('scroll', paintBar, { passive: true });
+    addEventListener('resize', syncDoor);
+    addEventListener('load', syncDoor);
+    syncDoor();
+
+    // ===== 작품 상세 (누르면 확대) =====
+    const room = document.getElementById('room');
+    const roomImg = document.getElementById('room-img');
+    let cur = -1, opener = null;
+    function paintRoom(i) {
+      const p = HALL[i], h = byName[p.name], c = CLASSES.find((x) => x.h === p.name);
+      roomImg.src = p.img; roomImg.alt = `${p.name} 유형 예시 — ${p.work}`;
+      document.getElementById('room-credit').textContent = `유형 예시 · ${p.work} · ${p.from} 소장 · e뮤지엄 · 공공누리 제1유형`;
+      document.getElementById('room-name').textContent = p.name;
+      document.getElementById('room-hj').textContent = p.hj;
+      document.getElementById('room-k').textContent = h.nat ? `국가무형유산 · 대구 ${h.gu}에서 전승` : `${label(h)} · 대구 ${h.gu}`;
+      document.getElementById('room-desc').textContent = h.desc;
+      document.getElementById('room-tech').innerHTML = p.tech.map((t) => `<li>${t}</li>`).join('');
+      document.getElementById('room-story').textContent = p.story;
+      document.getElementById('room-link').href = portal(h);
+      // 원데이 클래스 칸
+      document.getElementById('rc-h').textContent = c.t;
+      document.getElementById('rc-d').textContent = c.d;
+      const rows = c.when
+        ? [['날짜', fmtWhen(c.when)], ['장소', '대구 무형유산 전수교육관 공방'], ['금액', `1명 ${won(c.price)}`], ['들고 가는 것', c.k]]
+        : [['들고 가는 것', c.k], ['회차', c.note]];
+      document.getElementById('rc-dl').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+      const seat = document.getElementById('rc-seat'), go = document.getElementById('rc-go'), mine = myClass(c.id);
+      if (c.cap) {
+        const left = c.cap - takenNow(c);
+        seat.innerHTML = `<span>남은 자리 ${left}</span><i><b style="width:${(takenNow(c) / c.cap) * 100}%"></b></i><span>정원 ${c.cap}</span>`;
+        seat.hidden = false;
+        go.disabled = !mine && left <= 0;
+        go.textContent = mine ? '신청함 — 마이페이지에서 보기' : left <= 0 ? '마감' : `${c.t} 신청하기`;
+      } else {
+        seat.hidden = true; go.disabled = true; go.textContent = '회차 준비 중';
+      }
+      go.classList.toggle('done', !!mine);
+      go.onclick = () => applyClass(c);
+      const prev = HALL[(i + HALL.length - 1) % HALL.length], next = HALL[(i + 1) % HALL.length];
+      document.getElementById('room-prev').textContent = `← ${prev.name}`;
+      document.getElementById('room-next').textContent = `${next.name} →`;
+    }
+    document.getElementById('room-prev').addEventListener('click', () => { cur = (cur + HALL.length - 1) % HALL.length; paintRoom(cur); room.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.getElementById('room-next').addEventListener('click', () => { cur = (cur + 1) % HALL.length; paintRoom(cur); room.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+    // 누른 사진이 그 자리에서 커져 상세의 큰 사진 자리로 날아간다
+    function fly(fromImg, toImg, after) {
+      if (calm.matches || !fromImg) return after();
+      const a = fromImg.getBoundingClientRect(), b = toImg.getBoundingClientRect();
+      const g = document.createElement('img');
+      g.className = 'zoom-ghost'; g.src = fromImg.src; g.alt = '';
+      Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+      document.body.appendChild(g);
+      requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(g.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' })));
+      setTimeout(() => { g.remove(); after(); }, 780);
+    }
+    function openRoom(i, fromImg) {
+      cur = i; opener = fromImg ? fromImg.closest('button') : document.activeElement;
+      paintRoom(i);
+      room.hidden = false; room.scrollTop = 0; room.classList.add('zooming');
+      document.documentElement.style.overflow = 'hidden';
+      requestAnimationFrame(() => room.classList.add('open'));
+      roomImg.decode().catch(() => {}).then(() => fly(fromImg, roomImg, () => { room.classList.remove('zooming'); document.getElementById('room-x').focus(); }));
+    }
+    function closeRoom() {
+      room.classList.remove('open');
+      setTimeout(() => { room.hidden = true; document.documentElement.style.overflow = ''; if (opener) opener.focus({ preventScroll: true }); }, calm.matches ? 0 : 450);
+    }
+    document.getElementById('room-x').addEventListener('click', closeRoom);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !room.hidden && !document.querySelector('dialog[open]')) closeRoom(); });
+    // 신청 창을 닫으면 신청 칸 상태를 다시 그림
+    sheet.addEventListener('close', () => { if (!room.hidden) setTimeout(() => paintRoom(cur), 0); });
+
+    // 카드의 '종목 보기'도 전시실 상세로 연다
+    openInfo = (h) => { const i = HALL.findIndex((p) => p.name === h.name); if (i >= 0) openRoom(i, null); };
+  </script>
+
+  <!-- 스크롤 등장 효과 -->
+  <script>
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('in'), i * 120);
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  </script>
+
+</body>
+</html>
