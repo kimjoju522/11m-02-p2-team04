@@ -46,10 +46,13 @@
   const here = () => location.origin + location.pathname;
 
   function header() {
-    const link = $('.login');
+    /* v48 의 '마이' 버튼: 로그인 전엔 로그인 화면, 뒤엔 내 주문. 숫자는 진행 중인 주문 수 */
+    const link = $('.my'), n = $('#my-n');
     const on = !!session.get();
-    link.textContent = on ? '내 주문' : '로그인';
-    link.closest('a').setAttribute('href', on ? '#/orders' : '#/login');
+    const count = on && myOrders ? myOrders.filter((o) => o.status !== 'cancelled').length : 0;
+    link.setAttribute('href', on ? '#/orders' : '#/login');
+    n.textContent = count;
+    n.toggleAttribute('data-zero', count === 0);
   }
 
   /* ── 굿즈 ── */
@@ -61,7 +64,8 @@
 
   const base = { goods: G.pages.goods, login: G.pages.login, home: G.pages.home, classes: G.pages.classes };
 
-  G.pages.home = () => base.home() + (posts.length ? `<section class="home-sec"><h2>새 소식</h2><div class="insta">${posts.slice(0, 6).map(newsTile).join('')}</div></section>` : '');
+  /* 처음 화면 '인스타 모아 보기'에 매니저가 게시한 홍보물을 채운다. 없으면 app.js 의 예시가 남는다 */
+  G.instaTiles = () => posts.slice(0, 6).map(newsTile).join('');
   G.pages.classes = (id) => base.classes(id) + (id ? related(id) : '');
   G.pages.news = (id) => {
     const p = posts.find((x) => x.id === id);
@@ -210,6 +214,7 @@
   async function loadOrders() {
     /* 직원 계정은 모든 주문을 읽을 수 있어서 내 것만 고른다 */
     try { myOrders = await api('/rest/v1/orders?select=*,products(title)&user_id=eq.' + encodeURIComponent(session.get().id) + '&order=created_at.desc', { auth: true }); } catch (e) { myOrders = []; toast(e.message); }
+    header();
     G.render(false);
   }
   function enter() {
@@ -221,7 +226,7 @@
 
   Object.assign(G.actions, {
     kakao() { location.href = cfg.url + '/auth/v1/authorize?provider=kakao&redirect_to=' + encodeURIComponent(here()); },
-    logout() { session.set(null); myOrders = null; location.hash = '#/'; },
+    logout() { session.set(null); myOrders = null; header(); location.hash = '#/'; },
     async cancelOrder(el) {
       try { await api('/rest/v1/rpc/cancel_order', { method: 'POST', auth: true, body: { p_id: el.dataset.id } }); toast('주문을 취소했어요'); }
       catch (e) { toast(e.message); }

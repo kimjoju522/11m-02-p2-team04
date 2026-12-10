@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>공명 · 2027년, 당신이 챙겨야 할 복은?</title>
-<meta name="description" content="2027년에 챙길 복을 알아보는 대구 무형유산 테스트. 직접 만드는 원데이 클래스와 곁에 두는 굿즈까지.">
+<title>공명:孔明 — 사라지기 전에, 알려지게</title>
+<meta name="description" content="공명(孔明)은 대구에서 무형유산을 이어가는 공명인의 원데이 클래스와 굿즈를 2030이 찾고 신청하는 웹입니다. 조각장·소목장·창호장·단청장·대고장·모필장·하향주 일곱 종목을 다룹니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;500&display=swap">
@@ -16,25 +16,27 @@
 <main class="page">
   <header class="topbar">
     <nav class="left menu" aria-label="주요 메뉴">
-      <a href="#/classes" data-tab="classes"><span class="mi">01</span>클래스</a>
-      <a href="#/goods" data-tab="goods"><span class="mi">02</span>굿즈</a>
-      <a href="#/test" data-tab="test"><span class="mi">03</span>내 복</a>
+      <a href="#/classes" data-tab="classes"><span class="mi">01</span>원데이 클래스</a>
+      <a href="#/goods" data-tab="goods"><span class="mi">02</span>굿즈샵</a>
+      <a href="#/test" data-tab="test"><span class="mi">03</span>MBTI 테스트</a>
     </nav>
     <a class="logo" href="#/" aria-label="공명 처음 화면으로"><img src="design/logo.png" alt="공명 孔明"></a>
     <div class="right">
-      <a class="my" href="#/login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="login">로그인</span></a>
+      <a class="my" href="#/login" aria-label="마이페이지 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="my-t">마이</span><span class="my-n" id="my-n" data-zero>0</span></a>
     </div>
   </header>
-  <section class="hero hx hx-48" id="gate-hero" aria-labelledby="hero-h"><img class="street" src="design/hanok_street.webp" alt="" width="1672" height="941">
-    <div class="w-head"><h1 class="w-title" id="hero-h">2027년, 당신이<br>챙겨야 할 복은?</h1><p class="w-sub">내 복은 내 손으로. 질문 8개, 딱 3분.</p><div class="w-cta"><a href="#/test">내 복 확인하기</a><a href="#/classes">클래스 보기</a><a href="#/goods">굿즈 보기</a></div></div>
+  <nav class="crumb" aria-label="현재 위치"><a href="#/">처음으로</a><span aria-hidden="true">/</span><span id="crumb-t"></span></nav>
+  <section class="hero hx hx-48" id="gate-hero" aria-label="공명 — 선으로 그린 한옥 골목"><img class="street" src="design/hanok_street.webp" alt="" width="1672" height="941">
+    <div class="w-head"><h1 class="w-title">한 채의 집,<br>일곱 장인의 손</h1><div class="w-cta"><a href="#/classes">클래스 신청하기</a><a href="#/goods">굿즈 보러 가기</a><a href="#/test">MBTI 테스트 시작</a></div></div>
   </section>
   <script src="design/street_lines.js"></script>
   <script src="design/draw.js"></script>
   <div id="view" tabindex="-1"></div>
   <footer>
-    <span>시연용 화면이에요. 예시 클래스와 시안 굿즈는 아직 신청하거나 살 수 없어요.<br>
-      작품 사진: <a href="https://www.emuseum.go.kr" target="_blank" rel="noopener">e뮤지엄</a>(국립중앙박물관·국립민속박물관·국립국악원·울주민속박물관 소장) · 공공누리 제1유형. 배경을 지우고 잘랐어요. 대구 공명인의 작품이 아닌 유형 예시예요.<br>
+    <span>© 2026 공명:孔明 — AX 크리에이티브 트랙 · 팀 공명<br>
+      작품 사진: <a href="https://www.emuseum.go.kr" target="_blank" rel="noopener">e뮤지엄</a>(국립중앙박물관·국립민속박물관·국립국악원·울주민속박물관 소장) · 공공누리 제1유형. 배경을 지우고 잘랐습니다. 대구 공명인의 작품이 아닌 유형 예시입니다.<br>
       <a href="#/ask">문의하기</a></span>
+    <span>전통에 공명하다</span>
   </footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
