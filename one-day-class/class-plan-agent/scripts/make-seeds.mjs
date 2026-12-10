@@ -47,7 +47,7 @@ const base = (o) => ({
     refundPolicy: REFUND, contact: '공명 홈페이지 문의 (운영 매니저가 응대, 임시)' },
   // 강사 보조: 공명이 배정하는 사람이 아니라 장인이 필요해서 직접 데려오는 사람이다(HYUNHEE 결정, 2026-12-11).
   // 입력의 이름은 교육관 명단의 계승자를 예상으로 적은 것이고, 실제로 누가 올지는 장인이 정한다. 계승자가 없는 종목은 매니저가 겸한다.
-  staff: [{ role: o.successor ? '매니저' : '매니저 (강사 보조 겸함)', name: `${MANAGER[o.category]}매니저(가상)` }, ...(o.successor ? [{ role: '강사 보조 (장인이 직접 데려옴)', name: `${o.successor[1]} (${o.successor[0]}, 예상)` }] : [])],
+  staff: [{ role: o.successor ? '매니저' : '매니저 (강사 보조 겸함)', name: `${MANAGER[o.category]}매니저(가상)` }, ...(o.successor ? [{ role: `강사 보조 (장인이 직접 데려옴 · ${o.successor[0]}, 예상)`, name: o.successor[1] }] : [])],
   ...(o.message ? { masterMessage: o.message } : {}),
   notes: NOTE,
 });
