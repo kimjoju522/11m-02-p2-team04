@@ -55,17 +55,26 @@ class AIError(Exception):
     """화면에 그대로 보여 줄 수 있는 실패 이유."""
 
 
+# 공명 Supabase 의 공개 값. 브라우저에 그대로 전달되는 값이고, 데이터는 RLS 정책이 지킨다.
+# 환경변수나 .env 에 값이 있으면 그 값이 우선한다. secret 키는 여기에 절대 적지 않는다.
+PUBLIC_SUPABASE = {'SUPABASE_URL': 'https://taevlbxbydblvlosvpnd.supabase.co',
+                   'SUPABASE_ANON_KEY': 'sb_publishable_u6EjuE5L81PCUgCrAZob1A_t7_5qy8U'}
+
+
 def load_env():
-    """app/manager/.env 와 저장소 맨 위 .env 를 읽는다. 값은 화면으로 보내지 않는다."""
+    """app/manager/.env 와 저장소 맨 위 .env 를 읽는다. 비밀 값은 화면으로 보내지 않는다."""
     if HOSTED:
-        return {k: os.environ[k].strip() for k in HOSTED_ENV if os.environ.get(k)}
-    values = {}
-    for path in (ROOT / '.env', HERE / '.env'):
-        if path.is_file():
-            for line in path.read_text(encoding='utf-8').splitlines():
-                key, sep, value = line.strip().partition('=')
-                if sep and not key.startswith('#'):
-                    values[key.strip()] = value.strip().strip('"\'')
+        values = {k: os.environ[k].strip() for k in HOSTED_ENV if os.environ.get(k)}
+    else:
+        values = {}
+        for path in (ROOT / '.env', HERE / '.env'):
+            if path.is_file():
+                for line in path.read_text(encoding='utf-8').splitlines():
+                    key, sep, value = line.strip().partition('=')
+                    if sep and not key.startswith('#'):
+                        values[key.strip()] = value.strip().strip('"\'')
+    for key, value in PUBLIC_SUPABASE.items():
+        values[key] = values.get(key) or value
     return values
 
 
