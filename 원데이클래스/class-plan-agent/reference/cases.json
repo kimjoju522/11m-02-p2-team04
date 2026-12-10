@@ -1,0 +1,1095 @@
+{
+  "_about": {
+    "설명": "설계 제안 단계(src/propose.js)가 쓰는 참고 사례. 종목별로 대구의 기존 체험(existing)과 다른 지역 사례(cases)를 담는다.",
+    "출처": "원데이클래스_운영_사례_조사.md(1차)와 원데이클래스_근거확대_조사.md(2차). 2026-12-10, Aside 브라우저 에이전트 보고. 원문 재대조 전",
+    "항목": {
+      "minutes": "소요 시간(분). 범위로 적힌 사례는 가운데 값",
+      "fee": "1인 참가비(원). 무료는 0, 페이지에 없으면 null",
+      "maxPeople": "정원(최대). 페이지에 없으면 null",
+      "use": "제안 계산에 쓰는 값 목록. 오래된 값, 1인 기준이 아닌 값, 원데이가 아닌 과정은 뺀다",
+      "unverified": "조사 에이전트도 원문 문구로 다시 대조하지 못한 값(조사 문서의 ※)",
+      "tier": "갈래 A~G. instructor·format·sameCategory로 정해지는 라벨(src/propose.js deriveTier). 라벨이 속성과 다르면 테스트가 실패한다",
+      "instructor": "강사 자격: 대구장인 / 타지역장인 / 이수자 / 업자 / 미확인",
+      "format": "운영 형태: 행사 / 박물관초청 / 상설유료 / 정기강습환산 / 기타",
+      "sameCategory": "false면 종목이 다른 비슷한 물건(갈래 G). 없으면 같은 종목"
+    }
+  },
+  "조각장": {
+    "existing": [
+      {
+        "name": "4월 조각장 체험 (은반지 만들기)",
+        "org": "대구무형유산전수교육관",
+        "date": "2026-04-25",
+        "product": "은반지",
+        "minutes": null,
+        "fee": 0,
+        "maxPeople": null,
+        "age": "만 13세 이상",
+        "tier": "A",
+        "instructor": "대구장인",
+        "format": "행사"
+      }
+    ],
+    "cases": [
+      {
+        "name": "조각 별자리 액자 만들기",
+        "org": "국가무형유산전수교육관 (서울)",
+        "product": "별자리 액자",
+        "minutes": 120,
+        "fee": 0,
+        "maxPeople": 10,
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "tier": "C",
+        "instructor": "타지역장인",
+        "format": "박물관초청"
+      },
+      {
+        "name": "은상감 별자리 목걸이 만들기",
+        "org": "국가유산진흥원 합동공개행사 (부산)",
+        "product": "은상감 목걸이",
+        "minutes": 90,
+        "fee": 0,
+        "maxPeople": 15,
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "tier": "D",
+        "instructor": "타지역장인",
+        "format": "행사"
+      },
+      {
+        "name": "스탬핑 각인 은반지 만들기",
+        "org": "금속공방 셀리앙 (서울, 전승자 아님)",
+        "product": "은반지",
+        "minutes": 120,
+        "fee": 70000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "tier": "G",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "2024 대구무형유산 제전 조각장 체험(동거울)",
+        "org": "대구무형유산전수교육관",
+        "tier": "A",
+        "product": "동거울",
+        "minutes": null,
+        "fee": null,
+        "maxPeople": 7,
+        "use": [
+          "maxPeople"
+        ],
+        "note": "선착순 7명. 가격·시간 미확인",
+        "instructor": "대구장인",
+        "format": "행사"
+      },
+      {
+        "name": "무형유산 체험으로 만나는 대구역사(동거울)",
+        "org": "대구방짜유기박물관",
+        "tier": "C",
+        "product": "동거울",
+        "minutes": 90,
+        "fee": null,
+        "maxPeople": 20,
+        "use": [
+          "minutes"
+        ],
+        "note": "초등학생 포함 가족 20명 정도(정원 계산에는 안 씀)",
+        "instructor": "미확인",
+        "format": "박물관초청"
+      },
+      {
+        "name": "은공 단체체험 금부 은반지",
+        "org": "서울무형유산교육전시장 (이수자 지도)",
+        "tier": "G",
+        "product": "금박 은반지",
+        "minutes": null,
+        "fee": 40000,
+        "maxPeople": 8,
+        "use": [
+          "fee",
+          "maxPeople"
+        ],
+        "note": "재료비 4만 원(부가세 별도), 수강료 무료, 6명 이상 팀 접수",
+        "instructor": "이수자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "소망을 새기는 금속 악세서리 만들기",
+        "org": "벼림금속공예공방 (포항)",
+        "tier": "G",
+        "product": "반지·목걸이·팔찌",
+        "minutes": 120,
+        "fee": 80000,
+        "maxPeople": 8,
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "note": "2인 상품 16만 원을 1인으로 환산. 13세 이상",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "은 이니셜 각인반지 만들기",
+        "org": "펭귄마을공예거리 은꽃 (광주)",
+        "tier": "G",
+        "product": "이니셜 각인 은반지",
+        "minutes": null,
+        "fee": 40000,
+        "maxPeople": null,
+        "use": [
+          "fee"
+        ],
+        "note": "1인 60분, 단체 120분. 10세 이상",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "은 원데이",
+        "org": "KIMZISTUDIO",
+        "tier": "G",
+        "product": "은선·은판 반지",
+        "minutes": 180,
+        "fee": null,
+        "maxPeople": 4,
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "note": "수업료 10만 원, 재료비 별도라 참가비에는 안 씀",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "반지만들기 원데이",
+        "org": "실버애로우 (명동)",
+        "tier": "G",
+        "product": "925 은반지",
+        "minutes": 90,
+        "fee": 70000,
+        "maxPeople": 6,
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "note": "12세 이상, 14세 미만 보호자 동반",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "은반지 만들기 (폭 3mm)",
+        "org": "또와공방 (화성)",
+        "product": "925 은반지",
+        "minutes": 120,
+        "fee": 65000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "note": "폭 2.5mm 55,000원~5mm 85,000원 중 3mm. 2인 1팀. 단계: 호수·재단 20분, 망치질·각인 60분, 땜·줄질·광내기 40분",
+        "tier": "G",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "세공 평반지",
+        "org": "로릭 (잠실)",
+        "product": "925 은반지",
+        "minutes": 110,
+        "fee": 55000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "note": "회차 12:00~13:50",
+        "tier": "G",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "은반지 원데이",
+        "org": "송알주얼리 (용인)",
+        "product": "은반지",
+        "minutes": 90,
+        "fee": null,
+        "maxPeople": null,
+        "use": [
+          "minutes"
+        ],
+        "unverified": [
+          "minutes"
+        ],
+        "note": "후기만 확인(등급 B). 단계별 시간은 영상 파일명 시각에서 계산한 추정",
+        "tier": "G",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      }
+    ]
+  },
+  "소목장": {
+    "existing": [
+      {
+        "name": "소목장 전통 짜임교실",
+        "org": "대경팔공공예사업협동조합 (동구 공예전시장)",
+        "date": "2026-12-05~12-26 매주 토",
+        "product": null,
+        "minutes": 180,
+        "fee": 60000,
+        "maxPeople": 8,
+        "note": "6만 원이 1회 값인지 4주 전체 값인지, 재료비 포함인지 모집 글에 없음. 참가비 계산에는 쓰지 않음",
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "tier": "F",
+        "instructor": "미확인",
+        "format": "상설유료"
+      }
+    ],
+    "cases": [
+      {
+        "name": "소반장 기획전시 미니 소반 체험",
+        "org": "나주반전수교육관 (나주, 소반장 보유자)",
+        "product": "미니 소반",
+        "minutes": 60,
+        "fee": 50000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "tier": "G",
+        "instructor": "타지역장인",
+        "format": "기타",
+        "sameCategory": false
+      },
+      {
+        "name": "목공체험 원데이 클래스",
+        "org": "송주공방 (경주)",
+        "product": "도마·독서대·트레이·펜꽂이 중 1점",
+        "minutes": 105,
+        "fee": 30000,
+        "maxPeople": 12,
+        "note": "30,000원부터. 나무 종류에 따라 오름",
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "tier": "E",
+        "instructor": "이수자",
+        "format": "상설유료"
+      },
+      {
+        "name": "전통 소목가구 짜맞춤 체험",
+        "org": "완주소목학교 (완주, 소목장 보유자)",
+        "product": "다반 또는 도마",
+        "minutes": null,
+        "fee": 20000,
+        "maxPeople": null,
+        "note": "가격은 2022년 페이지 기준이라 계산에서 뺌",
+        "use": [],
+        "tier": "B",
+        "instructor": "타지역장인",
+        "format": "상설유료"
+      },
+      {
+        "name": "니캉 내캉 무형유산 소목장 전통 도마",
+        "org": "국립대구박물관 (보유자 엄태조·이수자 엄동환)",
+        "tier": "A",
+        "product": "전통 도마",
+        "minutes": null,
+        "fee": null,
+        "maxPeople": null,
+        "use": [],
+        "note": "2024-09-18. 가격·정원·시간 미확인",
+        "instructor": "대구장인",
+        "format": "박물관초청"
+      },
+      {
+        "name": "전통문화교육원 대구학습관 소목 강좌",
+        "org": "대구문화예술진흥원·한국전통문화대 (이수자 엄동환)",
+        "tier": "A",
+        "product": "서안·다탁",
+        "minutes": 180,
+        "fee": null,
+        "maxPeople": 10,
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "note": "정기강좌 회당 180분, 10명. 수강료 무료, 재료비 16만~80만 원 별도. 1~3회차 환산 참고용",
+        "instructor": "대구장인",
+        "format": "정기강습환산"
+      },
+      {
+        "name": "목리소반: 한 결, 한 상",
+        "org": "청주무형유산전수교육관 (충북 소목장 보유자)",
+        "tier": "B",
+        "product": "미니 소반",
+        "minutes": 120,
+        "fee": null,
+        "maxPeople": 10,
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "note": "5회 과정의 회당 120분, 무료, 20세 이상 청주시민",
+        "instructor": "타지역장인",
+        "format": "정기강습환산"
+      },
+      {
+        "name": "원데이 목공클래스 원목필함",
+        "org": "네이처위드 (여주, 소목장 이수자)",
+        "tier": "E",
+        "product": "원목필함",
+        "minutes": 120,
+        "fee": 65000,
+        "maxPeople": 4,
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "note": "재료비 포함 여부 미확인",
+        "instructor": "이수자",
+        "format": "상설유료"
+      },
+      {
+        "name": "프리미엄 원목도마 만들기",
+        "org": "와플목공방 (성수, 프립)",
+        "tier": "F",
+        "product": "원목 도마",
+        "minutes": 120,
+        "fee": 70000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "note": "디자인별 5만~10만 원. 정원 20~30명은 안 씀",
+        "instructor": "업자",
+        "format": "상설유료"
+      },
+      {
+        "name": "슬기로운 목공생활 도마",
+        "org": "남양주 물맑음수목원 목재문화체험장",
+        "tier": "G",
+        "product": "편백 도마",
+        "minutes": 60,
+        "fee": 30000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "note": "2만~3.5만 원, 재료비·체험비 포함",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      }
+    ]
+  },
+  "창호장": {
+    "existing": [
+      {
+        "name": "7월 창호장 체험 (냄비받침 만들기)",
+        "org": "대구무형유산전수교육관",
+        "date": "2026-07-25",
+        "product": "냄비받침",
+        "minutes": null,
+        "fee": 0,
+        "maxPeople": 15,
+        "age": "전 연령",
+        "use": [
+          "maxPeople"
+        ],
+        "tier": "A",
+        "instructor": "대구장인",
+        "format": "행사"
+      }
+    ],
+    "cases": [
+      {
+        "name": "미니어처 전통 파티션 만들기",
+        "org": "여니랩스 (안산, 솜씨당)",
+        "product": "창살 무늬 미니어처 파티션",
+        "minutes": 180,
+        "fee": 59000,
+        "maxPeople": 4,
+        "note": "MDF·아크릴 키트 조립. 전통 짜맞춤이 아님",
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "tier": "F",
+        "instructor": "업자",
+        "format": "상설유료"
+      },
+      {
+        "name": "전통 창호 조명 만들기",
+        "org": "목연 윤순일 (대전·옥천)",
+        "product": "창호등",
+        "minutes": 180,
+        "fee": null,
+        "maxPeople": null,
+        "note": "12회 과정이라 원데이가 아님. 계산에서 뺌",
+        "use": [],
+        "tier": "F",
+        "instructor": "업자",
+        "format": "상설유료"
+      },
+      {
+        "name": "2025 함께하는 무형유산 4월 창호장",
+        "org": "대구무형유산전수교육관",
+        "tier": "A",
+        "product": "창호 조립",
+        "minutes": 60,
+        "fee": null,
+        "maxPeople": 5,
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "note": "3회 연속(회당 60분), 선착순 5명, 무료, 전 연령",
+        "instructor": "대구장인",
+        "format": "행사"
+      },
+      {
+        "name": "2024 대구무형유산 제전 창호장 체험",
+        "org": "대구무형유산전수교육관",
+        "tier": "A",
+        "product": "亞자문 조립",
+        "minutes": null,
+        "fee": null,
+        "maxPeople": 10,
+        "use": [
+          "maxPeople"
+        ],
+        "note": "선착순 10명",
+        "instructor": "대구장인",
+        "format": "행사"
+      },
+      {
+        "name": "2023 함께하는 무형문화재 전통창호 만들기",
+        "org": "대구시무형문화재연합회",
+        "tier": "A",
+        "product": "액자형 꽃살창호",
+        "minutes": 60,
+        "fee": null,
+        "maxPeople": null,
+        "use": [
+          "minutes"
+        ],
+        "note": "연 3회, 무료",
+        "instructor": "대구장인",
+        "format": "행사"
+      },
+      {
+        "name": "크리스마스 원목 양 DIY 무드등",
+        "org": "화성시생활문화센터 × 잔결 목공예 공방",
+        "tier": "G",
+        "product": "원목 무드등",
+        "minutes": 90,
+        "fee": 20000,
+        "maxPeople": 13,
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "note": "초등학생 이상",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "무드등 원데이",
+        "org": "리무드목공방 (대구)",
+        "tier": "G",
+        "product": "원목 무드등",
+        "minutes": 120,
+        "fee": 55000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "note": "재료비 포함 여부 미확인. 개인 1~3명, 단체 최대 10명",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      }
+    ]
+  },
+  "단청장": {
+    "existing": [
+      {
+        "name": "9월 단청장 체험",
+        "org": "대구무형유산전수교육관",
+        "date": "2026-09-19",
+        "product": null,
+        "minutes": null,
+        "fee": 0,
+        "maxPeople": 22,
+        "age": "전 연령",
+        "use": [],
+        "tier": "A",
+        "instructor": "대구장인",
+        "format": "행사"
+      }
+    ],
+    "cases": [
+      {
+        "name": "단청문 컵받침",
+        "org": "북촌전통공예체험관 선불화공방 (서울)",
+        "product": "단청 문양 컵받침",
+        "minutes": 50,
+        "fee": 17000,
+        "maxPeople": 7,
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "tier": "F",
+        "instructor": "업자",
+        "format": "상설유료"
+      },
+      {
+        "name": "단청 티코스터 만들기_연등금",
+        "org": "북촌단청공방 (서울)",
+        "product": "단청 티코스터",
+        "minutes": 90,
+        "fee": 30000,
+        "maxPeople": 20,
+        "unverified": [
+          "fee"
+        ],
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "tier": "F",
+        "instructor": "업자",
+        "format": "상설유료"
+      },
+      {
+        "name": "비단 부채 만들기",
+        "org": "서울시 50플러스 (불화장 이수자)",
+        "product": "귀면 문양 비단 부채",
+        "minutes": 180,
+        "fee": 30000,
+        "maxPeople": 25,
+        "note": "수강료 5천 원 + 재료비 2만 5천 원",
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "tier": "F",
+        "instructor": "업자",
+        "format": "상설유료"
+      },
+      {
+        "name": "부채 및 컵받침 만들기",
+        "org": "국가무형유산전수교육관 (단청장 전승교육사)",
+        "product": "단청 부채와 컵받침",
+        "minutes": 90,
+        "fee": null,
+        "maxPeople": null,
+        "use": [
+          "minutes"
+        ],
+        "tier": "B",
+        "instructor": "타지역장인",
+        "format": "기타"
+      },
+      {
+        "name": "[RE:ART] 단.청.꾸!",
+        "org": "대구문화예술진흥원 수창청춘맨숀",
+        "tier": "C",
+        "product": "단청 굿즈",
+        "minutes": null,
+        "fee": null,
+        "maxPeople": 9,
+        "use": [
+          "maxPeople"
+        ],
+        "note": "2026-09-12, 회당 9명, 무료, 초등학생 이상. 강사 미확인",
+        "instructor": "미확인",
+        "format": "박물관초청"
+      },
+      {
+        "name": "빛이 그린 우리 단청 장신구 만들기",
+        "org": "북촌단청공방 (프립)",
+        "tier": "F",
+        "product": "단청 장신구",
+        "minutes": 90,
+        "fee": 27000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "note": "재료비 포함",
+        "instructor": "업자",
+        "format": "상설유료"
+      },
+      {
+        "name": "누구나 할 수 있는 전통단청 컵받침 만들기",
+        "org": "월클플레이 (개인 강사)",
+        "tier": "F",
+        "product": "컵받침",
+        "minutes": 120,
+        "fee": null,
+        "maxPeople": 4,
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "note": "5만 원(재료비 포함 여부 미확인)이라 참가비에는 안 씀",
+        "instructor": "업자",
+        "format": "상설유료"
+      }
+    ]
+  },
+  "대고장": {
+    "existing": [
+      {
+        "name": "6월 대고장 체험 (미니 장구 만들기)",
+        "org": "대구무형유산전수교육관",
+        "date": "2026-06-27",
+        "product": "미니 장구",
+        "minutes": null,
+        "fee": 0,
+        "maxPeople": 22,
+        "age": "전 연령",
+        "use": [],
+        "tier": "A",
+        "instructor": "대구장인",
+        "format": "행사"
+      }
+    ],
+    "cases": [
+      {
+        "name": "내가 만든 국악기_미니장구",
+        "org": "국립부산국악원",
+        "product": "미니 장구",
+        "minutes": 90,
+        "fee": 20000,
+        "maxPeople": 20,
+        "unverified": [
+          "minutes",
+          "maxPeople"
+        ],
+        "note": "20,000원은 1팀(최대 2명, 키트 1개) 값이라 참가비 계산에서 뺌",
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "tier": "F",
+        "instructor": "미확인",
+        "format": "상설유료"
+      },
+      {
+        "name": "대고장 이해와 소형 장구 만들기",
+        "org": "대구방짜유기박물관",
+        "product": "소형 장구",
+        "minutes": 90,
+        "fee": null,
+        "maxPeople": 20,
+        "unverified": [
+          "minutes",
+          "maxPeople"
+        ],
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "tier": "C",
+        "instructor": "미확인",
+        "format": "박물관초청"
+      },
+      {
+        "name": "장구(미니) 체험",
+        "org": "영동 난계국악기제작촌 타악기공방",
+        "product": "미니 장구와 채",
+        "minutes": null,
+        "fee": 33000,
+        "maxPeople": null,
+        "use": [
+          "fee"
+        ],
+        "tier": "F",
+        "instructor": "업자",
+        "format": "상설유료"
+      },
+      {
+        "name": "대고장 공방 무료체험(살잡기·통세우기)",
+        "org": "대구무형문화재 전수교육관 (김종문 보유자 공방)",
+        "tier": "A",
+        "product": "북",
+        "minutes": 110,
+        "fee": null,
+        "maxPeople": null,
+        "use": [
+          "minutes"
+        ],
+        "note": "2017년 자료. 무료, 재료비 별도 협의",
+        "instructor": "대구장인",
+        "format": "정기강습환산"
+      },
+      {
+        "name": "2024 부산민속예술제 무형유산 체험",
+        "org": "부산민속예술제 (김종문 보유자)",
+        "tier": "A",
+        "product": "미니 장구",
+        "minutes": 60,
+        "fee": null,
+        "maxPeople": null,
+        "use": [
+          "minutes"
+        ],
+        "note": "3회, 총 15명",
+        "instructor": "대구장인",
+        "format": "행사"
+      },
+      {
+        "name": "공들임 전시 연계 미니 장구 만들기",
+        "org": "국가유산진흥원 (악기장 공방)",
+        "tier": "B",
+        "product": "미니 장구",
+        "minutes": null,
+        "fee": null,
+        "maxPeople": 10,
+        "use": [
+          "maxPeople"
+        ],
+        "note": "무료, 청소년~성인. 120분은 전시 관람 포함이라 안 씀",
+        "instructor": "타지역장인",
+        "format": "기타"
+      },
+      {
+        "name": "어린이날 행사 미니장구 체험(재료비)",
+        "org": "대구무형유산전수교육관",
+        "date": "2021-05-05",
+        "product": "미니 장구",
+        "minutes": 30,
+        "fee": 20000,
+        "maxPeople": 10,
+        "use": [
+          "fee"
+        ],
+        "note": "체험비 무료, 재료비 2만원만 받음",
+        "tier": "A",
+        "instructor": "대구장인",
+        "format": "행사"
+      },
+      {
+        "name": "역사와 소리 & 장구 만들기",
+        "org": "김포국악원",
+        "product": "장구",
+        "minutes": 60,
+        "fee": 20000,
+        "maxPeople": null,
+        "use": [
+          "fee",
+          "minutes"
+        ],
+        "note": "역사 특강 포함 패키지, 재료·소재 미표기",
+        "tier": "E",
+        "instructor": "이수자",
+        "format": "상설유료"
+      },
+      {
+        "name": "국가유산체험센터 미니장구 키트(보유자 개발)",
+        "org": "케이티풀",
+        "product": "미니 장구 키트",
+        "minutes": null,
+        "fee": 45000,
+        "maxPeople": 4,
+        "use": [
+          "fee"
+        ],
+        "note": "키트 판매가, 도자기 통이라 소재가 다름",
+        "tier": "B",
+        "instructor": "타지역장인",
+        "format": "기타"
+      }
+    ]
+  },
+  "모필장": {
+    "existing": [
+      {
+        "name": "10월 모필장 체험",
+        "org": "대구무형유산전수교육관",
+        "date": "2026-10-31",
+        "product": null,
+        "minutes": null,
+        "fee": 0,
+        "maxPeople": 22,
+        "age": "전 연령",
+        "use": [],
+        "tier": "A",
+        "instructor": "대구장인",
+        "format": "행사"
+      }
+    ],
+    "cases": [
+      {
+        "name": "나만의 붓 만들기",
+        "org": "붓이야기박물관 (춘천)",
+        "product": "붓 1자루",
+        "minutes": 45,
+        "fee": 30000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "tier": "B",
+        "instructor": "타지역장인",
+        "format": "상설유료"
+      },
+      {
+        "name": "전통 세종필 붓 만들어보고 글씨 써보기",
+        "org": "서울무형유산교육전시장 (필장 보유자)",
+        "product": "세종필",
+        "minutes": null,
+        "fee": 40000,
+        "maxPeople": 8,
+        "note": "수강료 무료 + 재료비 40,000원(부가세 별도)",
+        "use": [
+          "fee",
+          "maxPeople"
+        ],
+        "tier": "B",
+        "instructor": "타지역장인",
+        "format": "상설유료"
+      },
+      {
+        "name": "붓 만들기 단체체험(세종필)",
+        "org": "서울무형유산교육전시장 (필장 보유자)",
+        "tier": "B",
+        "product": "세종필",
+        "minutes": null,
+        "fee": 40000,
+        "maxPeople": 8,
+        "use": [
+          "fee",
+          "maxPeople"
+        ],
+        "note": "재료비 4만 원(부가세 별도), 6인 이상 팀",
+        "instructor": "타지역장인",
+        "format": "상설유료"
+      },
+      {
+        "name": "부산종합민속예술제 모필장과 함께하는 붓 만들기",
+        "org": "부산광역시 (울산 모필장)",
+        "tier": "D",
+        "product": "붓",
+        "minutes": 75,
+        "fee": null,
+        "maxPeople": null,
+        "use": [
+          "minutes"
+        ],
+        "note": "회차당 60~90분, 무료",
+        "instructor": "타지역장인",
+        "format": "행사"
+      },
+      {
+        "name": "유필무 필장과 전통 붓 만들기",
+        "org": "증평민속체험박물관 (충북 필장 보유자)",
+        "tier": "C",
+        "product": "볏짚 붓·모필 붓",
+        "minutes": 120,
+        "fee": null,
+        "maxPeople": null,
+        "use": [],
+        "note": "2018년 자료. 볏짚 붓 1만 원, 모필 붓 5만 원, 1회 20여 명",
+        "instructor": "타지역장인",
+        "format": "박물관초청"
+      },
+      {
+        "name": "니캉 내캉 무형유산 모필장 미니붓 만들기",
+        "org": "국립대구박물관 (보유자 이인훈, 전승교육사 이석현)",
+        "tier": "A",
+        "product": "미니붓",
+        "minutes": null,
+        "fee": null,
+        "maxPeople": null,
+        "use": [],
+        "note": "2024-09-18. 가격·정원·시간 미확인",
+        "instructor": "대구장인",
+        "format": "박물관초청"
+      }
+    ]
+  },
+  "하향주": {
+    "existing": [],
+    "cases": [
+      {
+        "name": "나만의 술빚기",
+        "org": "전통주갤러리 (서울)",
+        "product": "직접 빚은 술 (집에서 한 달쯤 익힘)",
+        "minutes": 90,
+        "fee": 25000,
+        "maxPeople": 6,
+        "age": "만 19세 이상",
+        "unverified": [
+          "maxPeople"
+        ],
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "tier": "G",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "전통주 일일체험: 석탄주 빚기",
+        "org": "서울무형유산교육전시장 (서울송절주 이수자)",
+        "product": "직접 걸러 병에 담은 술",
+        "minutes": 120,
+        "fee": 50000,
+        "maxPeople": 6,
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "tier": "G",
+        "instructor": "이수자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "찹쌀 단양주 빚기 (단체)",
+        "org": "서울무형유산교육전시장 (서울송절주 이수자)",
+        "product": "직접 빚은 술",
+        "minutes": null,
+        "fee": 35000,
+        "maxPeople": 10,
+        "note": "재료비, 부가세 별도",
+        "use": [
+          "fee",
+          "maxPeople"
+        ],
+        "tier": "G",
+        "instructor": "이수자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "두견주 빚기 체험",
+        "org": "면천두견주보존회 (당진)",
+        "product": "직접 빚은 술",
+        "minutes": null,
+        "fee": 20000,
+        "maxPeople": null,
+        "note": "가격은 2021년 기사 값이라 계산에서 뺌",
+        "use": [],
+        "tier": "G",
+        "instructor": "타지역장인",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "소나무 술빚기",
+        "org": "서울역사박물관 (송절주 이수자)",
+        "tier": "G",
+        "product": "찹쌀 단양주",
+        "minutes": 120,
+        "fee": null,
+        "maxPeople": 15,
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "note": "무료, 20~39세",
+        "instructor": "이수자",
+        "format": "박물관초청",
+        "sameCategory": false
+      },
+      {
+        "name": "안동소주 전통방식 제조체험",
+        "org": "민속주 안동소주",
+        "tier": "G",
+        "product": "누룩·밑술·증류",
+        "minutes": 60,
+        "fee": 20000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "note": "5~20명",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "한산소곡주 빚기 체험",
+        "org": "한산소곡주체험장",
+        "tier": "G",
+        "product": "소곡주 5L",
+        "minutes": 60,
+        "fee": 30000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "note": "1인 5L",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "막걸리를 빚다!",
+        "org": "국립대구과학관",
+        "tier": "G",
+        "product": "막걸리",
+        "minutes": null,
+        "fee": 10000,
+        "maxPeople": 25,
+        "use": [
+          "fee"
+        ],
+        "note": "2026-12-06, 만 19세 이상. 정원 25명은 안 씀",
+        "instructor": "업자",
+        "format": "기타",
+        "sameCategory": false
+      }
+    ]
+  }
+}
