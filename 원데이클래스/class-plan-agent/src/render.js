@@ -202,7 +202,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
             items: [
               ...(input.safetyNotes ?? []),
               ...ai.safetySuggestions.map((s) => `${s} (${AI_MARK})`),
-            ].concat((input.safetyNotes ?? []).length + ai.safetySuggestions.length === 0 ? ['입력된 내용 없음 (확인 필요)'] : []),
+            ].concat((input.safetyNotes ?? []).length + ai.safetySuggestions.length === 0 ? ['제안된 안전 주의사항 없음 (도구·재료를 확인한 뒤 보완 필요)'] : []),
           },
         ],
       },
