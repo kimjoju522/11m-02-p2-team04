@@ -31,6 +31,14 @@ h2{font-size:19px;margin:28px 0 10px}
 .thumb{aspect-ratio:1;object-fit:cover;width:100%;background:#e9e0d3}
 .glyph{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:22px;font-family:"Apple SD Gothic Neo",serif;margin-bottom:10px}
 .glyph.big{width:84px;height:84px;font-size:40px;border-radius:20px}
+.card small.hook,.row small.hook{display:block;color:var(--red);font-weight:700;font-size:12px;margin:0 0 2px}
+.lead{color:var(--red);font-weight:800;margin-bottom:4px}
+.story{font-weight:700;font-size:16px;margin-bottom:10px}
+.result h1.bok{font-size:40px;color:var(--red);margin:0 0 2px}
+.result p{margin-bottom:8px}
+.result .note{color:var(--muted);font-size:12px;margin:4px 0 0}
+.stack.two{grid-template-columns:1fr 1fr}
+h2[id]{scroll-margin-top:70px}
 .tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--gold-s);color:var(--gold);margin:0 4px 6px 0}
 .tag.red{background:var(--red-s);color:var(--red)}
 .tag.gray{background:#ece5da;color:#6f655b}
