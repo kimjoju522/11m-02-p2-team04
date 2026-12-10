@@ -240,6 +240,7 @@ body.hasdock .side{padding-bottom:78px}
 .slide footer{position:absolute;left:6cqw;bottom:5cqw;margin:0;font-size:3cqw;font-weight:700;color:#6b6b6b}
 .slide.full{background:#151515;justify-content:center;text-align:center;padding:9cqw}
 .slide.full::before{display:none}.slide.full h4{color:#fff;font-size:9.4cqw}.slide.full .rule{background:#fff;margin:0 auto 4.5cqw}.slide.full p{color:#eee;font-size:4.6cqw}.slide.full .sn,.slide.full footer{color:#fff}
+.btn.off{opacity:.45}
 .carwarn{background:var(--gold-s);border:1px solid #e9cf8d;border-radius:10px;padding:10px 14px;margin-bottom:12px}.carwarn ul{margin:6px 0 8px 18px}
 .paperwrap{background:#e3e6eb;border-radius:12px;padding:22px 12px;overflow:auto}
 .gap{background:#fff0e6;border:1px solid #f0cdb5;border-radius:10px;padding:10px 14px;margin-bottom:12px}.gap .chip{margin:2px}
@@ -950,7 +951,7 @@ async function localApi(url,body){
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'실패했어요.');return j
 }
 function vApi(){
- const card=c=>{const m=CONNMSG[c.id];return `<div class="card"><h3>${esc(c.name)} ${m?chip(m.ok?'연결 확인됨':'연결 실패',m.ok?'green':'red'):chip(c.ready?'키 있음':'키 없음',c.ready?'blue':'')}</h3><p class="small"><b>${esc(c.group)}</b> · ${esc(c.use)}</p><p class="small muted mt2">${esc(c.note)}</p><p class="small mt2">${c.keys.map(k=>`<code>${k}</code>`).join(' ')} · ${esc(c.cost)}</p>${m?`<p class="small mt2" style="color:${m.ok?'var(--green)':'var(--red)'}">${esc(m.t)}</p>`:''}<div class="row mt2">${B('연결 확인','apicheck',{id:c.id},'sm ok')}<a class="btn sm ghost" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">키 받으러 가기 ↗</a></div></div>`};
+ const card=c=>{const m=CONNMSG[c.id];return `<div class="card"><h3>${esc(c.name)} ${m?chip(m.ok?'연결 확인됨':'연결 실패',m.ok?'green':'red'):chip(c.ready?'키 있음':'키 없음',c.ready?'blue':'')}</h3><p class="small"><b>${esc(c.group)}</b> · ${esc(c.use)}</p><p class="small muted mt2">${esc(c.note)}</p><p class="small mt2">${c.keys.map(k=>`<code>${k}</code>`).join(' ')} · ${esc(c.cost)}</p>${m?`<p class="small mt2" style="color:${m.ok?'var(--green)':'var(--red)'}">${esc(m.t)}</p>`:''}<div class="row mt2">${B('연결 확인','apicheck',{id:c.id},'sm ok')}${c.id==='instagram'&&isAdmin()?igAdminBtns():''}<a class="btn sm ghost" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">키 받으러 가기 ↗</a></div></div>`};
  const cli=PROV.filter(p=>p.id==='claude'||p.id==='gpt');
  return ph('설정','API 연결','키는 '+(HOSTED?'Vercel 프로젝트의 <code>Environment Variables</code>':'<code>app/manager/.env</code> 파일')+'에 직접 넣어요. 화면에는 키 값이 보이지 않고, 대사투 축제 웹의 키와 따로 씁니다.')+
  `<div class="banner">키를 넣고 저장한 뒤 <b>연결 확인</b>을 눌러 주세요. ${HOSTED?'Vercel 은 다시 배포해야 반영돼요.':'서버를 다시 켤 필요는 없어요.'} 대사투 웹에 쓰는 키를 그대로 붙여 넣지 마세요.</div>`+
@@ -1396,6 +1397,50 @@ async function saveAllPNG(b){
  if(carProblems(b).length){toast('위의 ‘고쳐 주세요’를 먼저 고쳐 주세요');return}
  try{const cs=b.slides.map((s,i)=>drawSlide(s,i,b.slides.length));for(let i=0;i<cs.length;i++){await pngOut(cs[i],`gongmyeong_card_${String(i+1).padStart(2,'0')}.png`);await new Promise(r=>setTimeout(r,400))}toast(`${cs.length}장을 저장했어요`)}catch(e){toast(e.message)}
 }
+/* ───────── 인스타에 올리기 (대사투 웹의 업로드 방식) ─────────
+   총괄 관리자가 Vercel 사이트에서 한 번 ‘계정 연결’을 하면, 총괄 관리자·운영 매니저가 게시 승인된 카드뉴스를 바로 올린다.
+   서버는 한 번에 한 단계만 하고(이미지 한 장 → 상태 확인 → 캐러셀 묶기 → 게시), 기다리기는 화면이 5초마다 묻는다.
+   공개 전 확인 창을 꼭 거치고, 같은 홍보물을 두 번 올리려 하면 한 번 더 알린다. */
+let IGST=null,IGLOAD=false,IGBUSY=false;
+async function loadIg(){if(IGLOAD)return;IGLOAD=true;try{IGST=await localApi('/api/igstatus',{})}catch(e){IGST={ready:false,connected:false,reason:e.message}}IGLOAD=false;render()}
+const igCan=()=>!!sess&&['admin','manager'].includes(sess.role);
+const igCaption=b=>{const tags=(b.tags||[]).slice(0,5),post=String(b.post||'').trim();return (post+(tags.length?'\n\n'+tags.filter(t=>!post.includes(t)).join(' '):'')).trim()};
+const igAdminBtns=()=>HOSTED?`${B(IGST&&IGST.connected?'다른 계정으로 다시 연결':'계정 연결','igconnect',{},'sm ok')}${IGST&&IGST.username?B('연결 해제','igdisc',{},'sm ghost'):''}`:`<span class="small muted">계정 연결은 Vercel 사이트에서 해요.</span>`;
+function igPanel(b){
+ if(!IGST){loadIg();return `<div class="card mt2"><h3>인스타에 올리기</h3><p class="small muted">연결을 확인하고 있어요…</p></div>`}
+ const n=b.slides.length,why=!IGST.connected?IGST.reason:!igCan()?'인스타 게시는 총괄 관리자와 운영 매니저만 할 수 있어요.':b.status!=='pub'?'‘게시 승인’을 받은 뒤에 올릴 수 있어요.':carProblems(b).length?'위의 ‘고쳐 주세요’를 먼저 고쳐 주세요.':n>10?'인스타 캐러셀은 10장까지예요.':'';
+ return `<div class="card mt2"><h3>인스타에 올리기 ${IGST.connected?chip('@'+IGST.username+' · '+IGST.mode,'green'):chip('연결 안 됨','red')}</h3>
+ <p class="small muted">대사투 웹과 같은 방식이에요. 카드 ${n}장을 1080×1350 JPEG로 만들어 ${n>1?'캐러셀':'한 장 게시물'}로 올리고, 게시 글과 해시태그(5개까지)를 붙여요. ‘AI 정보’ 표시를 함께 보내요.</p>
+ ${b.ig?`<p class="small mt2">올린 게시물: ${b.ig.link?`<a href="${esc(b.ig.link)}" target="_blank" rel="noopener">${esc(b.ig.link)}</a>`:'링크를 받지 못했어요 (인스타 앱에서 확인)'} · ${esc(b.ig.at)} · ${esc(b.ig.by||'')}</p>`:''}
+ ${why?`<p class="small mt2" style="color:var(--red)">${esc(why)}</p>`:''}
+ <div class="row mt2">${B('인스타에 올리기','igask',{id:b.id},'sm pri'+(why?' off':''))}${B('연결 다시 확인','igrefresh',{},'sm ghost')}${isAdmin()?igAdminBtns():''}</div></div>`;
+}
+function igAsk(b){
+ if(!IGST||!IGST.connected||!igCan()||b.status!=='pub'||carProblems(b).length||b.slides.length>10)return toast('아래 붉은 글을 먼저 확인해 주세요');
+ const cap=igCaption(b);
+ modal('인스타에 게시할까요?',`<div class="big-read"><b>@${esc(IGST.username)}</b> 계정에 게시합니다.<ul><li>${b.slides.length>1?'캐러셀':'한 장 게시물'} · 카드 ${b.slides.length}장</li><li>게시 글 ${cap.length}자 · 해시태그 ${(cap.match(/#[^\s#]/g)||[]).length}개</li></ul></div>
+ ${b.ig?`<p class="mt2" style="color:var(--red)"><b>이미 올린 게시물이 있어요.</b> 또 올리면 같은 글이 두 번 올라가요.</p>`:''}
+ <div class="pre mt2" style="max-height:180px;overflow:auto">${esc(cap)}</div>
+ <p class="small mt2" style="color:var(--red)">공개된 게시물은 되돌리기 어려워요. 게시한 뒤 지우려면 인스타 앱에서 직접 지워요.</p>`,B('게시하기','iggo',{id:b.id},'pri'));
+}
+async function igPost(b){
+ if(IGBUSY)return;IGBUSY=true;const names=[],n=b.slides.length,cap=igCaption(b);
+ const step=t=>{const el=document.getElementById('igprog');if(el)el.textContent=t};
+ modal('인스타에 올리는 중',`<p id="igprog" class="big-read">준비하고 있어요</p><p class="small muted mt2">이 화면을 닫지 마세요. 인스타가 이미지를 처리하는 데 1~5분 걸려요.</p>`,'');
+ try{
+  const ids=[];
+  for(let i=0;i<n;i++){step(`이미지 ${i+1}/${n}장 올리는 중`);const img=drawSlide(b.slides[i],i,n).toDataURL('image/jpeg',0.9);const r=await localApi('/api/igitem',n===1?{image:img,caption:cap}:{image:img});ids.push(r.id);names.push(r.name)}
+  const waitAll=async(list,label)=>{for(let k=0;k<60;k++){step(`${label} · ${k*5}초`);const r=await localApi('/api/igwait',{ids:list});if(list.every(id=>r.status[id]==='FINISHED'))return;await sleep(5000)}throw new Error('인스타 처리 시간이 5분을 넘었어요. 인스타 앱에서 올라갔는지 보고, 없으면 다시 올려 주세요.')};
+  await waitAll(ids,'인스타가 이미지를 처리하는 중');
+  let cid=ids[0];
+  if(n>1){step('캐러셀로 묶는 중');cid=(await localApi('/api/igparent',{children:ids,caption:cap})).id;await waitAll([cid],'인스타가 캐러셀을 처리하는 중')}
+  step('게시하는 중');const res=await localApi('/api/igpublish',{creation_id:cid,names});names.length=0;
+  if(res.state==='done'){b.ig={link:res.link||'',media:res.media_id||'',at:today(),by:S.user||''};b.log.push({at:today(),t:'인스타 게시 (@'+IGST.username+')'});logAct('인스타 게시',b.title,res.link||'');save();render();
+   modal('인스타에 올렸어요',`<p>@${esc(IGST.username)} 계정에 게시했어요.</p>${res.link?`<p class="mt2"><a class="btn ok" href="${esc(res.link)}" target="_blank" rel="noopener" style="text-decoration:none">게시물 열기</a></p>`:'<p class="small muted mt2">링크는 받지 못했어요. 인스타 앱에서 확인해 주세요.</p>'}`,'')}
+  else modal('게시됐는지 확인하지 못했어요',`<p>${esc(res.note||'')}</p>`,'');
+ }catch(e){if(names.length)localApi('/api/igclean',{names}).catch(()=>{});modal('인스타에 올리지 못했어요',`<p>${esc(e.message)}</p><p class="small muted mt2">아무것도 게시되지 않았어요. 고친 뒤 다시 해 주세요.</p>`,'')}
+ IGBUSY=false;
+}
 function vCards(b){
  const n=b.slides.length,pr=carProblems(b);
  return `${b.alts?`<div class="row" style="margin-bottom:10px"><span class="small"><b>AI별 안</b></span>${b.alts.map((x,i)=>B(AINAME[x.ai]+(i===b.pick?' ✓':''),'usealt',{id:b.id,i},'sm '+(i===b.pick?'ok':'ghost'))).join('')}</div>${pickedLine(b)}`:''}
@@ -1403,7 +1448,7 @@ function vCards(b){
  ${pr.length?`<div class="carwarn"><b>이미지를 만들기 전에 고쳐 주세요</b><ul>${pr.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${B('직접 고치기','editb',{id:b.id},'sm')}</div>`:''}
  <div class="sl">${b.slides.map((s,i)=>`<div class="slw"><span class="small muted">${i+1} / ${n} · ${CAR_ROLE[carRole(i,n)]}</span>${slideH(s,i,n)}${B('내려받기','savepng',{id:b.id,i},'sm ghost')}</div>`).join('')}</div>
  <div class="row mt2">${B('전부 내려받기','saveall',{id:b.id},'sm ok')}${B('게시 글 복사','copypost',{id:b.id},'sm')}${B('대체 글 복사','copyalt',{id:b.id},'sm')}${b.hid&&CONN.some(c=>c.id==='cloudflare'&&c.ready)?B('AI 시안 그림 만들기','aiimg',{id:b.id},'sm ai'):''}</div>
- <p class="small muted mt2">인스타 4:5(1080×1350) PNG로 한 장씩 내려받아요. 대체 글은 화면을 읽어 주는 도구용이라 인스타 ‘고급 설정 → 대체 텍스트’에 붙여 넣어요. 올릴 때 ‘AI 정보’ 표시를 켜 주세요.</p>`;
+ <p class="small muted mt2">인스타 4:5(1080×1350) PNG로 한 장씩 내려받아요. 대체 글은 화면을 읽어 주는 도구용이라 인스타 ‘고급 설정 → 대체 텍스트’에 붙여 넣어요. 직접 올릴 때는 ‘AI 정보’ 표시를 켜 주세요.</p>${igPanel(b)}`;
 }
 
 /* ───────── 원데이 클래스 개설 기획안 (공명 팀 양식: king 브랜치 '공명 원데이 클래스 개설 기획안 AI agent') ─────────
@@ -1751,6 +1796,9 @@ const ACT={
   applyAgent(3,b,b.alts[i].o);b.pick=i;b.why='';b.flags=b.flags.filter(f=>!f.ai);recheck(b);if(b.status!=='draft'){b.status='draft';b.log.push({at:today(),t:'내용이 바뀌어 초안으로 돌아감'})}b.log.push({at:today(),t:AINAME[b.alts[i].ai]+' 안으로 바꿈'});save();render();toast('바꿨어요. 사실 확인을 다시 해 주세요')},
  savepng(d){const b=bk(d.id);savePNG(b.slides[+d.i],+d.i,b.slides.length,b)},
  saveall(d){saveAllPNG(bk(d.id))},copyalt(d){copy(carAlt(bk(d.id)))},
+ igask(d){igAsk(bk(d.id))},iggo(d){closeModal();igPost(bk(d.id))},igrefresh(){IGST=null;render()},
+ async igconnect(){try{const j=await localApi('/api/igconnect',{who:S.user||''});const w=window.open(j.url,'_blank');if(w)w.opener=null;else location.href=j.url;toast('연결 창에서 허용한 뒤, 이 화면에서 ‘연결 다시 확인’을 눌러요')}catch(e){toast(e.message)}},
+ async igdisc(){if(!confirm('인스타 계정 연결을 해제할까요? 다시 연결하기 전까지는 올릴 수 없어요.'))return;try{await localApi('/api/igdisconnect',{});IGST=null;render();toast('연결을 해제했어요')}catch(e){toast(e.message)}},
  planedit(d){planEditModal(bk(d.id))},planai(d){runPlanAgent(bk(d.id))},plancopy(d){copy(planText(bk(d.id)))},
  planprint(d){const b=bk(d.id),w=window.open('','_blank');if(!w)return toast('새 창이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요');
   w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc('원데이 클래스 개설 기획안 - '+b.title)}</title><style>${PAPER_CSS_TXT}@page{size:A4;margin:16mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper{box-shadow:none;padding:0;max-width:none}.paper h2{break-after:avoid}.paper tr{break-inside:avoid}</style></head><body>${planPaper(b)}</body></html>`);

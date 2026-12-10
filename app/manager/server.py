@@ -30,12 +30,16 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / 'agents'))
 import prompts  # noqa: E402
+sys.path.insert(0, str(HERE))
+import ig  # noqa: E402
 
 PORT = 5173
 # Vercel 에서 돌 때. 키는 프로젝트 환경변수에서 읽고, Claude·GPT 구독은 쓸 수 없다.
 HOSTED = bool(os.environ.get('VERCEL'))
 HOSTED_ENV = ('GEMINI_API_KEY', 'GEMINI_MODEL', 'GROQ_API_KEY', 'GROQ_MODEL', 'CF_ACCOUNT_ID',
-              'CF_API_TOKEN', 'IG_ACCESS_TOKEN', 'SUPABASE_URL', 'SUPABASE_ANON_KEY')
+              'CF_API_TOKEN', 'SUPABASE_URL', 'SUPABASE_ANON_KEY',
+              # 인스타 게시 (서버 안에서만 쓰고 화면으로 보내지 않는다)
+              'IG_APP_ID', 'IG_APP_SECRET', 'IG_CONFIG_ID', 'SNS_TOKEN_KEY', 'SUPABASE_SERVICE_ROLE_KEY')
 MAX_BODY = 200_000
 # 로그인 항목(LaunchAgent)으로 켜면 PATH 가 짧아서 명령 위치를 더해 준다.
 EXTRA_PATH = [str(Path.home() / '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin']
@@ -233,9 +237,9 @@ CONNECTIONS = [
      'keys': ['CF_ACCOUNT_ID', 'CF_API_TOKEN'], 'cost': '하루 무료 한도',
      'url': 'https://dash.cloudflare.com/?to=/:account/ai/workers-ai',
      'note': '한도는 계정마다 셉니다. 만든 그림은 시안이며 실제 작품 사진처럼 쓰지 않아요.'},
-    {'id': 'instagram', 'group': '인스타 업로드', 'name': 'Instagram API', 'use': '공명 계정에 게시 (업로드 기능은 다음 단계)',
-     'keys': ['IG_ACCESS_TOKEN'], 'cost': '무료', 'url': 'https://developers.facebook.com/apps',
-     'note': '인스타 프로페셔널 계정과 Meta 개발자 앱이 필요해요.'},
+    {'id': 'instagram', 'group': '인스타 업로드', 'name': 'Instagram API', 'use': '카드뉴스를 공명 인스타 계정에 바로 게시 (대사투 웹과 같은 방식)',
+     'keys': ['IG_APP_ID', 'IG_APP_SECRET', 'SUPABASE_SERVICE_ROLE_KEY'], 'cost': '무료', 'url': 'https://developers.facebook.com/apps',
+     'note': 'Meta 개발자 앱과 인스타 프로페셔널 계정이 필요해요. 통합 로그인이면 IG_CONFIG_ID 도 넣어요. 키를 넣은 뒤 Vercel 사이트에서 총괄 관리자가 ‘계정 연결’을 해요.'},
     {'id': 'supabase', 'group': '두 웹 연결', 'name': 'Supabase', 'use': '상품·주문·문의 함께 보기 (연결 기능은 다음 단계)',
      'keys': ['SUPABASE_URL', 'SUPABASE_ANON_KEY'], 'cost': '무료 요금제', 'url': 'https://supabase.com/dashboard',
      'note': '공명 프로젝트의 anon(publishable) 키만 넣으세요. service_role 키는 넣지 않아요.'},
@@ -362,6 +366,63 @@ def connections():
     return [dict(c, ready=all(env.get(k) for k in c['keys'])) for c in CONNECTIONS]
 
 
+def ig_client():
+    return ig.IG(lambda name: load_env().get(name))
+
+
+IG_ROUTES = ('/api/igstatus', '/api/igconnect', '/api/igdisconnect', '/api/igitem', '/api/igwait',
+             '/api/igparent', '/api/igpublish', '/api/igclean')
+IG_ADMIN = ('/api/igconnect', '/api/igdisconnect')
+IG_POSTER = ('/api/igitem', '/api/igwait', '/api/igparent', '/api/igpublish', '/api/igclean')
+
+
+def ig_route(path, body, role, host):
+    """인스타 게시 한 단계. 기다리기는 화면이 몇 초마다 /api/igwait 로 묻는다."""
+    c = ig_client()
+    if path == '/api/igstatus':
+        return c.status()
+    if path == '/api/igconnect':
+        if not HOSTED:
+            raise ig.IGError('계정 연결은 Vercel 사이트(https)에서 해요. 연결하면 이 컴퓨터에서도 같은 계정으로 올라가요.', 400)
+        return {'url': c.authorize_url(str(body.get('who') or role), ig_redirect(host))}
+    if path == '/api/igdisconnect':
+        c.disconnect()
+        return {'ok': True}
+    if path == '/api/igitem':
+        data = str(body['image'])
+        if not data.startswith('data:image/jpeg;base64,'):
+            raise ig.IGError(ig.IG_MEDIA, 400)
+        jpeg = base64.b64decode(data.split(',', 1)[1], validate=True)
+        caption = body.get('caption')
+        return c.item(jpeg, None if caption is None else str(caption))
+    if path == '/api/igwait':
+        return {'status': c.wait([ig.container_id(i) for i in body['ids']])}
+    if path == '/api/igparent':
+        return {'id': c.parent([ig.container_id(i) for i in body['children']], str(body['caption']))}
+    if path == '/api/igpublish':
+        return c.publish(ig.container_id(body['creation_id']), list(body.get('names') or []))
+    c.delete_images(list(body.get('names') or []))
+    return {'ok': True}
+
+
+def ig_redirect(host):
+    if not re.fullmatch(r'[a-z0-9.-]{3,200}', host or ''):
+        raise ig.IGError('요청이 올바르지 않아요.', 400)
+    return 'https://%s/api/igcallback' % host
+
+
+def ig_page(ok, text):
+    color = '#2c6c49' if ok else '#b8332a'
+    return ('<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>인스타 계정 연결</title>'
+            '<body style="font-family:-apple-system,sans-serif;max-width:420px;margin:60px auto;padding:0 18px">'
+            '<h2 style="color:%s">%s</h2><p>이 창을 닫고 운영 매니저 웹으로 돌아가요.</p>'
+            '<p><a href="/">운영 매니저 웹 열기</a></p></body></html>' % (color, html_escape(text))).encode('utf-8')
+
+
+def html_escape(t):
+    return str(t).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+
+
 def check_connection(cid):
     spec = next((c for c in CONNECTIONS if c['id'] == cid), None)
     if spec is None:
@@ -379,11 +440,10 @@ def check_connection(cid):
                    % urllib.parse.quote(env['CF_ACCOUNT_ID'], safe=''),
                    {'Authorization': 'Bearer ' + env['CF_API_TOKEN']})
     elif cid == 'instagram':
-        data = fetch_json('https://graph.instagram.com/v27.0/me?'
-                          + urllib.parse.urlencode({'fields': 'user_id,username',
-                                                    'access_token': env['IG_ACCESS_TOKEN']}), {})
-        me = (data.get('data') or [data])[0]
-        return '@%s 계정에 연결됐어요.' % str(me.get('username', ''))[:40]
+        st = ig_client().status()
+        if not st['connected']:
+            raise AIError(st['reason'])
+        return '@%s 계정에 연결됐어요. (%s)' % (st['username'][:40], st['mode'])
     else:
         if secret_key(env['SUPABASE_ANON_KEY']):
             raise AIError('비밀(service_role) 키예요. 지우고 anon(publishable) 키를 넣어 주세요.')
@@ -600,6 +660,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
         if path == '/api/supabase':        # 로그인 전에 필요한 공개 값(anon 키)
             return self.reply(200, supabase_public())
+        if path == '/api/igcallback':      # Meta 에서 돌아오는 길. 총괄 관리자가 만든 서명된 state 로 확인한다
+            q = urllib.parse.parse_qs(self.path.partition('?')[2])
+            if not HOSTED or 'code' not in q or 'state' not in q:
+                return self.reply(400, ig_page(False, '연결하지 못했어요. 다시 해 주세요.'), 'text/html; charset=utf-8')
+            try:
+                name = ig_client().finish(q['code'][0], q['state'][0], ig_redirect(self.headers.get('Host')))
+                return self.reply(200, ig_page(True, '@%s 계정에 연결됐어요.' % name), 'text/html; charset=utf-8')
+            except ig.IGError as e:
+                return self.reply(e.status, ig_page(False, str(e)), 'text/html; charset=utf-8')
         if HOSTED and not staff_role(self.headers.get('Authorization')):
             return self.reply(401, {'error': '직원 계정으로 로그인해 주세요.'})
         if path == '/api/providers':
@@ -617,7 +686,7 @@ class Handler(BaseHTTPRequestHandler):
                 or (origin and origin != scheme + (self.headers.get('Host') or ''))):
             return self.reply(403, {'error': '허용되지 않은 요청이에요.'})
         path = self.route()
-        known = ('/api/agent', '/api/check', '/api/image')
+        known = ('/api/agent', '/api/check', '/api/image') + IG_ROUTES
         if not HOSTED:                     # 맥 알림은 이 컴퓨터에서만
             known += ('/api/reminders', '/api/remind-test')
         else:                              # 계정 관리는 Vercel 에서만 (컴퓨터에서는 화면 안 계정을 쓴다)
@@ -626,13 +695,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(404, {'error': '없는 주소예요.'})
         if HOSTED:
             role = staff_role(self.headers.get('Authorization'))
-            if not role or (path in ('/api/check', '/api/staff') and role != 'admin'):
+            if not role or (path in ('/api/check', '/api/staff') + IG_ADMIN and role != 'admin'):
                 return self.reply(401, {'error': '직원 계정으로 로그인해 주세요.'})
+            if path in IG_POSTER and role not in ('admin', 'manager'):
+                return self.reply(403, {'error': '인스타 게시는 총괄 관리자와 운영 매니저만 할 수 있어요.'})
+        else:
+            role = 'local'
         try:
             size = int(self.headers.get('Content-Length') or 0)
-            if not 0 < size <= MAX_BODY:
+            if not 0 < size <= (4_000_000 if path == '/api/igitem' else MAX_BODY):
                 raise ValueError
             body = json.loads(self.rfile.read(size))
+            if path in IG_ROUTES:
+                try:
+                    return self.reply(200, ig_route(path, body, role, self.headers.get('Host')))
+                except ig.IGError as e:
+                    return self.reply(e.status, {'error': str(e)})
             if path == '/api/staff':
                 try:
                     return self.reply(200, manage_staff(self.headers.get('Authorization'), body))
