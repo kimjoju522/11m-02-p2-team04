@@ -1,7 +1,3 @@
-@CONTRIBUTING.md
-
-- 파일 작성·수정, 커밋, 브랜치, PR 작업은 모두 위 협업 규칙을 따른다.
 - main에는 바로 push하지 않는다.
-- 요청이 규칙과 어긋나면 진행하기 전에 알려준다.
 - 커밋할 때는 이번 작업에서 바꾼 파일만 올린다.
-- 사용자가 직접 요청하지 않으면 `main`의 파일을 받지 않는다. `git pull`, `git merge`, `git rebase`, `main`으로 브랜치 전환을 알아서 실행하지 않는다. `CONTRIBUTING.md`의 "작업 전에 최신 `main`을 가져온다"보다 이 줄이 먼저다.
+- 사용자가 직접 요청하지 않으면 `main`의 파일을 받지 않는다. `git pull`, `git merge`, `git rebase`, `main`으로 브랜치 전환을 알아서 실행하지 않는다.
