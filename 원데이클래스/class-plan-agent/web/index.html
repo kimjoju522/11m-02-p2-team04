@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공명 원데이 클래스 기획안 만들기</title>
+<style>
+  :root { --ink:#222; --sub:#666; --line:#ddd; --bg:#faf8f5; --accent:#8a4b2a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 -apple-system, "Malgun Gothic", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:#fff; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; }
+  .mode { font-size:12px; padding:3px 8px; border-radius:10px; background:#fff3cd; color:#7a5b00; }
+  .mode.ai { background:#d8f0dc; color:#1d5a2b; }
+  main { display:grid; grid-template-columns:minmax(320px,420px) 1fr; height:calc(100vh - 54px); }
+  aside { overflow:auto; padding:16px 20px; border-right:1px solid var(--line); background:#fff; }
+  label { display:block; font-size:12px; color:var(--sub); margin:10px 0 3px; }
+  input, select, textarea { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  textarea { min-height:64px; resize:vertical; }
+  .row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .row.two { grid-template-columns:1fr 1fr; }
+  h2 { font-size:13px; margin:18px 0 0; padding-top:12px; border-top:1px solid var(--line); color:var(--accent); }
+  .hint { font-size:11px; color:var(--sub); margin-top:2px; }
+  button { margin-top:16px; width:100%; padding:10px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  #result { background:#fff; display:flex; flex-direction:column; min-width:0; }
+  #msg { padding:10px 20px; font-size:13px; color:#a02020; white-space:pre-wrap; }
+  #msg:empty { display:none; }
+  iframe { flex:1; border:0; width:100%; }
+  .empty { margin:auto; color:var(--sub); }
+  @media (max-width: 800px) { main { grid-template-columns:1fr; height:auto; } iframe { min-height:80vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>공명 · 원데이 클래스 기획안 만들기</h1>
+  <span id="mode" class="mode"></span>
+</header>
+<main>
+  <aside>
+    <label>종목</label>
+    <select id="category"></select>
+    <div class="hint">종목을 고르면 조사 기반 더미 입력이 채워집니다. 칸을 고쳐서 다시 만들 수 있습니다.</div>
+
+    <h2>클래스</h2>
+    <label>클래스명</label><input id="title">
+    <label>완성품</label><input id="product">
+    <label>대상 연령</label><input id="targetAge">
+    <div class="row two">
+      <div><label>최소 인원</label><input id="minPeople" type="number" min="1"></div>
+      <div><label>정원 (비우면 사례 기준 제안)</label><input id="maxPeople" type="number" min="1"></div>
+    </div>
+
+    <h2>일정과 장소</h2>
+    <div class="row">
+      <div><label>날짜</label><input id="date" type="date"></div>
+      <div><label>시작</label><input id="startTime" type="time"></div>
+      <div><label>종료 (비우면 제안)</label><input id="endTime" type="time"></div>
+    </div>
+    <label>장소</label><input id="placeName">
+    <label>주소 (가상)</label><input id="address">
+
+    <h2>사람</h2>
+    <div class="row two">
+      <div><label>전승자</label><input id="masterName"></div>
+      <div><label>담당자(매니저)</label><input id="staffName"></div>
+    </div>
+
+    <h2>참가비와 비용</h2>
+    <label>1인 참가비 (비우면 사례 기준 제안)</label><input id="feeAmount" type="number" min="0">
+    <div class="hint">공명 BM(2026-12-10)의 정산 순서: 참가비 − 실비 − 공명 수수료 − PG 수수료를 장인·보존회가 나눕니다. 수수료율과 장인 몫은 가정 값입니다.</div>
+    <label>1인당 실비 (한 줄에 '항목,금액')</label><textarea id="perPerson"></textarea>
+    <label>회당 실비 (장소·보험 등, 한 줄에 '항목,금액')</label><textarea id="fixed"></textarea>
+    <div class="row two">
+      <div><label>공명 수수료율 (%)</label><input id="platformFeeRate" type="number" min="0" max="99" step="0.1"></div>
+      <div><label>PG 수수료율 (%)</label><input id="pgFeeRate" type="number" min="0" max="99" step="0.1"></div>
+    </div>
+    <label>장인 몫 (%, 나머지는 보존회)</label><input id="masterShareRate" type="number" min="0" max="100">
+
+    <h2>도구·준비물·안전</h2>
+    <label>쓰는 도구·작업 방식 (한 줄에 하나, 안전 주의사항의 근거)</label><textarea id="tools"></textarea>
+    <label>주최 측 제공 준비물</label><textarea id="provided"></textarea>
+    <label>참가자 지참 준비물</label><textarea id="brought"></textarea>
+    <label>전승자가 알려준 안전 주의사항 (선택)</label><textarea id="safetyNotes"></textarea>
+
+    <h2>모집</h2>
+    <label>모집 방법</label><input id="method">
+    <div class="row two">
+      <div><label>마감일</label><input id="deadline" type="date"></div>
+      <div><label>환불 규정</label><input id="refund"></div>
+    </div>
+
+    <button id="go">기획안 만들기</button>
+  </aside>
+  <section id="result">
+    <div id="msg"></div>
+    <div class="empty" id="empty">왼쪽에서 종목을 고르고 "기획안 만들기"를 누르세요.</div>
+    <iframe id="frame" hidden></iframe>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const lines = (id) => $(id).value.split('\n').map((s) => s.trim()).filter(Boolean);
+const money = (id) => lines(id).map((l) => { const [item, amount] = l.split(','); return { item: item.trim(), amount: Number(amount) }; });
+const moneyText = (list) => list.map((e) => `${e.item},${e.amount}`).join('\n');
+let seeds = {};
+
+function fill(seed) {
+  $('title').value = seed.class.title; $('product').value = seed.class.product; $('targetAge').value = seed.class.targetAge;
+  $('minPeople').value = seed.class.minPeople ?? ''; $('maxPeople').value = seed.class.maxPeople ?? '';
+  $('date').value = seed.schedule.date; $('startTime').value = seed.schedule.startTime; $('endTime').value = seed.schedule.endTime ?? '';
+  $('placeName').value = seed.place.name; $('address').value = seed.place.address;
+  $('masterName').value = seed.heritage.masterName; $('staffName').value = seed.staff[0].name;
+  $('feeAmount').value = seed.fee.amount ?? '';
+  $('perPerson').value = moneyText(seed.costs.perPerson); $('fixed').value = moneyText(seed.costs.fixed);
+  $('platformFeeRate').value = seed.costs.platformFeeRate; $('pgFeeRate').value = seed.costs.pgFeeRate; $('masterShareRate').value = seed.costs.masterShareRate;
+  $('tools').value = (seed.class.toolsAndMethods ?? []).join('\n');
+  $('provided').value = seed.materials.providedByHost.join('\n'); $('brought').value = seed.materials.broughtByParticipant.join('\n');
+  $('safetyNotes').value = (seed.safetyNotes ?? []).join('\n');
+  $('method').value = seed.recruit.method; $('deadline').value = seed.recruit.deadline; $('refund').value = seed.recruit.refundPolicy;
+}
+
+function collect() {
+  const base = structuredClone(seeds[$('category').value]);
+  const num = (id) => ($(id).value === '' ? undefined : Number($(id).value));
+  const set = (obj, key, v) => { if (v === undefined || v === '') delete obj[key]; else obj[key] = v; };
+  Object.assign(base.class, { title: $('title').value, product: $('product').value, targetAge: $('targetAge').value });
+  set(base.class, 'minPeople', num('minPeople')); set(base.class, 'maxPeople', num('maxPeople'));
+  set(base.class, 'toolsAndMethods', lines('tools').length ? lines('tools') : undefined);
+  Object.assign(base.schedule, { date: $('date').value, startTime: $('startTime').value });
+  set(base.schedule, 'endTime', $('endTime').value);
+  Object.assign(base.place, { name: $('placeName').value, address: $('address').value });
+  base.heritage.masterName = $('masterName').value; base.staff[0].name = $('staffName').value;
+  set(base.fee, 'amount', num('feeAmount'));
+  Object.assign(base.costs, { perPerson: money('perPerson'), fixed: money('fixed'), platformFeeRate: num('platformFeeRate') ?? 0, pgFeeRate: num('pgFeeRate') ?? 0, masterShareRate: num('masterShareRate') ?? 65 });
+  base.materials.providedByHost = lines('provided'); base.materials.broughtByParticipant = lines('brought');
+  set(base, 'safetyNotes', lines('safetyNotes').length ? lines('safetyNotes') : undefined);
+  Object.assign(base.recruit, { method: $('method').value, deadline: $('deadline').value, refundPolicy: $('refund').value });
+  return base;
+}
+
+async function make() {
+  $('go').disabled = true; $('msg').textContent = '';
+  try {
+    const res = await fetch('/api/plan', { method: 'POST', body: JSON.stringify(collect()) });
+    const data = await res.json();
+    if (!res.ok) { $('msg').textContent = '만들지 못했습니다:\n- ' + data.errors.join('\n- '); return; }
+    $('empty').hidden = true; $('frame').hidden = false; $('frame').srcdoc = data.html;
+  } catch (e) { $('msg').textContent = '서버에 연결하지 못했습니다: ' + e.message; }
+  finally { $('go').disabled = false; }
+}
+
+(async () => {
+  const data = await (await fetch('/api/seeds')).json();
+  seeds = data.seeds;
+  $('mode').textContent = data.mode === 'gemini' ? '실제 AI 연결됨' : 'AI 칸은 임시 문구 (Gemini 키 없음)';
+  $('mode').className = 'mode' + (data.mode === 'gemini' ? ' ai' : '');
+  for (const name of Object.keys(seeds)) $('category').add(new Option(name, name));
+  $('category').onchange = () => fill(seeds[$('category').value]);
+  $('go').onclick = make;
+  fill(seeds[$('category').value]);
+})();
+</script>
+</body>
+</html>
