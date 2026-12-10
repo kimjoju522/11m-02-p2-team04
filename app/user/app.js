@@ -231,6 +231,7 @@
       const result = scoreOf(store.get('answers', []));
       if (!result) { location.hash = '#/test'; return; }
       store.set('result', result);
+      window.GM.logResult?.(result);
       location.hash = '#/test/result/' + result;
     },
     like(el) {

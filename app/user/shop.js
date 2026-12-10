@@ -37,6 +37,12 @@
     keep(await api('/auth/v1/token?grant_type=' + grant, { method: 'POST', body }));
   }
 
+  /* 테스트 결과 종류만 남긴다(이름 없음). 통계용이라 실패해도 화면은 그대로 둔다. */
+  G.logResult = (type) => {
+    if (!cfg.url) return;
+    api('/rest/v1/quiz_logs', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: { result_type: type } }).catch(() => {});
+  };
+
   const here = () => location.origin + location.pathname;
 
   function header() {
