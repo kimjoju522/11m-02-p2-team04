@@ -1,4 +1,5 @@
-"""운영 매니저 웹 로컬 서버. 이 컴퓨터(127.0.0.1)에서만 열린다.
+"""운영 매니저 웹 서버. 컴퓨터에서는 127.0.0.1 로만 열린다.
+Vercel 에서는 api/index.py 가 이 파일을 쓰고, 모든 요청에서 Supabase 직원 로그인을 확인한다.
 
 화면(index.html)을 보여 주고, 에이전트 호출을 받아 AI 에 전달한다.
 - claude : 이 컴퓨터에 로그인된 Claude Code 명령 (내 계정)
@@ -31,6 +32,10 @@ sys.path.insert(0, str(ROOT / 'agents'))
 import prompts  # noqa: E402
 
 PORT = 5173
+# Vercel 에서 돌 때. 키는 프로젝트 환경변수에서 읽고, Claude·GPT 구독은 쓸 수 없다.
+HOSTED = bool(os.environ.get('VERCEL'))
+HOSTED_ENV = ('GEMINI_API_KEY', 'GEMINI_MODEL', 'GROQ_API_KEY', 'GROQ_MODEL', 'CF_ACCOUNT_ID',
+              'CF_API_TOKEN', 'IG_ACCESS_TOKEN', 'SUPABASE_URL', 'SUPABASE_ANON_KEY')
 MAX_BODY = 200_000
 # 로그인 항목(LaunchAgent)으로 켜면 PATH 가 짧아서 명령 위치를 더해 준다.
 EXTRA_PATH = [str(Path.home() / '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin']
@@ -52,6 +57,8 @@ class AIError(Exception):
 
 def load_env():
     """app/manager/.env 와 저장소 맨 위 .env 를 읽는다. 값은 화면으로 보내지 않는다."""
+    if HOSTED:
+        return {k: os.environ[k].strip() for k in HOSTED_ENV if os.environ.get(k)}
     values = {}
     for path in (ROOT / '.env', HERE / '.env'):
         if path.is_file():
@@ -74,7 +81,8 @@ def providers():
     ready = {'claude': bool(command('claude')), 'gpt': bool(command('codex')),
              'free': bool(load_env().get('GEMINI_API_KEY')),
              'groq': bool(load_env().get('GROQ_API_KEY'))}
-    return [{'id': k, 'label': LABEL[k], 'ready': ready[k]} for k in LABEL]
+    return [{'id': k, 'label': LABEL[k], 'ready': ready[k]} for k in LABEL
+            if not (HOSTED and k in ('claude', 'gpt'))]
 
 
 def redact(value):
@@ -246,6 +254,20 @@ def supabase_public():
     if SUPABASE_HOST.fullmatch(url) and key and not secret_key(key):
         return {'url': url.rstrip('/'), 'key': key}
     return {}
+
+
+def staff_role(header):
+    """Authorization 머리글의 로그인 토큰이 직원 것인지 Supabase 에 묻는다. 아니면 빈 글."""
+    kind, _, token = (header or '').partition(' ')
+    pub = supabase_public()
+    if kind != 'Bearer' or not re.fullmatch(r'[A-Za-z0-9._~+/=-]{3,4000}', token) or not pub:
+        return ''
+    try:
+        role = fetch_json(pub['url'] + '/rest/v1/rpc/my_role',
+                          {'apikey': pub['key'], 'Authorization': 'Bearer ' + token}, {}, 10)
+    except AIError:
+        return ''
+    return role if role in ('admin', 'manager') else ''
 
 
 def connections():
@@ -477,16 +499,24 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.do_GET()
 
+    def route(self):
+        path, _, query = self.path.partition('?')
+        # Vercel 은 /api/이름 을 /api/index?route=이름 으로 넘길 수 있다.
+        name = urllib.parse.parse_qs(query).get('route') if HOSTED else None
+        return '/api/' + name[0] if name else path
+
     def do_GET(self):
-        if not self.local_host():
+        if not HOSTED and not self.local_host():
             return self.reply(403, {'error': '이 컴퓨터에서만 열 수 있어요.'})
-        path = self.path.split('?')[0]
-        if path in ('/', '/index.html'):   # 이 파일 말고는 내주지 않는다 (.env, 소스)
+        path = self.route()
+        if not HOSTED and path in ('/', '/index.html'):   # 이 파일 말고는 내주지 않는다 (.env, 소스)
             return self.reply(200, (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
+        if path == '/api/supabase':        # 로그인 전에 필요한 공개 값(anon 키)
+            return self.reply(200, supabase_public())
+        if HOSTED and not staff_role(self.headers.get('Authorization')):
+            return self.reply(401, {'error': '직원 계정으로 로그인해 주세요.'})
         if path == '/api/providers':
             return self.reply(200, {'providers': providers()})
-        if path == '/api/supabase':
-            return self.reply(200, supabase_public())
         if path == '/api/connections':
             return self.reply(200, {'connections': connections()})
         return self.reply(404, {'error': '없는 주소예요.'})
@@ -494,29 +524,38 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         # 다른 웹사이트가 내 구독을 쓰지 못하게, 이 화면이 보낸 요청만 받는다.
         origin = self.headers.get('Origin')
-        if (not self.local_host() or self.headers.get('X-Gongmyeong') != '1'
+        scheme = 'https://' if HOSTED else 'http://'
+        if (not (HOSTED or self.local_host()) or self.headers.get('X-Gongmyeong') != '1'
                 or not (self.headers.get('Content-Type') or '').startswith('application/json')
-                or (origin and origin != 'http://' + self.headers.get('Host'))):
+                or (origin and origin != scheme + (self.headers.get('Host') or ''))):
             return self.reply(403, {'error': '허용되지 않은 요청이에요.'})
-        if self.path not in ('/api/agent', '/api/reminders', '/api/remind-test', '/api/check', '/api/image'):
+        path = self.route()
+        known = ('/api/agent', '/api/check', '/api/image')
+        if not HOSTED:                     # 맥 알림은 이 컴퓨터에서만
+            known += ('/api/reminders', '/api/remind-test')
+        if path not in known:
             return self.reply(404, {'error': '없는 주소예요.'})
+        if HOSTED:
+            role = staff_role(self.headers.get('Authorization'))
+            if not role or (path == '/api/check' and role != 'admin'):
+                return self.reply(401, {'error': '직원 계정으로 로그인해 주세요.'})
         try:
             size = int(self.headers.get('Content-Length') or 0)
             if not 0 < size <= MAX_BODY:
                 raise ValueError
             body = json.loads(self.rfile.read(size))
-            if self.path == '/api/reminders':
+            if path == '/api/reminders':
                 items = clean_items(body['items'])
                 with REMIND_LOCK:
                     write_reminders({'items': items, 'sent': read_reminders()['sent']})
                 check_reminders()
                 return self.reply(200, {'saved': len(items)})
-            if self.path == '/api/remind-test':
+            if path == '/api/remind-test':
                 ok = notify('공명 · 알림 시험', '알림이 이렇게 와요.')
                 return self.reply(200 if ok else 502, {'ok': ok})
-            if self.path in ('/api/check', '/api/image'):
+            if path in ('/api/check', '/api/image'):
                 try:
-                    if self.path == '/api/check':
+                    if path == '/api/check':
                         return self.reply(200, {'message': check_connection(str(body['id']))})
                     return self.reply(200, {'image': make_image(str(body['hid']))})
                 except AIError as e:

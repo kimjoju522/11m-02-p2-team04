@@ -394,7 +394,15 @@ function genQuiz(inp,H,pv=0,sv=0){
 const AIKEY='gm_manager_ai_v1';
 let PROV=[],busyRegen=false;
 const AINAME={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq',none:'예시 문구'};
-async function loadProviders(){try{const r=await fetch('/api/providers');if(r.ok)PROV=(await r.json()).providers}catch(e){PROV=[]}render()}
+/* Vercel 에 올린 화면(HOSTED)은 Supabase 직원 로그인 토큰을 함께 보낸다 */
+const HOSTED=!['localhost','127.0.0.1'].includes(location.hostname);
+async function api(url,opt={},retry=true){
+ if(!HOSTED||!SBS)return fetch(url,opt);
+ const r=await fetch(url,{...opt,headers:{...opt.headers,Authorization:'Bearer '+SBS.access}});
+ if(r.status===401&&retry){try{await sbToken('refresh_token',{refresh_token:SBS.refresh})}catch(e){return r}return api(url,opt,false)}
+ return r;
+}
+async function loadProviders(){try{const r=await api('/api/providers');if(r.ok)PROV=(await r.json()).providers}catch(e){PROV=[]}render()}
 const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free'||p.id==='groq');
 const ROLES=[['plan','기획·소개 글',[1,2]],['write','인스타 홍보 글',[3]],['check','사실 확인',[4]],['todo','일정 정리 봇',[5]]];
 const ROLE_DEF={plan:'claude',write:'gpt',check:'claude',todo:'claude'};
@@ -414,11 +422,11 @@ function renderDock(){
  d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">
  ${ROLES.filter(r=>(r[0]==='todo')===bot).map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}
  ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${!bot&&choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare!==false?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> ${bot?'AI 안 쓰고 날짜만 읽어서 정리':'AI 안 쓰고 예시 문구로 만들기'}</label>
- ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 공명 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
+ ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API(Gemini·Groq)만 써요. Claude·GPT 는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 공명 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}">AI 선택: ${esc(aiLabel())} ${ui.aiOpen?'▲':'▼'}</button>`;
 }
 async function callAgent(ai,n,data){
- let r;try{r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1'},body:JSON.stringify({provider:ai,agent:n,data})})}catch(e){throw new Error('서버에 연결하지 못했어요. server.py 가 켜져 있는지 확인해 주세요.')}
+ let r;try{r=await api('/api/agent',{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1'},body:JSON.stringify({provider:ai,agent:n,data})})}catch(e){throw new Error('서버에 연결하지 못했어요.'+(HOSTED?' 인터넷을 확인해 주세요.':' server.py 가 켜져 있는지 확인해 주세요.'))}
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.result)throw new Error(j.error||'AI 호출에 실패했어요.');return j.result
 }
 const FIXED_NOTES=['신청은 사용자 웹 01 원데이 클래스(프로필 링크)에서 받고, 신청하면 이틀 안에 연락한다','굿즈는 사용자 웹 02 굿즈샵(프로필 링크)에서 주문한다','input.story 는 담당 공명인이 직접 한 말이고, 공명인을 선생님이라고 부른다'];
@@ -476,7 +484,7 @@ function renderSide(){
  NAV.filter(g=>g.g!=='설정'||isAdmin()).map(g=>`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`+g.items.map(([k,l])=>{
   const n=k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length:k==='tasks'?S.tasks.filter(x=>!x.done&&x.due<=today()).length:0;
   return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}"><span class="dot" style="${DOT[k]?'background:'+DOT[k]:''}"></span>${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('')+
- `<div class="sidefoot">localhost · 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
+ `<div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
 }
 function renderTop(){
  const hi=S.costLog.reduce((n,c)=>n+c.high,0),li=S.costLog.reduce((n,c)=>n+c.light,0);
@@ -484,7 +492,7 @@ function renderTop(){
  <span class="sp"></span>
  
  <button class="badge" data-act="cost">요청 ${S.costLog.length}건 · 상위 ${hi}회 · 경량 ${li}회</button>
- <button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><span class="badge">${esc(S.user||'')} · ${isAdmin()?'공명 관리자':'운영 매니저'}</span><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?'<button class="btn sm dark" data-act="accts">운영 매니저 계정</button>':''}<button class="btn sm ghost" data-act="logout">나가기</button>`;
+ <button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><span class="badge">${esc(S.user||'')} · ${isAdmin()?'공명 관리자':'운영 매니저'}</span>${HOSTED?'':`<button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?'<button class="btn sm dark" data-act="accts">운영 매니저 계정</button>':''}`}<button class="btn sm ghost" data-act="logout">나가기</button>`;
 }
 /* ───────── 로그인 (연합회 직원 전용: 공명 관리자 · 운영 매니저) ─────────
    사람마다 아이디·비밀번호 계정을 쓴다. 내부 값 admin=공명 관리자, staff=운영 매니저. 비밀번호는 PBKDF2 해시로만 이 브라우저에 저장한다.
@@ -502,13 +510,28 @@ async function mkUser(id,name,role,pw,temp){const salt=crypto.getRandomValues(ne
 const locks=()=>{try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return{}}};
 const isAdmin=()=>!!(sess&&sess.role==='admin');
 let sess=null,gateMsg='',last=Date.now();
-function loadSess(){try{const s=JSON.parse(sessionStorage.getItem(SKEY));if(s&&Date.now()-s.t<IDLE&&accs().users.some(u=>u.id===s.id)){sess=s;S.user=s.user}}catch(e){}}
+function loadSess(){try{const s=JSON.parse(sessionStorage.getItem(SKEY));if(s&&Date.now()-s.t<IDLE&&(HOSTED?!!SBS:accs().users.some(u=>u.id===s.id))){sess=s;S.user=s.user}}catch(e){}}
 function setSess(u){sess={id:u.id,user:u.name,role:u.role,t:Date.now()};S.user=u.name;try{sessionStorage.setItem(SKEY,JSON.stringify(sess))}catch(e){}}
 function endSess(msg){setSbs(null);ONLINE={orders:[],products:[],role:'',err:'',loaded:false};sess=null;S.user='';try{sessionStorage.removeItem(SKEY)}catch(e){}gateMsg=msg||'';$('#gate').innerHTML='';render()}
 function redrawGate(msg){const keep={n:$('#gname')?$('#gname').value:'',i:$('#gid')?$('#gid').value:''};gateMsg=msg||'';$('#gate').innerHTML='';renderGate();if($('#gname'))$('#gname').value=keep.n;if($('#gid'))$('#gid').value=keep.i;const p=$('#gpw');if(p)p.focus()}
+/* Vercel: 계정은 Supabase 에서 만든다. 여기서는 로그인만 한다 */
+function renderCloudGate(g){
+ const mode='cloud'+(SB===undefined?'?':SB?'1':'0');
+ if(g.classList.contains('on')&&g.dataset.mode===mode&&g.innerHTML)return;
+ g.classList.add('on');g.dataset.mode=mode;
+ g.innerHTML=`<div class="gbox"><div class="seal" style="margin-bottom:14px">공명</div><h1>운영 매니저 웹</h1>
+ <p class="sub"><b>대구광역시무형문화재연합회 직원 전용</b>이에요. 공명 관리자와 운영 매니저 계정으로만 들어올 수 있어요.</p>
+ ${gateMsg?`<div class="banner">${esc(gateMsg)}</div>`:''}
+ ${SB===null?'<div class="err">직원 로그인이 아직 연결되지 않았어요. 서버의 <code>SUPABASE_URL</code>·<code>SUPABASE_ANON_KEY</code> 설정이 필요해요.</div>':''}
+ <div class="f"><label for="gid">이메일</label><input id="gid" type="email" autocomplete="username" autocapitalize="off"></div>
+ <div class="f"><label for="gpw">비밀번호</label><input id="gpw" type="password" autocomplete="current-password"></div>
+ <button class="btn ok big" style="width:100%" data-act="cloudlogin" ${SB?'':'disabled'}>로그인</button>
+ <p class="small muted mt2">계정은 공명 관리자가 만들어요. 30분 동안 쓰지 않으면 자동으로 나가요.</p></div>`;
+}
 function renderGate(){
  const g=$('#gate');
  if(sess){g.classList.remove('on');g.innerHTML='';return}
+ if(HOSTED)return renderCloudGate(g);
  const mode=accs().users.length?'login':'setup';
  if(g.classList.contains('on')&&g.dataset.mode===mode&&g.innerHTML)return;
  g.classList.add('on');g.dataset.mode=mode;
@@ -557,7 +580,7 @@ async function setAcctPw(fd,id){
 }
 const ph=(k,t,s)=>`<div class="kick">${k}</div><h1>${t}</h1><p class="sub">${s||''}</p>`;
 function render(){
- if(sess&&!accs().users.some(u=>u.id===sess.id)){endSess('계정이 없어졌어요. 다시 로그인해 주세요.');return}
+ if(!HOSTED&&sess&&!accs().users.some(u=>u.id===sess.id)){endSess('계정이 없어졌어요. 다시 로그인해 주세요.');return}
  renderGate();
  $('#app').style.display=sess?'':'none';
  renderDock();
@@ -577,13 +600,13 @@ const SBSKEY='gm_manager_sb_session';
 const HIDDB={h1:'jogakjang',h2:'somokjang',h3:'changhojang',h4:'dancheongjang',h5:'daegojang',h6:'mopiljang',h7:'hahyangju'};
 const DBHID=Object.fromEntries(Object.entries(HIDDB).map(([k,v])=>[v,k]));
 const OST={ordered:'새 주문',paid:'결제 확인',preparing:'배송 준비',shipped:'발송',delivered:'배송 완료',canceled:'취소',refunded:'환불'};
-let SB=null,SBS=null,ONLINE={orders:[],products:[],role:'',err:'',loaded:false};
+let SB,SBS=null,ONLINE={orders:[],products:[],role:'',err:'',loaded:false};
 try{SBS=JSON.parse(sessionStorage.getItem(SBSKEY))}catch(e){}
 const setSbs=v=>{SBS=v;try{v?sessionStorage.setItem(SBSKEY,JSON.stringify(v)):sessionStorage.removeItem(SBSKEY)}catch(e){}};
 async function sbToken(grant,body){
  const r=await fetch(SB.url+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)throw new Error(r.status===400?'이메일이나 비밀번호가 맞지 않아요':'로그인하지 못했어요 ('+r.status+')');
- setSbs({access:j.access_token,refresh:j.refresh_token,email:j.user?.email||''});
+ setSbs({access:j.access_token,refresh:j.refresh_token,email:j.user?.email||'',uid:j.user?.id||SBS?.uid||''});
 }
 async function sb(path,{method='GET',body,headers={},raw,retry=true}={}){
  const r=await fetch(SB.url+path,{method,headers:{apikey:SB.key,Authorization:'Bearer '+(SBS?SBS.access:SB.key),...(raw?{}:{'Content-Type':'application/json'}),...headers},body:raw||(body&&JSON.stringify(body))});
@@ -610,11 +633,11 @@ async function loadShop(){try{const r=await fetch('/api/supabase');const j=r.ok?
 const onlineMine=o=>mine(DBHID[o.products?.item_id]||'');
 const onlineNew=()=>ONLINE.orders.filter(o=>o.status==='ordered');
 function vOnlineOrders(){
- if(!SB)return `<div class="card"><h3>온라인 주문 ${chip('연결 전','')}</h3><p class="small">사용자 웹의 주문을 보려면 <code>app/manager/.env</code>에 <code>SUPABASE_URL</code>·<code>SUPABASE_ANON_KEY</code>를 넣어 주세요.</p>${isAdmin()?`<div class="mt2">${B('API 연결 보기','nav',{to:'api'},'sm ghost')}</div>`:''}</div>`;
+ if(!SB)return `<div class="card"><h3>온라인 주문 ${chip('연결 전','')}</h3><p class="small">사용자 웹의 주문을 보려면 ${HOSTED?'서버 환경변수':'<code>app/manager/.env</code>'}에 <code>SUPABASE_URL</code>·<code>SUPABASE_ANON_KEY</code>를 넣어 주세요.</p>${isAdmin()?`<div class="mt2">${B('API 연결 보기','nav',{to:'api'},'sm ghost')}</div>`:''}</div>`;
  if(!SBS)return `<div class="card" style="max-width:460px"><h3>온라인 주문 연결</h3><p class="small muted">Supabase 에 직원으로 등록된 이메일 계정으로 한 번 로그인해요. 비밀번호는 저장하지 않아요.</p><form data-form="sblogin" class="mt2"><div class="f"><label for="sbm">이메일</label><input id="sbm" name="email" type="email" autocomplete="username" required></div><div class="f"><label for="sbp">비밀번호</label><input id="sbp" name="pw" type="password" autocomplete="current-password" required></div><button class="btn ok">연결하기</button></form></div>`;
  const list=ONLINE.orders.filter(onlineMine),edit=ONLINE.role==='admin'||ONLINE.role==='manager';
  const row=o=>`<tr><td style="min-width:130px">${edit&&o.status!=='canceled'?`<select data-change="ostat" data-id="${esc(o.id)}">${Object.entries(OST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select>`:chip(OST[o.status]||o.status,'')}</td><td style="min-width:160px">${esc(o.products?.title||'')}</td><td>${o.qty}개<br><b>${won(o.amount)}</b></td><td>${esc(o.receiver)}<br><span class="small">${esc(o.phone)}</span></td><td style="min-width:200px">(${esc(o.zipcode)}) ${esc(o.address)}${o.memo?`<br><span class="small muted">메모: ${esc(o.memo)}</span>`:''}</td><td style="min-width:150px">${edit?`<input data-change="ocourier" data-id="${esc(o.id)}" value="${esc(o.courier||'')}" placeholder="택배사" aria-label="택배사"><input data-change="otrack" data-id="${esc(o.id)}" value="${esc(o.tracking_no||'')}" placeholder="송장 번호" aria-label="송장 번호" class="mt2">`:esc((o.courier||'')+' '+(o.tracking_no||''))}</td><td class="small">${esc(String(o.created_at).slice(0,10))}</td></tr>`;
- return `<div class="card"><h3>온라인 주문 (사용자 웹) <span class="row">${chip(onlineNew().filter(onlineMine).length+'건 새 주문',onlineNew().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err?`<div class="err">${esc(ONLINE.err)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>수량·금액</th><th>받는 분</th><th>주소</th><th>배송</th><th>받은 날</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?'아직 들어온 주문이 없어요. 30초마다 새로 확인해요.':'불러오는 중이에요…'}</div>`}<p class="small muted mt2">결제는 아직 연결 전이라 '새 주문'은 주문 접수 상태예요. 입금을 확인하면 '결제 확인'으로 바꿔 주세요.</p></div>`;
+ return `<div class="card"><h3>온라인 주문 (사용자 웹) <span class="row">${chip(onlineNew().filter(onlineMine).length+'건 새 주문',onlineNew().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err?`<div class="err">${esc(ONLINE.err)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>수량·금액</th><th>받는 분</th><th>주소</th><th>배송</th><th>받은 날</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?'아직 들어온 주문이 없어요. 30초마다 새로 확인해요.':'불러오는 중이에요…'}</div>`}<p class="small muted mt2">결제는 아직 연결 전이라 '새 주문'은 주문 접수 상태예요. 입금을 확인하면 '결제 확인'으로 바꿔 주세요.</p></div>`;
 }
 /* 상품을 사용자 웹에 올리기 */
 function shopModal(p){
@@ -679,18 +702,18 @@ function vHome(){
 }
 /* ───────── API 연결 (공명 관리자) ───────── */
 let CONN=[];const CONNMSG={};
-async function loadConn(){try{const r=await fetch('/api/connections');if(r.ok)CONN=(await r.json()).connections}catch(e){CONN=[]}render()}
+async function loadConn(){try{const r=await api('/api/connections');if(r.ok)CONN=(await r.json()).connections}catch(e){CONN=[]}render()}
 async function localApi(url,body){
- let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1'},body:JSON.stringify(body)})}catch(e){throw new Error('서버에 연결하지 못했어요. server.py 가 켜져 있는지 확인해 주세요.')}
+ let r;try{r=await api(url,{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1'},body:JSON.stringify(body)})}catch(e){throw new Error('서버에 연결하지 못했어요.'+(HOSTED?' 인터넷을 확인해 주세요.':' server.py 가 켜져 있는지 확인해 주세요.'))}
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'실패했어요.');return j
 }
 function vApi(){
  const card=c=>{const m=CONNMSG[c.id];return `<div class="card"><h3>${esc(c.name)} ${m?chip(m.ok?'연결 확인됨':'연결 실패',m.ok?'green':'red'):chip(c.ready?'키 있음':'키 없음',c.ready?'blue':'')}</h3><p class="small"><b>${esc(c.group)}</b> · ${esc(c.use)}</p><p class="small muted mt2">${esc(c.note)}</p><p class="small mt2">${c.keys.map(k=>`<code>${k}</code>`).join(' ')} · ${esc(c.cost)}</p>${m?`<p class="small mt2" style="color:${m.ok?'var(--green)':'var(--red)'}">${esc(m.t)}</p>`:''}<div class="row mt2">${B('연결 확인','apicheck',{id:c.id},'sm ok')}<a class="btn sm ghost" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">키 받으러 가기 ↗</a></div></div>`};
  const cli=PROV.filter(p=>p.id==='claude'||p.id==='gpt');
- return ph('설정','API 연결','키는 <code>app/manager/.env</code> 파일에 직접 넣어요. 화면에는 키 값이 보이지 않고, 대사투 축제 웹의 키와 따로 씁니다.')+
- `<div class="banner">키를 넣고 저장한 뒤 <b>연결 확인</b>을 눌러 주세요. 서버를 다시 켤 필요는 없어요. 대사투 웹에 쓰는 키를 그대로 붙여 넣지 마세요.</div>`+
+ return ph('설정','API 연결','키는 '+(HOSTED?'Vercel 프로젝트의 <code>Environment Variables</code>':'<code>app/manager/.env</code> 파일')+'에 직접 넣어요. 화면에는 키 값이 보이지 않고, 대사투 축제 웹의 키와 따로 씁니다.')+
+ `<div class="banner">키를 넣고 저장한 뒤 <b>연결 확인</b>을 눌러 주세요. ${HOSTED?'Vercel 은 다시 배포해야 반영돼요.':'서버를 다시 켤 필요는 없어요.'} 대사투 웹에 쓰는 키를 그대로 붙여 넣지 마세요.</div>`+
  (CONN.length?`<div class="conn">${CONN.map(card).join('')}</div>`:'<div class="card"><div class="empty">서버에서 목록을 받지 못했어요.</div></div>')+
- `<div class="card mt"><h3>키가 필요 없는 것</h3>${cli.map(p=>`<div class="li"><div class="tt"><b>${esc(p.label)}</b><span class="small muted">이 컴퓨터에 로그인한 구독 사용 · 공명 관리자만</span></div>${chip(p.ready?'사용 가능':'로그인 필요',p.ready?'green':'')}</div>`).join('')}<div class="li"><div class="tt"><b>맥 알림</b><span class="small muted">할 일 시간 알림</span></div>${chip('사용 가능','green')}</div><div class="li"><div class="tt"><b>카카오 상담톡</b><span class="small muted">카톡 문의 받기 · 유료 계약이 필요해 아직 연결하지 않아요</span></div>${chip('다음 단계','')}</div></div>`;
+ `<div class="card mt"><h3>키가 필요 없는 것</h3>${cli.map(p=>`<div class="li"><div class="tt"><b>${esc(p.label)}</b><span class="small muted">이 컴퓨터에 로그인한 구독 사용 · 공명 관리자만</span></div>${chip(p.ready?'사용 가능':'로그인 필요',p.ready?'green':'')}</div>`).join('')}${HOSTED?'':`<div class="li"><div class="tt"><b>맥 알림</b><span class="small muted">할 일 시간 알림</span></div>${chip('사용 가능','green')}</div>`}<div class="li"><div class="tt"><b>카카오 상담톡</b><span class="small muted">카톡 문의 받기 · 유료 계약이 필요해 아직 연결하지 않아요</span></div>${chip('다음 단계','')}</div></div>`;
 }
 /* ───────── 일정·할 일 ───────── */
 function vTasks(){
@@ -732,12 +755,12 @@ let remSig='';
 const remOn=()=>{try{return localStorage.getItem('gm_manager_remind')==='1'}catch(e){return false}};
 const postLocal=(url,body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 function syncRemind(force){
- if(!sess||(!remOn()&&!force))return;
+ if(HOSTED||!sess||(!remOn()&&!force))return;
  const items=remOn()?S.tasks.filter(x=>!x.done).map(x=>({id:x.id,due:x.due,time:x.time||'',text:x.text,who:heri(taskHid(x)).name||''})):[];
  const sig=JSON.stringify(items);if(sig===remSig&&!force)return;remSig=sig;
  return postLocal('/api/reminders',{items}).catch(e=>{remSig='';if(force)toast('알림 서버에 연결하지 못했어요. server.py 를 확인해 주세요')});
 }
-const remindCard=()=>`<div class="card remcard"><div class="tt"><b>이 컴퓨터 알림 ${chip(remOn()?'켜짐':'꺼짐',remOn()?'green':'')}</b><span class="small muted">시간을 적은 일은 그 시각에, 아침 9시에는 오늘·밀린 일을 맥 알림으로 알려요. 웹을 닫아도 와요 (맥이 켜져 있을 때).</span></div>${remOn()?B('알림 시험','remtest',{},'sm ghost')+B('알림 끄기','remset',{on:'0'},'sm ghost'):B('알림 켜기','remset',{on:'1'},'sm ok')}</div>`;
+const remindCard=()=>HOSTED?'':`<div class="card remcard"><div class="tt"><b>이 컴퓨터 알림 ${chip(remOn()?'켜짐':'꺼짐',remOn()?'green':'')}</b><span class="small muted">시간을 적은 일은 그 시각에, 아침 9시에는 오늘·밀린 일을 맥 알림으로 알려요. 웹을 닫아도 와요 (맥이 켜져 있을 때).</span></div>${remOn()?B('알림 시험','remtest',{},'sm ghost')+B('알림 끄기','remset',{on:'0'},'sm ghost'):B('알림 켜기','remset',{on:'1'},'sm ok')}</div>`;
 
 /* ───────── 일정 정리 봇 ───────── */
 const DATE_RE=/^\d{4}-\d{2}-\d{2}$/,TIME_RE=/^([01]\d|2[0-3]):[0-5]\d$/;
@@ -1102,6 +1125,18 @@ const ACT={
   setSess(u);gateMsg='';save();render();
   if(u.temp)ACT.chcode({temp:1})},
  logout(){endSess('')},
+ async cloudlogin(){
+  if(!SB)return;
+  const email=($('#gid').value||'').trim(),pw=$('#gpw').value;
+  if(!email||!pw)return redrawGate('이메일과 비밀번호를 적어 주세요.');
+  try{
+   await sbToken('password',{email,password:pw});
+   const role=await sb('/rest/v1/rpc/my_role',{method:'POST',body:{}});
+   if(role!=='admin'&&role!=='manager'){setSbs(null);return redrawGate('직원으로 등록된 계정이 아니에요. 공명 관리자에게 물어보세요.')}
+   const me=await sb('/rest/v1/staff?select=name&user_id=eq.'+encodeURIComponent(SBS.uid)).catch(()=>[]);
+   setSess({id:email,name:me?.[0]?.name||email.split('@')[0],role:role==='admin'?'admin':'staff'});
+  }catch(e){setSbs(null);return redrawGate(e.message)}
+  gateMsg='';save();render();loadProviders();loadConn();loadOnline()},
  chcode(d){modal('비밀번호 바꾸기',`${d&&d.temp?'<div class="banner">임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.</div>':''}<form id="ccf" data-form="chcode"><div class="f"><label>지금 비밀번호</label><input name="cur" type="password" autocomplete="current-password"></div><div class="f"><label>새 비밀번호 <small>8자 이상</small></label><input name="n1" type="password" autocomplete="new-password"></div><div class="f"><label>새 비밀번호 한 번 더</label><input name="n2" type="password" autocomplete="new-password"></div></form>`,`<button class="btn ok" form="ccf">바꾸기</button>`)},
  accts(){acctModal()},
  acctpw(d){if(!isAdmin())return;const u=accs().users.find(x=>x.id===d.id);if(!u)return;modal('비밀번호 다시 정하기 — '+u.name,`<form id="apf" data-form="acctpw" data-id="${esc(u.id)}"><div class="f"><label>새 임시 비밀번호 <small>8자 이상. 운영 매니저에게 직접 알려 주세요</small></label><input name="pw" type="text" required autocomplete="off"></div></form>`,`<button class="btn ok" form="apf">바꾸기</button>`)},
@@ -1263,7 +1298,7 @@ try{localStorage.removeItem('gm_manager_auth_v1');localStorage.removeItem('gm_ma
 loadSess();
 try{if(localStorage.getItem('gm_font_big'))document.documentElement.classList.add('big')}catch(e){}
 ['click','keydown','input','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{last=Date.now()},true));
-setInterval(()=>{if(!sess)return;if(!accs().users.some(u=>u.id===sess.id)){endSess('계정이 없어졌어요. 다시 로그인해 주세요.');return}if(Date.now()-last>IDLE){endSess('30분 동안 쓰지 않아 안전하게 나갔어요. 다시 들어와 주세요.');return}sess.t=last;try{sessionStorage.setItem(SKEY,JSON.stringify(sess))}catch(e){}},15000);
+setInterval(()=>{if(!sess)return;if(HOSTED?!SBS:!accs().users.some(u=>u.id===sess.id)){endSess(HOSTED?'로그인이 끝났어요. 다시 로그인해 주세요.':'계정이 없어졌어요. 다시 로그인해 주세요.');return}if(Date.now()-last>IDLE){endSess('30분 동안 쓰지 않아 안전하게 나갔어요. 다시 들어와 주세요.');return}sess.t=last;try{sessionStorage.setItem(SKEY,JSON.stringify(sess))}catch(e){}},15000);
 render();
 loadProviders();
 loadConn();
