@@ -6,7 +6,8 @@
   const $ = (s) => document.querySelector(s);
   const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
   const STATUS = { ordered: '주문 접수', paid: '결제 확인', preparing: '배송 준비', shipped: '발송', delivered: '배송 완료', canceled: '취소', refunded: '환불' };
-  let cfg = { url: '', key: '', ai: false }, external = {}, products = [], myOrders = null;
+  let cfg = { url: '', key: '', ai: false }, external = {}, products = [], myOrders = null, myApps = [];
+  const APPLY = { applied: '신청 접수', contacted: '연락드림', confirmed: '확정', attended: '참여 완료', canceled: '취소' };
 
   const session = {
     get: () => store.get('session', null),
@@ -113,10 +114,11 @@
   G.pages.orders = () => {
     if (!session.get()) return base.login ? G.pages.login() : '';
     if (!myOrders) { loadOrders(); return `<div class="svc narrow">${G.head('내 주문', '불러오는 중이에요…')}</div>`; }
-    return `<div class="svc narrow">${G.head('내 주문', esc(session.get().email || ''))}
+    return `<div class="svc narrow">${G.head('내 주문·신청', esc(session.get().email || ''))}
     <div class="recs">${myOrders.length ? myOrders.map((o) => `<div class="rec"><span class="k">${esc(String(o.created_at).slice(0, 10))} 주문</span><span class="st${o.status === 'cancelled' ? ' off' : ''}">${STATUS[o.status] || esc(o.status)}</span>
       <h4>${esc((o.products && o.products.title) || '굿즈')}</h4><p>${o.qty}개 · ${won(o.amount)}${o.tracking_no ? ' · ' + esc((o.courier || '') + ' ' + o.tracking_no) : ''}</p>
       <div class="acts">${o.status === 'ordered' ? `<button data-act="cancelOrder" data-id="${esc(o.id)}">주문 취소</button>` : ''}<a href="#/ask/shipping/${esc(o.id)}">이 주문 문의하기</a></div></div>`).join('') : '<p class="empty">아직 주문이 없어요.</p>'}</div>
+    ${appsHtml()}
     <div class="stack"><a class="cta line" href="#/ask">문의하기 · 내 문의 보기</a><button class="cta line" data-act="logout">로그아웃</button></div></div>`;
   };
 
@@ -202,10 +204,14 @@
   const examples = D.classes;
   async function loadClasses() {
     let rows = [];
+    const taken = {};
     try { rows = await api('/rest/v1/classes?status=eq.published&id=like.gm-*&select=*&order=starts_at'); } catch (e) { /* 못 받으면 예시만 */ }
+    /* 남은 자리: 개인정보 없이 신청 인원 합계만 받는다 */
+    try { (await api('/rest/v1/rpc/public_counts', { method: 'POST', body: {} })).forEach((r) => { if (r.kind === 'class') taken[r.id] = r.n; }); } catch (e) { /* 모르면 남은 자리를 안 보여 준다 */ }
     const real = rows.filter((r) => D.items.some((h) => h.id === r.item_id)).map((r) => ({
       id: r.id, item: r.item_id, name: r.title, intro: r.activity, points: String(r.note || '').split('\n').filter(Boolean),
-      startsAt: r.starts_at, minutes: r.duration_min, place: r.place, price: r.price, capacity: r.capacity, takeaway: r.takeaway
+      startsAt: r.starts_at, minutes: r.duration_min, place: r.place, price: r.price, capacity: r.capacity, takeaway: r.takeaway,
+      left: r.capacity && r.id in taken ? Math.max(0, r.capacity - taken[r.id]) : null
     }));
     D.classes = real.concat(examples.filter((c) => !real.some((x) => x.item === c.item)));
   }
@@ -225,7 +231,29 @@
     return list.length ? `<div class="svc">${list.map((p) => `<h3 class="part">카드뉴스</h3>${postHtml(p)}`).join('')}</div>` : '';
   };
 
+  G.pages.apply = (id) => {
+    const c = D.classes.find((x) => x.id === id);
+    if (!c || c.example || c.left === 0 || (c.startsAt && new Date(c.startsAt) < new Date())) return G.pages.missing();
+    if (!session.get()) {
+      store.set('after', '#/apply/' + id);
+      return `<h1>로그인하면 신청할 수 있어요</h1><div class="stack"><a class="btn red wide" href="#/login">로그인 · 회원가입</a></div>`;
+    }
+    return `${back('#/classes/' + esc(id), '클래스')}<h1>클래스 신청</h1><div class="box"><b>${esc(c.name)}</b></div>
+    <form id="applyForm" class="form" data-id="${esc(c.id)}">
+      <label>인원<input name="people" type="number" min="1" max="${Math.min(10, c.left == null ? 10 : c.left)}" value="1" required></label>
+      <label>이름<input name="name" maxlength="40" autocomplete="name" required></label>
+      <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" required></label>
+      <label>남길 말 (선택)<input name="message" maxlength="500"></label>
+      <p class="sub">클래스 안내와 연락을 위해 이름·연락처를 저장하고, 담당 직원만 봐요. 담당자가 연락해서 확정해요. 결제는 아직 받지 않아요.</p>
+      <label class="check"><input type="checkbox" required> 위 내용에 동의해요</label>
+      <button class="btn red wide">신청하기</button>
+    </form>`;
+  };
+  const appsHtml = () => `<h2>내 클래스 신청</h2><div class="list">${myApps.length ? myApps.map((a) => `<div class="box"><span class="tag${a.status === 'canceled' ? ' gray' : ' red'}">${APPLY[a.status] || esc(a.status)}</span><br><b>${esc((a.classes && a.classes.title) || '클래스')}</b> · ${a.people}명<br><small>${esc(String(a.created_at).slice(0, 10))} 신청</small>${['applied', 'contacted', 'confirmed'].includes(a.status) ? `<div class="stack"><button class="btn wide" data-act="cancelApply" data-id="${esc(a.id)}">신청 취소</button></div>` : ''}</div>`).join('') : '<div class="box">아직 신청한 클래스가 없어요.</div>'}</div>`;
+
   async function loadOrders() {
+    const mine = 'user_id=eq.' + encodeURIComponent(session.get().id) + '&order=created_at.desc';
+    try { myApps = await api('/rest/v1/applications?select=id,people,status,created_at,classes(title)&' + mine, { auth: true }); } catch (e) { myApps = []; }
     /* 직원 계정은 모든 주문을 읽을 수 있어서 내 것만 고른다 */
     try { myOrders = await api('/rest/v1/orders?select=*,products(title)&user_id=eq.' + encodeURIComponent(session.get().id) + '&order=created_at.desc', { auth: true }); } catch (e) { myOrders = []; toast(e.message); }
     header();
@@ -239,6 +267,17 @@
   }
 
   Object.assign(G.actions, {
+    async cancelApply(el) {
+      if (!window.confirm('클래스 신청을 취소할까요?')) return;
+      el.disabled = true;
+      try {
+        await api('/rest/v1/applications?id=eq.' + encodeURIComponent(el.dataset.id), { method: 'PATCH', auth: true, headers: { Prefer: 'return=minimal' }, body: { status: 'canceled' } });
+        toast('신청을 취소했어요');
+        await loadClasses();
+      } catch (e) { toast(e.message); }
+      myOrders = null;
+      G.render(false);
+    },
     oauth(el) {
       location.href = cfg.url + '/auth/v1/authorize?provider=' + encodeURIComponent(el.dataset.provider) + '&redirect_to=' + encodeURIComponent(here());
     },
@@ -283,7 +322,7 @@
 
   document.addEventListener('submit', async (e) => {
     const f = e.target;
-    if (!['orderForm', 'loginForm', 'askForm'].includes(f.id)) return;
+    if (!['orderForm', 'loginForm', 'askForm', 'applyForm'].includes(f.id)) return;
     e.preventDefault();
     const fd = new FormData(f);
     const button = e.submitter || f.querySelector('button');
@@ -299,6 +338,18 @@
           await token('password', body);
         }
         enter();
+      } else if (f.id === 'applyForm') {
+        await api('/rest/v1/applications', {
+          method: 'POST', auth: true, headers: { Prefer: 'return=minimal' },
+          body: {
+            class_id: f.dataset.id, user_id: session.get().id, people: Number(fd.get('people')),
+            name: String(fd.get('name')).trim(), phone: String(fd.get('phone')).trim(), message: String(fd.get('message')).trim() || null
+          }
+        });
+        toast('신청했어요. 담당자가 연락드려요');
+        await loadClasses();
+        myOrders = null;
+        location.hash = '#/orders';
       } else if (f.id === 'askForm') {
         const body = String(fd.get('body')).trim();
         if (!body || body === f.dataset.prefix.trim()) { toast('문의 내용을 적어 주세요'); button.disabled = false; return; }

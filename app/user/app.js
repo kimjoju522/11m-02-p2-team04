@@ -118,14 +118,14 @@
         const c = D.classes.find((x) => x.id === id);
         if (!c) return pages.missing();
         const h = item(c.item);
-        const facts = [['일정', c.startsAt && when(c.startsAt)], ['장소', c.place], ['걸리는 시간', c.minutes && c.minutes + '분'], ['정원', c.capacity && c.capacity + '명'], ['가격', c.price != null && won(c.price)], ['가져가는 것', c.takeaway]].filter((f) => f[1]);
+        const facts = [['일정', c.startsAt && when(c.startsAt)], ['장소', c.place], ['걸리는 시간', c.minutes && c.minutes + '분'], ['정원', c.capacity && c.capacity + '명'], ['남은 자리', c.left != null && !isPast(c) && c.left + '명'], ['가격', c.price != null && won(c.price)], ['가져가는 것', c.takeaway]].filter((f) => f[1]);
         return `<div class="svc"><div class="dt-wrap"><article>
           ${back('#/classes', '원데이 클래스')}<p class="dt-k">${c.example ? '예시 클래스' : isPast(c) ? '지난 회차' : '모집'}</p>
           <h2>${esc(h.bok)},<br>내 손으로 만들기</h2><p class="dt-lede"><b>${esc(c.name)}</b></p><p class="dt-lede">${esc(c.intro)}</p>
           ${figure(h)}
           ${c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}
         </article><aside class="panel">${c.example ? '<p class="plain">일정·장소·정원·가격은 아직 정해지지 않았어요.</p>' : `<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
-          <div class="btns"><button class="cta" disabled>곧 열려요 · 신청 준비 중</button><a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
+          <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
       }
       return `<div class="svc">${head('원데이 클래스', `두 시간, 공명인의 공방에서 직접 만들고 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '‘예시’ 표시는 화면을 보여 주는 보기예요.' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
       <div class="topline">${classList(D.classes)}</div>
