@@ -183,7 +183,7 @@ def ask_free(system, user, schema, tier):
         raise AIError('무료 API 의 답을 읽지 못했어요. 다시 해 주세요.')
 
 
-def fetch_json(url, headers, body=None, timeout=30):
+def fetch_json(url, headers, body=None, timeout=30, method=None):
     """바깥 API 한 번 부르기. 주소에 토큰이 들어갈 수 있어 주소는 기록하지 않는다."""
     headers = dict(headers, **{'User-Agent': 'gongmyeong-manager/1.0'})
     data = None
@@ -191,7 +191,7 @@ def fetch_json(url, headers, body=None, timeout=30):
         data = json.dumps(body).encode('utf-8')
         headers['Content-Type'] = 'application/json'
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=timeout) as res:
+        with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers, method=method), timeout=timeout) as res:
             return json.load(res)
     except urllib.error.HTTPError as e:
         sys.stderr.write('[api] http %d\n' % e.code)
@@ -276,7 +276,85 @@ def staff_role(header):
                           {'apikey': pub['key'], 'Authorization': 'Bearer ' + token}, {}, 10)
     except AIError:
         return ''
-    return role if role in ('admin', 'manager') else ''
+    return role if role in ('admin', 'manager', 'member') else ''
+
+
+# ───── 계정 관리 (Vercel 의 총괄 관리자만) ─────
+EMAIL = re.compile(r'[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,24}')
+NEW_ROLES = ('member', 'manager')   # 공명 테스터, 운영 매니저. 총괄 관리자는 화면에서 만들지 않는다.
+
+
+def auth_users(url, admin):
+    users = {}
+    for page in range(1, 26):
+        batch = fetch_json('%s/auth/v1/admin/users?page=%d&per_page=200' % (url, page), admin)['users']
+        users.update((u['id'], u) for u in batch)
+        if len(batch) < 200:
+            break
+    return users
+
+
+def manage_staff(authorization, body):
+    """로그인 계정은 비밀 키로, 직원 표는 총괄 관리자의 로그인 토큰으로(RLS) 다룬다."""
+    pub = supabase_public()
+    secret = os.environ.get('SUPABASE_SERVICE_ROLE_KEY', '').strip()
+    action = body['action']
+    if not secret:
+        if action == 'list':
+            return {'ready': False}
+        raise AIError('Vercel 에 SUPABASE_SERVICE_ROLE_KEY 가 없어요.')
+    admin = {'apikey': secret, 'Authorization': 'Bearer ' + secret}
+    me = {'apikey': pub['key'], 'Authorization': authorization, 'Prefer': 'return=representation'}
+    table = pub['url'] + '/rest/v1/staff'
+    accounts = pub['url'] + '/auth/v1/admin/users'
+    rows = {r['user_id']: r for r in fetch_json(table + '?select=user_id,name,role&order=created_at', me)}
+
+    def password():
+        pw = str(body['pw'])
+        if not 8 <= len(pw) <= 72:
+            raise AIError('비밀번호는 8~72자로 해 주세요.')
+        return pw
+
+    if action == 'list':
+        users = auth_users(pub['url'], admin)
+        return {'ready': True, 'staff': [{'id': i, 'name': r['name'], 'role': r['role'],
+                                          'email': users.get(i, {}).get('email', '')} for i, r in rows.items()]}
+    if action == 'add':
+        name = str(body['name']).strip()
+        email = str(body['email']).strip().lower()
+        role = body['role']
+        if not 1 <= len(name) <= 40:
+            raise AIError('이름은 1~40자로 적어 주세요.')
+        if not EMAIL.fullmatch(email):
+            raise AIError('이메일을 다시 확인해 주세요.')
+        if role not in NEW_ROLES:
+            raise AIError('역할을 다시 골라 주세요.')
+        pw = password()
+        old = next((u for u in auth_users(pub['url'], admin).values()
+                    if (u.get('email') or '').lower() == email), None)
+        kept = False
+        if old and old['id'] in rows:
+            raise AIError('이미 직원으로 등록된 이메일이에요.')
+        if not old:
+            uid = fetch_json(accounts, admin, {'email': email, 'password': pw, 'email_confirm': True})['id']
+        else:
+            uid = old['id']
+            if old.get('email_confirmed_at'):   # 본인이 인증한 계정의 비밀번호는 건드리지 않는다
+                kept = True
+            else:                               # 인증 안 된 가입은 누가 만들었는지 모르니 새로 정한다
+                fetch_json(accounts + '/' + uid, admin, {'password': pw, 'email_confirm': True}, method='PUT')
+        fetch_json(table, me, {'user_id': uid, 'name': name, 'role': role})
+        return {'ok': True, 'kept': kept}
+    uid = str(body['id'])
+    if uid not in rows or rows[uid]['role'] == 'admin':
+        raise AIError('바꿀 수 없는 계정이에요.')
+    if action == 'pw':
+        fetch_json(accounts + '/' + uid, admin, {'password': password()}, method='PUT')
+        return {'ok': True}
+    if action == 'remove':                      # 직원 표에서만 뺀다. 로그인 계정은 남는다.
+        fetch_json(table + '?user_id=eq.' + urllib.parse.quote(uid), me, method='DELETE')
+        return {'ok': True}
+    raise AIError('모르는 요청이에요.')
 
 
 def connections():
@@ -542,17 +620,24 @@ class Handler(BaseHTTPRequestHandler):
         known = ('/api/agent', '/api/check', '/api/image')
         if not HOSTED:                     # 맥 알림은 이 컴퓨터에서만
             known += ('/api/reminders', '/api/remind-test')
+        else:                              # 계정 관리는 Vercel 에서만 (컴퓨터에서는 화면 안 계정을 쓴다)
+            known += ('/api/staff',)
         if path not in known:
             return self.reply(404, {'error': '없는 주소예요.'})
         if HOSTED:
             role = staff_role(self.headers.get('Authorization'))
-            if not role or (path == '/api/check' and role != 'admin'):
+            if not role or (path in ('/api/check', '/api/staff') and role != 'admin'):
                 return self.reply(401, {'error': '직원 계정으로 로그인해 주세요.'})
         try:
             size = int(self.headers.get('Content-Length') or 0)
             if not 0 < size <= MAX_BODY:
                 raise ValueError
             body = json.loads(self.rfile.read(size))
+            if path == '/api/staff':
+                try:
+                    return self.reply(200, manage_staff(self.headers.get('Authorization'), body))
+                except AIError as e:
+                    return self.reply(502, {'error': str(e)})
             if path == '/api/reminders':
                 items = clean_items(body['items'])
                 with REMIND_LOCK:

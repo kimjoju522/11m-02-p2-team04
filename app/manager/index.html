@@ -412,7 +412,7 @@ function genQuiz(inp,H,pv=0,sv=0){
  return{title:'MBTI 테스트 홍보 · '+(inp.channel||''),slides,post,tags,flags};
 }
 /* ───────── AI 연결 ─────────
-   server.py 가 받아 Claude·GPT(내 계정) 또는 무료 API 를 부른다. 내 계정 선택은 공명 관리자에게만 보인다.
+   server.py 가 받아 Claude·GPT(내 계정) 또는 무료 API 를 부른다. 내 계정 선택은 총괄 관리자에게만 보인다.
    AI 는 이야기 글만 쓰고, 일정·장소·가격·공명인 말씀은 코드가 입력값 그대로 붙인다. */
 const AIKEY='gm_manager_ai_v1';
 let PROV=[],busyRegen=false;
@@ -445,7 +445,7 @@ function renderDock(){
  d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">
  ${ROLES.filter(r=>(r[0]==='todo')===bot).map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}
  ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${!bot&&choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare!==false?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> ${bot?'AI 안 쓰고 날짜만 읽어서 정리':'AI 안 쓰고 예시 문구로 만들기'}</label>
- ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API(Gemini·Groq)만 써요. Claude·GPT 는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 공명 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
+ ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API(Gemini·Groq)만 써요. Claude·GPT 는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}">AI 선택: ${esc(aiLabel())} ${ui.aiOpen?'▲':'▼'}</button>`;
 }
 async function callAgent(ai,n,data){
@@ -515,10 +515,10 @@ function renderTop(){
  <span class="sp"></span>
  
  <button class="badge" data-act="cost">요청 ${S.costLog.length}건 · 상위 ${hi}회 · 경량 ${li}회</button>
- <button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><span class="badge">${esc(S.user||'')} · ${ROLEL[sess.role]||'운영 매니저'}${viewer()?' (보기만)':''}</span>${HOSTED?'':`<button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?'<button class="btn sm dark" data-act="accts">운영 매니저 계정</button>':''}`}<button class="btn sm ghost" data-act="logout">나가기</button>`;
+ <button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><span class="badge">${esc(S.user||'')} · ${ROLEL[sess.role]||'운영 매니저'}</span><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?`<button class="btn sm dark" data-act="accts">${HOSTED?'계정 관리':'운영 매니저 계정'}</button>`:''}<button class="btn sm ghost" data-act="logout">나가기</button>`;
 }
-/* ───────── 로그인 (연합회 직원 전용: 공명 관리자 · 운영 매니저) ─────────
-   사람마다 아이디·비밀번호 계정을 쓴다. 내부 값 admin=공명 관리자, staff=운영 매니저. 비밀번호는 PBKDF2 해시로만 이 브라우저에 저장한다.
+/* ───────── 로그인 (연합회 직원 전용: 총괄 관리자 · 운영 매니저) ─────────
+   사람마다 아이디·비밀번호 계정을 쓴다. 내부 값 admin=총괄 관리자, staff=운영 매니저. 비밀번호는 PBKDF2 해시로만 이 브라우저에 저장한다.
    이 입구는 같은 컴퓨터 안의 보호다. 진짜 계정·권한은 Supabase Auth + 읽기·쓰기 정책(RLS)으로 바꾼다. */
 const AKEY='gm_manager_accounts_v1',LKEY='gm_manager_lock_v2',SKEY='gm_manager_session_v2',IDLE=30*60*1000;
 const ID_RE=/^[a-z0-9._-]{3,20}$/;
@@ -543,13 +543,13 @@ function renderCloudGate(g){
  if(g.classList.contains('on')&&g.dataset.mode===mode&&g.innerHTML)return;
  g.classList.add('on');g.dataset.mode=mode;
  g.innerHTML=`<div class="gbox"><div class="seal" style="margin-bottom:14px">공명</div><h1>운영 매니저 웹</h1>
- <p class="sub"><b>대구광역시무형문화재연합회 직원 전용</b>이에요. 직원 계정으로만 들어올 수 있어요. 공명 팀원은 보기만 해요.</p>
+ <p class="sub"><b>총괄 관리자·공명 테스터·운영 매니저</b> 계정으로만 들어올 수 있어요. 계정이 없으면 총괄 관리자에게 부탁하세요.</p>
  ${gateMsg?`<div class="banner">${esc(gateMsg)}</div>`:''}
  ${SB===null?'<div class="err">직원 로그인이 아직 연결되지 않았어요. 서버의 <code>SUPABASE_URL</code>·<code>SUPABASE_ANON_KEY</code> 설정이 필요해요.</div>':''}
  <div class="f"><label for="gid">이메일</label><input id="gid" type="email" autocomplete="username" autocapitalize="off"></div>
  <div class="f"><label for="gpw">비밀번호</label><input id="gpw" type="password" autocomplete="current-password"></div>
  <button class="btn ok big" style="width:100%" data-act="cloudlogin" ${SB?'':'disabled'}>로그인</button>
- <p class="small muted mt2">계정은 공명 관리자가 만들어요. 30분 동안 쓰지 않으면 자동으로 나가요. 로그인한 뒤에 한 일은 공명 관리자가 볼 수 있게 기록돼요.</p></div>`;
+ <p class="small muted mt2">계정은 총괄 관리자가 만들어요. 30분 동안 쓰지 않으면 자동으로 나가요. 로그인한 뒤에 한 일은 총괄 관리자가 볼 수 있게 기록돼요.</p></div>`;
 }
 function renderGate(){
  const g=$('#gate');
@@ -559,23 +559,24 @@ function renderGate(){
  if(g.classList.contains('on')&&g.dataset.mode===mode&&g.innerHTML)return;
  g.classList.add('on');g.dataset.mode=mode;
  g.innerHTML=`<div class="gbox"><div class="seal" style="margin-bottom:14px">공명</div><h1>운영 매니저 웹</h1>
- <p class="sub"><b>대구광역시무형문화재연합회 직원 전용</b>이에요. 공명 관리자와 운영 매니저 계정으로만 들어올 수 있어요. 2030 사용자와 공명인은 쓸 수 없어요.</p>
+ <p class="sub"><b>대구광역시무형문화재연합회 직원 전용</b>이에요. 총괄 관리자와 운영 매니저 계정으로만 들어올 수 있어요. 2030 사용자와 공명인은 쓸 수 없어요.</p>
  ${!canCrypto()?'<div class="err">보안 기능을 쓸 수 없는 주소예요. <b>http://localhost:5173</b> 으로 열어 주세요.</div>':''}
  ${gateMsg?`<div class="banner">${esc(gateMsg)}</div>`:''}
- ${mode==='setup'?`<div class="banner" style="background:var(--blue-s);border-color:var(--blue)">처음 한 번만 <b>공명 관리자 계정</b>을 만들어요. 이 계정으로 운영 매니저 계정을 만들 수 있어요.</div>
+ ${mode==='setup'?`<div class="banner" style="background:var(--blue-s);border-color:var(--blue)">처음 한 번만 <b>총괄 관리자 계정</b>을 만들어요. 이 계정으로 운영 매니저 계정을 만들 수 있어요.</div>
  <div class="f"><label for="gname">이름</label><input id="gname" placeholder="예: 홍길동" autocomplete="name"></div>
  <div class="f"><label for="gid">아이디 <small>영어 소문자·숫자 3~20자</small></label><input id="gid" autocomplete="username" autocapitalize="off"></div>
  <div class="f"><label for="gpw">비밀번호 <small>8자 이상</small></label><input id="gpw" type="password" autocomplete="new-password"></div>
  <div class="f"><label for="gpw2">비밀번호 한 번 더</label><input id="gpw2" type="password" autocomplete="new-password"></div>
- <button class="btn ok big" style="width:100%" data-act="setup">공명 관리자 계정 만들고 들어가기</button>`:`
+ <button class="btn ok big" style="width:100%" data-act="setup">총괄 관리자 계정 만들고 들어가기</button>`:`
  <div class="f"><label for="gid">아이디</label><input id="gid" autocomplete="username" autocapitalize="off"></div>
  <div class="f"><label for="gpw">비밀번호</label><input id="gpw" type="password" autocomplete="current-password"></div>
  <button class="btn ok big" style="width:100%" data-act="login">로그인</button>
- <p class="small muted mt2">아이디나 비밀번호를 모르면 공명 관리자에게 물어보세요.</p>`}
- <p class="small muted mt2">이 컴퓨터(localhost)에서만 열려요. 5번 틀리면 1분 동안 잠기고, 30분 동안 쓰지 않으면 자동으로 나가요. 로그인한 뒤에 한 일은 공명 관리자가 볼 수 있게 기록돼요.</p></div>`;
+ <p class="small muted mt2">아이디나 비밀번호를 모르면 총괄 관리자에게 물어보세요.</p>`}
+ <p class="small muted mt2">이 컴퓨터(localhost)에서만 열려요. 5번 틀리면 1분 동안 잠기고, 30분 동안 쓰지 않으면 자동으로 나가요. 로그인한 뒤에 한 일은 총괄 관리자가 볼 수 있게 기록돼요.</p></div>`;
  setTimeout(()=>{const f=$('#gname')||$('#gid');f&&f.focus()},50);
 }
 async function chPw(fd){
+ if(HOSTED)return chCloudPw(fd);
  const all=accs(),u=all.users.find(x=>x.id===sess.id);
  if(await hashPw(String(fd.get('cur')),unb64(u.salt))!==u.hash)return toast('지금 비밀번호가 맞지 않아요');
  const n1=String(fd.get('n1'));if(n1.length<8)return toast('새 비밀번호는 8자 이상이어야 해요');if(n1!==String(fd.get('n2')))return toast('새 비밀번호 두 개가 달라요');
@@ -584,7 +585,7 @@ async function chPw(fd){
 function acctModal(){
  if(!isAdmin())return;
  const us=accs().users;
- modal('운영 매니저 계정 관리',`<div class="tw"><table><tr><th>이름</th><th>아이디</th><th>역할</th><th></th></tr>${us.map(u=>`<tr><td>${esc(u.name)}${u.temp?' <span class="chip gold">임시 비밀번호</span>':''}</td><td>${esc(u.id)}</td><td>${u.role==='admin'?'공명 관리자':'운영 매니저'}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('비밀번호 다시 정하기','acctpw',{id:u.id},'sm ghost')}${u.id!==sess.id?B('삭제','acctdel',{id:u.id},'sm ghost'):''}</div></td></tr>`).join('')}</table></div>
+ modal('운영 매니저 계정 관리',`<div class="tw"><table><tr><th>이름</th><th>아이디</th><th>역할</th><th></th></tr>${us.map(u=>`<tr><td>${esc(u.name)}${u.temp?' <span class="chip gold">임시 비밀번호</span>':''}</td><td>${esc(u.id)}</td><td>${u.role==='admin'?'총괄 관리자':'운영 매니저'}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('비밀번호 다시 정하기','acctpw',{id:u.id},'sm ghost')}${u.id!==sess.id?B('삭제','acctdel',{id:u.id},'sm ghost'):''}</div></td></tr>`).join('')}</table></div>
  <h3 class="mt">운영 매니저 더하기</h3>
  <form id="acf" data-form="addacct" class="fg mt2"><div class="f"><label>이름</label><input name="name" required></div><div class="f"><label>아이디 <small>영어 소문자·숫자 3~20자</small></label><input name="id" required autocapitalize="off"></div><div class="f"><label>임시 비밀번호 <small>8자 이상</small></label><input name="pw" type="text" required autocomplete="off"></div></form>
  <p class="small muted">임시 비밀번호를 직접 알려 주세요. 운영 매니저가 처음 로그인하면 새 비밀번호로 바꾸라고 안내해요.</p>`,`<button class="btn ok" form="acf">계정 더하기</button>`);
@@ -601,16 +602,53 @@ async function setAcctPw(fd,id){
  const all=accs(),u=all.users.find(x=>x.id===id),pw=String(fd.get('pw'));if(!u)return;if(pw.length<8)return toast('임시 비밀번호는 8자 이상이어야 해요');
  const salt=crypto.getRandomValues(new Uint8Array(16));u.salt=b64(salt);u.hash=await hashPw(pw,salt);u.temp=true;saveAccs(all);acctModal();toast('임시 비밀번호로 바꿨어요');
 }
+/* ───────── 계정 관리 (Vercel) ─────────
+   총괄 관리자만 쓴다. 계정 만들기·비밀번호 바꾸기는 서버(/api/staff)가 비밀 키로 하고, 키는 화면에 오지 않는다. */
+const NEWROLE={member:'공명 테스터',manager:'운영 매니저'};
+let STAFF=null;
+async function staffCall(body){
+ const r=await api('/api/staff',{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'요청이 실패했어요 ('+r.status+')');return j;
+}
+async function staffModal(){
+ if(!isAdmin())return;
+ modal('계정 관리','<p class="muted">불러오는 중이에요…</p>');
+ try{STAFF=await staffCall({action:'list'})}catch(e){return modal('계정 관리',`<div class="err">${esc(e.message)}</div>`)}
+ drawStaff();
+}
+function drawStaff(){
+ if(!STAFF.ready)return modal('계정 관리','<div class="banner">계정을 만들려면 <b>비밀 키를 한 번</b> 넣어야 해요.</div><ol class="small" style="padding-left:18px;line-height:1.9"><li>Supabase → Project Settings → API Keys 에서 <b>secret</b>(service_role) 키를 복사해요</li><li>Vercel → gongmyeong-manager → Settings → Environment Variables 에 이름 <code>SUPABASE_SERVICE_ROLE_KEY</code> 로 붙여넣어요</li><li>Deployments 에서 <b>Redeploy</b> 를 눌러요</li></ol><p class="small muted">이 키는 비밀번호와 같아요. 채팅이나 메신저에 붙여넣지 마세요.</p>');
+ modal('계정 관리',`<div class="tw"><table><tr><th>이름</th><th>이메일</th><th>역할</th><th></th></tr>${STAFF.staff.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${ROLEL[u.role]||esc(u.role)}</td><td>${u.role==='admin'?'':`<div class="row" style="gap:6px">${B('비밀번호','staffpw',{id:u.id},'sm ghost')}${B('빼기','staffdel',{id:u.id},'sm ghost')}</div>`}</td></tr>`).join('')}</table></div>
+ <h3 class="mt">계정 더하기</h3>
+ <form id="sff" data-form="addstaff" class="fg mt2"><div class="f"><label>이름</label><input name="name" required maxlength="40"></div><div class="f"><label>이메일 <small>로그인 아이디</small></label><input name="email" type="email" required autocomplete="off" autocapitalize="off"></div><div class="f"><label>역할</label><select name="role">${Object.entries(NEWROLE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div class="f"><label>임시 비밀번호 <small>8자 이상</small></label><input name="pw" type="text" required minlength="8" autocomplete="off"></div></form>
+ <p class="small muted">공명 테스터와 운영 매니저는 업무 기능을 모두 쓰고, 활동 모니터링·API 연결·계정 관리는 못 해요. 임시 비밀번호는 직접 알려 주고, 처음 들어오면 '비밀번호 바꾸기'를 누르라고 해 주세요.</p>`,`<button class="btn ok" form="sff">계정 더하기</button>`);
+}
+async function addStaff(f,fd){
+ if(!isAdmin())return;
+ const btn=document.querySelector(`button[form="${f.id}"]`);if(btn)btn.disabled=true;
+ try{
+  const j=await staffCall({action:'add',name:fd.get('name'),email:fd.get('email'),role:fd.get('role'),pw:fd.get('pw')});
+  await staffModal();toast(j.kept?'이미 가입한 이메일이라 비밀번호는 그대로 두고 직원으로 등록했어요':'계정을 더했어요');
+ }catch(e){if(btn)btn.disabled=false;toast(e.message)}
+}
+async function setStaffPw(fd,id){
+ try{await staffCall({action:'pw',id,pw:fd.get('pw')});await staffModal();toast('임시 비밀번호로 바꿨어요')}catch(e){toast(e.message)}
+}
+async function chCloudPw(fd){
+ const n1=String(fd.get('n1'));if(n1.length<8)return toast('새 비밀번호는 8자 이상이어야 해요');if(n1!==String(fd.get('n2')))return toast('새 비밀번호 두 개가 달라요');
+ try{await sbToken('password',{email:SBS.email,password:String(fd.get('cur'))})}catch(e){return toast('지금 비밀번호가 맞지 않아요')}
+ try{await sb('/auth/v1/user',{method:'PUT',body:{password:n1}});closeModal();toast('비밀번호를 바꿨어요')}catch(e){toast('비밀번호를 바꾸지 못했어요. 더 긴 비밀번호로 해 보세요')}
+}
 /* ───────── 활동 기록·모니터링 ─────────
    저장할 때마다 앞 상태와 비교해 바뀐 것을 남긴다. 직원 계정으로 연결돼 있으면 서버(activity_log)에도 보낸다. */
-const AUDKEY='gm_manager_audit_v1',ROLEL={admin:'공명 관리자',manager:'운영 매니저',staff:'운영 매니저',member:'공명 팀원',viewer:'공명 팀원'};
+const AUDKEY='gm_manager_audit_v1',ROLEL={admin:'총괄 관리자',manager:'운영 매니저',staff:'운영 매니저',member:'공명 테스터',tester:'공명 테스터',viewer:'공명 테스터'};
 const audList=()=>{try{return JSON.parse(localStorage.getItem(AUDKEY))||[]}catch(e){return []}};
 const masked=t=>String(t||'').replace(/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/g,'(번호)').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,'(메일)').slice(0,190);
 function logAct(kind,summary,ref=''){
  if(!sess)return;
  const e={cid:uid('a')+Date.now().toString(36),at:new Date().toISOString(),name:sess.user,role:sess.role,kind,summary:masked(summary),ref};
  try{localStorage.setItem(AUDKEY,JSON.stringify([e,...audList()].slice(0,500)))}catch(x){}
- /* localhost 의 온라인 연결은 공명 관리자의 것이라, 관리자가 한 일만 서버로 보낸다 */
+ /* localhost 의 온라인 연결은 총괄 관리자의 것이라, 관리자가 한 일만 서버로 보낸다 */
  if(SB&&SBS&&(HOSTED||sess.role==='admin'))sb('/rest/v1/activity_log',{method:'POST',body:{kind,summary:e.summary,ref:ref||null,cid:e.cid},headers:{Prefer:'return=minimal'}}).catch(()=>{});
 }
 const AUDT={tasks:['할 일','text'],contents:['홍보물','title'],classes:['클래스','name'],products:['굿즈','name'],elders:['공명인','name'],applications:['클래스 신청',''],orders:['예시 주문','']};
@@ -665,7 +703,7 @@ function vMonitor(){
  const list=rows.filter(r=>!AUD.who||r.name===AUD.who).slice(0,200);
  const person=n=>{const mineR=all.filter(r=>r.name===n),r=rows.filter(x=>x.name===n),login=mineR.find(x=>x.kind==='login'),lastR=mineR[0];
   return `<tr><td><button class="btn sm ${AUD.who===n?'dark':'ghost'}" data-act="audwho" data-n="${esc(n)}">${esc(n)}</button></td><td>${ROLEL[lastR.role]||esc(lastR.role)}</td><td>${login?whenOf(login.at):'-'}</td><td>${whenOf(lastR.at)}</td><td>${r.filter(x=>x.kind==='change').length}건</td><td>${r.filter(x=>x.kind==='conflict'||x.kind==='error').length}건</td></tr>`};
- return ph('설정','활동 모니터링','직원이 언제 들어와 무엇을 바꿨는지, 어디서 겹쳤는지 봐요. 공명 관리자만 볼 수 있어요.')+
+ return ph('설정','활동 모니터링','직원이 언제 들어와 무엇을 바꿨는지, 어디서 겹쳤는지 봐요. 총괄 관리자만 볼 수 있어요.')+
  (!SB?'<div class="banner">온라인 저장소(Supabase)가 연결 전이라 <b>이 컴퓨터에서 한 일만</b> 보여요.</div>':!SBS?`<div class="banner">온라인 연결을 하면 팀원이 다른 컴퓨터에서 한 일도 보여요. ${B('온라인 연결하러 가기','nav',{to:'inbox'},'sm ghost')}</div>`:AUD.err?`<div class="err">${esc(AUD.err)}</div>`:'')+
  `<div class="tabs mt">${[['today','오늘'],['week','7일'],['all','전체']].map(([k,l])=>`<button class="${AUD.range===k?'on':''}" data-act="audrange" data-k="${k}">${l}</button>`).join('')}</div>
  <div class="card"><h3>사람별 <span class="row">${AUD.who?B('모두 보기','audwho',{n:''},'sm ghost'):''}${B('새로고침','audload',{},'sm ghost')}</span></h3>${people.length?`<div class="tw"><table><tr><th>이름</th><th>역할</th><th>마지막 로그인</th><th>마지막 활동</th><th>바꾼 일</th><th>충돌·실패</th></tr>${people.map(person).join('')}</table></div>`:'<div class="empty">아직 남은 기록이 없어요.</div>'}</div>
@@ -673,9 +711,6 @@ function vMonitor(){
  <div class="card mt"><h3>한 일${AUD.who?' · '+esc(AUD.who):''}</h3>${list.length?`<div class="tw"><table><tr><th>시각</th><th>누가</th><th>구분</th><th>무엇을</th></tr>${list.map(r=>`<tr><td>${whenOf(r.at)}</td><td>${esc(r.name)}</td><td>${chip(...AUDK[r.kind]||[r.kind,''])}</td><td>${esc(r.summary)}</td></tr>`).join('')}</table></div>`:'<div class="empty">이 기간에는 기록이 없어요.</div>'}
  <p class="small muted mt2">같이 쓰는 자료(온라인 주문·상품·문의)에서 겹침을 확인해요. 클래스·할 일·홍보물은 컴퓨터마다 따로 저장돼서 다른 컴퓨터끼리는 부딪히지 않아요.</p></div>`;
 }
-/* 공명 팀원(보기만)이 누를 수 있는 것 */
-const VIEWOK=new Set(['nav','logout','close','fontbig','cost','seldate','calmv','who','mtab','itab','qtab','rtab','htab','openb','aitoggle','sbload','speak','cloudlogin']);
-const viewer=()=>sess?.role==='viewer';
 const ph=(k,t,s)=>`<div class="kick">${k}</div><h1>${t}</h1><p class="sub">${s||''}</p>`;
 function render(){
  if(!HOSTED&&sess&&!accs().users.some(u=>u.id===sess.id)){endSess('계정이 없어졌어요. 다시 로그인해 주세요.');return}
@@ -736,7 +771,7 @@ function vOnlineOrders(){
  if(!SBS)return `<div class="card" style="max-width:460px"><h3>온라인 연결 (주문·문의)</h3><p class="small muted">Supabase 에 직원으로 등록된 이메일 계정으로 한 번 로그인해요. 비밀번호는 저장하지 않아요.</p><form data-form="sblogin" class="mt2"><div class="f"><label for="sbm">이메일</label><input id="sbm" name="email" type="email" autocomplete="username" required></div><div class="f"><label for="sbp">비밀번호</label><input id="sbp" name="pw" type="password" autocomplete="current-password" required></div><button class="btn ok">연결하기</button></form></div>`;
  const list=ONLINE.orders.filter(onlineMine),edit=ONLINE.role==='admin'||ONLINE.role==='manager';
  const row=o=>`<tr><td style="min-width:130px">${edit&&o.status!=='canceled'?`<select data-change="ostat" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}">${Object.entries(OST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select>`:chip(OST[o.status]||o.status,'')}</td><td style="min-width:160px">${esc(o.products?.title||'')}</td><td>${o.qty}개<br><b>${won(o.amount)}</b></td><td>${esc(o.receiver)}<br><span class="small">${esc(o.phone)}</span></td><td style="min-width:200px">(${esc(o.zipcode)}) ${esc(o.address)}${o.memo?`<br><span class="small muted">메모: ${esc(o.memo)}</span>`:''}</td><td style="min-width:150px">${edit?`<input data-change="ocourier" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.courier||'')}" placeholder="택배사" aria-label="택배사"><input data-change="otrack" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.tracking_no||'')}" placeholder="송장 번호" aria-label="송장 번호" class="mt2">`:esc((o.courier||'')+' '+(o.tracking_no||''))}</td><td class="small">${esc(String(o.created_at).slice(0,10))}</td></tr>`;
- return `<div class="card"><h3>온라인 주문 (사용자 웹) <span class="row">${chip(onlineNew().filter(onlineMine).length+'건 새 주문',onlineNew().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err?`<div class="err">${esc(ONLINE.err)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>수량·금액</th><th>받는 분</th><th>주소</th><th>배송</th><th>받은 날</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?(ONLINE.role==='member'?'공명 팀원은 주문 정보를 볼 수 없어요.':'아직 들어온 주문이 없어요. 30초마다 새로 확인해요.'):'불러오는 중이에요…'}</div>`}<p class="small muted mt2">결제는 아직 연결 전이라 '새 주문'은 주문 접수 상태예요. 입금을 확인하면 '결제 확인'으로 바꿔 주세요.</p></div>`;
+ return `<div class="card"><h3>온라인 주문 (사용자 웹) <span class="row">${chip(onlineNew().filter(onlineMine).length+'건 새 주문',onlineNew().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err?`<div class="err">${esc(ONLINE.err)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>수량·금액</th><th>받는 분</th><th>주소</th><th>배송</th><th>받은 날</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?('아직 들어온 주문이 없어요. 30초마다 새로 확인해요.'):'불러오는 중이에요…'}</div>`}<p class="small muted mt2">결제는 아직 연결 전이라 '새 주문'은 주문 접수 상태예요. 입금을 확인하면 '결제 확인'으로 바꿔 주세요.</p></div>`;
 }
 /* 상품을 사용자 웹에 올리기 */
 function shopModal(p){
@@ -816,7 +851,7 @@ function vAsks(){
  if(!SB||!SBS)return vOnlineOrders();
  const list=[...(ONLINE.asks||[])].sort((a,b)=>!!a.answer-!!b.answer),edit=ONLINE.role==='admin'||ONLINE.role==='manager';
  const row=q=>`<tr><td style="min-width:100px;white-space:nowrap">${q.answer?chip('답변 완료','green'):chip('답변 대기','red')}${edit?`<div class="mt2">${B(q.answer?'답변 고치기':'답변하기','askm',{id:q.id},q.answer?'sm ghost':'sm ok')}</div>`:''}</td><td style="white-space:nowrap">${esc(ASKT[q.category]||q.category)}</td><td style="min-width:220px;white-space:pre-wrap">${esc(q.body)}${q.orders?`<br><span class="small muted">주문: ${esc(q.orders.products?.title||'')} · ${esc(q.orders.receiver||'')}</span>`:''}</td><td style="white-space:nowrap">${dayOf(q.created_at)}</td><td style="min-width:200px;white-space:pre-wrap">${esc(q.answer||'')}</td></tr>`;
- return `<div class="card"><h3>문의 (사용자 웹) <span class="row">${chip(asksOpen().length+'건 답변 대기',asksOpen().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err||ONLINE.askErr?`<div class="err">${esc(ONLINE.err||ONLINE.askErr)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>유형</th><th>문의 내용</th><th>받은 날</th><th>답변</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?(ONLINE.role==='member'?'공명 팀원은 문의를 볼 수 없어요.':'아직 들어온 문의가 없어요. 30초마다 새로 확인해요.'):'불러오는 중이에요…'}</div>`}<p class="small muted mt2">문의는 담당 공명인과 상관없이 모두 보여요. 답변은 문의한 사람의 화면에만 보이고, 메일이나 문자는 가지 않아요.</p></div>`;
+ return `<div class="card"><h3>문의 (사용자 웹) <span class="row">${chip(asksOpen().length+'건 답변 대기',asksOpen().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err||ONLINE.askErr?`<div class="err">${esc(ONLINE.err||ONLINE.askErr)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>유형</th><th>문의 내용</th><th>받은 날</th><th>답변</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?('아직 들어온 문의가 없어요. 30초마다 새로 확인해요.'):'불러오는 중이에요…'}</div>`}<p class="small muted mt2">문의는 담당 공명인과 상관없이 모두 보여요. 답변은 문의한 사람의 화면에만 보이고, 메일이나 문자는 가지 않아요.</p></div>`;
 }
 function askModal(id){
  const q=(ONLINE.asks||[]).find(x=>x.id===id);if(!q)return;
@@ -872,7 +907,7 @@ function vHome(){
  return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 오늘 할 일과 홍보 진행 상황이에요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ MBTI 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+
  stats+`<div class="dash"><div class="col">${nextCard}${projects}${tasks}</div><div class="col">${donut}${upcoming}${people}</div></div>`;
 }
-/* ───────── API 연결 (공명 관리자) ───────── */
+/* ───────── API 연결 (총괄 관리자) ───────── */
 let CONN=[];const CONNMSG={};
 async function loadConn(){try{const r=await api('/api/connections');if(r.ok)CONN=(await r.json()).connections}catch(e){CONN=[]}render()}
 async function localApi(url,body){
@@ -885,7 +920,7 @@ function vApi(){
  return ph('설정','API 연결','키는 '+(HOSTED?'Vercel 프로젝트의 <code>Environment Variables</code>':'<code>app/manager/.env</code> 파일')+'에 직접 넣어요. 화면에는 키 값이 보이지 않고, 대사투 축제 웹의 키와 따로 씁니다.')+
  `<div class="banner">키를 넣고 저장한 뒤 <b>연결 확인</b>을 눌러 주세요. ${HOSTED?'Vercel 은 다시 배포해야 반영돼요.':'서버를 다시 켤 필요는 없어요.'} 대사투 웹에 쓰는 키를 그대로 붙여 넣지 마세요.</div>`+
  (CONN.length?`<div class="conn">${CONN.map(card).join('')}</div>`:'<div class="card"><div class="empty">서버에서 목록을 받지 못했어요.</div></div>')+
- `<div class="card mt"><h3>키가 필요 없는 것</h3>${cli.map(p=>`<div class="li"><div class="tt"><b>${esc(p.label)}</b><span class="small muted">이 컴퓨터에 로그인한 구독 사용 · 공명 관리자만</span></div>${chip(p.ready?'사용 가능':'로그인 필요',p.ready?'green':'')}</div>`).join('')}${HOSTED?'':`<div class="li"><div class="tt"><b>맥 알림</b><span class="small muted">할 일 시간 알림</span></div>${chip('사용 가능','green')}</div>`}<div class="li"><div class="tt"><b>카카오 상담톡</b><span class="small muted">카톡 문의 받기 · 유료 계약이 필요해 아직 연결하지 않아요</span></div>${chip('다음 단계','')}</div></div>`;
+ `<div class="card mt"><h3>키가 필요 없는 것</h3>${cli.map(p=>`<div class="li"><div class="tt"><b>${esc(p.label)}</b><span class="small muted">이 컴퓨터에 로그인한 구독 사용 · 총괄 관리자만</span></div>${chip(p.ready?'사용 가능':'로그인 필요',p.ready?'green':'')}</div>`).join('')}${HOSTED?'':`<div class="li"><div class="tt"><b>맥 알림</b><span class="small muted">할 일 시간 알림</span></div>${chip('사용 가능','green')}</div>`}<div class="li"><div class="tt"><b>카카오 상담톡</b><span class="small muted">카톡 문의 받기 · 유료 계약이 필요해 아직 연결하지 않아요</span></div>${chip('다음 단계','')}</div></div>`;
 }
 /* ───────── 일정·할 일 ───────── */
 function vTasks(){
@@ -1332,17 +1367,20 @@ const ACT={
   try{
    await sbToken('password',{email,password:pw});
    const role=await sb('/rest/v1/rpc/my_role',{method:'POST',body:{}});
-   if(!['admin','manager','member'].includes(role)){setSbs(null);return redrawGate('직원으로 등록된 계정이 아니에요. 공명 관리자에게 물어보세요.')}
+   if(!['admin','manager','member'].includes(role)){setSbs(null);return redrawGate('직원으로 등록된 계정이 아니에요. 총괄 관리자에게 물어보세요.')}
    const me=await sb('/rest/v1/staff?select=name&user_id=eq.'+encodeURIComponent(SBS.uid)).catch(()=>[]);
-   setSess({id:email,name:me?.[0]?.name||email.split('@')[0],role:role==='admin'?'admin':role==='member'?'viewer':'staff'});
+   setSess({id:email,name:me?.[0]?.name||email.split('@')[0],role:role==='admin'?'admin':role==='member'?'tester':'staff'});
   }catch(e){setSbs(null);return redrawGate(e.message)}
   gateMsg='';save();render();loadProviders();loadConn();loadOnline()},
  chcode(d){modal('비밀번호 바꾸기',`${d&&d.temp?'<div class="banner">임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.</div>':''}<form id="ccf" data-form="chcode"><div class="f"><label>지금 비밀번호</label><input name="cur" type="password" autocomplete="current-password"></div><div class="f"><label>새 비밀번호 <small>8자 이상</small></label><input name="n1" type="password" autocomplete="new-password"></div><div class="f"><label>새 비밀번호 한 번 더</label><input name="n2" type="password" autocomplete="new-password"></div></form>`,`<button class="btn ok" form="ccf">바꾸기</button>`)},
- accts(){acctModal()},
+ accts(){HOSTED?staffModal():acctModal()},
+ staffpw(d){if(!isAdmin())return;const u=STAFF.staff.find(x=>x.id===d.id);if(!u)return;modal('비밀번호 다시 정하기 — '+esc(u.name),`<form id="spf" data-form="staffpw" data-id="${esc(u.id)}"><div class="f"><label>새 임시 비밀번호 <small>8자 이상. 직접 알려 주세요</small></label><input name="pw" type="text" required minlength="8" autocomplete="off"></div></form>`,'<button class="btn ok" form="spf">바꾸기</button>')},
+ staffdel(d){if(!isAdmin())return;const u=STAFF.staff.find(x=>x.id===d.id);if(!u)return;modal('직원에서 빼기',`<p><b>${esc(u.name)}</b> (${esc(u.email)}) 님을 직원에서 뺄까요? 이 웹에 더 들어올 수 없어요.</p>`,B('빼기','staffdelok',{id:u.id},'pri'))},
+ staffdelok(d){if(!isAdmin())return;staffCall({action:'remove',id:d.id}).then(()=>staffModal()).then(()=>toast('직원에서 뺐어요'),e=>toast(e.message))},
  acctpw(d){if(!isAdmin())return;const u=accs().users.find(x=>x.id===d.id);if(!u)return;modal('비밀번호 다시 정하기 — '+u.name,`<form id="apf" data-form="acctpw" data-id="${esc(u.id)}"><div class="f"><label>새 임시 비밀번호 <small>8자 이상. 운영 매니저에게 직접 알려 주세요</small></label><input name="pw" type="text" required autocomplete="off"></div></form>`,`<button class="btn ok" form="apf">바꾸기</button>`)},
  acctdel(d){
   if(!isAdmin())return;const all=accs(),u=all.users.find(x=>x.id===d.id);if(!u||u.id===sess.id)return;
-  if(u.role==='admin'&&all.users.filter(x=>x.role==='admin').length<2)return toast('마지막 공명 관리자는 지울 수 없어요');
+  if(u.role==='admin'&&all.users.filter(x=>x.role==='admin').length<2)return toast('마지막 총괄 관리자는 지울 수 없어요');
   if(!confirm(`‘${u.name}’(${u.id}) 계정을 지울까요?`))return;
   all.users=all.users.filter(x=>x.id!==u.id);saveAccs(all);acctModal();toast('계정을 지웠어요')},
  fontbig(){const on=document.documentElement.classList.toggle('big');try{localStorage.setItem('gm_font_big',on?'1':'')}catch(e){}renderTop()},
@@ -1441,7 +1479,7 @@ const ACT={
 };
 document.addEventListener('click',e=>{if(ui.aiOpen&&!e.composedPath().includes($('#dock'))){ui.aiOpen=false;renderDock()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.aiOpen){ui.aiOpen=false;renderDock()}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();if(viewer()&&!VIEWOK.has(b.dataset.act))return toast('공명 팀원은 보기만 할 수 있어요');f(b.dataset)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset)}});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')closeModal();
  if(e.key==='Enter'){const el=e.target;
@@ -1455,7 +1493,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target,D=el.dataset,W=ui.wiz[ui.route];
- if(viewer()){render();return toast('공명 팀원은 보기만 할 수 있어요')}
+ 
  if(D.w!==undefined&&(el.type==='checkbox'||el.type==='radio')){setp(W.d,D.w,el.type==='checkbox'?el.checked:el.value);if(D.w==='pid'||D.w.startsWith('kinds'))render();return}
  if(D.wm){let a=getp(W.d,D.wm)||[];a=el.checked?[...new Set([...a,el.value])]:a.filter(x=>x!==el.value);setp(W.d,D.wm,a);return}
  if(D.file){W.files=[...el.files].map(f=>f.name);render();return}
@@ -1473,9 +1511,10 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.name==='msg'&&e.target.closest('[data-form=bot]')){e.preventDefault();e.target.form.requestSubmit()}});
 document.addEventListener('submit',e=>{
  const f=e.target;if(!f.dataset.form)return;e.preventDefault();const fd=new FormData(f);
- if(viewer())return toast('공명 팀원은 보기만 할 수 있어요');
  if(f.dataset.form==='chcode'){chPw(fd);return}
  if(f.dataset.form==='addacct'){addAcct(fd);return}
+ if(f.dataset.form==='addstaff'){addStaff(f,fd);return}
+ if(f.dataset.form==='staffpw'){setStaffPw(fd,f.dataset.id);return}
  if(f.dataset.form==='acctpw'){setAcctPw(fd,f.dataset.id);return}
  if(f.dataset.form==='addtask'){const text=String(fd.get('text')).trim();if(!text)return;S.tasks.push({id:uid('t'),text,due:fd.get('due')||today(),time:fd.get('time')||'',hid:fd.get('hid')||'',done:false,ref:''});save();render()}
  if(f.dataset.form==='bot')botSend(fd.get('msg'));
