@@ -1,4 +1,4 @@
-/* 공명 사용자 웹: 굿즈 주문·로그인(Supabase)과 AI 복 이야기(api/ai).
+/* 공명 사용자 웹: 굿즈 주문·로그인·문의(Supabase)와 AI 복 이야기(api/ai).
    api/config 가 값을 줄 때만 켜진다. 서버 없이 파일만 열면 app.js 의 둘러보기만 된다. */
 (function () {
   'use strict';
@@ -61,7 +61,7 @@
       const can = !p.is_sample && p.price;
       return `${back('#/goods', '굿즈')}${p.images && p.images.length ? `<div class="gallery">${p.images.map((src) => `<img src="${esc(src)}" alt="${esc(p.title)}">`).join('')}</div>` : picture(p)}
       <h1>${esc(p.title)}</h1><p class="lead">${esc(priceText(p))}</p><p>${esc(p.description)}</p>
-      <div class="stack">${can ? `<a class="btn red wide" href="#/order/${esc(p.id)}">주문하기</a>` : '<button class="btn wide" disabled>구매 준비 중</button>'}</div>`;
+      <div class="stack">${can ? `<a class="btn red wide" href="#/order/${esc(p.id)}">주문하기</a>` : '<button class="btn wide" disabled>구매 준비 중</button>'}<a class="btn wide" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div>`;
     }
     if (id) return base.goods(id);
     return (products.length ? `<h1>지금 올라온 굿즈</h1><div class="grid">${products.map(card).join('')}</div><h2>시안</h2>` : '') + base.goods();
@@ -92,14 +92,14 @@
     if (!session.get()) return base.login ? G.pages.login() : '';
     if (!myOrders) { loadOrders(); return '<h1>내 주문</h1><p class="sub">불러오는 중이에요…</p>'; }
     return `<h1>내 주문</h1><p class="sub">${esc(session.get().email || '')}</p>
-    <div class="list">${myOrders.length ? myOrders.map((o) => `<div class="box"><span class="tag red">${STATUS[o.status] || esc(o.status)}</span><br><b>${esc((o.products && o.products.title) || '굿즈')}</b> · ${o.qty}개 · ${won(o.amount)}<br><small>${esc(String(o.created_at).slice(0, 10))}${o.tracking_no ? ' · ' + esc((o.courier || '') + ' ' + o.tracking_no) : ''}</small>${o.status === 'ordered' ? `<div class="stack"><button class="btn wide" data-act="cancelOrder" data-id="${esc(o.id)}">주문 취소</button></div>` : ''}</div>`).join('') : '<div class="box">아직 주문이 없어요.</div>'}</div>
-    <div class="stack"><button class="btn wide" data-act="logout">로그아웃</button></div>`;
+    <div class="list">${myOrders.length ? myOrders.map((o) => `<div class="box"><span class="tag red">${STATUS[o.status] || esc(o.status)}</span><br><b>${esc((o.products && o.products.title) || '굿즈')}</b> · ${o.qty}개 · ${won(o.amount)}<br><small>${esc(String(o.created_at).slice(0, 10))}${o.tracking_no ? ' · ' + esc((o.courier || '') + ' ' + o.tracking_no) : ''}</small><div class="stack">${o.status === 'ordered' ? `<button class="btn wide" data-act="cancelOrder" data-id="${esc(o.id)}">주문 취소</button>` : ''}<a class="btn wide" href="#/ask/shipping/${esc(o.id)}">이 주문 문의하기</a></div></div>`).join('') : '<div class="box">아직 주문이 없어요.</div>'}</div>
+    <div class="stack"><a class="btn wide" href="#/ask">문의하기 · 내 문의 보기</a><button class="btn wide" data-act="logout">로그아웃</button></div>`;
   };
 
   G.pages.login = () => {
     if (!cfg.url) return base.login();
     if (session.get()) return G.pages.orders();
-    return `<h1>로그인 · 회원가입</h1><p class="sub">내 복 확인과 둘러보기는 그냥 할 수 있어요. 로그인은 살 때만 하면 돼요.</p>
+    return `<h1>로그인 · 회원가입</h1><p class="sub">내 복 확인과 둘러보기는 그냥 할 수 있어요. 로그인은 살 때와 문의할 때만 하면 돼요.</p>
     <div class="stack"><button class="social kakao${external.kakao ? ' on' : ''}" data-act="kakao" ${external.kakao ? '' : 'disabled'}>카카오로 시작하기${external.kakao ? '' : ' (준비 중)'}</button></div>
     <form id="loginForm" class="form">
       <label>이메일<input name="email" type="email" autocomplete="username" required></label>
@@ -108,6 +108,53 @@
       <button class="btn wide" name="mode" value="signup">이메일로 가입하기</button>
     </form>`;
   };
+
+  /* ── 문의 ── 답변은 직원이 inquiries.answer 에 적으면 '내 문의'에 보인다 */
+  const ASK = { product: '상품', shipping: '배송', refund: '환불·취소', class: '원데이 클래스', etc: '기타' };
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+  /* 상품이나 클래스 화면에서 왔으면 이름을 내용 앞에 적어 준다 */
+  function askAbout(cat, ref) {
+    if (cat === 'product') {
+      const p = products.find((x) => x.id === ref) || D.products.find((x) => x.id === ref);
+      return p ? p.title || p.name : '';
+    }
+    if (cat === 'class') return (D.classes.find((x) => x.id === ref) || {}).name || '';
+    return '';
+  }
+
+  G.pages.ask = (cat, ref) => {
+    if (!cfg.url) return '<h1>문의하기</h1><div class="box">문의 접수를 준비하고 있어요. 곧 이 화면에서 남길 수 있어요.</div>';
+    if (!session.get()) {
+      store.set('after', location.hash);
+      return '<h1>문의하기</h1><p class="sub">답변을 이 화면에서 보여 드리려고 로그인이 필요해요.</p><div class="stack"><a class="btn red wide" href="#/login">로그인 · 회원가입</a></div>';
+    }
+    const order = cat === 'shipping' && UUID.test(ref || '') ? ref : '';
+    const about = askAbout(cat, ref);
+    const prefix = about ? `[${about}] ` : '';
+    return `<h1>문의하기</h1>
+    <form id="askForm" class="form" data-order="${order}" data-prefix="${esc(prefix)}">
+      <label>어떤 문의인가요?<select name="category" required><option value="">골라 주세요</option>${Object.entries(ASK).map(([k, v]) => `<option value="${k}"${k === cat ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+      ${order ? '<p class="sub">주문 내역에서 연 문의예요. 어떤 주문인지 함께 전달돼요.</p>' : ''}
+      <label>내용 (1,000자까지)<textarea name="body" rows="6" maxlength="1000" required>${esc(prefix)}</textarea></label>
+      <p class="sub">남긴 내용은 저장되고 담당 직원이 봐요. 답변은 아래 '내 문의'에 보여요. 계좌·카드번호는 적지 마세요.</p>
+      <button class="btn red wide">문의 보내기</button>
+    </form>
+    <h2>내 문의</h2><div id="myAsks" class="list"><div class="box">불러오는 중이에요…</div></div>`;
+  };
+
+  /* 목록만 따로 채운다. 화면 전체를 다시 그리면 쓰던 글이 지워진다 */
+  async function fillAsks() {
+    const box = $('#myAsks');
+    if (!box || !session.get()) return;
+    let rows;
+    try {
+      /* 직원 계정은 모든 문의를 읽을 수 있어서 내 것만 고른다 */
+      rows = await api('/rest/v1/inquiries?select=category,body,answer,created_at&user_id=eq.' + encodeURIComponent(session.get().id) + '&order=created_at.desc', { auth: true });
+    } catch (e) { box.innerHTML = '<div class="box">문의를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>'; return; }
+    box.innerHTML = rows.length ? rows.map((q) => `<div class="box"><span class="tag${q.answer ? ' red' : ' gray'}">${q.answer ? '답변 완료' : '답변 대기'}</span><br><b>${esc(ASK[q.category] || q.category)}</b> · <small>${esc(String(q.created_at).slice(0, 10))}</small><p class="pre">${esc(q.body)}</p>${q.answer ? `<p class="pre answer">${esc(q.answer)}</p>` : ''}</div>`).join('') : '<div class="box">아직 남긴 문의가 없어요.</div>';
+  }
+  G.after.push((name) => { if (name === 'ask') fillAsks(); });
 
   async function loadProducts() {
     try { products = await api('/rest/v1/products?status=eq.published&select=*&order=created_at.desc'); } catch (e) { products = []; }
@@ -166,7 +213,7 @@
 
   document.addEventListener('submit', async (e) => {
     const f = e.target;
-    if (f.id !== 'orderForm' && f.id !== 'loginForm') return;
+    if (!['orderForm', 'loginForm', 'askForm'].includes(f.id)) return;
     e.preventDefault();
     const fd = new FormData(f);
     const button = e.submitter || f.querySelector('button');
@@ -182,6 +229,17 @@
           await token('password', body);
         }
         enter();
+      } else if (f.id === 'askForm') {
+        const body = String(fd.get('body')).trim();
+        if (!body || body === f.dataset.prefix.trim()) { toast('문의 내용을 적어 주세요'); button.disabled = false; return; }
+        await api('/rest/v1/inquiries', {
+          method: 'POST', auth: true, headers: { Prefer: 'return=minimal' },
+          body: { user_id: session.get().id, category: fd.get('category'), body, order_id: f.dataset.order || null }
+        });
+        toast('문의를 보냈어요');
+        f.reset();
+        button.disabled = false;
+        fillAsks();
       } else {
         await api('/rest/v1/orders', {
           method: 'POST', auth: true, headers: { Prefer: 'return=minimal' },

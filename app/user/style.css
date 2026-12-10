@@ -79,6 +79,11 @@ h2[id]{scroll-margin-top:70px}
 label.form{display:grid;gap:4px}
 .form label.check{display:flex;gap:8px;align-items:center}
 .form label.check input{width:20px;min-height:20px}
+.form select,.form textarea{font:inherit;font-weight:500;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;width:100%;color:inherit}
+.form textarea{resize:vertical}
+.foot a{display:inline-block;padding:6px 0}
+.pre{white-space:pre-wrap;margin-top:4px}
+.pre.answer{background:var(--gold-s);border-radius:10px;padding:8px 10px;margin-top:8px}
 .social.on{opacity:1;cursor:pointer}
 .nopic{display:grid;place-items:center}
 .nopic .glyph{margin:0}

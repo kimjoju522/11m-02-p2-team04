@@ -272,7 +272,7 @@ const STAGES=[['draft','초안'],['mgr','매니저 확인'],['elder','공명인 
 const NAV=[
  {g:'보기·관리',s:'봇만 AI',items:[['home','홈'],['tasks','일정·할 일'],['bot','일정 정리 봇'],['manage','7종목·클래스·굿즈 관리']]},
  {g:'만들기',s:'AI 사용',items:[['class','① 원데이 클래스 2030 마케팅'],['goods','② 굿즈샵 (등록·홍보)'],['quiz','MBTI 테스트 홍보·통계']]},
- {g:'확인·처리',s:'AI 없음',items:[['review','확인·게시'],['inbox','신청·주문']]},
+ {g:'확인·처리',s:'AI 없음',items:[['review','확인·게시'],['inbox','신청·주문·문의']]},
  {g:'설정',s:'관리자',items:[['monitor','활동 모니터링'],['api','API 연결']]}
 ];
 const WHO=['처음 해 보는 분','친구·연인과','혼자 조용히','사진 남기고 싶은 분'];
@@ -482,7 +482,7 @@ function renderSide(){
  const DOT={tasks:'var(--red)',bot:'var(--blue)',class:'var(--blue)',goods:'var(--gold)',quiz:'var(--vio)',review:'var(--green)',inbox:'var(--red)'};
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div></div>`+
  NAV.filter(g=>g.g!=='설정'||isAdmin()).map(g=>`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`+g.items.map(([k,l])=>{
-  const n=k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length:k==='tasks'?S.tasks.filter(x=>!x.done&&x.due<=today()).length:0;
+  const n=k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+asksOpen().length:k==='tasks'?S.tasks.filter(x=>!x.done&&x.due<=today()).length:0;
   return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}"><span class="dot" style="${DOT[k]?'background:'+DOT[k]:''}"></span>${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('')+
  `<div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
 }
@@ -692,14 +692,15 @@ async function sb(path,{method='GET',body,headers={},raw,retry=true}={}){
 }
 async function loadOnline(quiet){
  if(!SB||!SBS)return;
- const before=ONLINE.orders.filter(o=>o.status==='ordered').map(o=>o.id);
+ const before=ONLINE.orders.filter(o=>o.status==='ordered').map(o=>o.id),beforeAsk=asksOpen().map(q=>q.id);
  try{
   const role=await sb('/rest/v1/rpc/my_role',{method:'POST',body:{}});
   if(!role){ONLINE={orders:[],products:[],role:'',err:'이 계정은 직원으로 등록돼 있지 않아요. Supabase 의 staff 표에 더해 주세요.',loaded:true}}
-  else{const [orders,products]=await Promise.all([sb('/rest/v1/orders?select=*,products(title,item_id)&order=created_at.desc&limit=200'),sb('/rest/v1/products?select=*&order=created_at.desc')]);
+  else{const [orders,products,asks]=await Promise.all([sb('/rest/v1/orders?select=*,products(title,item_id)&order=created_at.desc&limit=200'),sb('/rest/v1/products?select=*&order=created_at.desc'),sb('/rest/v1/inquiries?select=id,category,body,answer,answered_at,created_at,orders(receiver,products(title))&order=created_at.desc&limit=200').catch(()=>null)]);
    const fresh=orders.filter(o=>o.status==='ordered'&&!before.includes(o.id)).length;
-   ONLINE={orders,products,role,err:'',loaded:true};
-   if(quiet&&fresh)toast('새 굿즈 주문이 '+fresh+'건 들어왔어요')}
+   ONLINE={orders,products,asks:asks||[],askErr:asks?'':'문의를 불러오지 못했어요. 문의 표가 DB에 있는지 확인해 주세요.',role,err:'',loaded:true};
+   const freshAsk=asksOpen().filter(q=>!beforeAsk.includes(q.id)).length;
+   if(quiet&&(fresh||freshAsk))toast([fresh?'새 굿즈 주문 '+fresh+'건':'',freshAsk?'새 문의 '+freshAsk+'건':''].filter(Boolean).join(' · ')+'이 들어왔어요')}
  }catch(e){ONLINE={...ONLINE,err:e.message,loaded:true}}
  /* 글을 적는 중이면 화면을 다시 그리지 않는다 */
  if(!quiet||(['home','inbox','manage'].includes(ui.route)&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('#modal').classList.contains('on')))render();
@@ -708,8 +709,8 @@ async function loadShop(){try{const r=await fetch('/api/supabase');const j=r.ok?
 const onlineMine=o=>mine(DBHID[o.products?.item_id]||'');
 const onlineNew=()=>ONLINE.orders.filter(o=>o.status==='ordered');
 function vOnlineOrders(){
- if(!SB)return `<div class="card"><h3>온라인 주문 ${chip('연결 전','')}</h3><p class="small">사용자 웹의 주문을 보려면 ${HOSTED?'서버 환경변수':'<code>app/manager/.env</code>'}에 <code>SUPABASE_URL</code>·<code>SUPABASE_ANON_KEY</code>를 넣어 주세요.</p>${isAdmin()?`<div class="mt2">${B('API 연결 보기','nav',{to:'api'},'sm ghost')}</div>`:''}</div>`;
- if(!SBS)return `<div class="card" style="max-width:460px"><h3>온라인 주문 연결</h3><p class="small muted">Supabase 에 직원으로 등록된 이메일 계정으로 한 번 로그인해요. 비밀번호는 저장하지 않아요.</p><form data-form="sblogin" class="mt2"><div class="f"><label for="sbm">이메일</label><input id="sbm" name="email" type="email" autocomplete="username" required></div><div class="f"><label for="sbp">비밀번호</label><input id="sbp" name="pw" type="password" autocomplete="current-password" required></div><button class="btn ok">연결하기</button></form></div>`;
+ if(!SB)return `<div class="card"><h3>온라인 주문 ${chip('연결 전','')}</h3><p class="small">사용자 웹의 주문·문의를 보려면 ${HOSTED?'서버 환경변수':'<code>app/manager/.env</code>'}에 <code>SUPABASE_URL</code>·<code>SUPABASE_ANON_KEY</code>를 넣어 주세요.</p>${isAdmin()?`<div class="mt2">${B('API 연결 보기','nav',{to:'api'},'sm ghost')}</div>`:''}</div>`;
+ if(!SBS)return `<div class="card" style="max-width:460px"><h3>온라인 연결 (주문·문의)</h3><p class="small muted">Supabase 에 직원으로 등록된 이메일 계정으로 한 번 로그인해요. 비밀번호는 저장하지 않아요.</p><form data-form="sblogin" class="mt2"><div class="f"><label for="sbm">이메일</label><input id="sbm" name="email" type="email" autocomplete="username" required></div><div class="f"><label for="sbp">비밀번호</label><input id="sbp" name="pw" type="password" autocomplete="current-password" required></div><button class="btn ok">연결하기</button></form></div>`;
  const list=ONLINE.orders.filter(onlineMine),edit=ONLINE.role==='admin'||ONLINE.role==='manager';
  const row=o=>`<tr><td style="min-width:130px">${edit&&o.status!=='canceled'?`<select data-change="ostat" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}">${Object.entries(OST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select>`:chip(OST[o.status]||o.status,'')}</td><td style="min-width:160px">${esc(o.products?.title||'')}</td><td>${o.qty}개<br><b>${won(o.amount)}</b></td><td>${esc(o.receiver)}<br><span class="small">${esc(o.phone)}</span></td><td style="min-width:200px">(${esc(o.zipcode)}) ${esc(o.address)}${o.memo?`<br><span class="small muted">메모: ${esc(o.memo)}</span>`:''}</td><td style="min-width:150px">${edit?`<input data-change="ocourier" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.courier||'')}" placeholder="택배사" aria-label="택배사"><input data-change="otrack" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.tracking_no||'')}" placeholder="송장 번호" aria-label="송장 번호" class="mt2">`:esc((o.courier||'')+' '+(o.tracking_no||''))}</td><td class="small">${esc(String(o.created_at).slice(0,10))}</td></tr>`;
  return `<div class="card"><h3>온라인 주문 (사용자 웹) <span class="row">${chip(onlineNew().filter(onlineMine).length+'건 새 주문',onlineNew().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err?`<div class="err">${esc(ONLINE.err)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>수량·금액</th><th>받는 분</th><th>주소</th><th>배송</th><th>받은 날</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?(ONLINE.role==='member'?'공명 팀원은 주문 정보를 볼 수 없어요.':'아직 들어온 주문이 없어요. 30초마다 새로 확인해요.'):'불러오는 중이에요…'}</div>`}<p class="small muted mt2">결제는 아직 연결 전이라 '새 주문'은 주문 접수 상태예요. 입금을 확인하면 '결제 확인'으로 바꿔 주세요.</p></div>`;
@@ -749,6 +750,31 @@ async function sendOrder(id,body,seen){
   else{if(v&&r[0].updated_at)MINE[id+v]=r[0].updated_at;toast('저장했어요')}
  }catch(e){logAct('error','주문 저장 실패: '+e.message,'order:'+id);toast(e.message)}
  await loadOnline()}
+/* ───────── 문의 (사용자 웹) ─────────
+   답변은 inquiries.answer 에 적는다. 문의한 사람은 사용자 웹 '내 문의'에서 본다. AI는 쓰지 않는다. */
+const ASKT={product:'상품',shipping:'배송',refund:'환불·취소',class:'원데이 클래스',etc:'기타'};
+const asksOpen=()=>(ONLINE.asks||[]).filter(q=>!q.answer);
+function vAsks(){
+ if(!SB||!SBS)return vOnlineOrders();
+ const list=[...(ONLINE.asks||[])].sort((a,b)=>!!a.answer-!!b.answer),edit=ONLINE.role==='admin'||ONLINE.role==='manager';
+ const row=q=>`<tr><td style="min-width:100px;white-space:nowrap">${q.answer?chip('답변 완료','green'):chip('답변 대기','red')}${edit?`<div class="mt2">${B(q.answer?'답변 고치기':'답변하기','askm',{id:q.id},q.answer?'sm ghost':'sm ok')}</div>`:''}</td><td style="white-space:nowrap">${esc(ASKT[q.category]||q.category)}</td><td style="min-width:220px;white-space:pre-wrap">${esc(q.body)}${q.orders?`<br><span class="small muted">주문: ${esc(q.orders.products?.title||'')} · ${esc(q.orders.receiver||'')}</span>`:''}</td><td style="white-space:nowrap">${dayOf(q.created_at)}</td><td style="min-width:200px;white-space:pre-wrap">${esc(q.answer||'')}</td></tr>`;
+ return `<div class="card"><h3>문의 (사용자 웹) <span class="row">${chip(asksOpen().length+'건 답변 대기',asksOpen().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err||ONLINE.askErr?`<div class="err">${esc(ONLINE.err||ONLINE.askErr)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>유형</th><th>문의 내용</th><th>받은 날</th><th>답변</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?(ONLINE.role==='member'?'공명 팀원은 문의를 볼 수 없어요.':'아직 들어온 문의가 없어요. 30초마다 새로 확인해요.'):'불러오는 중이에요…'}</div>`}<p class="small muted mt2">문의는 담당 공명인과 상관없이 모두 보여요. 답변은 문의한 사람의 화면에만 보이고, 메일이나 문자는 가지 않아요.</p></div>`;
+}
+function askModal(id){
+ const q=(ONLINE.asks||[]).find(x=>x.id===id);if(!q)return;
+ modal('문의에 답변하기',`<form id="ansf" data-form="answer" data-id="${esc(q.id)}" data-v="${esc(q.answered_at||'')}"><p class="small muted">${esc(ASKT[q.category]||q.category)} · ${dayOf(q.created_at)}</p><p style="white-space:pre-wrap">${esc(q.body)}</p><div class="f"><label for="ans">답변</label><textarea id="ans" name="answer" maxlength="2000" rows="6" required>${esc(q.answer||'')}</textarea></div><p class="small muted">보내면 문의한 사람의 '내 문의'에 보여요. 다른 사람의 이름이나 연락처는 적지 마세요.</p></form>`,'<button class="btn ok" form="ansf">답변 보내기</button>');
+}
+async function saveAnswer(fd,id,seen,button){
+ const answer=String(fd.get('answer')).trim();if(!answer)return toast('답변을 적어 주세요');
+ if(button)button.disabled=true;
+ try{
+  /* 내가 본 뒤에 다른 사람이 답했으면 덮어쓰지 않는다 */
+  const r=await sb('/rest/v1/inquiries?id=eq.'+encodeURIComponent(id)+(seen?'&answered_at=eq.'+encodeURIComponent(seen):'&answered_at=is.null'),{method:'PATCH',body:{answer,answered_at:new Date().toISOString()},headers:{Prefer:'return=representation'}});
+  closeModal();await loadOnline();
+  if(r?.length)return toast('답변을 보냈어요');
+  logAct('conflict','문의에 답하는 사이에 다른 사람이 먼저 답함','inquiry:'+id);toast('다른 사람이 먼저 답했어요. 새 내용을 확인해 주세요');
+ }catch(e){if(button)button.disabled=false;logAct('error','문의 답변 실패: '+e.message,'inquiry:'+id);toast(e.message)}
+}
 const shopCell=p=>{const cur=ONLINE.products.find(x=>x.id==='gm-'+p.id);return !SB?'<span class="small muted">연결 전</span>':!SBS?B('온라인 연결','nav',{to:'inbox'},'sm ghost'):cur&&cur.status==='published'?chip('온라인 게시 중','green')+' '+B('고치기','shopm',{id:p.id},'sm ghost')+' '+B('온라인 내리기','shopoff',{id:p.id},'sm ghost'):B('온라인에 올리기','shopm',{id:p.id},'sm')};
 
 /* ───────── 홈 ───────── */
@@ -759,6 +785,7 @@ function vHome(){
  const news=[...S.applications.filter(a=>a.status==='new'&&mine(appHid(a))).map(a=>({k:'클래스 신청',t:`${cls(a.classId)?.name||''} · ${a.name} ${a.people}명`})),...S.orders.filter(o=>o.status==='new'&&mine(ordHid(o))).map(o=>({k:'굿즈 주문',t:`${prd(o.productId)?.name||''} · ${o.name} ${o.qty}개`})),...onlineNew().filter(onlineMine).map(o=>({k:'온라인 주문',t:`${o.products?.title||''} ${o.qty}개`}))];
  const acts=[];const nn=news.length;
  if(nn)acts.push({c:'red',tag:'신청·주문',t:`새 신청·주문 ${nn}건이 들어왔어요`,b:B('확인하러 가기','nav',{to:'inbox'},'sm ok')});
+ if(asksOpen().length)acts.push({c:'red',tag:'문의',t:`답변을 기다리는 문의가 ${asksOpen().length}건 있어요`,b:B('답변하러 가기','asks',{},'sm ok')});
  const tt=b=>`‘${esc(b.title)}’`;
  ing.filter(b=>b.status==='elder'||(b.status==='mgr'&&b.kind==='quiz')).forEach(b=>acts.push({c:'red',tag:'게시',t:`${tt(b)} 공개할 차례예요`,b:B('게시하러 가기','openb',{id:b.id},'sm pri')}));
  ing.filter(b=>b.status==='mgr'&&b.kind!=='quiz').forEach(b=>acts.push({c:'gold',tag:'공명인 확인',t:`${tt(b)} 공명인에게 요약을 읽어 드려요`,b:B('확인 받으러 가기','openb',{id:b.id},'sm ok')}));
@@ -1158,10 +1185,11 @@ function vInbox(){
  const sel=(t,id,v,M)=>`<select data-t="${t}" data-id="${id}" data-f="status">${Object.entries(M).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('')}</select>`;
  let body='';
  if(ui.itab==='apps')body=apps.length?`<div class="tw"><table><tr><th>상태</th><th>클래스</th><th>신청자</th><th>연락처</th><th>인원</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${apps.map(a=>`<tr><td style="min-width:140px">${sel('applications',a.id,a.status,L)}</td><td>${esc(cls(a.classId)?.name||'')}</td><td>${esc(a.name)}</td><td>${esc(a.phone)}</td><td>${a.people}명</td><td>${a.at}</td><td>${nb('applications',a)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'a',id:a.id},'sm')}${B('공명인에게 전할 요약','brief',{k:'a',id:a.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">클래스 신청이 아직 없어요.</div></div>';
+ else if(ui.itab==='asks')body=vAsks();
  else body=vOnlineOrders()+`<h3 class="mt">이 컴퓨터의 예시 주문</h3>`+(ords.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>주문자</th><th>연락처</th><th>수량</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${ords.map(o=>`<tr><td style="min-width:140px">${sel('orders',o.id,o.status,O)}</td><td>${esc(prd(o.productId)?.name||'')}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${o.qty}개</td><td>${o.at}</td><td>${nb('orders',o)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'o',id:o.id},'sm')}${B('공명인에게 전할 요약','brief',{k:'o',id:o.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">굿즈 주문이 아직 없어요.</div></div>');
- return ph('확인·처리 · AI 없음','신청·주문','사용자 웹에서 들어온 클래스 신청과 굿즈 주문이에요. 상담 없이 신청·주문이 이뤄지고, 여기서 처리하고 공명인에게 요약을 전해요.')+
+ return ph('확인·처리 · AI 없음','신청·주문·문의','사용자 웹에서 들어온 클래스 신청, 굿즈 주문, 문의예요. 상담 없이 신청·주문이 이뤄지고, 여기서 처리하고 공명인에게 요약을 전해요.')+
  `<div class="banner">클래스 신청을 어디서 받을지, 굿즈 결제 방식은 <b>아직 정하지 않았어요</b>. 사용자 웹의 굿즈 주문은 아래 ‘온라인 주문’에 들어와요. 클래스 신청은 아직 예시예요. 답장 초안은 에이전트 1의 하위 작업(시안 문구)이에요.</div>
- <div class="tabs">${tb('apps','클래스 신청',apps.filter(a=>a.status==='new').length)}${tb('orders','굿즈 주문',ords.filter(o=>o.status==='new').length+onlineNew().filter(onlineMine).length)}</div>${body}`;
+ <div class="tabs">${tb('apps','클래스 신청',apps.filter(a=>a.status==='new').length)}${tb('orders','굿즈 주문',ords.filter(o=>o.status==='new').length+onlineNew().filter(onlineMine).length)}${tb('asks','문의',asksOpen().length)}</div>${body}`;
 }
 
 /* ───────── 모달 ───────── */
@@ -1254,6 +1282,7 @@ const ACT={
  mtab(d){ui.mtab=d.k;render()},itab(d){ui.itab=d.k;render()},qtab(d){ui.qtab=d.k;render()},rtab(d){ui.rtab=d.k;render()},
  sbload(){toast('새로 불러와요');loadOnline()},sbout(){setSbs(null);ONLINE={orders:[],products:[],role:'',err:'',loaded:false};render()},
  shopm(d){const p=prd(d.id);if(p&&SBS)shopModal(p)},
+ asks(){ui.itab='asks';go('inbox')},askm(d){if(SBS)askModal(d.id)},
  async shopoff(d){try{await sb('/rest/v1/products?id=eq.'+encodeURIComponent('gm-'+d.id),{method:'PATCH',body:{status:'closed'},headers:{Prefer:'return=minimal'}});toast('온라인에서 내렸어요')}catch(e){toast(e.message)}await loadOnline()},
  unpub(d){const o=S[d.t].find(x=>x.id===d.id);o.published=false;save();render();toast('사용자 웹에서 내렸어요')},
  openb(d){if(!mine((bk(d.id)||{}).hid))S.who='all';ui.sel=d.id;ui.rtab='prev';go('review')},
@@ -1366,6 +1395,7 @@ document.addEventListener('submit',e=>{
  if(f.dataset.form==='addtask'){const text=String(fd.get('text')).trim();if(!text)return;S.tasks.push({id:uid('t'),text,due:fd.get('due')||today(),time:fd.get('time')||'',hid:fd.get('hid')||'',done:false,ref:''});save();render()}
  if(f.dataset.form==='bot')botSend(fd.get('msg'));
  if(f.dataset.form==='sblogin'){sbToken('password',{email:String(fd.get('email')).trim(),password:String(fd.get('pw'))}).then(()=>loadOnline(),e=>toast(e.message));return}
+ if(f.dataset.form==='answer'){saveAnswer(fd,f.dataset.id,f.dataset.v||'',e.submitter);return}
  if(f.dataset.form==='shop'){saveShop(fd,f.dataset.id,f.dataset.v||'');return}
  if(f.dataset.form==='edit'){const b=bk(f.dataset.id);b.title=String(fd.get('title'));if(b.page&&fd.get('intro')!=null){b.page.intro=String(fd.get('intro'));b.page.name=b.title}b.slides.forEach((s,i)=>{s.h=String(fd.get('sh'+i));s.t=String(fd.get('st'+i))});b.post=String(fd.get('post'));
   const n=recheck(b);b.log.push({at:today(),t:'직접 고침 → 사실 확인'+(n?` (입력과 다름 ${n}개)`:'')});if(b.status!=='draft'&&b.status!=='pub'){b.status='draft';b.log.push({at:today(),t:'내용이 바뀌어 초안으로 돌아감'})}

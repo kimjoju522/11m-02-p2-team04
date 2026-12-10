@@ -71,7 +71,7 @@
         return `${back('#/classes', '클래스')}<span class="tag gray">예시 클래스</span><h1>${esc(h.bok)},<br>내 손으로 만들기</h1><p class="lead">${esc(c.name)}</p><p>${esc(c.intro)}</p>
         <div class="box"><b>이런 점이 좋아요</b><ul>${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>
         <div class="box">일정·장소·정원·가격은 아직 정해지지 않았어요.</div>
-        <div class="stack"><button class="btn wide" disabled>곧 열려요 · 신청 준비 중</button><a class="btn wide" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div>`;
+        <div class="stack"><button class="btn wide" disabled>곧 열려요 · 신청 준비 중</button><a class="btn wide" href="#/ask/class/${c.id}">이 클래스 문의하기</a><a class="btn wide" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div>`;
       }
       return `<h1>내 복은<br>내 손으로</h1><p class="sub">직접 만든 건 오래 남아요. 아래는 화면을 보여 주는 예시예요.</p>
       <div class="list">${D.classes.map(classRow).join('')}</div>
@@ -88,14 +88,14 @@
         <span class="tag gray">시안</span><p class="lead">${esc(h.bok)} 지니기</p><h1>${esc(p.name)}</h1><p><b>${esc(p.hook)}</b><br>${esc(p.desc)}</p>
         <div class="box"><b>가격 미정</b><br>실제 상품과 모습이 다를 수 있어요.<br>결제를 열면 이렇게 낼 수 있게 할 예정이에요.<div class="pays"><span>네이버페이</span><span>토스페이</span><span>카카오페이</span><span>카드</span></div></div>
         <div class="stack"><button class="btn red wide" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${liked ? '♥ 내 복으로 담았어요' : '♡ 이 복 담아 두기'}</button>
-        <button class="btn wide" disabled>구매 준비 중</button><a class="btn wide" href="#/classes/ex-${h.id}">직접 만들어 보기</a></div>`;
+        <button class="btn wide" disabled>구매 준비 중</button><a class="btn wide" href="#/classes/ex-${h.id}">직접 만들어 보기</a><a class="btn wide" href="#/ask/product/${p.id}">이 상품 문의하기</a></div>`;
       }
       return `<h1>내 복,<br>곁에 지니기</h1><p class="sub">매일 보는 물건에 담아요. 아직은 시안이라 팔지 않아요.</p><div class="grid">${D.products.map(goodsCard).join('')}</div>
       <div class="box">다른 복의 굿즈는 시안을 준비하고 있어요.</div>`;
     },
 
     login() {
-      return `<h1>로그인 · 회원가입</h1><p class="sub">내 복 확인과 둘러보기는 그냥 할 수 있어요. 로그인은 신청하거나 살 때만 하면 돼요.</p>
+      return `<h1>로그인 · 회원가입</h1><p class="sub">내 복 확인과 둘러보기는 그냥 할 수 있어요. 로그인은 신청·구매·문의할 때만 하면 돼요.</p>
       <div class="stack"><button class="social kakao" disabled>카카오로 시작하기</button><button class="social naver" disabled>네이버로 시작하기</button><button class="social mail" disabled>이메일로 가입하기</button></div>
       <div class="box">아직 연결 전이에요. 다음 단계에서 열려요.</div>`;
     },
