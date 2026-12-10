@@ -126,7 +126,7 @@ def run(args, text, cwd, timeout=240):
 
 def ask_claude(system, user, schema, tier):
     env = load_env()
-    model = env.get('CLAUDE_MODEL_HIGH', 'sonnet') if tier == 'high' else env.get('CLAUDE_MODEL_LIGHT', 'haiku')
+    model = (env.get('CLAUDE_MODEL_HIGH') or 'sonnet') if tier == 'high' else (env.get('CLAUDE_MODEL_LIGHT') or 'haiku')
     args = [command('claude'), '-p', '--model', model, '--tools', '', '--strict-mcp-config',
             '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence',
             '--output-format', 'json', '--system-prompt', system,
