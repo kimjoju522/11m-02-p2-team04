@@ -6,12 +6,7 @@
 u,.room-ph figcaption a{text-underline-offset:4px}
 #view a:not([class]){color:inherit}
 .page{min-height:100svh}
-/* 처음 화면은 v48 그대로: 제목·버튼은 왼쪽 위, 3D 한옥 자리에 골목 그림(넓은 화면은 오른쪽, 좁은 화면은 아래) */
-.street{position:absolute;right:0;bottom:0;width:min(74%,calc((100svh - var(--bar,92px)) * 1.6));height:auto;max-width:none}
-/* 그림은 자리만 잡고, 화면에는 design/draw.js 가 그은 선만 보인다 */
-.hero.lined img.street{opacity:0}
-canvas.ink,canvas.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.w-sub{margin:10px 0 0;font-size:clamp(14px,1.1vw,18px);color:rgba(0,0,0,.6)}
+/* 처음 화면은 v48 그대로: 3D 한옥은 design/hall3d.js(v48 원본)가 그린다 */
 .svc{padding-top:clamp(24px,3vw,44px)}
 /* 값이 없는 칸은 자리를 차지하지 않게 */
 .cls span:empty{display:none}
@@ -105,8 +100,6 @@ footer a{text-underline-offset:3px}
 @media(max-width:1100px){.panel,.room-class{--stick:170px}}
 @media(max-width:900px){.panel{position:static}}
 @media(max-width:720px){
-  .street{left:50%;right:auto;top:48%;bottom:auto;translate:-50% -50%;width:150%}
-  .w-sub{margin-top:8px}
   .two{grid-template-columns:1fr}
   .room-class{position:static}
 }
