@@ -4,6 +4,8 @@
 - claude : 이 컴퓨터에 로그인된 Claude Code 명령 (내 계정)
 - gpt    : 이 컴퓨터에 로그인된 Codex 명령 (내 ChatGPT 계정)
 - free   : 무료 API (Gemini). .env 의 GEMINI_API_KEY 가 있을 때만
+- groq   : 무료 API (Groq). .env 의 GROQ_API_KEY 가 있을 때만
+키는 이 저장소의 .env 에서만 읽는다(다른 프로젝트의 환경변수를 쓰지 않는다).
 실패해도 다른 AI 로 몰래 바꾸지 않는다.
 """
 import json
@@ -16,6 +18,7 @@ import tempfile
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -33,7 +36,8 @@ EXTRA_PATH = [str(Path.home() / '.local/bin'), '/opt/homebrew/bin', '/usr/local/
 # AI 명령에는 이 환경변수만 넘긴다(.env 의 키는 넘기지 않는다).
 KEEP_ENV = ('HOME', 'USER', 'LOGNAME', 'SHELL', 'TERM', 'LANG', 'LC_ALL', 'TMPDIR',
             'CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY')
-LABEL = {'claude': 'Claude (내 계정)', 'gpt': 'GPT (내 계정)', 'free': '무료 API (Gemini)'}
+LABEL = {'claude': 'Claude (내 계정)', 'gpt': 'GPT (내 계정)', 'free': '무료 API (Gemini)',
+         'groq': '무료 API (Groq)'}
 GATE = threading.BoundedSemaphore(1)   # 한 번에 한 호출
 PHONE = re.compile(r'01[016789][-. ]?\d{3,4}[-. ]?\d{4}')
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+(\.[\w-]+)+')
@@ -65,7 +69,8 @@ def command(name):
 
 def providers():
     ready = {'claude': bool(command('claude')), 'gpt': bool(command('codex')),
-             'free': bool(load_env().get('GEMINI_API_KEY'))}
+             'free': bool(load_env().get('GEMINI_API_KEY')),
+             'groq': bool(load_env().get('GROQ_API_KEY'))}
     return [{'id': k, 'label': LABEL[k], 'ready': ready[k]} for k in LABEL]
 
 
@@ -158,7 +163,132 @@ def ask_free(system, user, schema, tier):
         raise AIError('무료 API 의 답을 읽지 못했어요. 다시 해 주세요.')
 
 
-ASK = {'claude': ask_claude, 'gpt': ask_gpt, 'free': ask_free}
+def fetch_json(url, headers, body=None, timeout=30):
+    """바깥 API 한 번 부르기. 주소에 토큰이 들어갈 수 있어 주소는 기록하지 않는다."""
+    headers = dict(headers, **{'User-Agent': 'gongmyeong-manager/1.0'})
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode('utf-8')
+        headers['Content-Type'] = 'application/json'
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=timeout) as res:
+            return json.load(res)
+    except urllib.error.HTTPError as e:
+        sys.stderr.write('[api] http %d\n' % e.code)
+        if e.code == 429:
+            raise AIError('사용 한도를 넘었어요. 잠시 뒤에 다시 해 주세요.')
+        raise AIError('요청을 거절했어요 (%d). 키 값과 권한을 확인해 주세요.' % e.code)
+    except (urllib.error.URLError, OSError):
+        raise AIError('연결하지 못했어요. 인터넷을 확인해 주세요.')
+    except ValueError:
+        raise AIError('답을 읽지 못했어요.')
+
+
+def ask_groq(system, user, schema, tier):
+    env = load_env()
+    body = {'model': env.get('GROQ_MODEL') or 'openai/gpt-oss-120b',
+            'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
+            'response_format': {'type': 'json_schema',
+                                'json_schema': {'name': 'answer', 'strict': True, 'schema': schema}}}
+    data = fetch_json('https://api.groq.com/openai/v1/chat/completions',
+                      {'Authorization': 'Bearer ' + env.get('GROQ_API_KEY', '')}, body, 120)
+    try:
+        return json.loads(data['choices'][0]['message']['content'])
+    except (ValueError, KeyError, IndexError, TypeError):
+        raise AIError('Groq 의 답을 읽지 못했어요. 다시 해 주세요.')
+
+
+ASK = {'claude': ask_claude, 'gpt': ask_gpt, 'free': ask_free, 'groq': ask_groq}
+
+
+# ── API 연결: 어떤 기능에 어떤 키가 필요한지. 키 값은 화면으로 보내지 않는다 ──
+CONNECTIONS = [
+    {'id': 'gemini', 'group': '글·봇', 'name': 'Gemini', 'use': '소개 글 · 인스타 글 · 사실 확인 · 일정 봇',
+     'keys': ['GEMINI_API_KEY'], 'cost': '무료 한도', 'url': 'https://aistudio.google.com/apikey',
+     'note': '새 프로젝트에서 키를 만드세요. 같은 프로젝트의 키는 한도를 함께 씁니다. 입력이 서비스 개선에 쓰일 수 있어요.'},
+    {'id': 'groq', 'group': '글·봇', 'name': 'Groq', 'use': '소개 글 · 인스타 글 · 사실 확인 · 일정 봇',
+     'keys': ['GROQ_API_KEY'], 'cost': '무료 요금제', 'url': 'https://console.groq.com/keys',
+     'note': '한도는 계정(조직)마다 셉니다. Gemini 가 막힐 때 골라 쓰세요.'},
+    {'id': 'cloudflare', 'group': '이미지', 'name': 'Cloudflare Workers AI', 'use': '카드뉴스 시안 그림',
+     'keys': ['CF_ACCOUNT_ID', 'CF_API_TOKEN'], 'cost': '하루 무료 한도',
+     'url': 'https://dash.cloudflare.com/?to=/:account/ai/workers-ai',
+     'note': '한도는 계정마다 셉니다. 만든 그림은 시안이며 실제 작품 사진처럼 쓰지 않아요.'},
+    {'id': 'instagram', 'group': '인스타 업로드', 'name': 'Instagram API', 'use': '공명 계정에 게시 (업로드 기능은 다음 단계)',
+     'keys': ['IG_ACCESS_TOKEN'], 'cost': '무료', 'url': 'https://developers.facebook.com/apps',
+     'note': '인스타 프로페셔널 계정과 Meta 개발자 앱이 필요해요.'},
+    {'id': 'supabase', 'group': '두 웹 연결', 'name': 'Supabase', 'use': '상품·주문·문의 함께 보기 (연결 기능은 다음 단계)',
+     'keys': ['SUPABASE_URL', 'SUPABASE_ANON_KEY'], 'cost': '무료 요금제', 'url': 'https://supabase.com/dashboard',
+     'note': '공명 프로젝트의 anon(publishable) 키만 넣으세요. service_role 키는 넣지 않아요.'},
+]
+SUPABASE_HOST = re.compile(r'https://[a-z0-9]+\.supabase\.co/?')
+
+
+def connections():
+    env = load_env()
+    return [dict(c, ready=all(env.get(k) for k in c['keys'])) for c in CONNECTIONS]
+
+
+def check_connection(cid):
+    spec = next((c for c in CONNECTIONS if c['id'] == cid), None)
+    if spec is None:
+        raise AIError('요청이 올바르지 않아요.')
+    env = load_env()
+    if not all(env.get(k) for k in spec['keys']):
+        raise AIError('.env 에 %s 가 비어 있어요.' % ', '.join(spec['keys']))
+    if cid == 'gemini':
+        fetch_json('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',
+                   {'x-goog-api-key': env['GEMINI_API_KEY']})
+    elif cid == 'groq':
+        fetch_json('https://api.groq.com/openai/v1/models', {'Authorization': 'Bearer ' + env['GROQ_API_KEY']})
+    elif cid == 'cloudflare':
+        fetch_json('https://api.cloudflare.com/client/v4/accounts/%s/ai/models/search?per_page=1'
+                   % urllib.parse.quote(env['CF_ACCOUNT_ID'], safe=''),
+                   {'Authorization': 'Bearer ' + env['CF_API_TOKEN']})
+    elif cid == 'instagram':
+        data = fetch_json('https://graph.instagram.com/v27.0/me?'
+                          + urllib.parse.urlencode({'fields': 'user_id,username',
+                                                    'access_token': env['IG_ACCESS_TOKEN']}), {})
+        me = (data.get('data') or [data])[0]
+        return '@%s 계정에 연결됐어요.' % str(me.get('username', ''))[:40]
+    else:
+        if not SUPABASE_HOST.fullmatch(env['SUPABASE_URL']):
+            raise AIError('SUPABASE_URL 은 https://프로젝트이름.supabase.co 형식이어야 해요.')
+        fetch_json(env['SUPABASE_URL'].rstrip('/') + '/auth/v1/settings', {'apikey': env['SUPABASE_ANON_KEY']})
+    return '연결됐어요.'
+
+
+# 그림 설명은 정해 둔 문장만 보낸다(화면이 보낸 글은 보내지 않는다).
+MOTIFS = {
+    'h1': 'Korean dangcho scroll vine pattern carved into a wooden surface',
+    'h2': 'detail of Korean traditional wooden joinery, interlocking wood without nails',
+    'h3': 'Korean traditional flower lattice window, wooden hanok door',
+    'h4': 'Korean dancheong painted pattern in five cardinal colors',
+    'h5': 'close up of a Korean traditional leather drum',
+    'h6': 'Korean calligraphy brush with a bamboo handle on hanji paper',
+    'h7': 'lotus flowers beside white porcelain on hanji paper',
+}
+
+
+def make_image(hid):
+    motif = MOTIFS.get(hid)
+    if not motif:
+        raise AIError('이 홍보물에는 그림을 만들 수 없어요.')
+    env = load_env()
+    if not (env.get('CF_ACCOUNT_ID') and env.get('CF_API_TOKEN')):
+        raise AIError('Cloudflare 키가 아직 없어요. API 연결 화면을 확인해 주세요.')
+    if not GATE.acquire(timeout=1):
+        raise AIError('다른 만들기가 진행 중이에요. 끝난 뒤에 다시 해 주세요.')
+    try:
+        data = fetch_json('https://api.cloudflare.com/client/v4/accounts/%s/ai/run/@cf/black-forest-labs/flux-1-schnell'
+                          % urllib.parse.quote(env['CF_ACCOUNT_ID'], safe=''),
+                          {'Authorization': 'Bearer ' + env['CF_API_TOKEN']},
+                          {'prompt': motif + ', calm background, soft natural light, no text, no people', 'steps': 4}, 120)
+    finally:
+        GATE.release()
+    image = (data.get('result') or data).get('image')
+    if not isinstance(image, str) or not re.fullmatch(r'[A-Za-z0-9+/=\s]+', image):
+        raise AIError('그림을 받지 못했어요. 다시 해 주세요.')
+    return 'data:image/jpeg;base64,' + image
 
 
 def check(value, schema):
@@ -327,6 +457,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
         if path == '/api/providers':
             return self.reply(200, {'providers': providers()})
+        if path == '/api/connections':
+            return self.reply(200, {'connections': connections()})
         return self.reply(404, {'error': '없는 주소예요.'})
 
     def do_POST(self):
@@ -336,7 +468,7 @@ class Handler(BaseHTTPRequestHandler):
                 or not (self.headers.get('Content-Type') or '').startswith('application/json')
                 or (origin and origin != 'http://' + self.headers.get('Host'))):
             return self.reply(403, {'error': '허용되지 않은 요청이에요.'})
-        if self.path not in ('/api/agent', '/api/reminders', '/api/remind-test'):
+        if self.path not in ('/api/agent', '/api/reminders', '/api/remind-test', '/api/check', '/api/image'):
             return self.reply(404, {'error': '없는 주소예요.'})
         try:
             size = int(self.headers.get('Content-Length') or 0)
@@ -352,6 +484,13 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == '/api/remind-test':
                 ok = notify('공명 · 알림 시험', '알림이 이렇게 와요.')
                 return self.reply(200 if ok else 502, {'ok': ok})
+            if self.path in ('/api/check', '/api/image'):
+                try:
+                    if self.path == '/api/check':
+                        return self.reply(200, {'message': check_connection(str(body['id']))})
+                    return self.reply(200, {'image': make_image(str(body['hid']))})
+                except AIError as e:
+                    return self.reply(502, {'error': str(e)})
             provider, agent, data = body['provider'], int(body['agent']), body['data']
         except (ValueError, KeyError, TypeError, AttributeError):
             return self.reply(400, {'error': '요청이 올바르지 않아요.'})

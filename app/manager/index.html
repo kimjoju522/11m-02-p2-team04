@@ -199,6 +199,35 @@ body.hasdock .side{padding-bottom:78px}
 .botform{display:flex;gap:8px;align-items:stretch;margin-bottom:6px}
 .botform textarea{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical}
 @media(max-width:900px){.botgrid{grid-template-columns:1fr}}
+.dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dhead .sub{margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.stat{text-align:left;border:1px solid var(--line);background:var(--s);border-radius:14px;padding:14px 16px}
+.stat:hover{filter:brightness(.97)}
+.stat span{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--ink2)}
+.stat i,.legend i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.stat b{display:block;font-size:30px;line-height:1.2;margin-top:4px}
+.stat small{color:var(--muted);font-size:12px}
+.dash{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.col .nextcard{margin:0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:7px;background:#fff;align-items:flex-start}
+.pcard b{font-size:14px;line-height:1.35}
+.bar{width:100%;height:6px;border-radius:99px;background:var(--gray-s);overflow:hidden}
+.bar i{display:block;height:100%;background:#2d6f5b;border-radius:99px}
+.seg2{display:flex;gap:5px}
+.seg2 button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:0 12px;min-height:30px;font-size:12.5px;font-weight:700}
+.seg2 button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.donut{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.legend{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.legend div{display:flex;align-items:center;gap:7px}
+.legend em{font-style:normal;font-weight:800;margin-left:auto;padding-left:10px}
+.date{flex:none;width:46px;text-align:center;border-radius:10px;background:var(--gray-s);padding:4px 0;line-height:1.2}
+.date b{display:block;font-size:17px}.date small{font-size:11px;color:var(--muted)}
+.conn{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.conn code{background:var(--gray-s);border-radius:5px;padding:1px 6px;font-size:12px}
+@media(max-width:1100px){.dash{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -243,7 +272,8 @@ const STAGES=[['draft','초안'],['mgr','매니저 확인'],['elder','공명인 
 const NAV=[
  {g:'보기·관리',s:'봇만 AI',items:[['home','홈'],['tasks','일정·할 일'],['bot','일정 정리 봇'],['manage','7종목·클래스·굿즈 관리']]},
  {g:'만들기',s:'AI 사용',items:[['class','① 원데이 클래스 2030 마케팅'],['goods','② 굿즈샵 (등록·홍보)'],['quiz','MBTI 테스트 홍보·통계']]},
- {g:'확인·처리',s:'AI 없음',items:[['review','확인·게시'],['inbox','신청·주문']]}
+ {g:'확인·처리',s:'AI 없음',items:[['review','확인·게시'],['inbox','신청·주문']]},
+ {g:'설정',s:'관리자',items:[['api','API 연결']]}
 ];
 const WHO=['처음 해 보는 분','친구·연인과','혼자 조용히','사진 남기고 싶은 분'];
 const QS={
@@ -363,9 +393,9 @@ function genQuiz(inp,H,pv=0,sv=0){
    AI 는 이야기 글만 쓰고, 일정·장소·가격·공명인 말씀은 코드가 입력값 그대로 붙인다. */
 const AIKEY='gm_manager_ai_v1';
 let PROV=[],busyRegen=false;
-const AINAME={claude:'Claude',gpt:'GPT',free:'무료 API',none:'예시 문구'};
+const AINAME={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq',none:'예시 문구'};
 async function loadProviders(){try{const r=await fetch('/api/providers');if(r.ok)PROV=(await r.json()).providers}catch(e){PROV=[]}render()}
-const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free');
+const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free'||p.id==='groq');
 const ROLES=[['plan','기획·소개 글',[1,2]],['write','인스타 홍보 글',[3]],['check','사실 확인',[4]],['todo','일정 정리 봇',[5]]];
 const ROLE_DEF={plan:'claude',write:'gpt',check:'claude',todo:'claude'};
 const AIROUTES=['class','goods','quiz','review','bot'];
@@ -379,11 +409,11 @@ function aiLabel(){const bot=ui.route==='bot',ids=(bot?[5]:[1,3,4]).map(aiFor);i
 function renderDock(){
  const d=$('#dock');if(!sess||!AIROUTES.includes(ui.route)){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
  document.body.classList.add('hasdock');
- const bot=ui.route==='bot',pref=aiPref(),off=!!(bot?pref.botoff:pref.off),choices=aiChoices(),SHORT={claude:'Claude',gpt:'GPT',free:'무료 API'};
- const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['free','claude','gpt'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
+ const bot=ui.route==='bot',pref=aiPref(),off=!!(bot?pref.botoff:pref.off),choices=aiChoices(),SHORT={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq'};
+ const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['free','groq','claude','gpt'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
  d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">
  ${ROLES.filter(r=>(r[0]==='todo')===bot).map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}
- ${choices.some(p=>p.id==='free'&&!p.ready)?'<p style="margin:0 0 10px">무료 API 는 키를 넣으면 켜져요.</p>':''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> ${bot?'AI 안 쓰고 날짜만 읽어서 정리':'AI 안 쓰고 예시 문구로 만들기'}</label>
+ ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> ${bot?'AI 안 쓰고 날짜만 읽어서 정리':'AI 안 쓰고 예시 문구로 만들기'}</label>
  ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 공명 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}">AI 선택: ${esc(aiLabel())} ${ui.aiOpen?'▲':'▼'}</button>`;
 }
@@ -443,14 +473,14 @@ const openCount=()=>S.contents.filter(b=>b.status!=='pub').length;
 function renderSide(){
  const DOT={tasks:'var(--red)',bot:'var(--blue)',class:'var(--blue)',goods:'var(--gold)',quiz:'var(--vio)',review:'var(--green)',inbox:'var(--red)'};
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div></div>`+
- NAV.map(g=>`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`+g.items.map(([k,l])=>{
+ NAV.filter(g=>g.g!=='설정'||isAdmin()).map(g=>`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`+g.items.map(([k,l])=>{
   const n=k==='review'?openCount():k==='inbox'?newCount():k==='tasks'?S.tasks.filter(x=>!x.done&&x.due<=today()).length:0;
   return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}"><span class="dot" style="${DOT[k]?'background:'+DOT[k]:''}"></span>${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('')+
  `<div class="sidefoot">localhost · 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
 }
 function renderTop(){
  const hi=S.costLog.reduce((n,c)=>n+c.high,0),li=S.costLog.reduce((n,c)=>n+c.light,0);
- $('#top').innerHTML=`${WHOROUTES.includes(ui.route)?'':`<label>담당 공명인 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
+ $('#top').innerHTML=`${WHOROUTES.includes(ui.route)||ui.route==='api'?'':`<label>담당 공명인 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
  <span class="sp"></span>
  
  <button class="badge" data-act="cost">요청 ${S.costLog.length}건 · 상위 ${hi}회 · 경량 ${li}회</button>
@@ -532,8 +562,9 @@ function render(){
  $('#app').style.display=sess?'':'none';
  renderDock();
  if(!sess)return;
+ if(ui.route==='api'&&!isAdmin())ui.route='home';
  renderSide();renderTop();
- const V={home:vHome,tasks:vTasks,bot:vBot,manage:vManage,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox};
+ const V={home:vHome,tasks:vTasks,bot:vBot,manage:vManage,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi};
  $('#view').innerHTML=(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
  const c=$('#view .chat');if(c)c.scrollTop=c.scrollHeight;
  syncRemind();
@@ -543,37 +574,54 @@ const go=r=>{ui.route=r;render();window.scrollTo(0,0)};
 /* ───────── 홈 ───────── */
 function vHome(){
  const t=today(),e=(who()&&S.elders.find(x=>x.hid===who()))||elder(),h=heri(e.hid);
- const todo=openTasks().filter(x=>x.due<=t);
- const ing=S.contents.filter(b=>b.status!=='pub'&&mine(b.hid));
+ const open=openTasks(),todo=open.filter(x=>x.due<=t),late=todo.filter(x=>x.due<t).length;
+ const mineC=S.contents.filter(b=>mine(b.hid)),ing=mineC.filter(b=>b.status!=='pub');
  const news=[...S.applications.filter(a=>a.status==='new'&&mine(appHid(a))).map(a=>({k:'클래스 신청',t:`${cls(a.classId)?.name||''} · ${a.name} ${a.people}명`})),...S.orders.filter(o=>o.status==='new'&&mine(ordHid(o))).map(o=>({k:'굿즈 주문',t:`${prd(o.productId)?.name||''} · ${o.name} ${o.qty}개`}))];
- const cnt=k=>S.contents.filter(b=>b.status===k&&mine(b.hid)).length;
- const fl=(c,s,l,n,d)=>`<div style="--c:${c};--s:${s}"><em>${n}</em><b>${l}</b>${d}</div>`;
  const acts=[];const nn=news.length;
- if(nn)acts.push({c:'red',tag:'신청·주문',t:`새 신청·주문 ${nn}건이 들어왔어요`,b:B('확인하러 가기','nav',{to:'inbox'},'ok')});
+ if(nn)acts.push({c:'red',tag:'신청·주문',t:`새 신청·주문 ${nn}건이 들어왔어요`,b:B('확인하러 가기','nav',{to:'inbox'},'sm ok')});
  const tt=b=>`‘${esc(b.title)}’`;
- ing.filter(b=>b.status==='elder'||(b.status==='mgr'&&b.kind==='quiz')).forEach(b=>acts.push({c:'red',tag:'게시',t:`${tt(b)} 공개할 차례예요`,b:B('게시하러 가기','openb',{id:b.id},'pri')}));
- ing.filter(b=>b.status==='mgr'&&b.kind!=='quiz').forEach(b=>acts.push({c:'gold',tag:'공명인 확인',t:`${tt(b)} 공명인에게 요약을 읽어 드리고 확인받아요`,b:B('확인 받으러 가기','openb',{id:b.id},'ok')}));
- ing.filter(b=>b.status==='draft').forEach(b=>acts.push({c:'blue',tag:'초안 확인',t:`${tt(b)} 미리 보고 고칠 곳을 확인해요`,b:B('확인하러 가기','openb',{id:b.id},'ok')}));
- const nextCard=`<div class="card nextcard"><h3>지금 해야 할 일 ${chip(acts.length+'개',acts.length?'red':'green')}</h3>${acts.length?acts.slice(0,5).map(a=>`<div class="li" style="align-items:center"><span class="chip ${a.c}" style="min-width:78px;text-align:center">${a.tag}</span><div class="tt"><b>${a.t}</b></div>${a.b}</div>`).join(''):'<div class="empty">지금 해야 할 일이 없어요. 위의 큰 버튼으로 새 요청을 시작해요.</div>'}</div>`;
- return ph('보기·관리','홈',`안녕하세요, ${esc(S.user)} 매니저님. 오늘은 ${mdk(t)}이에요. 공명인이 말로 요청하면 아래 큰 버튼에서 시작하세요.`)+
- `<div class="hero">
-  <button data-act="nav" data-to="class" style="--c:var(--blue);--s:var(--blue-s)"><b>① 체험을 알리고 싶대요</b><span>기존 원데이 클래스를 2030용으로 다듬어요 (에이전트 1→2→3→4)</span></button>
-  <button data-act="nav" data-to="goods" style="--c:var(--gold);--s:var(--gold-s)"><b>② 굿즈를 알리고 싶대요</b><span>팀이 만든 시안을 등록하고 홍보물을 만들어요 (1→3→4)</span></button>
-  <button data-act="nav" data-to="quiz" style="--c:var(--vio);--s:var(--vio-s)"><b>MBTI 테스트를 알리고 싶어요</b><span>테스트 소개·결과 카드를 만들어요 (3→4)</span></button></div>
- ${nextCard}
- <div class="card"><h3>요청부터 게시까지 지금 어디쯤?</h3><div class="flow">
-  ${fl('#8a7d70','var(--gray-s)','초안',cnt('draft'),'<br>미리 보기·사실 확인')}<div class="ar">→</div>
-  ${fl('var(--blue)','var(--blue-s)','매니저 확인',cnt('mgr'),'<br>직접 고치기·다시 만들기')}<div class="ar">→</div>
-  ${fl('var(--gold)','var(--gold-s)','공명인 확인',cnt('elder'),'<br>요약 읽어 드리기')}<div class="ar">→</div>
-  ${fl('var(--green)','var(--green-s)','게시',cnt('pub'),'<br>사용자 웹에 공개')}</div></div>
- <div class="grid g2 mt">
-  <div class="card"><h3>오늘 할 일 ${chip(todo.length+'개',todo.length?'red':'')}</h3>${todo.length?todo.map(x=>`<div class="li"><input type="checkbox" data-change="task" data-id="${x.id}" aria-label="완료"><div class="tt"><b>${esc(x.text)}</b><span class="small muted">${whoChip(taskHid(x),x.text)}${when(x)} ${x.ref?'· '+esc(x.ref):''}</span></div></div>`).join(''):'<div class="empty">오늘 할 일을 모두 마쳤어요.</div>'}<div class="mt2">${B('봇이랑 정리하기','nav',{to:'bot'},'sm ai')} ${B('일정·할 일 열기','nav',{to:'tasks'},'sm ghost')}</div></div>
-  <div class="card"><h3>새 신청·주문 ${chip(news.length+'건',news.length?'red':'')}</h3>${news.length?news.map(n=>`<div class="li"><div class="tt"><b>${esc(n.t)}</b><span class="small muted">${n.k}</span></div></div>`).join(''):'<div class="empty">새로 들어온 신청·주문이 없어요.</div>'}<div class="mt2">${B('신청·주문 처리하기','nav',{to:'inbox'},'sm ghost')}</div></div>
-  <div class="card"><h3>진행 중인 기획안 ${chip(ing.length+'개','blue')}</h3>${ing.length?ing.map(b=>`<div class="li"><div class="tt"><b>${esc(b.title)}</b><span class="small muted">${KIND[b.kind]} · ${b.at}</span></div><span class="pill ${b.status}">${STAGES.find(s=>s[0]===b.status)[1]}</span>${B('열기','openb',{id:b.id},'sm')}</div>`).join(''):'<div class="empty">진행 중인 기획안이 없어요.</div>'}</div>
-  ${who()?`<div class="card"><h3>담당 공명인</h3><b style="font-size:18px">${esc(e.name)}</b><div class="muted small">${esc(h.name)} · ${esc(h.level)}</div><p class="mt2 small">${esc(jo(h.name,'은','는'))} ${esc(h.easy)}이에요.</p><div class="mt2 small">클래스 ${S.classes.filter(c=>c.hid===h.id).length}개 · 굿즈 ${S.products.filter(p=>p.hid===h.id).length}개</div><p class="small muted mt2">위쪽 이름 버튼에서 바꿀 수 있어요. 공명인은 화면을 쓰지 않아요. 전화·만남으로 요청하고, 요약을 듣고 확인해요.</p></div>`:`<div class="card"><h3>사람별 남은 일</h3>${S.heritage.map(x=>`<div class="li" style="align-items:center"><div class="tt"><b>${esc(x.name)}</b><span class="small muted">${esc((S.elders.find(y=>y.hid===x.id)||{}).name||'')} · 할 일 ${nTasks(x.id)} · 새 신청·주문 ${nNews(x.id)}</span></div>${B('보기','who',{h:x.id},'sm ghost')}</div>`).join('')}</div>`}</div>
- <div class="card mt"><h3>버튼 색은 이런 뜻이에요</h3><div class="row"><span class="btn sm ai" style="pointer-events:none">파랑 · AI가 만들어요</span><span class="btn sm ok" style="pointer-events:none">초록 · 확인하고 다음으로</span><span class="btn sm pri" style="pointer-events:none">빨강 · 사용자 웹에 공개해요</span><span class="btn sm ghost" style="pointer-events:none">회색 · 이전·닫기·고치기</span></div></div>`;
-}
+ ing.filter(b=>b.status==='elder'||(b.status==='mgr'&&b.kind==='quiz')).forEach(b=>acts.push({c:'red',tag:'게시',t:`${tt(b)} 공개할 차례예요`,b:B('게시하러 가기','openb',{id:b.id},'sm pri')}));
+ ing.filter(b=>b.status==='mgr'&&b.kind!=='quiz').forEach(b=>acts.push({c:'gold',tag:'공명인 확인',t:`${tt(b)} 공명인에게 요약을 읽어 드려요`,b:B('확인 받으러 가기','openb',{id:b.id},'sm ok')}));
+ ing.filter(b=>b.status==='draft').forEach(b=>acts.push({c:'blue',tag:'초안 확인',t:`${tt(b)} 미리 보고 고칠 곳을 확인해요`,b:B('확인하러 가기','openb',{id:b.id},'sm ok')}));
 
+ const stat=(c,s,label,n,note,to)=>`<button class="stat" data-act="nav" data-to="${to}" style="--c:${c};--s:${s}"><span><i></i>${label}</span><b>${n}</b><small>${note}</small></button>`;
+ const nPub=mineC.length-ing.length;
+ const stats=`<div class="stats">${stat('var(--red)','var(--red-s)','오늘 할 일',todo.length,late?`밀린 일 ${late}개`:'밀린 일 없음','tasks')}${stat('var(--blue)','var(--blue-s)','확인할 홍보',ing.length,'게시 전 홍보물','review')}${stat('var(--gold)','var(--gold-s)','새 신청·주문',nn,nn?'답장이 필요해요':'새 소식 없음','inbox')}${stat('var(--green)','var(--green-s)','게시 완료',nPub,`전체 ${mineC.length}건 중`,'review')}</div>`;
+
+ const nextCard=`<div class="card nextcard"><h3>지금 해야 할 일 ${chip(acts.length+'개',acts.length?'red':'green')}</h3>${acts.length?acts.slice(0,4).map(a=>`<div class="li" style="align-items:center"><span class="chip ${a.c}" style="min-width:78px;text-align:center">${a.tag}</span><div class="tt"><b>${a.t}</b></div>${a.b}</div>`).join(''):'<div class="empty">지금 해야 할 일이 없어요.</div>'}</div>`;
+
+ const projects=`<div class="card"><h3>진행 중인 홍보 ${B('모두 보기','nav',{to:'review'},'sm ghost')}</h3>${ing.length?`<div class="pgrid">${ing.slice(0,6).map(b=>{const i=STAGES.findIndex(s=>s[0]===b.status),pct=(i+1)*25;return `<div class="pcard"><span class="chip ${kc(b.kind)}">${KIND[b.kind]}</span><b>${esc(b.title)}</b><span class="small muted">${i+1}/4 단계 · ${STAGES[i][1]}</span><div class="bar" role="img" aria-label="${pct}% 진행"><i style="width:${pct}%"></i></div>${B('이어서 하기','openb',{id:b.id},'sm')}</div>`}).join('')}</div>`:'<div class="empty">진행 중인 홍보가 없어요. 위의 버튼으로 새로 시작해요.</div>'}</div>`;
+
+ const tab=ui.htab||'today',list=tab==='today'?todo:tab==='week'?open.filter(x=>x.due<=day(7)):open;
+ const tasks=`<div class="card"><h3>할 일 <span class="seg2">${[['today','오늘'],['week','7일'],['all','전체']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="htab" data-k="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</span></h3>${list.length?list.slice(0,8).map(x=>`<div class="li"><input type="checkbox" data-change="task" data-id="${x.id}" aria-label="완료"><div class="tt"><b>${esc(x.text)}</b><span class="small muted">${whoChip(taskHid(x),x.text)}${when(x)} ${x.ref?'· '+esc(x.ref):''}</span></div></div>`).join('')+(list.length>8?`<p class="small muted mt2">${list.length-8}개 더 있어요.</p>`:''):'<div class="empty">할 일을 모두 마쳤어요.</div>'}<div class="mt2">${B('+ 할 일 넣기','nav',{to:'tasks'},'sm ghost')} ${B('봇이랑 정리하기','nav',{to:'bot'},'sm ai')}</div></div>`;
+
+ const COL=['#7fae9a','#4f8e78','#2d6f5b','#17453c'],counts=STAGES.map(s=>mineC.filter(b=>b.status===s[0]).length),total=mineC.length,C=2*Math.PI*46;
+ let off=0;const arcs=counts.map((n,i)=>{if(!n)return'';const len=C*n/total,gap=n===total?0:2,out=`<circle cx="60" cy="60" r="46" fill="none" stroke="${COL[i]}" stroke-width="14" stroke-dasharray="${Math.max(len-gap,1)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${STAGES[i][1]} ${n}건</title></circle>`;off+=len;return out}).join('');
+ const donut=`<div class="card"><h3>홍보 진행률</h3>${total?`<div class="donut"><svg width="128" height="128" viewBox="0 0 120 120" role="img" aria-label="${STAGES.map((s,i)=>s[1]+' '+counts[i]+'건').join(', ')}">${arcs}<text x="60" y="60" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${Math.round(nPub/total*100)}%</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--muted)">게시 완료</text></svg><div class="legend">${STAGES.map((s,i)=>`<div style="--c:${COL[i]}"><i></i>${s[1]}<em>${counts[i]}</em></div>`).join('')}</div></div>`:'<div class="empty">아직 만든 홍보물이 없어요.</div>'}</div>`;
+
+ const soon=[...open.filter(x=>x.due>t&&x.due<=day(30)).map(x=>({d:x.due,t:x.text,k:'할 일'+(x.time?' · '+x.time:'')})),...S.classes.filter(c=>c.date>=t&&c.date<=day(30)&&mine(c.hid)).map(c=>({d:c.date,t:c.name,k:'클래스'+(c.time?' · '+c.time:'')}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5);
+ const upcoming=`<div class="card"><h3>다가오는 일정 ${B('달력','nav',{to:'tasks'},'sm ghost')}</h3>${soon.length?soon.map(x=>{const [,m,d]=x.d.split('-').map(Number);return `<div class="li" style="align-items:center"><div class="date"><b>${d}</b><small>${m}월</small></div><div class="tt"><b>${esc(x.t)}</b><span class="small muted">${x.k}</span></div></div>`}).join(''):'<div class="empty">30일 안에 잡힌 일정이 없어요.</div>'}</div>`;
+
+ const people=who()?`<div class="card"><h3>담당 공명인</h3><b style="font-size:18px">${esc(e.name)}</b><div class="muted small">${esc(h.name)} · ${esc(h.level)}</div><p class="mt2 small">${esc(jo(h.name,'은','는'))} ${esc(h.easy)}이에요.</p><div class="mt2 small">클래스 ${S.classes.filter(c=>c.hid===h.id).length}개 · 굿즈 ${S.products.filter(p=>p.hid===h.id).length}개</div></div>`:`<div class="card"><h3>사람별 남은 일</h3>${S.heritage.map(x=>`<div class="li" style="align-items:center"><div class="tt"><b>${esc(x.name)}</b><span class="small muted">할 일 ${nTasks(x.id)} · 새 신청·주문 ${nNews(x.id)}</span></div>${B('보기','who',{h:x.id},'sm ghost')}</div>`).join('')}</div>`;
+
+ return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 오늘 할 일과 홍보 진행 상황이에요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ MBTI 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+
+ stats+`<div class="dash"><div class="col">${nextCard}${projects}${tasks}</div><div class="col">${donut}${upcoming}${people}</div></div>`;
+}
+/* ───────── API 연결 (공명 관리자) ───────── */
+let CONN=[];const CONNMSG={};
+async function loadConn(){try{const r=await fetch('/api/connections');if(r.ok)CONN=(await r.json()).connections}catch(e){CONN=[]}render()}
+async function localApi(url,body){
+ let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1'},body:JSON.stringify(body)})}catch(e){throw new Error('서버에 연결하지 못했어요. server.py 가 켜져 있는지 확인해 주세요.')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'실패했어요.');return j
+}
+function vApi(){
+ const card=c=>{const m=CONNMSG[c.id];return `<div class="card"><h3>${esc(c.name)} ${m?chip(m.ok?'연결 확인됨':'연결 실패',m.ok?'green':'red'):chip(c.ready?'키 있음':'키 없음',c.ready?'blue':'')}</h3><p class="small"><b>${esc(c.group)}</b> · ${esc(c.use)}</p><p class="small muted mt2">${esc(c.note)}</p><p class="small mt2">${c.keys.map(k=>`<code>${k}</code>`).join(' ')} · ${esc(c.cost)}</p>${m?`<p class="small mt2" style="color:${m.ok?'var(--green)':'var(--red)'}">${esc(m.t)}</p>`:''}<div class="row mt2">${B('연결 확인','apicheck',{id:c.id},'sm ok')}<a class="btn sm ghost" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">키 받으러 가기 ↗</a></div></div>`};
+ const cli=PROV.filter(p=>p.id==='claude'||p.id==='gpt');
+ return ph('설정','API 연결','키는 <code>app/manager/.env</code> 파일에 직접 넣어요. 화면에는 키 값이 보이지 않고, 대사투 축제 웹의 키와 따로 씁니다.')+
+ `<div class="banner">키를 넣고 저장한 뒤 <b>연결 확인</b>을 눌러 주세요. 서버를 다시 켤 필요는 없어요. 대사투 웹에 쓰는 키를 그대로 붙여 넣지 마세요.</div>`+
+ (CONN.length?`<div class="conn">${CONN.map(card).join('')}</div>`:'<div class="card"><div class="empty">서버에서 목록을 받지 못했어요.</div></div>')+
+ `<div class="card mt"><h3>키가 필요 없는 것</h3>${cli.map(p=>`<div class="li"><div class="tt"><b>${esc(p.label)}</b><span class="small muted">이 컴퓨터에 로그인한 구독 사용 · 공명 관리자만</span></div>${chip(p.ready?'사용 가능':'로그인 필요',p.ready?'green':'')}</div>`).join('')}<div class="li"><div class="tt"><b>맥 알림</b><span class="small muted">할 일 시간 알림</span></div>${chip('사용 가능','green')}</div><div class="li"><div class="tt"><b>카카오 상담톡</b><span class="small muted">카톡 문의 받기 · 유료 계약이 필요해 아직 연결하지 않아요</span></div>${chip('다음 단계','')}</div></div>`;
+}
 /* ───────── 일정·할 일 ───────── */
 function vTasks(){
  const y=ui.calY,m=ui.calM,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),t=today();
@@ -865,7 +913,7 @@ function vDetail(b){
  if(b.status==='pub')act=`<span class="chip green">게시됨 — 사용자 웹에 공개 중</span>`+B('게시 내리기','unpubb',{id:b.id},'ghost sm');
  let body='';
  if(ui.rtab==='prev')body=vPrev(b);
- if(ui.rtab==='cards')body=`<div class="sl">${b.slides.map((s,i)=>`<div class="slw">${slideH(s,i,b.slides.length)}${B('이미지 저장','savepng',{id:b.id,i},'sm ghost')}</div>`).join('')}</div><p class="small muted mt2">이미지 저장은 인스타 4:5(1080×1350) PNG로 내려받아요.</p>`;
+ if(ui.rtab==='cards')body=`<div class="sl">${b.slides.map((s,i)=>`<div class="slw">${slideH(s,i,b.slides.length)}${B('이미지 저장','savepng',{id:b.id,i},'sm ghost')}</div>`).join('')}</div>${b.hid&&CONN.some(c=>c.id==='cloudflare'&&c.ready)?`<div class="mt2">${B('AI 시안 그림 만들기','aiimg',{id:b.id},'sm ai')}</div>`:''}<p class="small muted mt2">이미지 저장은 인스타 4:5(1080×1350) PNG로 내려받아요.</p>`;
  if(ui.rtab==='post')body=`<div class="pre">${esc(b.post)}</div><div class="row mt2">${B('본문 복사','copypost',{id:b.id},'sm')}${B('해시태그 복사','copytags',{id:b.id},'sm')}</div><div class="mt2">${b.tags.map(t=>chip(t,'blue')).join(' ')}</div><p class="small muted mt2">카드뉴스·포스트는 저장하고, 본문 글은 복사해서 인스타에 직접 올려요.</p>`;
  if(ui.rtab==='fact')body=vFact(b);
  if(ui.rtab==='rec')body=`<div class="pre">${esc(Object.entries(b.input).map(([k,v])=>k+': '+(Array.isArray(v)?v.join(', '):v)).join('\n'))}</div><h3 class="mt">처리 기록</h3>${b.log.map(l=>`<div class="small">${l.at} · ${esc(l.t)}</div>`).join('')}`;
@@ -997,6 +1045,9 @@ const ACT={
  wrunnone(d){wizRun(d.t,'none')},
  wback(d){ui.wiz[d.t].run=null;render()},
  aitoggle(){ui.aiOpen=!ui.aiOpen;renderDock()},
+ htab(d){ui.htab=d.k;render()},
+ async apicheck(d){CONNMSG[d.id]=null;toast('확인하고 있어요');try{const j=await localApi('/api/check',{id:d.id});CONNMSG[d.id]={ok:true,t:j.message}}catch(e){CONNMSG[d.id]={ok:false,t:e.message}}await Promise.all([loadConn(),loadProviders()])},
+ async aiimg(d){const b=bk(d.id);if(!b||ui.imgBusy)return;ui.imgBusy=true;toast('그림을 만들고 있어요');try{const j=await localApi('/api/image',{hid:b.hid});if(!/^data:image\/jpeg;base64,/.test(j.image))throw new Error('그림을 받지 못했어요.');modal('AI 시안 그림',`<img src="${esc(j.image)}" alt="AI가 만든 시안 그림" style="width:100%;border-radius:10px"><p class="small muted mt2">AI가 만든 <b>시안</b>이에요. 실제 작품이나 현장 사진처럼 쓰지 마세요.</p>`,`<a class="btn ok" href="${esc(j.image)}" download="gongmyeong_ai_draft.jpg" style="text-decoration:none">저장</a>`)}catch(e){toast(e.message)}ui.imgBusy=false},
  aiset(d){setAiPref({...aiPref(),[d.role]:d.id,[d.role==='todo'?'botoff':'off']:false});render()},
  wreset(d){ui.wiz[d.t]=newWiz();render()},
  stage(d){const b=bk(d.id);if(b.flags.some(f=>f.type==='diff'&&!f.resolved)){toast('‘입력과 다름’을 먼저 확인해 주세요');ui.rtab='fact';render();return}b.status=d.to;b.log.push({at:today(),t:'매니저 확인 완료'});save();render()},
@@ -1105,6 +1156,7 @@ try{if(localStorage.getItem('gm_font_big'))document.documentElement.classList.ad
 setInterval(()=>{if(!sess)return;if(!accs().users.some(u=>u.id===sess.id)){endSess('계정이 없어졌어요. 다시 로그인해 주세요.');return}if(Date.now()-last>IDLE){endSess('30분 동안 쓰지 않아 안전하게 나갔어요. 다시 들어와 주세요.');return}sess.t=last;try{sessionStorage.setItem(SKEY,JSON.stringify(sess))}catch(e){}},15000);
 render();
 loadProviders();
+loadConn();
 })();
 </script>
 </body>
