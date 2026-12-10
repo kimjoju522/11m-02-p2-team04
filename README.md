@@ -1,10 +1,6 @@
 # 공명
 
-> 구분: 규칙 · 기본 지침: CONTRIBUTING 8장 · 진행: 초안 v5 · 최종 수정: 2026-12-09 13:59 · 최종 수정자: Minji
-
-## 협업 규칙
-
-작업하기 전에 [CONTRIBUTING.md](CONTRIBUTING.md)를 읽는다.
+> 구분: 규칙 · 기본 지침: 없음 · 진행: 초안 v5 · 최종 수정: 2026-12-09 13:59 · 최종 수정자: Minji
 
 ## 이 브랜치 (`Minji`)
 
@@ -13,8 +9,6 @@
 ```
 Minji
 ├── README.md            지금 보는 안내
-├── CONTRIBUTING.md      팀 협업 규칙
-├── CLAUDE.md            Claude Code가 협업 규칙을 따르게 하는 설정
 ├── docs/                    기획 문서 (목차: docs/README.md)
 │   └── 기획안_문제정의_보완안.md    기획안 2-2 "많다 → 왜 모르지" 고리 보완
 └── research/                조사 문서 (목차: research/README.md)
@@ -28,7 +22,7 @@ Minji
 
 ### 작업물 정리표
 
-최신 작업이 위로 오게 쓴다. `진행`은 [CONTRIBUTING 8장](CONTRIBUTING.md#8-문서-작성)의 초안·검토·확정을 쓴다.
+최신 작업이 위로 오게 쓴다. `진행`은 초안·검토·확정을 쓴다.
 
 | 날짜 | 작업물 | 위치 | 진행 |
 |---|---|---|---|
