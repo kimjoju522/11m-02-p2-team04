@@ -14,8 +14,10 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import urllib.error
 import urllib.request
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -195,6 +197,102 @@ def call_agent(provider, agent, data):
         GATE.release()
 
 
+# ── 이 컴퓨터 알림: 화면이 보낸 할 일을 저장해 두고, 때가 되면 맥 알림을 띄운다 ──
+STATE = Path(os.environ.get('GONGMYEONG_STATE') or Path.home() / 'Library/Application Support/gongmyeong')
+REMIND_FILE = STATE / 'reminders.json'   # 저장소 밖에 둔다 (할 일 글이 들어 있다)
+REMIND_LOCK = threading.Lock()
+DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
+CLOCK = re.compile(r'([01]\d|2[0-3]):[0-5]\d')
+DAILY = '09:00'
+
+
+def read_reminders():
+    try:
+        state = json.loads(REMIND_FILE.read_text(encoding='utf-8'))
+        return {'items': list(state['items']), 'sent': dict(state['sent'])}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {'items': [], 'sent': {}}
+
+
+def write_reminders(state):
+    STATE.mkdir(parents=True, exist_ok=True)
+    tmp = REMIND_FILE.with_suffix('.tmp')
+    tmp.write_text(json.dumps(state, ensure_ascii=False), encoding='utf-8')
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, REMIND_FILE)
+
+
+def clean_items(items):
+    if not isinstance(items, list):
+        raise ValueError
+    out = []
+    for it in items[:200]:
+        due, clock = str(it.get('due', '')), str(it.get('time', ''))
+        if DATE.fullmatch(due):
+            out.append({'id': str(it.get('id', ''))[:40], 'due': due, 'time': clock if CLOCK.fullmatch(clock) else '',
+                        'text': str(it.get('text', ''))[:100], 'who': str(it.get('who', ''))[:20]})
+    return out
+
+
+def due_notices(state, now):
+    """지금 알려야 할 (제목, 내용) 목록. 알린 것은 state['sent'] 에 적어 다시 알리지 않는다."""
+    today, clock = now.strftime('%Y-%m-%d'), now.strftime('%H:%M')
+    items, sent, out = state['items'], state['sent'], []
+
+    def line(it):
+        return ('[%s] %s' % (it['who'], it['text'])) if it['who'] else it['text']
+
+    for it in items:
+        key = '%s|%s|%s' % (it['id'], it['due'], it['time'])
+        if it['time'] and it['due'] == today and it['time'] <= clock and key not in sent:
+            sent[key] = today
+            out.append(('공명 · 지금 할 일 (%s)' % it['time'], line(it)))
+    if clock >= DAILY and sent.get('daily') != today:
+        now_items = [i for i in items if i['due'] == today]
+        late = [i for i in items if i['due'] < today]
+        if now_items or late:
+            sent['daily'] = today
+            out.append(('공명 · 오늘 %d개, 밀린 일 %d개' % (len(now_items), len(late)),
+                        ', '.join(line(i) for i in (late + now_items)[:3])))
+    for key in [k for k, day in sent.items() if k != 'daily' and day != today]:
+        del sent[key]
+    return out
+
+
+def notify(title, body):
+    if os.environ.get('GONGMYEONG_NO_NOTIFY') or sys.platform != 'darwin':
+        sys.stderr.write('[remind] %s | %s\n' % (title, body))
+        return True
+    # 글은 인자로만 넘긴다(스크립트에 끼워 넣지 않는다).
+    script = 'display notification (item 1 of argv) with title (item 2 of argv) sound name "Glass"'
+    try:
+        done = subprocess.run(['/usr/bin/osascript', '-e', 'on run argv', '-e', script, '-e', 'end run',
+                               body.lstrip('-') or ' ', title], capture_output=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return done.returncode == 0
+
+
+def check_reminders():
+    with REMIND_LOCK:
+        state = read_reminders()
+        before = dict(state['sent'])
+        notices = due_notices(state, datetime.now())
+        if state['sent'] != before:
+            write_reminders(state)
+    for title, body in notices:
+        notify(title, body)
+
+
+def remind_loop():
+    while True:
+        try:
+            check_reminders()
+        except Exception as e:   # 알림이 실패해도 서버는 계속 돈다
+            sys.stderr.write('[remind] %r\n' % e)
+        time.sleep(30)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = 'gongmyeong'
 
@@ -238,15 +336,24 @@ class Handler(BaseHTTPRequestHandler):
                 or not (self.headers.get('Content-Type') or '').startswith('application/json')
                 or (origin and origin != 'http://' + self.headers.get('Host'))):
             return self.reply(403, {'error': '허용되지 않은 요청이에요.'})
-        if self.path != '/api/agent':
+        if self.path not in ('/api/agent', '/api/reminders', '/api/remind-test'):
             return self.reply(404, {'error': '없는 주소예요.'})
         try:
             size = int(self.headers.get('Content-Length') or 0)
             if not 0 < size <= MAX_BODY:
                 raise ValueError
             body = json.loads(self.rfile.read(size))
+            if self.path == '/api/reminders':
+                items = clean_items(body['items'])
+                with REMIND_LOCK:
+                    write_reminders({'items': items, 'sent': read_reminders()['sent']})
+                check_reminders()
+                return self.reply(200, {'saved': len(items)})
+            if self.path == '/api/remind-test':
+                ok = notify('공명 · 알림 시험', '알림이 이렇게 와요.')
+                return self.reply(200 if ok else 502, {'ok': ok})
             provider, agent, data = body['provider'], int(body['agent']), body['data']
-        except (ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError, AttributeError):
             return self.reply(400, {'error': '요청이 올바르지 않아요.'})
         try:
             return self.reply(200, {'result': call_agent(provider, agent, data)})
@@ -258,6 +365,7 @@ def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
     server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
     print('http://localhost:%d' % port, flush=True)
+    threading.Thread(target=remind_loop, daemon=True).start()
     server.serve_forever()
 
 

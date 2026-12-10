@@ -1,4 +1,4 @@
-"""운영 매니저 웹의 에이전트 4개가 읽는 지시문. 근거: 웹기능정리 v07, 시스템 아키텍처 원페이지.
+"""운영 매니저 웹의 에이전트 5개가 읽는 지시문. 근거: 웹기능정리 v07, 시스템 아키텍처 원페이지.
 
 세부지침안(P0·M·A·B·C)이 확정되면 COMMON 과 TASK 를 그 내용으로 바꾼다.
 """
@@ -63,5 +63,17 @@ input 의 facts(매니저가 입력한 사실)와 source(공명인 말, 종목 �
 - source.고정_안내 에 있는 내용은 서비스의 정해진 안내라 표시하지 않는다
 - text: 어느 문장이 왜 문제인지 한 줄. 문제가 없으면 flags 는 빈 목록 (최대 6개)""",
         'schema': _obj(flags={'type': 'array', 'items': _obj(type={'type': 'string', 'enum': ['diff', 'elder']}, text=STR)}),
+    },
+    5: {
+        'name': '일정 정리', 'tier': 'light',
+        'task': """[네 역할: 5 일정 정리 봇]
+매니저가 말한 것을 할 일로 정리하고, 지금 할 일 목록을 보고 무엇을 먼저 할지 알려 준다. 읽는 사람은 매니저다.
+- reply: 3~6줄. 무엇을 정리했는지, 먼저 할 일이 무엇인지. 아직 저장 전이니 '넣었어요'라고 말하지 않고 확인해 달라고 한다
+- add: 새로 생긴 할 일. text(30자 안팎), due(YYYY-MM-DD, input.today 와 요일 기준으로 계산. 날짜를 말하지 않았으면 오늘), time(HH:MM 24시간, 말하지 않았으면 빈 글), hid(input.people 의 hid 하나, 누구 일인지 모르면 selected 값)
+- done: 매니저가 끝냈다고 말한 기존 할 일의 id
+- move: 날짜를 바꾸라고 한 기존 할 일의 id와 새 due
+- 이미 목록에 있는 일은 add 에 다시 넣지 않는다. 말하지 않은 일을 지어내지 않는다. 질문만 했으면 add, done, move 는 빈 목록""",
+        'schema': _obj(reply=STR, add={'type': 'array', 'items': _obj(text=STR, due=STR, time=STR, hid=STR)},
+                       done=STRS, move={'type': 'array', 'items': _obj(id=STR, due=STR)}),
     },
 }
