@@ -474,7 +474,7 @@ function renderSide(){
  const DOT={tasks:'var(--red)',bot:'var(--blue)',class:'var(--blue)',goods:'var(--gold)',quiz:'var(--vio)',review:'var(--green)',inbox:'var(--red)'};
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div></div>`+
  NAV.filter(g=>g.g!=='설정'||isAdmin()).map(g=>`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`+g.items.map(([k,l])=>{
-  const n=k==='review'?openCount():k==='inbox'?newCount():k==='tasks'?S.tasks.filter(x=>!x.done&&x.due<=today()).length:0;
+  const n=k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length:k==='tasks'?S.tasks.filter(x=>!x.done&&x.due<=today()).length:0;
   return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}"><span class="dot" style="${DOT[k]?'background:'+DOT[k]:''}"></span>${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('')+
  `<div class="sidefoot">localhost · 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
 }
@@ -504,7 +504,7 @@ const isAdmin=()=>!!(sess&&sess.role==='admin');
 let sess=null,gateMsg='',last=Date.now();
 function loadSess(){try{const s=JSON.parse(sessionStorage.getItem(SKEY));if(s&&Date.now()-s.t<IDLE&&accs().users.some(u=>u.id===s.id)){sess=s;S.user=s.user}}catch(e){}}
 function setSess(u){sess={id:u.id,user:u.name,role:u.role,t:Date.now()};S.user=u.name;try{sessionStorage.setItem(SKEY,JSON.stringify(sess))}catch(e){}}
-function endSess(msg){sess=null;S.user='';try{sessionStorage.removeItem(SKEY)}catch(e){}gateMsg=msg||'';$('#gate').innerHTML='';render()}
+function endSess(msg){setSbs(null);ONLINE={orders:[],products:[],role:'',err:'',loaded:false};sess=null;S.user='';try{sessionStorage.removeItem(SKEY)}catch(e){}gateMsg=msg||'';$('#gate').innerHTML='';render()}
 function redrawGate(msg){const keep={n:$('#gname')?$('#gname').value:'',i:$('#gid')?$('#gid').value:''};gateMsg=msg||'';$('#gate').innerHTML='';renderGate();if($('#gname'))$('#gname').value=keep.n;if($('#gid'))$('#gid').value=keep.i;const p=$('#gpw');if(p)p.focus()}
 function renderGate(){
  const g=$('#gate');
@@ -571,12 +571,82 @@ function render(){
 }
 const go=r=>{ui.route=r;render();window.scrollTo(0,0)};
 
+/* ───────── 온라인 굿즈샵 (Supabase) ─────────
+   사용자 웹과 같은 표를 본다. 직원 계정으로 로그인해야 주문이 보인다(RLS). 비밀 키는 쓰지 않는다. */
+const SBSKEY='gm_manager_sb_session';
+const HIDDB={h1:'jogakjang',h2:'somokjang',h3:'changhojang',h4:'dancheongjang',h5:'daegojang',h6:'mopiljang',h7:'hahyangju'};
+const DBHID=Object.fromEntries(Object.entries(HIDDB).map(([k,v])=>[v,k]));
+const OST={ordered:'새 주문',paid:'결제 확인',preparing:'배송 준비',shipped:'발송',delivered:'배송 완료',canceled:'취소',refunded:'환불'};
+let SB=null,SBS=null,ONLINE={orders:[],products:[],role:'',err:'',loaded:false};
+try{SBS=JSON.parse(sessionStorage.getItem(SBSKEY))}catch(e){}
+const setSbs=v=>{SBS=v;try{v?sessionStorage.setItem(SBSKEY,JSON.stringify(v)):sessionStorage.removeItem(SBSKEY)}catch(e){}};
+async function sbToken(grant,body){
+ const r=await fetch(SB.url+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)throw new Error(r.status===400?'이메일이나 비밀번호가 맞지 않아요':'로그인하지 못했어요 ('+r.status+')');
+ setSbs({access:j.access_token,refresh:j.refresh_token,email:j.user?.email||''});
+}
+async function sb(path,{method='GET',body,headers={},raw,retry=true}={}){
+ const r=await fetch(SB.url+path,{method,headers:{apikey:SB.key,Authorization:'Bearer '+(SBS?SBS.access:SB.key),...(raw?{}:{'Content-Type':'application/json'}),...headers},body:raw||(body&&JSON.stringify(body))});
+ if(r.status===401&&retry&&SBS){try{await sbToken('refresh_token',{refresh_token:SBS.refresh})}catch(e){setSbs(null);throw new Error('로그인이 끝났어요. 다시 연결해 주세요')}return sb(path,{method,body,headers,raw,retry:false})}
+ const text=await r.text(),j=text?JSON.parse(text):null;
+ if(!r.ok)throw new Error(j?.message||j?.error||('요청이 실패했어요 ('+r.status+')'));
+ return j;
+}
+async function loadOnline(quiet){
+ if(!SB||!SBS)return;
+ const before=ONLINE.orders.filter(o=>o.status==='ordered').map(o=>o.id);
+ try{
+  const role=await sb('/rest/v1/rpc/my_role',{method:'POST',body:{}});
+  if(!role){ONLINE={orders:[],products:[],role:'',err:'이 계정은 직원으로 등록돼 있지 않아요. Supabase 의 staff 표에 더해 주세요.',loaded:true}}
+  else{const [orders,products]=await Promise.all([sb('/rest/v1/orders?select=*,products(title,item_id)&order=created_at.desc&limit=200'),sb('/rest/v1/products?select=*&order=created_at.desc')]);
+   const fresh=orders.filter(o=>o.status==='ordered'&&!before.includes(o.id)).length;
+   ONLINE={orders,products,role,err:'',loaded:true};
+   if(quiet&&fresh)toast('새 굿즈 주문이 '+fresh+'건 들어왔어요')}
+ }catch(e){ONLINE={...ONLINE,err:e.message,loaded:true}}
+ /* 글을 적는 중이면 화면을 다시 그리지 않는다 */
+ if(!quiet||(['home','inbox','manage'].includes(ui.route)&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('#modal').classList.contains('on')))render();
+}
+async function loadShop(){try{const r=await fetch('/api/supabase');const j=r.ok?await r.json():{};SB=j.url?j:null}catch(e){SB=null}if(SB&&SBS)await loadOnline();else render()}
+const onlineMine=o=>mine(DBHID[o.products?.item_id]||'');
+const onlineNew=()=>ONLINE.orders.filter(o=>o.status==='ordered');
+function vOnlineOrders(){
+ if(!SB)return `<div class="card"><h3>온라인 주문 ${chip('연결 전','')}</h3><p class="small">사용자 웹의 주문을 보려면 <code>app/manager/.env</code>에 <code>SUPABASE_URL</code>·<code>SUPABASE_ANON_KEY</code>를 넣어 주세요.</p>${isAdmin()?`<div class="mt2">${B('API 연결 보기','nav',{to:'api'},'sm ghost')}</div>`:''}</div>`;
+ if(!SBS)return `<div class="card" style="max-width:460px"><h3>온라인 주문 연결</h3><p class="small muted">Supabase 에 직원으로 등록된 이메일 계정으로 한 번 로그인해요. 비밀번호는 저장하지 않아요.</p><form data-form="sblogin" class="mt2"><div class="f"><label for="sbm">이메일</label><input id="sbm" name="email" type="email" autocomplete="username" required></div><div class="f"><label for="sbp">비밀번호</label><input id="sbp" name="pw" type="password" autocomplete="current-password" required></div><button class="btn ok">연결하기</button></form></div>`;
+ const list=ONLINE.orders.filter(onlineMine),edit=ONLINE.role==='admin'||ONLINE.role==='manager';
+ const row=o=>`<tr><td style="min-width:130px">${edit&&o.status!=='canceled'?`<select data-change="ostat" data-id="${esc(o.id)}">${Object.entries(OST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select>`:chip(OST[o.status]||o.status,'')}</td><td style="min-width:160px">${esc(o.products?.title||'')}</td><td>${o.qty}개<br><b>${won(o.amount)}</b></td><td>${esc(o.receiver)}<br><span class="small">${esc(o.phone)}</span></td><td style="min-width:200px">(${esc(o.zipcode)}) ${esc(o.address)}${o.memo?`<br><span class="small muted">메모: ${esc(o.memo)}</span>`:''}</td><td style="min-width:150px">${edit?`<input data-change="ocourier" data-id="${esc(o.id)}" value="${esc(o.courier||'')}" placeholder="택배사" aria-label="택배사"><input data-change="otrack" data-id="${esc(o.id)}" value="${esc(o.tracking_no||'')}" placeholder="송장 번호" aria-label="송장 번호" class="mt2">`:esc((o.courier||'')+' '+(o.tracking_no||''))}</td><td class="small">${esc(String(o.created_at).slice(0,10))}</td></tr>`;
+ return `<div class="card"><h3>온라인 주문 (사용자 웹) <span class="row">${chip(onlineNew().filter(onlineMine).length+'건 새 주문',onlineNew().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err?`<div class="err">${esc(ONLINE.err)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>수량·금액</th><th>받는 분</th><th>주소</th><th>배송</th><th>받은 날</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?'아직 들어온 주문이 없어요. 30초마다 새로 확인해요.':'불러오는 중이에요…'}</div>`}<p class="small muted mt2">결제는 아직 연결 전이라 '새 주문'은 주문 접수 상태예요. 입금을 확인하면 '결제 확인'으로 바꿔 주세요.</p></div>`;
+}
+/* 상품을 사용자 웹에 올리기 */
+function shopModal(p){
+ const id='gm-'+p.id,cur=ONLINE.products.find(x=>x.id===id),alc=HIDDB[p.hid]==='hahyangju';
+ modal('사용자 웹 굿즈샵에 올리기',`<form id="shf" data-form="shop" data-id="${esc(p.id)}"><div class="f"><label>상품 이름</label><input name="title" maxlength="60" value="${esc(cur?.title||p.name.replace(/\s*\(시안\)\s*$/,''))}" required></div><div class="f"><label>설명</label><textarea name="desc" maxlength="2000">${esc(cur?.description||(p.motif?jo(p.motif,'을','를')+' 담은 굿즈예요. ':'')+(p.comp?'구성: '+p.comp:''))}</textarea></div><div class="f"><label>가격 (원) <small>${alc?'술 종목은 팔지 않아 비워 둬요':'비우면 가격 미정(주문 불가)'}</small></label><input name="price" type="number" min="1" value="${alc?'':cur?.price||p.price||''}" ${alc?'disabled':''}></div><div class="f"><label>사진 <small>${cur?.images?.length?'새로 고르면 바뀌어요':'없어도 돼요'}</small></label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="aioff"><input type="checkbox" name="sample" ${(cur?cur.is_sample:/시안/.test(p.name))?'checked':''}> 시안이에요 (주문 버튼을 막아요)</label></form>`,`<button class="btn pri" form="shf">사용자 웹에 올리기</button>`);
+}
+async function shrink(file){
+ const img=await createImageBitmap(file),k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('사진을 읽지 못했어요')),'image/jpeg',.85));
+}
+async function saveShop(fd,pid){
+ const p=prd(pid);if(!p||!SBS)return;
+ const id='gm-'+p.id,title=String(fd.get('title')).trim(),price=Number(fd.get('price')),file=fd.get('photo');
+ if(!title)return toast('상품 이름을 적어 주세요');
+ try{
+  toast('올리는 중이에요');
+  const row={id,item_id:HIDDB[p.hid],title,description:String(fd.get('desc')).trim(),price:price>0&&HIDDB[p.hid]!=='hahyangju'?Math.round(price):null,is_sample:fd.get('sample')==='on',status:'published',published_at:new Date().toISOString()};
+  if(file&&file.size){const blob=await shrink(file),name='products/'+id+'-'+Date.now()+'.jpg';await sb('/storage/v1/object/media/'+name,{method:'POST',raw:blob,headers:{'Content-Type':'image/jpeg'}});row.images=[SB.url+'/storage/v1/object/public/media/'+name]}
+  await sb('/rest/v1/products?on_conflict=id',{method:'POST',body:row,headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
+  p.published=true;save();closeModal();await loadOnline();toast('사용자 웹에 올렸어요');
+ }catch(e){toast(e.message)}
+}
+async function patchOrder(id,body){try{await sb('/rest/v1/orders?id=eq.'+encodeURIComponent(id),{method:'PATCH',body,headers:{Prefer:'return=minimal'}});toast('저장했어요')}catch(e){toast(e.message)}await loadOnline()}
+const shopCell=p=>{const cur=ONLINE.products.find(x=>x.id==='gm-'+p.id);return !SB?'<span class="small muted">연결 전</span>':!SBS?B('온라인 연결','nav',{to:'inbox'},'sm ghost'):cur&&cur.status==='published'?chip('온라인 게시 중','green')+' '+B('고치기','shopm',{id:p.id},'sm ghost')+' '+B('온라인 내리기','shopoff',{id:p.id},'sm ghost'):B('온라인에 올리기','shopm',{id:p.id},'sm')};
+
 /* ───────── 홈 ───────── */
 function vHome(){
  const t=today(),e=(who()&&S.elders.find(x=>x.hid===who()))||elder(),h=heri(e.hid);
  const open=openTasks(),todo=open.filter(x=>x.due<=t),late=todo.filter(x=>x.due<t).length;
  const mineC=S.contents.filter(b=>mine(b.hid)),ing=mineC.filter(b=>b.status!=='pub');
- const news=[...S.applications.filter(a=>a.status==='new'&&mine(appHid(a))).map(a=>({k:'클래스 신청',t:`${cls(a.classId)?.name||''} · ${a.name} ${a.people}명`})),...S.orders.filter(o=>o.status==='new'&&mine(ordHid(o))).map(o=>({k:'굿즈 주문',t:`${prd(o.productId)?.name||''} · ${o.name} ${o.qty}개`}))];
+ const news=[...S.applications.filter(a=>a.status==='new'&&mine(appHid(a))).map(a=>({k:'클래스 신청',t:`${cls(a.classId)?.name||''} · ${a.name} ${a.people}명`})),...S.orders.filter(o=>o.status==='new'&&mine(ordHid(o))).map(o=>({k:'굿즈 주문',t:`${prd(o.productId)?.name||''} · ${o.name} ${o.qty}개`})),...onlineNew().filter(onlineMine).map(o=>({k:'온라인 주문',t:`${o.products?.title||''} ${o.qty}개`}))];
  const acts=[];const nn=news.length;
  if(nn)acts.push({c:'red',tag:'신청·주문',t:`새 신청·주문 ${nn}건이 들어왔어요`,b:B('확인하러 가기','nav',{to:'inbox'},'sm ok')});
  const tt=b=>`‘${esc(b.title)}’`;
@@ -748,7 +818,7 @@ function vManage(){
  let body='';
  if(ui.mtab==='her')body=`<div class="banner">종목 정보와 공명인 이름은 <b>예시 데이터</b>예요. 리서치 담당이 국가유산포털에서 확인한 뒤 바꿔요.</div><div class="tw"><table><tr><th>종목</th><th>지정</th><th>쉬운 소개 (2030이 읽는 말)</th><th>굿즈 모티프</th><th>공명인</th></tr>${S.heritage.map(h=>`<tr><td><b>${h.name}</b></td><td>${inp('heritage',h.id,'level',h.level)}</td><td>${inp('heritage',h.id,'easy',h.easy)}</td><td>${inp('heritage',h.id,'motif',h.motif)}</td><td>${S.elders.filter(e=>e.hid===h.id).map(e=>inp('elders',e.id,'name',e.name)).join('')}</td></tr>`).join('')}</table></div>`;
  if(ui.mtab==='cls')body=`<div class="tw"><table><tr><th>이름</th><th>종목</th><th>날짜</th><th>시간</th><th>장소</th><th>정원</th><th>신청</th><th>가격</th><th>사용자 웹</th></tr>${S.classes.map(c=>`<tr><td style="min-width:220px">${inp('classes',c.id,'name',c.name)}</td><td>${hsel('classes',c.id,c.hid)}</td><td>${inp('classes',c.id,'date',c.date,'date')}</td><td>${inp('classes',c.id,'time',c.time,'time')}</td><td>${inp('classes',c.id,'place',c.place)}</td><td style="width:80px">${inp('classes',c.id,'cap',c.cap,'number')}</td><td>${booked(c.id)}/${c.cap}명</td><td style="width:110px">${inp('classes',c.id,'price',c.price,'number')}</td><td>${c.published?`<span class="pill pub">공개 중</span> ${B('내리기','unpub',{t:'classes',id:c.id},'sm ghost')}`:'<span class="pill draft">비공개</span>'}</td></tr>`).join('')}</table></div><p class="small muted mt2">새 클래스는 ‘① 원데이 클래스 2030 마케팅’에서 체험 정보를 입력하면 생겨요. 공개는 ‘확인·게시’에서 승인해야 돼요.</p>`;
- if(ui.mtab==='prd')body=`<div class="tw"><table><tr><th>상품명</th><th>종목</th><th>가격</th><th>재고</th><th>구성</th><th>모티프</th><th>사용자 웹</th></tr>${S.products.map(p=>`<tr><td style="min-width:200px">${inp('products',p.id,'name',p.name)}</td><td>${hsel('products',p.id,p.hid)}</td><td style="width:110px">${inp('products',p.id,'price',p.price,'number')}</td><td style="width:80px">${inp('products',p.id,'stock',p.stock,'number')}</td><td>${inp('products',p.id,'comp',p.comp)}</td><td>${inp('products',p.id,'motif',p.motif)}</td><td>${p.published?`<span class="pill pub">공개 중</span> ${B('내리기','unpub',{t:'products',id:p.id},'sm ghost')}`:'<span class="pill draft">비공개</span>'}</td></tr>`).join('')}</table></div><p class="small muted mt2">굿즈 시안·상품 상세는 팀이 만든 것을 등록해요(AI 아님). 새 상품은 ‘② 굿즈샵’의 ‘상품 등록·고르기’에서 더해요.</p>`;
+ if(ui.mtab==='prd')body=`<div class="tw"><table><tr><th>상품명</th><th>종목</th><th>가격</th><th>재고</th><th>구성</th><th>모티프</th><th>사용자 웹</th><th>온라인 굿즈샵</th></tr>${S.products.map(p=>`<tr><td style="min-width:200px">${inp('products',p.id,'name',p.name)}</td><td>${hsel('products',p.id,p.hid)}</td><td style="width:110px">${inp('products',p.id,'price',p.price,'number')}</td><td style="width:80px">${inp('products',p.id,'stock',p.stock,'number')}</td><td>${inp('products',p.id,'comp',p.comp)}</td><td>${inp('products',p.id,'motif',p.motif)}</td><td>${p.published?`<span class="pill pub">공개 중</span> ${B('내리기','unpub',{t:'products',id:p.id},'sm ghost')}`:'<span class="pill draft">비공개</span>'}</td><td style="min-width:170px">${shopCell(p)}</td></tr>`).join('')}</table></div><p class="small muted mt2">굿즈 시안·상품 상세는 팀이 만든 것을 등록해요(AI 아님). 새 상품은 ‘② 굿즈샵’의 ‘상품 등록·고르기’에서 더해요.</p>`;
  return ph('보기·관리 · AI 없음','7종목·클래스·굿즈 관리','종목 정보, 클래스 날짜·장소·정원, 굿즈 가격·재고를 고쳐요. 칸을 고치면 바로 저장되고, 공개 중인 것은 사용자 웹에 바로 보여요.')+
  `<div class="tabs">${tb('her','7종목')}${tb('cls','클래스')}${tb('prd','굿즈')}</div>${body}`;
 }
@@ -830,8 +900,8 @@ function sRun(t,W){
  let after='';
  if(R?.done){const b=bk(R.bid);after=`<div class="card mt" style="max-width:900px;border-color:var(--green)"><h3>${chip('끝났어요','green')} ${esc(b.title)}</h3>${pickedLine(b)}${R.failed?.length?`<p class="small muted">답을 받지 못한 AI: ${R.failed.join(', ')}</p>`:''}<p class="small">초안이 만들어졌어요. 사실 확인에서 <b>${b.flags.filter(f=>f.type!=='note').length}개</b>를 표시했어요. 확인·게시에서 미리 보고, 고치고, 공명인 확인을 받아 게시해요.</p><div class="row mt2">${B('확인·게시에서 열기','openb',{id:b.id},'ok big')}${B('하나 더 만들기','wreset',{t},'ghost')}</div></div>`}
  return `<div class="card" style="max-width:900px"><h3>에이전트 호출 · ${STAGE[t].map(s=>s.join(' + ')).join(' → ')} (+ 는 동시에)</h3><div class="ag">${chips}</div>
- <p class="small muted mt2">${(()=>{const ids=seq.map(n=>R?R.ai[n]:aiFor(n));return ids.every(i=>i==='none')?'AI 없이, 입력한 값으로 예시 문구를 만들어요.':`<b>${aiNames(ids)}</b>로 만들어요. 1~2분 걸릴 수 있어요. 일정·장소·가격·공명인 말씀은 입력한 그대로 붙여요.`})()} 날짜·금액·인원은 글과 입력값을 한 번 더 대조해요.</p>
- ${seq.some(n=>(R?R.ai[n]:aiFor(n))==='free')?'<p class="small">무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요. 질문 답에 이름·연락처를 적지 마세요 (전화번호·이메일은 자동으로 가려요).</p>':''}
+ <p class="small muted mt2">${(()=>{const ids=seq.map(n=>R?R.ai[n]:aiFor(n));return ids.every(i=>i==='none')?'AI 없이, 입력한 값으로 예시 문구를 만들어요.':`<b>${aiNames(ids)}</b>로 만들어요. 1~2분 걸릴 수 있어요.${(()=>{const m=R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[];return m.length>1?` 인스타 글은 <b>${m.map(i=>AINAME[i]).join('·')}</b>가 동시에 쓰고 가장 좋은 안을 골라요.`:''})()} 일정·장소·가격·공명인 말씀은 입력한 그대로 붙여요.`})()} 날짜·금액·인원은 글과 입력값을 한 번 더 대조해요.</p>
+ ${[...seq.map(n=>R?R.ai[n]:aiFor(n)),...(R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[])].includes('free')?'<p class="small">무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요. 질문 답에 이름·연락처를 적지 마세요 (전화번호·이메일은 자동으로 가려요).</p>':''}
  ${R&&R.err?`<div class="err mt">${esc(R.err)}</div><div class="row mt2">${B('다시 시도','wrun',{t},'ai big')}${B('AI 없이 예시 문구로 만들기','wrunnone',{t},'ghost')}${B('이전으로','wback',{t},'ghost')}</div>`:''}
  ${R?'':`<div class="mt">${B('만들기 시작','wrun',{t},'ai big')}</div>`}${R&&!R.done&&!R.err?'<p class="mt small"><b>잠시만 기다려 주세요…</b> 이 화면을 닫지 마세요.</p>':''}</div>${after}${R?'':`<div class="nav2">${B('이전','wprev',{},'ghost')}<span></span></div>`}`;
 }
@@ -978,10 +1048,10 @@ function vInbox(){
  const sel=(t,id,v,M)=>`<select data-t="${t}" data-id="${id}" data-f="status">${Object.entries(M).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('')}</select>`;
  let body='';
  if(ui.itab==='apps')body=apps.length?`<div class="tw"><table><tr><th>상태</th><th>클래스</th><th>신청자</th><th>연락처</th><th>인원</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${apps.map(a=>`<tr><td style="min-width:140px">${sel('applications',a.id,a.status,L)}</td><td>${esc(cls(a.classId)?.name||'')}</td><td>${esc(a.name)}</td><td>${esc(a.phone)}</td><td>${a.people}명</td><td>${a.at}</td><td>${nb('applications',a)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'a',id:a.id},'sm')}${B('공명인에게 전할 요약','brief',{k:'a',id:a.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">클래스 신청이 아직 없어요.</div></div>';
- else body=ords.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>주문자</th><th>연락처</th><th>수량</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${ords.map(o=>`<tr><td style="min-width:140px">${sel('orders',o.id,o.status,O)}</td><td>${esc(prd(o.productId)?.name||'')}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${o.qty}개</td><td>${o.at}</td><td>${nb('orders',o)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'o',id:o.id},'sm')}${B('공명인에게 전할 요약','brief',{k:'o',id:o.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">굿즈 주문이 아직 없어요.</div></div>';
+ else body=vOnlineOrders()+`<h3 class="mt">이 컴퓨터의 예시 주문</h3>`+(ords.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>주문자</th><th>연락처</th><th>수량</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${ords.map(o=>`<tr><td style="min-width:140px">${sel('orders',o.id,o.status,O)}</td><td>${esc(prd(o.productId)?.name||'')}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${o.qty}개</td><td>${o.at}</td><td>${nb('orders',o)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'o',id:o.id},'sm')}${B('공명인에게 전할 요약','brief',{k:'o',id:o.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">굿즈 주문이 아직 없어요.</div></div>');
  return ph('확인·처리 · AI 없음','신청·주문','사용자 웹에서 들어온 클래스 신청과 굿즈 주문이에요. 상담 없이 신청·주문이 이뤄지고, 여기서 처리하고 공명인에게 요약을 전해요.')+
- `<div class="banner">클래스 신청을 어디서 받을지, 굿즈 결제·배송은 어떻게 할지는 <b>아직 정하지 않았어요</b>. 지금은 ‘신청·주문 기록’만 보여요. 답장 초안은 에이전트 1의 하위 작업(시안 문구)이에요.</div>
- <div class="tabs">${tb('apps','클래스 신청',apps.filter(a=>a.status==='new').length)}${tb('orders','굿즈 주문',ords.filter(o=>o.status==='new').length)}</div>${body}`;
+ `<div class="banner">클래스 신청을 어디서 받을지, 굿즈 결제 방식은 <b>아직 정하지 않았어요</b>. 사용자 웹의 굿즈 주문은 아래 ‘온라인 주문’에 들어와요. 클래스 신청은 아직 예시예요. 답장 초안은 에이전트 1의 하위 작업(시안 문구)이에요.</div>
+ <div class="tabs">${tb('apps','클래스 신청',apps.filter(a=>a.status==='new').length)}${tb('orders','굿즈 주문',ords.filter(o=>o.status==='new').length+onlineNew().filter(onlineMine).length)}</div>${body}`;
 }
 
 /* ───────── 모달 ───────── */
@@ -1059,6 +1129,9 @@ const ACT={
  remset(d){try{localStorage.setItem('gm_manager_remind',d.on)}catch(e){}remSig='';render();Promise.resolve(syncRemind(true)).then(()=>toast(d.on==='1'?'알림을 켰어요':'알림을 껐어요'))},
  remtest(){postLocal('/api/remind-test',{}).then(()=>toast('시험 알림을 보냈어요. 화면 오른쪽 위를 확인해 주세요')).catch(()=>toast('알림을 보내지 못했어요. server.py 를 확인해 주세요'))},
  mtab(d){ui.mtab=d.k;render()},itab(d){ui.itab=d.k;render()},qtab(d){ui.qtab=d.k;render()},rtab(d){ui.rtab=d.k;render()},
+ sbload(){toast('새로 불러와요');loadOnline()},sbout(){setSbs(null);ONLINE={orders:[],products:[],role:'',err:'',loaded:false};render()},
+ shopm(d){const p=prd(d.id);if(p&&SBS)shopModal(p)},
+ async shopoff(d){try{await sb('/rest/v1/products?id=eq.'+encodeURIComponent('gm-'+d.id),{method:'PATCH',body:{status:'closed'},headers:{Prefer:'return=minimal'}});toast('온라인에서 내렸어요')}catch(e){toast(e.message)}await loadOnline()},
  unpub(d){const o=S[d.t].find(x=>x.id===d.id);o.published=false;save();render();toast('사용자 웹에서 내렸어요')},
  openb(d){if(!mine((bk(d.id)||{}).hid))S.who='all';ui.sel=d.id;ui.rtab='prev';go('review')},
  wprev(){const t=ui.route,W=ui.wiz[t],k=WIZ[t].steps[W.step][0];W.err='';if(k==='q'&&W.qi>0)W.qi--;else if(W.step>0)W.step--;render()},
@@ -1148,6 +1221,9 @@ document.addEventListener('change',e=>{
  if(D.w!==undefined&&(el.type==='checkbox'||el.type==='radio')){setp(W.d,D.w,el.type==='checkbox'?el.checked:el.value);if(D.w==='pid'||D.w.startsWith('kinds'))render();return}
  if(D.wm){let a=getp(W.d,D.wm)||[];a=el.checked?[...new Set([...a,el.value])]:a.filter(x=>x!==el.value);setp(W.d,D.wm,a);return}
  if(D.file){W.files=[...el.files].map(f=>f.name);render();return}
+ if(D.change==='ostat'){patchOrder(D.id,{status:el.value});return}
+ if(D.change==='ocourier'){patchOrder(D.id,{courier:el.value.trim()||null});return}
+ if(D.change==='otrack'){patchOrder(D.id,{tracking_no:el.value.trim()||null});return}
  if(D.change==='aicompare'){setAiPref({...aiPref(),compare:el.checked});render();return}
  if(D.change==='aioff'){setAiPref({...aiPref(),[ui.route==='bot'?'botoff':'off']:el.checked});render();return}
  if(D.change==='elder'){S.elderId=el.value;save();render();return}
@@ -1164,6 +1240,8 @@ document.addEventListener('submit',e=>{
  if(f.dataset.form==='acctpw'){setAcctPw(fd,f.dataset.id);return}
  if(f.dataset.form==='addtask'){const text=String(fd.get('text')).trim();if(!text)return;S.tasks.push({id:uid('t'),text,due:fd.get('due')||today(),time:fd.get('time')||'',hid:fd.get('hid')||'',done:false,ref:''});save();render()}
  if(f.dataset.form==='bot')botSend(fd.get('msg'));
+ if(f.dataset.form==='sblogin'){sbToken('password',{email:String(fd.get('email')).trim(),password:String(fd.get('pw'))}).then(()=>loadOnline(),e=>toast(e.message));return}
+ if(f.dataset.form==='shop'){saveShop(fd,f.dataset.id);return}
  if(f.dataset.form==='edit'){const b=bk(f.dataset.id);b.title=String(fd.get('title'));if(b.page&&fd.get('intro')!=null){b.page.intro=String(fd.get('intro'));b.page.name=b.title}b.slides.forEach((s,i)=>{s.h=String(fd.get('sh'+i));s.t=String(fd.get('st'+i))});b.post=String(fd.get('post'));
   const n=recheck(b);b.log.push({at:today(),t:'직접 고침 → 사실 확인'+(n?` (입력과 다름 ${n}개)`:'')});if(b.status!=='draft'&&b.status!=='pub'){b.status='draft';b.log.push({at:today(),t:'내용이 바뀌어 초안으로 돌아감'})}
   save();closeModal();if(n)ui.rtab='fact';render();toast(n?`저장했어요 · 입력과 다른 숫자 ${n}개를 표시했어요`:'저장했어요 · 사실 확인 통과')}
@@ -1189,6 +1267,8 @@ setInterval(()=>{if(!sess)return;if(!accs().users.some(u=>u.id===sess.id)){endSe
 render();
 loadProviders();
 loadConn();
+loadShop();
+setInterval(()=>{if(sess&&SB&&SBS)loadOnline(true)},30000);
 })();
 </script>
 </body>

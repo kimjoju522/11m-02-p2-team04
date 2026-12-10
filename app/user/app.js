@@ -142,6 +142,7 @@
     return `<div class="result"><p class="sub">2027년, 당신이 챙겨야 할 복은</p>${glyph(h, true)}<h1 class="bok">${esc(h.bok)}</h1><p class="story">${esc(h.line)}</p>
     <p>${esc(h.story)}</p><p>${h.words.map((w) => `<span class="tag red">#${esc(w)}</span>`).join('')}</p><p><b>${esc(h.name)}</b>의 손에서 빌린 복이에요. ${esc(h.desc)}</p>
     <p class="note">복과 종목의 연결은 재미로 붙인 비유예요. 전통에서 정해진 뜻은 아니에요.</p></div>
+    <div id="aibox" data-code="${esc(code)}"></div>
     <div class="stack two"><button class="btn red" data-act="jump" data-to="make">내 복 만들기</button><button class="btn dark" data-act="jump" data-to="keep">내 복 지니기</button></div>
     <div class="stack"><button class="btn wide" data-act="share" data-id="${code}">친구는 무슨 복인지 물어보기</button>
     <button class="btn wide" data-act="card" data-id="${code}">내 복 부적 저장하기</button></div>
@@ -246,6 +247,7 @@
     view.innerHTML = (Object.hasOwn(pages, name) ? pages[name] : pages.missing)(a, b);
     document.querySelectorAll('.tabs a').forEach((t) => t.classList.toggle('on', t.dataset.tab === name));
     if (moved) { window.scrollTo(0, 0); view.focus({ preventScroll: true }); }
+    window.GM.after.forEach((f) => f(name, a, b));
   }
 
   document.addEventListener('click', (e) => {
@@ -254,5 +256,7 @@
   });
   window.addEventListener('hashchange', () => render(true));
   window.GONGMYEONG = { scoreOf };
+  /* shop.js 가 화면과 동작을 더한다 */
+  window.GM = { pages, actions, render, esc, item, glyph, back, toast, store, after: [] };
   render(false);
 })();

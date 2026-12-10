@@ -8,6 +8,7 @@
 키는 이 저장소의 .env 에서만 읽는다(다른 프로젝트의 환경변수를 쓰지 않는다).
 실패해도 다른 AI 로 몰래 바꾸지 않는다.
 """
+import base64
 import json
 import os
 import re
@@ -225,6 +226,28 @@ CONNECTIONS = [
 SUPABASE_HOST = re.compile(r'https://[a-z0-9]+\.supabase\.co/?')
 
 
+def secret_key(key):
+    """service_role(비밀) 키인지 본다. 비밀 키는 화면으로 보내지 않는다."""
+    if key.startswith('sb_secret_'):
+        return True
+    parts = key.split('.')
+    if len(parts) != 3:
+        return False
+    try:
+        pad = parts[1] + '=' * (-len(parts[1]) % 4)
+        return json.loads(base64.urlsafe_b64decode(pad)).get('role') != 'anon'
+    except (ValueError, AttributeError):
+        return True
+
+
+def supabase_public():
+    env = load_env()
+    url, key = env.get('SUPABASE_URL', ''), env.get('SUPABASE_ANON_KEY', '')
+    if SUPABASE_HOST.fullmatch(url) and key and not secret_key(key):
+        return {'url': url.rstrip('/'), 'key': key}
+    return {}
+
+
 def connections():
     env = load_env()
     return [dict(c, ready=all(env.get(k) for k in c['keys'])) for c in CONNECTIONS]
@@ -253,6 +276,8 @@ def check_connection(cid):
         me = (data.get('data') or [data])[0]
         return '@%s 계정에 연결됐어요.' % str(me.get('username', ''))[:40]
     else:
+        if secret_key(env['SUPABASE_ANON_KEY']):
+            raise AIError('비밀(service_role) 키예요. 지우고 anon(publishable) 키를 넣어 주세요.')
         if not SUPABASE_HOST.fullmatch(env['SUPABASE_URL']):
             raise AIError('SUPABASE_URL 은 https://프로젝트이름.supabase.co 형식이어야 해요.')
         fetch_json(env['SUPABASE_URL'].rstrip('/') + '/auth/v1/settings', {'apikey': env['SUPABASE_ANON_KEY']})
@@ -460,6 +485,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
         if path == '/api/providers':
             return self.reply(200, {'providers': providers()})
+        if path == '/api/supabase':
+            return self.reply(200, supabase_public())
         if path == '/api/connections':
             return self.reply(200, {'connections': connections()})
         return self.reply(404, {'error': '없는 주소예요.'})
