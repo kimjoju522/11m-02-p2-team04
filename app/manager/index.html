@@ -167,6 +167,18 @@ td input,td select,td textarea{width:100%;min-width:70px;border:1px solid var(--
 .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .stat b{display:block;font-size:26px;letter-spacing:-.02em}.stat span{font-size:13px;color:var(--muted)}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.ng,.sidefoot{display:none}.brand{border:0;margin:0}.nav{width:auto}.hero,.g2,.g3,.rv,.fg{grid-template-columns:1fr}#view{padding:18px 14px 60px}.top{padding:10px 14px}}
+#dock{position:fixed;left:12px;bottom:12px;z-index:20;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+body.hasdock .side{padding-bottom:78px}
+.aipill{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:11px 18px;font:700 13.5px/1.3 inherit;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;max-width:244px;text-align:left}
+.aipop{width:320px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 34px rgba(0,0,0,.22)}
+.aipop h4{font-size:13.5px;margin:0 0 6px}
+.aipop p{font-size:12.5px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+.seg{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 6px;font:700 13px/1.2 inherit;color:var(--ink);cursor:pointer}
+.seg button.on{background:#17453c;color:#fff}
+.seg button:disabled{color:#a79d92;cursor:not-allowed}
+.aioff{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700}
+@media(max-width:900px){#dock{bottom:76px}body.hasdock .side{padding-bottom:22px}body.hasdock{padding-bottom:132px}}
 </style>
 </head>
 <body>
@@ -176,6 +188,7 @@ td input,td select,td textarea{width:100%;min-width:70px;border:1px solid var(--
   <main class="main"><div class="top" id="top"></div><div id="view"></div></main>
 </div>
 <div class="modal" id="modal"></div>
+<div id="dock"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -325,13 +338,69 @@ function genQuiz(inp,H,pv=0,sv=0){
  if(!inp.link)flags.push({id:'link',type:'note',text:'참여 링크가 비어 있어요. 올리기 전에 넣어 주세요',resolved:false});
  return{title:'MBTI 테스트 홍보 · '+(inp.channel||''),slides,post,tags,flags};
 }
+/* ───────── AI 연결 ─────────
+   server.py 가 받아 Claude·GPT(내 계정) 또는 무료 API 를 부른다. 내 계정 선택은 공명 관리자에게만 보인다.
+   AI 는 이야기 글만 쓰고, 일정·장소·가격·공명인 말씀은 코드가 입력값 그대로 붙인다. */
+const AIKEY='gm_manager_ai_v1';
+let PROV=[],busyRegen=false;
+const AINAME={claude:'Claude',gpt:'GPT',free:'무료 API',none:'예시 문구'};
+async function loadProviders(){try{const r=await fetch('/api/providers');if(r.ok)PROV=(await r.json()).providers}catch(e){PROV=[]}render()}
+const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free');
+const ROLES=[['plan','기획·소개 글',[1,2]],['write','인스타 홍보 글',[3]],['check','사실 확인',[4]]];
+const ROLE_DEF={plan:'claude',write:'gpt',check:'claude'};
+const AIROUTES=['class','goods','quiz','review'];
+const aiPref=()=>{try{const v=JSON.parse(localStorage.getItem(AIKEY+':'+(sess&&sess.id)));return v&&typeof v==='object'?v:{}}catch(e){return{}}};
+const setAiPref=v=>{try{localStorage.setItem(AIKEY+':'+sess.id,JSON.stringify(v))}catch(e){}};
+const aiReady=id=>aiChoices().some(p=>p.id===id&&p.ready);
+function aiPick(role,pref=aiPref()){if(aiReady(pref[role]))return pref[role];if(aiReady(ROLE_DEF[role]))return ROLE_DEF[role];const p=aiChoices().find(x=>x.ready);return p?p.id:'none'}
+function aiFor(n){const pref=aiPref();return pref.off?'none':aiPick(ROLES.find(r=>r[2].includes(n))[0],pref)}
+const aiNames=ids=>[...new Set(ids)].map(i=>AINAME[i]).join(' + ');
+function aiLabel(){const ids=[1,3,4].map(aiFor);if(ids.every(i=>i==='none'))return'AI 안 씀 (예시 문구)';const mine=ids.some(i=>i==='claude'||i==='gpt');return aiNames(ids)+(mine?' (내 계정)':'')}
+function renderDock(){
+ const d=$('#dock');if(!sess||!AIROUTES.includes(ui.route)){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
+ document.body.classList.add('hasdock');
+ const pref=aiPref(),off=!!pref.off,choices=aiChoices(),SHORT={claude:'Claude',gpt:'GPT',free:'무료 API'};
+ const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['free','claude','gpt'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
+ d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">
+ ${ROLES.map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}
+ ${choices.some(p=>p.id==='free'&&!p.ready)?'<p style="margin:0 0 10px">무료 API 는 키를 넣으면 켜져요.</p>':''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> AI 안 쓰고 예시 문구로 만들기</label>
+ ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 공명 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
+ </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}">AI 선택: ${esc(aiLabel())} ${ui.aiOpen?'▲':'▼'}</button>`;
+}
+async function callAgent(ai,n,data){
+ let r;try{r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1'},body:JSON.stringify({provider:ai,agent:n,data})})}catch(e){throw new Error('서버에 연결하지 못했어요. server.py 가 켜져 있는지 확인해 주세요.')}
+ const j=await r.json().catch(()=>({}));if(!r.ok||!j.result)throw new Error(j.error||'AI 호출에 실패했어요.');return j.result
+}
+const FIXED_NOTES=['신청은 사용자 웹 01 원데이 클래스(프로필 링크)에서 받고, 신청하면 이틀 안에 연락한다','굿즈는 사용자 웹 02 굿즈샵(프로필 링크)에서 주문한다','input.story 는 담당 공명인이 직접 한 말이고, 공명인을 선생님이라고 부른다'];
+const EDITABLE={class:i=>i<2,goods:i=>i<2,quiz:i=>i!==2&&i!==3};
+function agentData(n,b,h,p){
+ const base={kind:KIND[b.kind],종목:b.kind==='quiz'?S.heritage.map(x=>x.name):{name:h.name,설명:h.easy},input:b.input,product:p?{name:p.name,motif:p.motif,comp:p.comp,price:p.price}:undefined};
+ if(n===4)return{kind:base.kind,facts:b.facts,source:{종목:base.종목,input:b.input,product:base.product,고정_안내:FIXED_NOTES},content:{page:b.page,slides:b.slides,body:b.post}};
+ return{...base,plan:b.plan,page:b.page?{name:b.page.name,intro:b.page.intro,points:b.page.points}:undefined,slides:n===3?b.slides.map((x,i)=>({i,h:x.h,t:x.t,editable:EDITABLE[b.kind](i)})):undefined};
+}
+function applyAgent(n,b,o){
+ if(n===1){b.plan=o;return}
+ if(n===2){
+  const old=b.page.name,name=o.name.trim()||old;
+  b.page.name=name;b.page.intro=o.intro||b.page.intro;if(o.points.length)b.page.points=o.points;b.title=name;
+  b.slides[0].h=name;b.slides[2].t=b.page.points.join('\n');b.post=b.post.replace(old,name);return}
+ if(n===3){
+  o.slides.forEach(x=>{if(b.slides[x.i]&&EDITABLE[b.kind](x.i)&&x.t.trim())b.slides[x.i].t=x.t});
+  const body=o.body.trim();
+  if(body){
+   if(b.kind==='quiz')b.post=body+'\n\n'+(b.input.link||'[참여 링크 입력 필요]');
+   else{const mark=b.kind==='class'?'\n\n일정 ':'\n\n구성 ',at=b.post.lastIndexOf(mark);b.post=b.title.replace(/ · 굿즈 홍보$/,'')+'\n\n'+body+(at<0?'':b.post.slice(at))}}
+  const tags=o.tags.map(t=>t.replace(/\s+/g,'')).filter(t=>t.startsWith('#'));if(tags.length)b.tags=[...new Set(['#공명',...tags])];return}
+ b.flags=b.flags.filter(f=>!f.ai).concat(o.flags.map((f,k)=>({id:'ai:'+Date.now().toString(36)+k,type:f.type,text:f.text,resolved:false,ai:true})));
+}
+async function runAgent(ai,n,b,h,p){applyAgent(n,b,await callAgent(ai,n,agentData(n,b,h,p)))}
 /* 사실 확인(에이전트 4): 글 속 날짜·금액·인원이 입력 기록에 있는 숫자인지 실제로 대조 */
 function allText(b){const p=b.page;return [p?[p.name,p.intro,...p.points,...p.info.map(r=>r[1])].join(' '):'',b.slides.map(s=>s.h+' '+s.t).join(' '),b.post].join(' ')}
 function recheck(b){
  const allowed=new Set(b.facts.flatMap(f=>[...String(f[1]).matchAll(/\d+/g)].map(m=>+m[0])));
  const found=[...new Set([...allText(b).matchAll(/(\d{1,3}(?:,\d{3})+|\d+)(원|명|자리|월|일)/g)].filter(m=>!allowed.has(parseInt(m[1].replace(/,/g,''),10))).map(m=>m[0]))];
- const old=Object.fromEntries(b.flags.filter(f=>f.type==='diff').map(f=>[f.id,f]));
- b.flags=b.flags.filter(f=>f.type!=='diff').concat(found.map(t=>old['d:'+t]||{id:'d:'+t,type:'diff',text:`‘${t}’ — 입력한 값에 없는 숫자예요. 입력 기록과 맞는지 확인해 주세요`,resolved:false}));
+ const old=Object.fromEntries(b.flags.filter(f=>f.type==='diff'&&!f.ai).map(f=>[f.id,f]));
+ b.flags=b.flags.filter(f=>f.type!=='diff'||f.ai).concat(found.map(t=>old['d:'+t]||{id:'d:'+t,type:'diff',text:`‘${t}’ — 입력한 값에 없는 숫자예요. 입력 기록과 맞는지 확인해 주세요`,resolved:false}));
  return found.length;
 }
 
@@ -363,7 +432,7 @@ function renderTop(){
  const hi=S.costLog.reduce((n,c)=>n+c.high,0),li=S.costLog.reduce((n,c)=>n+c.light,0);
  $('#top').innerHTML=`<label>담당 공명인 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>
  <span class="sp"></span>
- <span class="badge ai" title="AI 연결 방식은 아직 정하지 않았어요 (웹기능정리 v07 ‘아직 정할 것’ 6번)">AI 연결 전 · 시안 문구</span>
+ 
  <button class="badge" data-act="cost">요청 ${S.costLog.length}건 · 상위 ${hi}회 · 경량 ${li}회</button>
  <button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><span class="badge">${esc(S.user||'')} · ${isAdmin()?'공명 관리자':'운영 매니저'}</span><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?'<button class="btn sm dark" data-act="accts">운영 매니저 계정</button>':''}<button class="btn sm ghost" data-act="logout">나가기</button>`;
 }
@@ -441,6 +510,7 @@ function render(){
  if(sess&&!accs().users.some(u=>u.id===sess.id)){endSess('계정이 없어졌어요. 다시 로그인해 주세요.');return}
  renderGate();
  $('#app').style.display=sess?'':'none';
+ renderDock();
  if(!sess)return;
  renderSide();renderTop();
  const V={home:vHome,tasks:vTasks,manage:vManage,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox};
@@ -589,12 +659,14 @@ function sQ(t,W){
 }
 function sRun(t,W){
  const seq=SEQ[t],R=W.run;
- const chips=Object.keys(AG).map(Number).map(n=>{const use=seq.includes(n);const st=R?.state?.[n];const c=!use?'skip':st==='run'?'run':st==='done'?'done':'';return `<div class="${c}"><b>${n} · ${AG[n].n}</b>${AG[n].d}<br><span class="chip ${AG[n].m==='상위'?'red':'blue'}">${AG[n].m}</span> ${!use?'<span class="small muted">이번엔 안 써요</span>':st==='run'?'<b>만드는 중…</b>':st==='done'?'<b>끝났어요 ✓</b>':''}</div>`}).join('<div class="ar">→</div>');
+ const chips=Object.keys(AG).map(Number).map(n=>{const use=seq.includes(n);const st=R?.state?.[n];const c=!use?'skip':st==='run'?'run':st==='done'?'done':'';return `<div class="${c}"><b>${n} · ${AG[n].n}</b>${AG[n].d}<br><span class="chip ${AG[n].m==='상위'?'red':'blue'}">${AG[n].m}</span> ${!use?'<span class="small muted">이번엔 안 써요</span>':st==='run'?'<b>만드는 중…</b>':st==='done'?'<b>끝났어요 ✓</b>':st==='fail'?'<b>실패</b>':''}</div>`}).join('<div class="ar">→</div>');
  let after='';
  if(R?.done){const b=bk(R.bid);after=`<div class="card mt" style="max-width:900px;border-color:var(--green)"><h3>${chip('끝났어요','green')} ${esc(b.title)}</h3><p class="small">초안이 만들어졌어요. 사실 확인에서 <b>${b.flags.filter(f=>f.type!=='note').length}개</b>를 표시했어요. 확인·게시에서 미리 보고, 고치고, 공명인 확인을 받아 게시해요.</p><div class="row mt2">${B('확인·게시에서 열기','openb',{id:b.id},'ok big')}${B('하나 더 만들기','wreset',{t},'ghost')}</div></div>`}
  return `<div class="card" style="max-width:900px"><h3>에이전트 호출 · 순서 ${seq.join(' → ')}</h3><div class="ag">${chips}</div>
- <p class="small muted mt2">지금은 AI를 연결하기 전이라, 입력한 값으로 시안 문구를 만들어요. 사실 확인(4)은 글 속 날짜·금액·인원이 입력한 값과 같은지 실제로 대조해요.</p>
- ${R?'':`<div class="mt">${B('만들기 시작','wrun',{t},'ai big')}</div>`}${R&&!R.done?'<p class="mt small"><b>잠시만 기다려 주세요…</b></p>':''}</div>${after}${R?'':`<div class="nav2">${B('이전','wprev',{},'ghost')}<span></span></div>`}`;
+ <p class="small muted mt2">${(()=>{const ids=seq.map(n=>R?R.ai[n]:aiFor(n));return ids.every(i=>i==='none')?'AI 없이, 입력한 값으로 예시 문구를 만들어요.':`<b>${aiNames(ids)}</b>로 만들어요. 1~2분 걸릴 수 있어요. 일정·장소·가격·공명인 말씀은 입력한 그대로 붙여요.`})()} 날짜·금액·인원은 글과 입력값을 한 번 더 대조해요.</p>
+ ${seq.some(n=>(R?R.ai[n]:aiFor(n))==='free')?'<p class="small">무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요. 질문 답에 이름·연락처를 적지 마세요 (전화번호·이메일은 자동으로 가려요).</p>':''}
+ ${R&&R.err?`<div class="err mt">${esc(R.err)}</div><div class="row mt2">${B('다시 시도','wrun',{t},'ai big')}${B('AI 없이 예시 문구로 만들기','wrunnone',{t},'ghost')}${B('이전으로','wback',{t},'ghost')}</div>`:''}
+ ${R?'':`<div class="mt">${B('만들기 시작','wrun',{t},'ai big')}</div>`}${R&&!R.done&&!R.err?'<p class="mt small"><b>잠시만 기다려 주세요…</b> 이 화면을 닫지 마세요.</p>':''}</div>${after}${R?'':`<div class="nav2">${B('이전','wprev',{},'ghost')}<span></span></div>`}`;
 }
 function nav2(W,next,first){return `<div class="nav2">${first&&W.step===0?'<span></span>':B('이전','wprev',{},'ghost')}${B(next,'wnext',{},'ok big')}</div>`}
 
@@ -605,16 +677,19 @@ function wizValidate(t,W){
  if(key==='pick'){if(!d.kinds.intro&&!d.kinds.types)return '만들 홍보물을 하나 이상 골라 주세요.';if(d.kinds.types&&!d.types.length)return '공유 카드를 만들 결과 유형을 하나 이상 골라 주세요.';return ''}
  return '';
 }
-async function wizRun(t){
- const W=ui.wiz[t],seq=SEQ[t];W.run={state:{},done:false};render();
- const e=elder(),h=heri(e.hid);let b;
- for(const n of seq){W.run.state[n]='run';render();await sleep(650);
-  if(n===seq[seq.length-1])b=buildBundle(t,W,e,h);
+async function wizRun(t,forced){
+ const W=ui.wiz[t],seq=SEQ[t],ai=Object.fromEntries(seq.map(n=>[n,forced||aiFor(n)])),via=aiNames(Object.values(ai));if(W.run&&!W.run.done&&!W.run.err)return;
+ W.run={state:{},done:false,err:'',ai};ui.aiOpen=false;render();
+ const e=elder(),h=heri(e.hid),{b,p,add}=buildBundle(t,W,e,h);
+ for(const n of seq){W.run.state[n]='run';render();
+  try{if(ai[n]==='none')await sleep(400);else await runAgent(ai[n],n,b,h,p)}
+  catch(err){W.run.state[n]='fail';W.run.err=err.message;render();return}
   W.run.state[n]='done';render()}
- recheck(b);
- b.log.push({at:today(),t:'초안 만들어짐 (에이전트 '+seq.join('→')+')'});
+ if(!sess)return;
+ add();recheck(b);
+ b.log.push({at:today(),t:'초안 만들어짐 (에이전트 '+seq.join('→')+' · '+via+')'});
  S.contents.unshift(b);
- S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title,kind:t,at:today(),high:seq.filter(n=>AG[n].m==='상위').length,light:seq.filter(n=>AG[n].m!=='상위').length});
+ S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title,kind:t,at:today(),via,high:seq.filter(n=>ai[n]!=='none'&&AG[n].m==='상위').length,light:seq.filter(n=>ai[n]!=='none'&&AG[n].m!=='상위').length});
  S.tasks.push({id:uid('t'),text:(t==='quiz'?'홍보물 확인 후 올리기 — ':'공명인 확인 받기 — ')+b.title.slice(0,24),due:day(t==='quiz'?1:3),done:false,ref:KIND[t],bid:b.id});
  save();W.run.done=true;W.run.bid=b.id;render();
 }
@@ -623,18 +698,18 @@ function buildBundle(t,W,e,h){
  if(t==='class'){
   const inp={...d.ans,who:d.ans.who||[],avoid:d.ans.avoid||'',date:d.date,time:d.time,place:d.place.trim(),cap:Number(d.cap),price:Number(d.price),duration:d.duration.trim(),output:d.output.trim(),ready:d.ready.trim(),say:d.say};
   const g=genClass(inp,h,0,0);
-  const cid=uid('c');S.classes.push({id:cid,hid:h.id,name:g.page.name,date:inp.date,time:inp.time,place:inp.place,cap:inp.cap,price:inp.price,duration:inp.duration,output:inp.output,ready:inp.ready,published:false});
-  return{...base,refId:cid,title:g.page.name,page:g.page,slides:g.slides,post:g.post,tags:g.tags,facts:g.facts,flags:g.flags,input:inp};
+  const cid=uid('c'),b={...base,refId:cid,title:g.page.name,page:g.page,slides:g.slides,post:g.post,tags:g.tags,facts:g.facts,flags:g.flags,input:inp};
+  return{b,add:()=>S.classes.push({id:cid,hid:h.id,name:b.page.name,date:inp.date,time:inp.time,place:inp.place,cap:inp.cap,price:inp.price,duration:inp.duration,output:inp.output,ready:inp.ready,published:false})};
  }
  if(t==='goods'){
-  let p;if(d.pid==='new'){const n=d.np;p={id:uid('p'),hid:h.id,name:n.name.trim(),price:Number(n.price),stock:Number(n.stock),comp:n.comp.trim(),motif:n.motif.trim(),published:false};S.products.push(p)}else p=prd(d.pid);
+  let p;if(d.pid==='new'){const n=d.np;p={id:uid('p'),hid:h.id,name:n.name.trim(),price:Number(n.price),stock:Number(n.stock),comp:n.comp.trim(),motif:n.motif.trim(),published:false}}else p=prd(d.pid);
   const inp={...d.ans,who:d.ans.who||[],avoid:d.ans.avoid||'',say:d.say};
   const g=genGoods(inp,h,p,0,0);
-  return{...base,refId:p.id,title:p.name+' · 굿즈 홍보',page:null,slides:g.slides,post:g.post,tags:g.tags,facts:g.facts,flags:g.flags,input:inp};
+  return{p,b:{...base,refId:p.id,title:p.name+' · 굿즈 홍보',page:null,slides:g.slides,post:g.post,tags:g.tags,facts:g.facts,flags:g.flags,input:inp},add:()=>{if(d.pid==='new')S.products.push(p)}};
  }
  const inp={msg:d.ans.msg,channel:d.ans.channel,link:d.ans.link||'',types:d.kinds.types?d.types:[],intro:d.kinds.intro};
  const g=genQuiz(inp,S.heritage,0,0);
- return{...base,hid:'',elderId:'',refId:'',title:g.title,page:null,slides:g.slides,post:g.post,tags:g.tags,facts:[],flags:g.flags,input:inp};
+ return{b:{...base,hid:'',elderId:'',refId:'',title:g.title,page:null,slides:g.slides,post:g.post,tags:g.tags,facts:[],flags:g.flags,input:inp},add:()=>{}};
 }
 
 /* ───────── MBTI 테스트 통계 ───────── */
@@ -771,7 +846,7 @@ const ACT={
  fontbig(){const on=document.documentElement.classList.toggle('big');try{localStorage.setItem('gm_font_big',on?'1':'')}catch(e){}renderTop()},
  reset(){if(confirm('예시 데이터로 처음부터 시작할까요? 지금까지 만든 것이 지워져요.')){const u=S.user;S=seed();S.user=u;ui.wiz={};ui.sel='';save();render();toast('예시 데이터로 돌아갔어요')}},
  close:closeModal,
- cost(){modal('요청 1건당 비용 기록',S.costLog.length?`<div class="tw"><table><tr><th>날짜</th><th>요청</th><th>상위 모델</th><th>경량 모델</th><th>비용</th></tr>${S.costLog.map(c=>`<tr><td>${c.at}</td><td>${esc(c.title)}</td><td>${c.high}회</td><td>${c.light}회</td><td class="muted">AI 연결 후 기록</td></tr>`).join('')}</table></div><p class="small muted mt2">지금은 어떤 모델을 몇 번 불렀는지만 기록해요. 금액은 AI 연결 방식을 정한 뒤 채워요.</p>`:'<div class="empty">아직 만든 요청이 없어요.</div>')},
+ cost(){modal('요청 1건당 비용 기록',S.costLog.length?`<div class="tw"><table><tr><th>날짜</th><th>요청</th><th>상위 모델</th><th>경량 모델</th><th>AI</th></tr>${S.costLog.map(c=>`<tr><td>${c.at}</td><td>${esc(c.title)}</td><td>${c.high}회</td><td>${c.light}회</td><td class="muted">${esc(c.via||'예시 문구')}</td></tr>`).join('')}</table></div><p class="small muted mt2">어떤 모델을 몇 번 불렀는지만 기록해요. 내 계정은 구독 한도, 무료 API 는 무료 한도를 써서 금액은 따로 계산하지 않아요.</p>`:'<div class="empty">아직 만든 요청이 없어요.</div>')},
  seldate(d){ui.selDate=d.d;render()},
  calmv(d){const n=+d.d;if(!n){ui.calY=new Date().getFullYear();ui.calM=new Date().getMonth()}else{ui.calM+=n;if(ui.calM<0){ui.calM=11;ui.calY--}if(ui.calM>11){ui.calM=0;ui.calY++}}render()},
  deltask(d){S.tasks=S.tasks.filter(x=>x.id!==d.id);save();render()},
@@ -788,6 +863,10 @@ const ACT={
   W.step++;render();window.scrollTo(0,0)},
  fillex(){const W=ui.wiz.class;Object.assign(W.d,{date:day(14),time:'14:00',place:'전수교육관 (예시)',duration:'2시간',cap:8,price:40000,output:'나무 소품',ready:'편한 옷',consent:true});render()},
  wrun(d){wizRun(d.t)},
+ wrunnone(d){wizRun(d.t,'none')},
+ wback(d){ui.wiz[d.t].run=null;render()},
+ aitoggle(){ui.aiOpen=!ui.aiOpen;renderDock()},
+ aiset(d){setAiPref({...aiPref(),[d.role]:d.id,off:false});render()},
  wreset(d){ui.wiz[d.t]=newWiz();render()},
  stage(d){const b=bk(d.id);if(b.flags.some(f=>f.type==='diff'&&!f.resolved)){toast('‘입력과 다름’을 먼저 확인해 주세요');ui.rtab='fact';render();return}b.status=d.to;b.log.push({at:today(),t:'매니저 확인 완료'});save();render()},
  editb(d){editModal(bk(d.id))},
@@ -804,15 +883,24 @@ const ACT={
   S.tasks.forEach(t=>{if(t.bid===b.id)t.done=true});
   save();render();toast('게시했어요 — 사용자 웹에 공개돼요')},
  unpubb(d){const b=bk(d.id);b.status=b.kind==='quiz'?'mgr':'elder';b.log.push({at:today(),t:'게시 내림'});if(b.kind==='class'){const c=cls(b.refId);if(c)c.published=false}if(b.kind==='goods'){const p=prd(b.refId);if(p)p.published=false}save();render()},
- regen(d){
-  const b=bk(d.id),h=heri(b.hid);
-  if(d.p==='check'){recheck(b);b.log.push({at:today(),t:'사실 확인만 다시 (에이전트 4)'});S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title+' (사실 확인만)',kind:b.kind,at:today(),high:1,light:0})}
-  else{
-   if(d.p==='page'){b.pv++;const g=genClass(b.input,h,b.pv,b.sv);b.page=g.page;b.title=g.page.name}
-   else{b.sv++;const g=b.kind==='class'?genClass(b.input,h,b.pv,b.sv):b.kind==='goods'?genGoods(b.input,h,prd(b.refId),b.pv,b.sv):genQuiz(b.input,S.heritage,b.pv,b.sv);b.slides=g.slides;b.post=g.post;b.tags=g.tags}
-   recheck(b);b.log.push({at:today(),t:(d.p==='page'?'소개·상세 페이지만 다시 (에이전트 2)':'카드뉴스·본문만 다시 (에이전트 3)')+' → 사실 확인'});
-   S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title+' (부분 수정)',kind:b.kind,at:today(),high:1,light:1});
-   if(b.status!=='draft'&&b.status!=='pub'){b.status='draft';b.log.push({at:today(),t:'내용이 바뀌어 초안으로 돌아감'})}}
+ async regen(d){
+  const b=bk(d.id),h=heri(b.hid),agents=d.p==='check'?[4]:d.p==='page'?[2,4]:[3,4],ai=Object.fromEntries(agents.map(n=>[n,aiFor(n)]));if(busyRegen)return toast('다시 만드는 중이에요. 잠시만요');
+  const label=d.p==='check'?'사실 확인만 다시 (에이전트 4)':(d.p==='page'?'소개·상세 페이지만 다시 (에이전트 2)':'카드뉴스·본문만 다시 (에이전트 3)')+' → 사실 확인';
+  const none=Object.values(ai).every(v=>v==='none'),via=aiNames(Object.values(ai));
+  if(none){
+   if(d.p==='page'){b.pv++;const g=genClass(b.input,h,b.pv,b.sv);b.page=g.page;b.title=g.page.name;b.flags=b.flags.filter(f=>!f.ai)}
+   else if(d.p!=='check'){b.sv++;const g=b.kind==='class'?genClass(b.input,h,b.pv,b.sv):b.kind==='goods'?genGoods(b.input,h,prd(b.refId),b.pv,b.sv):genQuiz(b.input,S.heritage,b.pv,b.sv);b.slides=g.slides;b.post=g.post;b.tags=g.tags;b.flags=b.flags.filter(f=>!f.ai)}
+  }else{
+   const before=JSON.stringify(b),copy_=JSON.parse(before);busyRegen=true;toast(via+'로 다시 만드는 중이에요… 1~2분 걸릴 수 있어요');
+   try{for(const n of agents)if(ai[n]!=='none')await runAgent(ai[n],n,copy_,h,b.kind==='goods'?prd(b.refId):undefined)}
+   catch(e){busyRegen=false;return toast(e.message)}
+   busyRegen=false;
+   if(!sess||JSON.stringify(b)!==before)return toast('만드는 동안 내용이 바뀌어서 새 결과를 넣지 않았어요');
+   Object.assign(b,copy_);
+  }
+  recheck(b);b.log.push({at:today(),t:label+' · '+via});
+  S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title+(d.p==='check'?' (사실 확인만)':' (부분 수정)'),kind:b.kind,at:today(),via,high:none?0:1,light:none||d.p==='check'?0:1});
+  if(d.p!=='check'&&b.status!=='draft'&&b.status!=='pub'){b.status='draft';b.log.push({at:today(),t:'내용이 바뀌어 초안으로 돌아감'})}
   save();render();toast('다시 만들었어요')},
  savepng(d){const b=bk(d.id);savePNG(b.slides[+d.i],+d.i,b.slides.length)},
  copypost(d){copy(bk(d.id).post)},copytags(d){copy(bk(d.id).tags.join(' '))},
@@ -828,6 +916,8 @@ const ACT={
  istep(d){const o=S[d.t].find(x=>x.id===d.id);o.status=d.to;save();render();toast('처리 상태를 바꿨어요')},
  copyt(){copy(tmp.t)}
 };
+document.addEventListener('click',e=>{if(ui.aiOpen&&!e.composedPath().includes($('#dock'))){ui.aiOpen=false;renderDock()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.aiOpen){ui.aiOpen=false;renderDock()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset)}});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')closeModal();
@@ -844,6 +934,7 @@ document.addEventListener('change',e=>{
  if(D.w!==undefined&&(el.type==='checkbox'||el.type==='radio')){setp(W.d,D.w,el.type==='checkbox'?el.checked:el.value);if(D.w==='pid'||D.w.startsWith('kinds'))render();return}
  if(D.wm){let a=getp(W.d,D.wm)||[];a=el.checked?[...new Set([...a,el.value])]:a.filter(x=>x!==el.value);setp(W.d,D.wm,a);return}
  if(D.file){W.files=[...el.files].map(f=>f.name);render();return}
+ if(D.change==='aioff'){setAiPref({...aiPref(),off:el.checked});render();return}
  if(D.change==='elder'){S.elderId=el.value;save();render();return}
  if(D.change==='task'){const t=S.tasks.find(x=>x.id===D.id);t.done=el.checked;save();render();return}
  if(D.change==='flag'){const b=bk(D.id),f=b.flags.find(x=>x.id===D.fid);f.resolved=el.checked;save();render();return}
@@ -878,6 +969,7 @@ try{if(localStorage.getItem('gm_font_big'))document.documentElement.classList.ad
 ['click','keydown','input','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{last=Date.now()},true));
 setInterval(()=>{if(!sess)return;if(!accs().users.some(u=>u.id===sess.id)){endSess('계정이 없어졌어요. 다시 로그인해 주세요.');return}if(Date.now()-last>IDLE){endSess('30분 동안 쓰지 않아 안전하게 나갔어요. 다시 들어와 주세요.');return}sess.t=last;try{sessionStorage.setItem(SKEY,JSON.stringify(sess))}catch(e){}},15000);
 render();
+loadProviders();
 })();
 </script>
 </body>
