@@ -273,7 +273,7 @@ const NAV=[
  {g:'보기·관리',s:'봇만 AI',items:[['home','홈'],['tasks','일정·할 일'],['bot','일정 정리 봇'],['manage','7종목·클래스·굿즈 관리']]},
  {g:'만들기',s:'AI 사용',items:[['class','① 원데이 클래스 2030 마케팅'],['goods','② 굿즈샵 (등록·홍보)'],['quiz','MBTI 테스트 홍보·통계']]},
  {g:'확인·처리',s:'AI 없음',items:[['review','확인·게시'],['inbox','신청·주문']]},
- {g:'설정',s:'관리자',items:[['api','API 연결']]}
+ {g:'설정',s:'관리자',items:[['monitor','활동 모니터링'],['api','API 연결']]}
 ];
 const WHO=['처음 해 보는 분','친구·연인과','혼자 조용히','사진 남기고 싶은 분'];
 const QS={
@@ -465,7 +465,7 @@ function recheck(b){
 /* ───────── 상태 (이 브라우저의 localStorage. 포트를 바꾸면 데이터가 따로 저장돼요) ───────── */
 let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.chat=s.chat||[];return s}}catch(e){}return seed()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}audit()}
 const tmp={};
 const ui={route:'home',wiz:{},calY:new Date().getFullYear(),calM:new Date().getMonth(),selDate:today(),sel:'',rtab:'prev',mtab:'her',itab:'apps',qtab:'make'};
 const heri=id=>S.heritage.find(h=>h.id===id)||{};
@@ -488,11 +488,11 @@ function renderSide(){
 }
 function renderTop(){
  const hi=S.costLog.reduce((n,c)=>n+c.high,0),li=S.costLog.reduce((n,c)=>n+c.light,0);
- $('#top').innerHTML=`${WHOROUTES.includes(ui.route)||ui.route==='api'?'':`<label>담당 공명인 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
+ $('#top').innerHTML=`${WHOROUTES.includes(ui.route)||ui.route==='api'||ui.route==='monitor'?'':`<label>담당 공명인 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
  <span class="sp"></span>
  
  <button class="badge" data-act="cost">요청 ${S.costLog.length}건 · 상위 ${hi}회 · 경량 ${li}회</button>
- <button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><span class="badge">${esc(S.user||'')} · ${isAdmin()?'공명 관리자':'운영 매니저'}</span>${HOSTED?'':`<button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?'<button class="btn sm dark" data-act="accts">운영 매니저 계정</button>':''}`}<button class="btn sm ghost" data-act="logout">나가기</button>`;
+ <button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><span class="badge">${esc(S.user||'')} · ${ROLEL[sess.role]||'운영 매니저'}${viewer()?' (보기만)':''}</span>${HOSTED?'':`<button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?'<button class="btn sm dark" data-act="accts">운영 매니저 계정</button>':''}`}<button class="btn sm ghost" data-act="logout">나가기</button>`;
 }
 /* ───────── 로그인 (연합회 직원 전용: 공명 관리자 · 운영 매니저) ─────────
    사람마다 아이디·비밀번호 계정을 쓴다. 내부 값 admin=공명 관리자, staff=운영 매니저. 비밀번호는 PBKDF2 해시로만 이 브라우저에 저장한다.
@@ -511,8 +511,8 @@ const locks=()=>{try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){
 const isAdmin=()=>!!(sess&&sess.role==='admin');
 let sess=null,gateMsg='',last=Date.now();
 function loadSess(){try{const s=JSON.parse(sessionStorage.getItem(SKEY));if(s&&Date.now()-s.t<IDLE&&(HOSTED?!!SBS:accs().users.some(u=>u.id===s.id))){sess=s;S.user=s.user}}catch(e){}}
-function setSess(u){sess={id:u.id,user:u.name,role:u.role,t:Date.now()};S.user=u.name;try{sessionStorage.setItem(SKEY,JSON.stringify(sess))}catch(e){}}
-function endSess(msg){setSbs(null);ONLINE={orders:[],products:[],role:'',err:'',loaded:false};sess=null;S.user='';try{sessionStorage.removeItem(SKEY)}catch(e){}gateMsg=msg||'';$('#gate').innerHTML='';render()}
+function setSess(u){sess={id:u.id,user:u.name,role:u.role,t:Date.now()};S.user=u.name;try{sessionStorage.setItem(SKEY,JSON.stringify(sess))}catch(e){}SNAP=snapS();logAct('login','로그인')}
+function endSess(msg){if(sess)logAct('logout',msg?'자동으로 나감':'로그아웃');setSbs(null);ONLINE={orders:[],products:[],role:'',err:'',loaded:false};sess=null;S.user='';try{sessionStorage.removeItem(SKEY)}catch(e){}gateMsg=msg||'';$('#gate').innerHTML='';render()}
 function redrawGate(msg){const keep={n:$('#gname')?$('#gname').value:'',i:$('#gid')?$('#gid').value:''};gateMsg=msg||'';$('#gate').innerHTML='';renderGate();if($('#gname'))$('#gname').value=keep.n;if($('#gid'))$('#gid').value=keep.i;const p=$('#gpw');if(p)p.focus()}
 /* Vercel: 계정은 Supabase 에서 만든다. 여기서는 로그인만 한다 */
 function renderCloudGate(g){
@@ -520,13 +520,13 @@ function renderCloudGate(g){
  if(g.classList.contains('on')&&g.dataset.mode===mode&&g.innerHTML)return;
  g.classList.add('on');g.dataset.mode=mode;
  g.innerHTML=`<div class="gbox"><div class="seal" style="margin-bottom:14px">공명</div><h1>운영 매니저 웹</h1>
- <p class="sub"><b>대구광역시무형문화재연합회 직원 전용</b>이에요. 공명 관리자와 운영 매니저 계정으로만 들어올 수 있어요.</p>
+ <p class="sub"><b>대구광역시무형문화재연합회 직원 전용</b>이에요. 직원 계정으로만 들어올 수 있어요. 공명 팀원은 보기만 해요.</p>
  ${gateMsg?`<div class="banner">${esc(gateMsg)}</div>`:''}
  ${SB===null?'<div class="err">직원 로그인이 아직 연결되지 않았어요. 서버의 <code>SUPABASE_URL</code>·<code>SUPABASE_ANON_KEY</code> 설정이 필요해요.</div>':''}
  <div class="f"><label for="gid">이메일</label><input id="gid" type="email" autocomplete="username" autocapitalize="off"></div>
  <div class="f"><label for="gpw">비밀번호</label><input id="gpw" type="password" autocomplete="current-password"></div>
  <button class="btn ok big" style="width:100%" data-act="cloudlogin" ${SB?'':'disabled'}>로그인</button>
- <p class="small muted mt2">계정은 공명 관리자가 만들어요. 30분 동안 쓰지 않으면 자동으로 나가요.</p></div>`;
+ <p class="small muted mt2">계정은 공명 관리자가 만들어요. 30분 동안 쓰지 않으면 자동으로 나가요. 로그인한 뒤에 한 일은 공명 관리자가 볼 수 있게 기록돼요.</p></div>`;
 }
 function renderGate(){
  const g=$('#gate');
@@ -549,7 +549,7 @@ function renderGate(){
  <div class="f"><label for="gpw">비밀번호</label><input id="gpw" type="password" autocomplete="current-password"></div>
  <button class="btn ok big" style="width:100%" data-act="login">로그인</button>
  <p class="small muted mt2">아이디나 비밀번호를 모르면 공명 관리자에게 물어보세요.</p>`}
- <p class="small muted mt2">이 컴퓨터(localhost)에서만 열려요. 5번 틀리면 1분 동안 잠기고, 30분 동안 쓰지 않으면 자동으로 나가요. 실제 계정 연결은 Supabase Auth로 바꿀 예정이에요.</p></div>`;
+ <p class="small muted mt2">이 컴퓨터(localhost)에서만 열려요. 5번 틀리면 1분 동안 잠기고, 30분 동안 쓰지 않으면 자동으로 나가요. 로그인한 뒤에 한 일은 공명 관리자가 볼 수 있게 기록돼요.</p></div>`;
  setTimeout(()=>{const f=$('#gname')||$('#gid');f&&f.focus()},50);
 }
 async function chPw(fd){
@@ -578,6 +578,81 @@ async function setAcctPw(fd,id){
  const all=accs(),u=all.users.find(x=>x.id===id),pw=String(fd.get('pw'));if(!u)return;if(pw.length<8)return toast('임시 비밀번호는 8자 이상이어야 해요');
  const salt=crypto.getRandomValues(new Uint8Array(16));u.salt=b64(salt);u.hash=await hashPw(pw,salt);u.temp=true;saveAccs(all);acctModal();toast('임시 비밀번호로 바꿨어요');
 }
+/* ───────── 활동 기록·모니터링 ─────────
+   저장할 때마다 앞 상태와 비교해 바뀐 것을 남긴다. 직원 계정으로 연결돼 있으면 서버(activity_log)에도 보낸다. */
+const AUDKEY='gm_manager_audit_v1',ROLEL={admin:'공명 관리자',manager:'운영 매니저',staff:'운영 매니저',member:'공명 팀원',viewer:'공명 팀원'};
+const audList=()=>{try{return JSON.parse(localStorage.getItem(AUDKEY))||[]}catch(e){return []}};
+const masked=t=>String(t||'').replace(/01[016789][-. ]?\d{3,4}[-. ]?\d{4}/g,'(번호)').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,'(메일)').slice(0,190);
+function logAct(kind,summary,ref=''){
+ if(!sess)return;
+ const e={cid:uid('a')+Date.now().toString(36),at:new Date().toISOString(),name:sess.user,role:sess.role,kind,summary:masked(summary),ref};
+ try{localStorage.setItem(AUDKEY,JSON.stringify([e,...audList()].slice(0,500)))}catch(x){}
+ /* localhost 의 온라인 연결은 공명 관리자의 것이라, 관리자가 한 일만 서버로 보낸다 */
+ if(SB&&SBS&&(HOSTED||sess.role==='admin'))sb('/rest/v1/activity_log',{method:'POST',body:{kind,summary:e.summary,ref:ref||null,cid:e.cid},headers:{Prefer:'return=minimal'}}).catch(()=>{});
+}
+const AUDT={tasks:['할 일','text'],contents:['홍보물','title'],classes:['클래스','name'],products:['굿즈','name'],elders:['공명인','name'],applications:['클래스 신청',''],orders:['예시 주문','']};
+const AUDST={contents:Object.fromEntries(STAGES),applications:{new:'새 신청',seen:'확인함',sent:'공명인에게 전달',done:'확정',cancel:'취소'},orders:{new:'새 주문',seen:'확인함',sent:'공명인에게 전달',done:'처리 완료',cancel:'취소'}};
+const snapS=()=>new Map(Object.keys(AUDT).flatMap(k=>(S[k]||[]).map(x=>[k+':'+x.id,JSON.stringify(x)])));
+let SNAP=null;
+function audit(){
+ const now=snapS(),old=SNAP;SNAP=now;
+ if(!old||!sess)return;
+ const out=[];
+ for(const ref of new Set([...old.keys(),...now.keys()])){
+  const a=old.get(ref),b=now.get(ref);if(a===b)continue;
+  const k=ref.split(':')[0],[label,f]=AUDT[k],o=a&&JSON.parse(a),n=b&&JSON.parse(b),x=n||o;
+  const name=k==='applications'?cls(x.classId)?.name:k==='orders'?prd(x.productId)?.name:x[f];
+  const st=v=>AUDST[k]?.[v]||v;
+  const what=!o?'추가':!n?'삭제':o.status!==n.status?`상태 ${st(o.status)} → ${st(n.status)}`:o.done!==n.done?(n.done?'완료':'완료 취소'):!!o.published!==!!n.published?(n.published?'사용자 웹에 게시':'사용자 웹에서 내림'):'수정';
+  out.push([`${label} ‘${String(name||'').slice(0,40)}’ ${what}`,ref]);
+ }
+ if(out.length>8)logAct('change',`여러 항목을 한 번에 바꿈 (${out.length}개)`);
+ else out.forEach(([t,ref])=>logAct('change',t,ref));
+}
+let AUD={rows:[],err:'',who:'',range:'week'};
+async function loadAudit(){
+ if(SB&&SBS){
+  try{AUD.rows=await sb('/rest/v1/activity_log?select=cid,name,role,kind,ref,summary,created_at&order=created_at.desc&limit=1000');AUD.err=''}
+  catch(e){AUD.rows=[];AUD.err=/activity_log/.test(e.message)?'온라인 기록 표가 아직 없어요. DB 설정(supabase/migrations)을 적용해야 해요.':e.message}
+ }else{AUD.rows=[];AUD.err=''}
+ if(sess&&ui.route==='monitor')render();
+}
+function auditRows(){
+ const local=audList().map(e=>({...e,local:true})),have=new Set(local.map(e=>e.cid));
+ const online=AUD.rows.filter(r=>!r.cid||!have.has(r.cid)).map(r=>({at:r.created_at,name:r.name,role:r.role,kind:r.kind,ref:r.ref||'',summary:r.summary}));
+ return [...local,...online].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+}
+/* 막힌 저장, 그리고 같이 쓰는 같은 것을 10분 안에 다른 사람이 또 바꾼 경우 */
+function clashes(rows){
+ const out=rows.filter(r=>r.kind==='conflict').map(r=>({at:r.at,tag:'저장 막음',text:`${r.name}: ${r.summary}`})),last=new Map();
+ for(const r of [...rows].reverse()){
+  if(r.kind!=='change'||!r.ref||!(r.local||/^(order|product|inquiry):/.test(r.ref)))continue;
+  const p=last.get(r.ref);
+  if(p&&p.name!==r.name&&Date.parse(r.at)-Date.parse(p.at)<600000)out.push({at:r.at,tag:'겹쳐 바꿈',text:`${p.name}: ${p.summary} → ${r.name}: ${r.summary}`});
+  last.set(r.ref,r);
+ }
+ return out.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+}
+const dayOf=at=>{const d=new Date(at);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const whenOf=at=>{const d=new Date(at);return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const AUDK={login:['로그인',''],logout:['나감',''],change:['변경','blue'],conflict:['충돌','red'],error:['실패','red']};
+function vMonitor(){
+ const all=auditRows(),week=Date.now()-7*864e5,inR=r=>AUD.range==='all'||(AUD.range==='today'?dayOf(r.at)===today():Date.parse(r.at)>week);
+ const rows=all.filter(inR),cl=clashes(all).filter(inR),people=[...new Set(all.map(r=>r.name))];
+ const list=rows.filter(r=>!AUD.who||r.name===AUD.who).slice(0,200);
+ const person=n=>{const mineR=all.filter(r=>r.name===n),r=rows.filter(x=>x.name===n),login=mineR.find(x=>x.kind==='login'),lastR=mineR[0];
+  return `<tr><td><button class="btn sm ${AUD.who===n?'dark':'ghost'}" data-act="audwho" data-n="${esc(n)}">${esc(n)}</button></td><td>${ROLEL[lastR.role]||esc(lastR.role)}</td><td>${login?whenOf(login.at):'-'}</td><td>${whenOf(lastR.at)}</td><td>${r.filter(x=>x.kind==='change').length}건</td><td>${r.filter(x=>x.kind==='conflict'||x.kind==='error').length}건</td></tr>`};
+ return ph('설정','활동 모니터링','직원이 언제 들어와 무엇을 바꿨는지, 어디서 겹쳤는지 봐요. 공명 관리자만 볼 수 있어요.')+
+ (!SB?'<div class="banner">온라인 저장소(Supabase)가 연결 전이라 <b>이 컴퓨터에서 한 일만</b> 보여요.</div>':!SBS?`<div class="banner">온라인 연결을 하면 팀원이 다른 컴퓨터에서 한 일도 보여요. ${B('온라인 연결하러 가기','nav',{to:'inbox'},'sm ghost')}</div>`:AUD.err?`<div class="err">${esc(AUD.err)}</div>`:'')+
+ `<div class="tabs mt">${[['today','오늘'],['week','7일'],['all','전체']].map(([k,l])=>`<button class="${AUD.range===k?'on':''}" data-act="audrange" data-k="${k}">${l}</button>`).join('')}</div>
+ <div class="card"><h3>사람별 <span class="row">${AUD.who?B('모두 보기','audwho',{n:''},'sm ghost'):''}${B('새로고침','audload',{},'sm ghost')}</span></h3>${people.length?`<div class="tw"><table><tr><th>이름</th><th>역할</th><th>마지막 로그인</th><th>마지막 활동</th><th>바꾼 일</th><th>충돌·실패</th></tr>${people.map(person).join('')}</table></div>`:'<div class="empty">아직 남은 기록이 없어요.</div>'}</div>
+ <div class="card mt"><h3>충돌·겹친 작업 ${chip(cl.length+'건',cl.length?'red':'green')}</h3>${cl.length?cl.slice(0,50).map(c=>`<div class="li">${chip(c.tag,c.tag==='저장 막음'?'red':'gold')}<div class="tt"><b>${esc(c.text)}</b><span class="small muted">${whenOf(c.at)}</span></div></div>`).join(''):'<div class="empty">겹치거나 부딪힌 작업이 없어요.</div>'}</div>
+ <div class="card mt"><h3>한 일${AUD.who?' · '+esc(AUD.who):''}</h3>${list.length?`<div class="tw"><table><tr><th>시각</th><th>누가</th><th>구분</th><th>무엇을</th></tr>${list.map(r=>`<tr><td>${whenOf(r.at)}</td><td>${esc(r.name)}</td><td>${chip(...AUDK[r.kind]||[r.kind,''])}</td><td>${esc(r.summary)}</td></tr>`).join('')}</table></div>`:'<div class="empty">이 기간에는 기록이 없어요.</div>'}
+ <p class="small muted mt2">같이 쓰는 자료(온라인 주문·상품·문의)에서 겹침을 확인해요. 클래스·할 일·홍보물은 컴퓨터마다 따로 저장돼서 다른 컴퓨터끼리는 부딪히지 않아요.</p></div>`;
+}
+/* 공명 팀원(보기만)이 누를 수 있는 것 */
+const VIEWOK=new Set(['nav','logout','close','fontbig','cost','seldate','calmv','who','mtab','itab','qtab','rtab','htab','openb','aitoggle','sbload','speak','cloudlogin']);
+const viewer=()=>sess?.role==='viewer';
 const ph=(k,t,s)=>`<div class="kick">${k}</div><h1>${t}</h1><p class="sub">${s||''}</p>`;
 function render(){
  if(!HOSTED&&sess&&!accs().users.some(u=>u.id===sess.id)){endSess('계정이 없어졌어요. 다시 로그인해 주세요.');return}
@@ -585,14 +660,14 @@ function render(){
  $('#app').style.display=sess?'':'none';
  renderDock();
  if(!sess)return;
- if(ui.route==='api'&&!isAdmin())ui.route='home';
+ if((ui.route==='api'||ui.route==='monitor')&&!isAdmin())ui.route='home';
  renderSide();renderTop();
- const V={home:vHome,tasks:vTasks,bot:vBot,manage:vManage,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi};
+ const V={home:vHome,tasks:vTasks,bot:vBot,manage:vManage,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
  $('#view').innerHTML=(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
  const c=$('#view .chat');if(c)c.scrollTop=c.scrollHeight;
  syncRemind();
 }
-const go=r=>{ui.route=r;render();window.scrollTo(0,0)};
+const go=r=>{ui.route=r;render();window.scrollTo(0,0);if(r==='monitor')loadAudit()};
 
 /* ───────── 온라인 굿즈샵 (Supabase) ─────────
    사용자 웹과 같은 표를 본다. 직원 계정으로 로그인해야 주문이 보인다(RLS). 비밀 키는 쓰지 않는다. */
@@ -636,32 +711,44 @@ function vOnlineOrders(){
  if(!SB)return `<div class="card"><h3>온라인 주문 ${chip('연결 전','')}</h3><p class="small">사용자 웹의 주문을 보려면 ${HOSTED?'서버 환경변수':'<code>app/manager/.env</code>'}에 <code>SUPABASE_URL</code>·<code>SUPABASE_ANON_KEY</code>를 넣어 주세요.</p>${isAdmin()?`<div class="mt2">${B('API 연결 보기','nav',{to:'api'},'sm ghost')}</div>`:''}</div>`;
  if(!SBS)return `<div class="card" style="max-width:460px"><h3>온라인 주문 연결</h3><p class="small muted">Supabase 에 직원으로 등록된 이메일 계정으로 한 번 로그인해요. 비밀번호는 저장하지 않아요.</p><form data-form="sblogin" class="mt2"><div class="f"><label for="sbm">이메일</label><input id="sbm" name="email" type="email" autocomplete="username" required></div><div class="f"><label for="sbp">비밀번호</label><input id="sbp" name="pw" type="password" autocomplete="current-password" required></div><button class="btn ok">연결하기</button></form></div>`;
  const list=ONLINE.orders.filter(onlineMine),edit=ONLINE.role==='admin'||ONLINE.role==='manager';
- const row=o=>`<tr><td style="min-width:130px">${edit&&o.status!=='canceled'?`<select data-change="ostat" data-id="${esc(o.id)}">${Object.entries(OST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select>`:chip(OST[o.status]||o.status,'')}</td><td style="min-width:160px">${esc(o.products?.title||'')}</td><td>${o.qty}개<br><b>${won(o.amount)}</b></td><td>${esc(o.receiver)}<br><span class="small">${esc(o.phone)}</span></td><td style="min-width:200px">(${esc(o.zipcode)}) ${esc(o.address)}${o.memo?`<br><span class="small muted">메모: ${esc(o.memo)}</span>`:''}</td><td style="min-width:150px">${edit?`<input data-change="ocourier" data-id="${esc(o.id)}" value="${esc(o.courier||'')}" placeholder="택배사" aria-label="택배사"><input data-change="otrack" data-id="${esc(o.id)}" value="${esc(o.tracking_no||'')}" placeholder="송장 번호" aria-label="송장 번호" class="mt2">`:esc((o.courier||'')+' '+(o.tracking_no||''))}</td><td class="small">${esc(String(o.created_at).slice(0,10))}</td></tr>`;
- return `<div class="card"><h3>온라인 주문 (사용자 웹) <span class="row">${chip(onlineNew().filter(onlineMine).length+'건 새 주문',onlineNew().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err?`<div class="err">${esc(ONLINE.err)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>수량·금액</th><th>받는 분</th><th>주소</th><th>배송</th><th>받은 날</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?'아직 들어온 주문이 없어요. 30초마다 새로 확인해요.':'불러오는 중이에요…'}</div>`}<p class="small muted mt2">결제는 아직 연결 전이라 '새 주문'은 주문 접수 상태예요. 입금을 확인하면 '결제 확인'으로 바꿔 주세요.</p></div>`;
+ const row=o=>`<tr><td style="min-width:130px">${edit&&o.status!=='canceled'?`<select data-change="ostat" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}">${Object.entries(OST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select>`:chip(OST[o.status]||o.status,'')}</td><td style="min-width:160px">${esc(o.products?.title||'')}</td><td>${o.qty}개<br><b>${won(o.amount)}</b></td><td>${esc(o.receiver)}<br><span class="small">${esc(o.phone)}</span></td><td style="min-width:200px">(${esc(o.zipcode)}) ${esc(o.address)}${o.memo?`<br><span class="small muted">메모: ${esc(o.memo)}</span>`:''}</td><td style="min-width:150px">${edit?`<input data-change="ocourier" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.courier||'')}" placeholder="택배사" aria-label="택배사"><input data-change="otrack" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.tracking_no||'')}" placeholder="송장 번호" aria-label="송장 번호" class="mt2">`:esc((o.courier||'')+' '+(o.tracking_no||''))}</td><td class="small">${esc(String(o.created_at).slice(0,10))}</td></tr>`;
+ return `<div class="card"><h3>온라인 주문 (사용자 웹) <span class="row">${chip(onlineNew().filter(onlineMine).length+'건 새 주문',onlineNew().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err?`<div class="err">${esc(ONLINE.err)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>수량·금액</th><th>받는 분</th><th>주소</th><th>배송</th><th>받은 날</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?(ONLINE.role==='member'?'공명 팀원은 주문 정보를 볼 수 없어요.':'아직 들어온 주문이 없어요. 30초마다 새로 확인해요.'):'불러오는 중이에요…'}</div>`}<p class="small muted mt2">결제는 아직 연결 전이라 '새 주문'은 주문 접수 상태예요. 입금을 확인하면 '결제 확인'으로 바꿔 주세요.</p></div>`;
 }
 /* 상품을 사용자 웹에 올리기 */
 function shopModal(p){
  const id='gm-'+p.id,cur=ONLINE.products.find(x=>x.id===id),alc=HIDDB[p.hid]==='hahyangju';
- modal('사용자 웹 굿즈샵에 올리기',`<form id="shf" data-form="shop" data-id="${esc(p.id)}"><div class="f"><label>상품 이름</label><input name="title" maxlength="60" value="${esc(cur?.title||p.name.replace(/\s*\(시안\)\s*$/,''))}" required></div><div class="f"><label>설명</label><textarea name="desc" maxlength="2000">${esc(cur?.description||(p.motif?jo(p.motif,'을','를')+' 담은 굿즈예요. ':'')+(p.comp?'구성: '+p.comp:''))}</textarea></div><div class="f"><label>가격 (원) <small>${alc?'술 종목은 팔지 않아 비워 둬요':'비우면 가격 미정(주문 불가)'}</small></label><input name="price" type="number" min="1" value="${alc?'':cur?.price||p.price||''}" ${alc?'disabled':''}></div><div class="f"><label>사진 <small>${cur?.images?.length?'새로 고르면 바뀌어요':'없어도 돼요'}</small></label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="aioff"><input type="checkbox" name="sample" ${(cur?cur.is_sample:/시안/.test(p.name))?'checked':''}> 시안이에요 (주문 버튼을 막아요)</label></form>`,`<button class="btn pri" form="shf">사용자 웹에 올리기</button>`);
+ modal('사용자 웹 굿즈샵에 올리기',`<form id="shf" data-form="shop" data-id="${esc(p.id)}" data-v="${esc(cur?.updated_at||'')}"><div class="f"><label>상품 이름</label><input name="title" maxlength="60" value="${esc(cur?.title||p.name.replace(/\s*\(시안\)\s*$/,''))}" required></div><div class="f"><label>설명</label><textarea name="desc" maxlength="2000">${esc(cur?.description||(p.motif?jo(p.motif,'을','를')+' 담은 굿즈예요. ':'')+(p.comp?'구성: '+p.comp:''))}</textarea></div><div class="f"><label>가격 (원) <small>${alc?'술 종목은 팔지 않아 비워 둬요':'비우면 가격 미정(주문 불가)'}</small></label><input name="price" type="number" min="1" value="${alc?'':cur?.price||p.price||''}" ${alc?'disabled':''}></div><div class="f"><label>사진 <small>${cur?.images?.length?'새로 고르면 바뀌어요':'없어도 돼요'}</small></label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="aioff"><input type="checkbox" name="sample" ${(cur?cur.is_sample:/시안/.test(p.name))?'checked':''}> 시안이에요 (주문 버튼을 막아요)</label></form>`,`<button class="btn pri" form="shf">사용자 웹에 올리기</button>`);
 }
 async function shrink(file){
  const img=await createImageBitmap(file),k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('사진을 읽지 못했어요')),'image/jpeg',.85));
 }
-async function saveShop(fd,pid){
+async function saveShop(fd,pid,seen){
  const p=prd(pid);if(!p||!SBS)return;
  const id='gm-'+p.id,title=String(fd.get('title')).trim(),price=Number(fd.get('price')),file=fd.get('photo');
  if(!title)return toast('상품 이름을 적어 주세요');
  try{
   toast('올리는 중이에요');
+  const latest=(await sb('/rest/v1/products?select=updated_at&id=eq.'+encodeURIComponent(id)))?.[0]?.updated_at||'';
+  if(latest!==seen){logAct('conflict',`상품 ‘${title}’ 을 올리는 사이에 다른 사람이 먼저 바꿈`,'product:'+id);closeModal();await loadOnline();return toast('다른 사람이 먼저 바꿨어요. 새 내용을 확인하고 다시 해 주세요')}
   const row={id,item_id:HIDDB[p.hid],title,description:String(fd.get('desc')).trim(),price:price>0&&HIDDB[p.hid]!=='hahyangju'?Math.round(price):null,is_sample:fd.get('sample')==='on',status:'published',published_at:new Date().toISOString()};
   if(file&&file.size){const blob=await shrink(file),name='products/'+id+'-'+Date.now()+'.jpg';await sb('/storage/v1/object/media/'+name,{method:'POST',raw:blob,headers:{'Content-Type':'image/jpeg'}});row.images=[SB.url+'/storage/v1/object/public/media/'+name]}
   await sb('/rest/v1/products?on_conflict=id',{method:'POST',body:row,headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
   p.published=true;save();closeModal();await loadOnline();toast('사용자 웹에 올렸어요');
- }catch(e){toast(e.message)}
+ }catch(e){logAct('error','상품 올리기 실패: '+e.message,'product:'+id);toast(e.message)}
 }
-async function patchOrder(id,body){try{await sb('/rest/v1/orders?id=eq.'+encodeURIComponent(id),{method:'PATCH',body,headers:{Prefer:'return=minimal'}});toast('저장했어요')}catch(e){toast(e.message)}await loadOnline()}
+const MINE={},ORDQ={};
+function patchOrder(id,body,seen){ORDQ[id]=(ORDQ[id]||Promise.resolve()).then(()=>sendOrder(id,body,seen))}
+async function sendOrder(id,body,seen){
+ let v=seen;while(MINE[id+v])v=MINE[id+v];
+ const title=ONLINE.orders.find(o=>o.id===id)?.products?.title||'';
+ try{
+  const r=await sb('/rest/v1/orders?id=eq.'+encodeURIComponent(id)+(v?'&updated_at=eq.'+encodeURIComponent(v):''),{method:'PATCH',body,headers:{Prefer:'return=representation'}});
+  if(v&&!r?.length){logAct('conflict',`주문 ‘${title}’ 을 바꾸려는 사이에 다른 사람이 먼저 바꿈`,'order:'+id);toast('다른 사람이 먼저 바꿨어요. 새 내용을 확인하고 다시 해 주세요')}
+  else{if(v&&r[0].updated_at)MINE[id+v]=r[0].updated_at;toast('저장했어요')}
+ }catch(e){logAct('error','주문 저장 실패: '+e.message,'order:'+id);toast(e.message)}
+ await loadOnline()}
 const shopCell=p=>{const cur=ONLINE.products.find(x=>x.id==='gm-'+p.id);return !SB?'<span class="small muted">연결 전</span>':!SBS?B('온라인 연결','nav',{to:'inbox'},'sm ghost'):cur&&cur.status==='published'?chip('온라인 게시 중','green')+' '+B('고치기','shopm',{id:p.id},'sm ghost')+' '+B('온라인 내리기','shopoff',{id:p.id},'sm ghost'):B('온라인에 올리기','shopm',{id:p.id},'sm')};
 
 /* ───────── 홈 ───────── */
@@ -1105,6 +1192,7 @@ function elderModal(b){
 /* ───────── 이벤트 ───────── */
 const ACT={
  nav:d=>go(d.to),
+ audload(){toast('새로 불러와요');loadAudit()},audwho(d){AUD.who=d.n;render()},audrange(d){AUD.range=d.k;render()},
  async setup(){
   if(!canCrypto()||accs().users.length)return;
   const name=($('#gname').value||'').trim(),id=($('#gid').value||'').trim().toLowerCase(),p1=$('#gpw').value,p2=$('#gpw2').value;
@@ -1132,9 +1220,9 @@ const ACT={
   try{
    await sbToken('password',{email,password:pw});
    const role=await sb('/rest/v1/rpc/my_role',{method:'POST',body:{}});
-   if(role!=='admin'&&role!=='manager'){setSbs(null);return redrawGate('직원으로 등록된 계정이 아니에요. 공명 관리자에게 물어보세요.')}
+   if(!['admin','manager','member'].includes(role)){setSbs(null);return redrawGate('직원으로 등록된 계정이 아니에요. 공명 관리자에게 물어보세요.')}
    const me=await sb('/rest/v1/staff?select=name&user_id=eq.'+encodeURIComponent(SBS.uid)).catch(()=>[]);
-   setSess({id:email,name:me?.[0]?.name||email.split('@')[0],role:role==='admin'?'admin':'staff'});
+   setSess({id:email,name:me?.[0]?.name||email.split('@')[0],role:role==='admin'?'admin':role==='member'?'viewer':'staff'});
   }catch(e){setSbs(null);return redrawGate(e.message)}
   gateMsg='';save();render();loadProviders();loadConn();loadOnline()},
  chcode(d){modal('비밀번호 바꾸기',`${d&&d.temp?'<div class="banner">임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.</div>':''}<form id="ccf" data-form="chcode"><div class="f"><label>지금 비밀번호</label><input name="cur" type="password" autocomplete="current-password"></div><div class="f"><label>새 비밀번호 <small>8자 이상</small></label><input name="n1" type="password" autocomplete="new-password"></div><div class="f"><label>새 비밀번호 한 번 더</label><input name="n2" type="password" autocomplete="new-password"></div></form>`,`<button class="btn ok" form="ccf">바꾸기</button>`)},
@@ -1239,7 +1327,7 @@ const ACT={
 };
 document.addEventListener('click',e=>{if(ui.aiOpen&&!e.composedPath().includes($('#dock'))){ui.aiOpen=false;renderDock()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.aiOpen){ui.aiOpen=false;renderDock()}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();if(viewer()&&!VIEWOK.has(b.dataset.act))return toast('공명 팀원은 보기만 할 수 있어요');f(b.dataset)}});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')closeModal();
  if(e.key==='Enter'){const el=e.target;
@@ -1253,12 +1341,13 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target,D=el.dataset,W=ui.wiz[ui.route];
+ if(viewer()){render();return toast('공명 팀원은 보기만 할 수 있어요')}
  if(D.w!==undefined&&(el.type==='checkbox'||el.type==='radio')){setp(W.d,D.w,el.type==='checkbox'?el.checked:el.value);if(D.w==='pid'||D.w.startsWith('kinds'))render();return}
  if(D.wm){let a=getp(W.d,D.wm)||[];a=el.checked?[...new Set([...a,el.value])]:a.filter(x=>x!==el.value);setp(W.d,D.wm,a);return}
  if(D.file){W.files=[...el.files].map(f=>f.name);render();return}
- if(D.change==='ostat'){patchOrder(D.id,{status:el.value});return}
- if(D.change==='ocourier'){patchOrder(D.id,{courier:el.value.trim()||null});return}
- if(D.change==='otrack'){patchOrder(D.id,{tracking_no:el.value.trim()||null});return}
+ if(D.change==='ostat'){patchOrder(D.id,{status:el.value},D.v);return}
+ if(D.change==='ocourier'){patchOrder(D.id,{courier:el.value.trim()||null},D.v);return}
+ if(D.change==='otrack'){patchOrder(D.id,{tracking_no:el.value.trim()||null},D.v);return}
  if(D.change==='aicompare'){setAiPref({...aiPref(),compare:el.checked});render();return}
  if(D.change==='aioff'){setAiPref({...aiPref(),[ui.route==='bot'?'botoff':'off']:el.checked});render();return}
  if(D.change==='elder'){S.elderId=el.value;save();render();return}
@@ -1270,13 +1359,14 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.name==='msg'&&e.target.closest('[data-form=bot]')){e.preventDefault();e.target.form.requestSubmit()}});
 document.addEventListener('submit',e=>{
  const f=e.target;if(!f.dataset.form)return;e.preventDefault();const fd=new FormData(f);
+ if(viewer())return toast('공명 팀원은 보기만 할 수 있어요');
  if(f.dataset.form==='chcode'){chPw(fd);return}
  if(f.dataset.form==='addacct'){addAcct(fd);return}
  if(f.dataset.form==='acctpw'){setAcctPw(fd,f.dataset.id);return}
  if(f.dataset.form==='addtask'){const text=String(fd.get('text')).trim();if(!text)return;S.tasks.push({id:uid('t'),text,due:fd.get('due')||today(),time:fd.get('time')||'',hid:fd.get('hid')||'',done:false,ref:''});save();render()}
  if(f.dataset.form==='bot')botSend(fd.get('msg'));
  if(f.dataset.form==='sblogin'){sbToken('password',{email:String(fd.get('email')).trim(),password:String(fd.get('pw'))}).then(()=>loadOnline(),e=>toast(e.message));return}
- if(f.dataset.form==='shop'){saveShop(fd,f.dataset.id);return}
+ if(f.dataset.form==='shop'){saveShop(fd,f.dataset.id,f.dataset.v||'');return}
  if(f.dataset.form==='edit'){const b=bk(f.dataset.id);b.title=String(fd.get('title'));if(b.page&&fd.get('intro')!=null){b.page.intro=String(fd.get('intro'));b.page.name=b.title}b.slides.forEach((s,i)=>{s.h=String(fd.get('sh'+i));s.t=String(fd.get('st'+i))});b.post=String(fd.get('post'));
   const n=recheck(b);b.log.push({at:today(),t:'직접 고침 → 사실 확인'+(n?` (입력과 다름 ${n}개)`:'')});if(b.status!=='draft'&&b.status!=='pub'){b.status='draft';b.log.push({at:today(),t:'내용이 바뀌어 초안으로 돌아감'})}
   save();closeModal();if(n)ui.rtab='fact';render();toast(n?`저장했어요 · 입력과 다른 숫자 ${n}개를 표시했어요`:'저장했어요 · 사실 확인 통과')}
@@ -1296,6 +1386,7 @@ function savePNG(s,i,n){
 
 try{localStorage.removeItem('gm_manager_auth_v1');localStorage.removeItem('gm_manager_lock_v1');sessionStorage.removeItem('gm_manager_session_v1')}catch(e){}
 loadSess();
+SNAP=snapS();
 try{if(localStorage.getItem('gm_font_big'))document.documentElement.classList.add('big')}catch(e){}
 ['click','keydown','input','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{last=Date.now()},true));
 setInterval(()=>{if(!sess)return;if(HOSTED?!SBS:!accs().users.some(u=>u.id===sess.id)){endSess(HOSTED?'로그인이 끝났어요. 다시 로그인해 주세요.':'계정이 없어졌어요. 다시 로그인해 주세요.');return}if(Date.now()-last>IDLE){endSess('30분 동안 쓰지 않아 안전하게 나갔어요. 다시 들어와 주세요.');return}sess.t=last;try{sessionStorage.setItem(SKEY,JSON.stringify(sess))}catch(e){}},15000);
@@ -1303,7 +1394,7 @@ render();
 loadProviders();
 loadConn();
 loadShop();
-setInterval(()=>{if(sess&&SB&&SBS)loadOnline(true)},30000);
+setInterval(()=>{if(sess&&SB&&SBS){loadOnline(true);if(ui.route==='monitor')loadAudit()}},30000);
 })();
 </script>
 </body>
