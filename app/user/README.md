@@ -1,6 +1,6 @@
 # user (사용자 웹)
 
-> 구분: 디자인 · 기본 지침: CONTRIBUTING 8장 · 진행: 초안 v4 · 최종 수정: 2026-12-10 11:45 · 최종 수정자: 김승희
+> 구분: 디자인 · 기본 지침: CONTRIBUTING 8장 · 진행: 초안 v5 · 최종 수정: 2026-12-10 12:20 · 최종 수정자: 김승희
 
 ## 요약
 
@@ -31,7 +31,7 @@ node app/user/dev.js
 
 ## Vercel 설정
 
-Root Directory는 `app/user`다 (빌드 명령 없음). `Settings → Environment Variables`에 아래를 넣고 다시 배포한다.
+주소는 https://gongmyeong-user.vercel.app 이다. `Root Directory`는 `app/user`이고 `Output Directory`는 비워 둔다 (빌드 명령 없음). `Output Directory`만 `app/user`로 두면 `api/`가 서버 함수로 잡히지 않는다. `Settings → Environment Variables`에 아래를 넣고 다시 배포한다.
 
 | 이름 | 값 |
 |---|---|
@@ -71,3 +71,4 @@ Root Directory는 `app/user`다 (빌드 명령 없음). `Settings → Environmen
 | v2 | 2026-12-10 | 김승희 | 문구를 전생 컨셉으로 바꾸고 단청장 예시 클래스를 더함: 2030의 눈길을 끌려고 |
 | v3 | 2026-12-10 | 김승희 | 테스트를 "2027년에 챙길 복"으로 바꿈: 결과가 원데이 클래스와 굿즈로 이어지게 |
 | v4 | 2026-12-10 | 김승희 | 로그인·굿즈 주문·AI 이야기를 더함: 주문이 운영 매니저 웹에 보이고 접속자도 AI를 쓰게 |
+| v5 | 2026-12-10 | 김승희 | Vercel 주소와 설정을 바로잡아 적음: 서버 함수가 404가 나지 않게 |

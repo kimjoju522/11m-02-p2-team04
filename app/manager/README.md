@@ -1,6 +1,6 @@
 # manager (운영 매니저 웹)
 
-> 구분: 디자인 · 기본 지침: CONTRIBUTING 8장 · 진행: 초안 v12 · 최종 수정: 2026-12-10 12:05 · 최종 수정자: 김승희
+> 구분: 디자인 · 기본 지침: CONTRIBUTING 8장 · 진행: 초안 v13 · 최종 수정: 2026-12-10 12:20 · 최종 수정자: 김승희
 > 목차: [README.md](../README.md)
 
 ## 문서 목록
@@ -131,7 +131,8 @@ python3 server.py
 | 할 일·홍보물 저장 | 그 브라우저에만 | 그 브라우저에만 (두 곳은 서로 다름) |
 | 키 | `app/manager/.env` | 프로젝트의 `Environment Variables` |
 
-- 설정: `Root Directory`는 `app/manager`, 배포 브랜치는 `kimseunghee`. 빌드 설정은 `vercel.json`에 있다.
+- 주소: https://gongmyeong-manager.vercel.app
+- 설정: `Root Directory`는 `app/manager`, 배포 브랜치는 `kimseunghee`, `Ignored Build Step`은 `Only build production`. 빌드 설정은 `vercel.json`에 있다.
 - 환경 변수: `SUPABASE_URL`, `SUPABASE_ANON_KEY`는 꼭 필요하고, `GEMINI_API_KEY`, `GROQ_API_KEY`는 AI를 쓸 때 넣는다. service_role 키는 넣지 않는다.
 - 서버(`api/index.py`)는 AI 호출과 연결 확인 요청마다 Supabase에서 직원인지 확인한다. 직원이 아니면 아무것도 하지 않는다.
 - 화면에 보이는 클래스·신청·할 일은 아직 예시 데이터다. 실제 개인정보를 이 화면의 저장 데이터에 넣지 않는다.
@@ -164,3 +165,4 @@ python3 server.py
 | v10 | 2026-12-10 | 김승희 | 홈을 대시보드 구성으로 바꾸고 API 연결 화면, Groq, 시안 그림을 더함: 한눈에 보고 일하게, 기능별 키를 따로 넣게 |
 | v11 | 2026-12-10 | 김승희 | AI를 동시에 부르고 여러 안 중 고르게 함, 온라인 굿즈 상품·주문 연결: 빠르고 좋은 결과를 얻고, 사용자 웹 주문을 여기서 보게 |
 | v12 | 2026-12-10 | 김승희 | Vercel에서도 돌게 함(직원 로그인, 무료 API): 팀이 밖에서도 쓰게 |
+| v13 | 2026-12-10 | 김승희 | Vercel 주소와 프로젝트 설정을 적음: 팀이 다시 찾을 수 있게 |
