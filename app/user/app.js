@@ -16,9 +16,9 @@
   function toast(m) {
     const t = $('#toast');
     t.textContent = m;
-    t.classList.add('on');
+    t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('on'), 2000);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
   }
 
   /* 같은 점수면 답을 늦게 고른 종목이 앞선다 */
@@ -35,36 +35,63 @@
     return Object.keys(score).sort((a, b) => score[b] - score[a] || last[b] - last[a])[0];
   }
 
-  const glyph = (h, big) => `<span class="glyph${big ? ' big' : ''}" style="background:${h.color}" aria-hidden="true">${h.glyph}</span>`;
-  const itemCard = (h) => `<a class="card" href="#/items/${h.id}"><div class="body">${glyph(h)}<b>${esc(h.bok)}</b><small>${esc(h.name)} · ${esc(h.line)}</small></div></a>`;
+  /* 종목마다: 한자, 흑백 전시 사진, 선 무늬. 사진은 대구 공명인의 작품이 아니라 같은 종류의 '유형 예시'(e뮤지엄, 공공누리 제1유형) */
+  const ART = {
+    jogakjang: { img: 'jogak', hj: '彫刻匠', work: '청동 은입사 봉황문 향합', from: '국립중앙박물관', line: '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><path d="M50 12v14M50 74v14M12 50h14M74 50h14M23 23l10 10M67 67l10 10M77 23L67 33M33 67L23 77"/>' },
+    somokjang: { img: 'somok', hj: '小木匠', work: '반닫이', from: '국립중앙박물관', line: '<path d="M12 30h46v18h30v40H42V70H12z"/><path d="M58 30v18M42 70V48h16"/>' },
+    changhojang: { img: 'changho', hj: '窓戶匠', work: '함남고원 양천사 대웅전 꽃살문', from: '국립중앙박물관', line: '<rect x="14" y="8" width="72" height="84"/><path d="M38 8v84M62 8v84M14 30h72M14 50h72M14 70h72"/>' },
+    dancheongjang: { img: 'dancheong', hj: '丹靑匠', work: '서까래 단청문양', from: '국립민속박물관', line: '<circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="27"/><circle cx="50" cy="50" r="13"/><path d="M50 10v80M10 50h80M22 22l56 56M78 22L22 78"/>' },
+    daegojang: { img: 'daego', hj: '大鼓匠', work: '개량용고', from: '국립국악원', line: '<ellipse cx="50" cy="24" rx="36" ry="12"/><path d="M14 24v52c0 7 16 12 36 12s36-5 36-12V24"/><path d="M26 40v40M38 44v42M50 45v43M62 44v42M74 40v40"/>' },
+    mopiljang: { img: 'mopil', hj: '毛筆匠', work: '붓', from: '울주민속박물관', line: '<path d="M50 6v52"/><path d="M43 58h14l-2 12c-1 10-3 18-5 24c-2-6-4-14-5-24z"/><path d="M44 12h12"/>' },
+    hahyangju: { img: 'hahyang', hj: '荷香酒', work: '술춘 (술 담는 그릇)', from: '울주민속박물관', line: '<path d="M40 8h20v10c16 8 24 22 24 38c0 22-14 36-34 36S16 78 16 56c0-16 8-30 24-38z"/><path d="M40 18h20M22 48h56"/>' }
+  };
+  const photo = (h) => `design/${ART[h.id].img}.webp`;
+  const credit = (h) => `유형 예시 · ${ART[h.id].work} · ${ART[h.id].from} 소장 · 공공누리 제1유형`;
+  const motif = (id) => `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">${(ART[id] || {}).line || ''}</svg>`;
+  const glyph = (h, big) => `<span class="glyph${big ? ' big' : ''}" aria-hidden="true">${h.glyph}</span>`;
+  const head = (title, sub) => `<div class="svc-head"><h2>${title}${sub ? `<small>${sub}</small>` : ''}</h2></div>`;
+  const won = (n) => n.toLocaleString('ko-KR') + '원';
+
+  const isPast = (c) => c.startsAt && new Date(c.startsAt) < new Date();
+  const seoul = (v, o) => new Date(v).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', ...o });
+  const when = (v) => seoul(v, { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
   const classRow = (c) => {
     const h = item(c.item);
-    return `<a class="row" href="#/classes/${c.id}">${glyph(h)}<span><span class="tag${c.example || isPast(c) ? ' gray' : ''}">${c.example ? '예시' : isPast(c) ? '지난 회차' : '모집'}</span><small class="hook">${esc(h.bok)} 만들기</small><b style="display:block">${esc(c.name)}</b></span></a>`;
+    const tag = c.example ? '예시' : isPast(c) ? '지난 회차' : '모집';
+    const dt = c.startsAt
+      ? `${seoul(c.startsAt, { month: 'numeric', day: 'numeric', weekday: 'short' })}<small>${seoul(c.startsAt, { hour: 'numeric', minute: '2-digit' })}</small>`
+      : esc(h.bok);
+    return `<li><a href="#/classes/${esc(c.id)}"${c.startsAt ? '' : ' class="soon"'}><span class="dt">${dt}</span>
+      <span class="nm"><b>${esc(c.name)}</b><span>${esc(h.bok)} 만들기</span></span><span class="pl">${esc(c.place || '')}</span>
+      <span class="seat">${c.capacity ? '정원 ' + c.capacity + '명' : ''}</span><span class="pr">${c.price != null ? won(c.price) : ''}</span><span class="go${tag === '모집' ? '' : ' off'}">${tag}</span></a></li>`;
   };
-  const isPast = (c) => c.startsAt && new Date(c.startsAt) < new Date();
-  const when = (v) => new Date(v).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
-  const factsOf = (c) => [['일정', c.startsAt && when(c.startsAt)], ['장소', c.place], ['걸리는 시간', c.minutes && c.minutes + '분'], ['정원', c.capacity && c.capacity + '명'], ['가격', c.price != null && c.price.toLocaleString('ko-KR') + '원'], ['가져가는 것', c.takeaway]]
-    .filter((f) => f[1]).map(([k, v]) => `<b>${k}</b> ${esc(v)}`).join('<br>');
-  const goodsCard = (p) => `<a class="card" href="#/goods/${p.id}"><img class="thumb" src="${p.images[0]}" alt="${esc(p.name)} 시안"><div class="body"><span class="tag gray">시안</span><small class="hook">${esc(item(p.item).bok)} 지니기</small><b>${esc(p.name)}</b><small>${esc(item(p.item).name)} · 가격 미정</small></div></a>`;
+  const classList = (list) => `<ul class="cls">${list.map(classRow).join('')}</ul>`;
+  /* 굿즈 한 칸. 사진이 없으면 종목의 선 무늬를 그린다 */
+  const shopItem = (o) => `<a href="${o.href}"><div class="pic">${o.img ? `<img src="${o.img}" alt="${o.alt}">` : motif(o.id)}${o.tag ? `<span class="tag">${o.tag}</span>` : ''}</div><p class="n">${o.kicker}</p><h3>${o.name}</h3><p class="p">${o.price}</p></a>`;
+  const goodsCard = (p) => shopItem({ href: `#/goods/${p.id}`, img: p.images[0], alt: `${esc(p.name)} 시안`, id: p.item, tag: '시안', kicker: `${esc(item(p.item).bok)} 지니기`, name: esc(p.name), price: `${esc(item(p.item).name)} · 가격 미정` });
   const back = (href, label) => `<a class="back" href="${href}">‹ ${label}</a>`;
+  const figure = (h) => `<figure class="dt-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>`;
 
   const pages = {
     home() {
-      return `<section class="hero"><h1>2027년, 당신이<br>챙겨야 할 복은?</h1><p>내 복은 내 손으로. 질문 8개, 딱 3분.</p><a class="btn red wide" href="#/test">내 복 확인하기</a></section>
-      <h2>2027년의 일곱 가지 복</h2><p class="sub">끌리는 복부터 눌러 보세요.</p><div class="grid">${D.items.map(itemCard).join('')}</div>
-      <h2>내 복 만들기 · 원데이 클래스</h2><div class="list">${D.classes.slice(0, 3).map(classRow).join('')}</div><div class="stack"><a class="btn wide" href="#/classes">클래스 모두 보기</a></div>
-      <h2>내 복 지니기 · 굿즈</h2><div class="grid">${D.products.map(goodsCard).join('')}</div>`;
+      return `<section class="home-sec"><h2>2027년의 일곱 가지 복</h2><p class="sub">끌리는 복부터 눌러 보세요.</p>
+        <div class="h7">${D.items.map((h) => `<button type="button" data-act="go" data-to="#/items/${h.id}" aria-label="${esc(h.bok)} · ${esc(h.name)} 알아보기"><span class="hj" aria-hidden="true">${ART[h.id].hj}</span><span class="hp"><img src="${photo(h)}" alt="" loading="lazy"></span><b>${esc(h.bok)}</b><small>${esc(h.name)} · ${esc(h.line)}</small></button>`).join('')}</div></section>
+      <section class="home-sec"><h2>내 복 만들기 · 원데이 클래스</h2>${classList(D.classes.slice(0, 3))}<p class="more"><a class="cta line" href="#/classes">클래스 모두 보기</a></p></section>
+      <section class="home-sec"><h2>내 복 지니기 · 굿즈</h2><div class="shop">${D.products.map(goodsCard).join('')}</div></section>`;
     },
 
     items(id) {
       const h = item(id);
       if (!h) return pages.missing();
       const past = D.past.filter((p) => p.item === id);
-      return `${back('#/', '홈')}<div class="result">${glyph(h, true)}<p class="lead">${esc(h.bok)}</p><h1>${esc(h.name)}</h1><p class="sub">${esc(h.one)}</p><p>${esc(h.desc)}</p></div>
-      <div class="stack"><a class="btn red wide" href="#/test">나는 어떤 복을 챙겨야 할까?</a></div>
-      ${h.alcohol ? '<div class="box">술이라서 이곳에서는 팔지 않아요. 이야기와 소품으로 만나요.</div>' : ''}
-      ${makeAndKeep(h)}
-      ${past.length ? `<h2>2026년에 열린 체험</h2><div class="box">${past.map((p) => `${day(p.date)} 대구무형유산전수교육관 토요 무료 체험 (2026년)`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></div>` : ''}`;
+      return `<figure class="room-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>
+      <div class="room-body"><article>
+        ${back('#/', '홈')}<p class="lead">${esc(h.bok)}</p><div class="room-head"><h2>${esc(h.name)}</h2><span class="hj">${ART[h.id].hj}</span></div><p class="room-k">${esc(h.one)}</p>
+        <p class="desc">${esc(h.desc)}</p>
+        ${makeAndKeep(h)}
+        ${past.length ? `<section class="dt-sec"><h3>2026년에 열린 체험</h3><p>${past.map((p) => `${day(p.date)} 대구무형유산전수교육관 토요 무료 체험 (2026년)`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section>` : ''}
+      </article><aside class="room-class"><button class="room-go" type="button" data-act="go" data-to="#/test">나는 어떤 복을 챙겨야 할까?</button>
+        ${h.alcohol ? '<p class="fine">술이라서 이곳에서는 팔지 않아요. 이야기와 소품으로 만나요.</p>' : ''}</aside></div>`;
     },
 
     classes(id) {
@@ -72,36 +99,42 @@
         const c = D.classes.find((x) => x.id === id);
         if (!c) return pages.missing();
         const h = item(c.item);
-        return `${back('#/classes', '클래스')}${c.example ? '<span class="tag gray">예시 클래스</span>' : `<span class="tag${isPast(c) ? ' gray' : ' red'}">${isPast(c) ? '지난 회차' : '모집'}</span>`}<h1>${esc(h.bok)},<br>내 손으로 만들기</h1><p class="lead">${esc(c.name)}</p><p>${esc(c.intro)}</p>
-        <div class="box"><b>이런 점이 좋아요</b><ul>${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>
-        <div class="box">${c.example ? '일정·장소·정원·가격은 아직 정해지지 않았어요.' : factsOf(c)}</div>
-        <div class="stack"><button class="btn wide" disabled>곧 열려요 · 신청 준비 중</button><a class="btn wide" href="#/ask/class/${c.id}">이 클래스 문의하기</a><a class="btn wide" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div>`;
+        const facts = [['일정', c.startsAt && when(c.startsAt)], ['장소', c.place], ['걸리는 시간', c.minutes && c.minutes + '분'], ['정원', c.capacity && c.capacity + '명'], ['가격', c.price != null && won(c.price)], ['가져가는 것', c.takeaway]].filter((f) => f[1]);
+        return `<div class="svc"><div class="dt-wrap"><article>
+          ${back('#/classes', '클래스')}<p class="dt-k">${c.example ? '예시 클래스' : isPast(c) ? '지난 회차' : '모집'}</p>
+          <h2>${esc(h.bok)},<br>내 손으로 만들기</h2><p class="dt-lede"><b>${esc(c.name)}</b></p><p class="dt-lede">${esc(c.intro)}</p>
+          ${figure(h)}
+          ${c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}
+        </article><aside class="panel">${c.example ? '<p class="plain">일정·장소·정원·가격은 아직 정해지지 않았어요.</p>' : `<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
+          <div class="btns"><button class="cta" disabled>곧 열려요 · 신청 준비 중</button><a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
       }
-      return `<h1>내 복은<br>내 손으로</h1><p class="sub">직접 만든 건 오래 남아요. ${D.classes.some((c) => !c.example) ? '‘예시’ 표시는 화면을 보여 주는 보기예요.' : '아래는 화면을 보여 주는 예시예요.'}</p>
-      <div class="list">${D.classes.map(classRow).join('')}</div>
-      <h2>2026년에 실제로 열린 체험</h2><p class="sub">대구무형유산전수교육관 토요 무료 체험이에요. 올해 일정은 끝났어요.</p>
-      <div class="box">${D.past.map((p) => `<a href="#/items/${p.item}">${day(p.date)} · <b>${esc(item(p.item).name)}</b></a>`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></div>`;
+      return `<div class="svc">${head('내 복은<br>내 손으로', `직접 만든 건 오래 남아요. ${D.classes.some((c) => !c.example) ? '‘예시’ 표시는 화면을 보여 주는 보기예요.' : '아래는 화면을 보여 주는 예시예요.'}`)}
+      <div class="topline">${classList(D.classes)}</div>
+      <section class="dt-sec"><h3>2026년에 실제로 열린 체험</h3><p>대구무형유산전수교육관 토요 무료 체험이에요. 올해 일정은 끝났어요.</p>
+      <p>${D.past.map((p) => `<a href="#/items/${p.item}">${day(p.date)} · <b>${esc(item(p.item).name)}</b></a>`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section></div>`;
     },
 
-    goods(id) {
+    /* live 는 shop.js 가 넘기는 판매 중 상품 목록 */
+    goods(id, live) {
       if (id) {
         const p = D.products.find((x) => x.id === id);
         if (!p) return pages.missing();
         const h = item(p.item), liked = store.get('likes', []).includes(p.id);
-        return `${back('#/goods', '굿즈')}<div class="gallery">${p.images.map((src, i) => `<img src="${src}" alt="${esc(p.name)} 시안 ${i + 1}">`).join('')}</div>
-        <span class="tag gray">시안</span><p class="lead">${esc(h.bok)} 지니기</p><h1>${esc(p.name)}</h1><p><b>${esc(p.hook)}</b><br>${esc(p.desc)}</p>
-        <div class="box"><b>가격 미정</b><br>실제 상품과 모습이 다를 수 있어요.<br>결제를 열면 이렇게 낼 수 있게 할 예정이에요.<div class="pays"><span>네이버페이</span><span>토스페이</span><span>카카오페이</span><span>카드</span></div></div>
-        <div class="stack"><button class="btn red wide" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${liked ? '♥ 내 복으로 담았어요' : '♡ 이 복 담아 두기'}</button>
-        <button class="btn wide" disabled>구매 준비 중</button><a class="btn wide" href="#/classes/${(D.classes.find((c) => c.item === h.id) || {}).id || ''}">직접 만들어 보기</a><a class="btn wide" href="#/ask/product/${p.id}">이 상품 문의하기</a></div>`;
+        const cls = D.classes.find((c) => c.item === h.id);
+        return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈')}<div class="gallery">${p.images.map((src, i) => `<img src="${src}" alt="${esc(p.name)} 시안 ${i + 1}">`).join('')}</div></article>
+        <aside class="panel"><p class="dt-k">시안</p><p class="plain"><b>${esc(h.bok)} 지니기</b></p><h2 class="pname">${esc(p.name)}</h2><p class="plain"><b>${esc(p.hook)}</b><br>${esc(p.desc)}</p>
+        <p class="plain boxed"><b>가격 미정</b><br>실제 상품과 모습이 다를 수 있어요.<br>결제를 열면 이렇게 낼 수 있게 할 예정이에요.<br>네이버페이 · 토스페이 · 카카오페이 · 카드</p>
+        <div class="btns"><button class="cta" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${liked ? '♥ 내 복으로 담았어요' : '♡ 이 복 담아 두기'}</button>
+        <button class="cta" disabled>구매 준비 중</button>${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${p.id}">이 상품 문의하기</a></div></aside></div></div>`;
       }
-      return `<h1>내 복,<br>곁에 지니기</h1><p class="sub">매일 보는 물건에 담아요. 아직은 시안이라 팔지 않아요.</p><div class="grid">${D.products.map(goodsCard).join('')}</div>
-      <div class="box">다른 복의 굿즈는 시안을 준비하고 있어요.</div>`;
+      return `${live ? `<div class="svc">${head('지금 올라온 굿즈')}<div class="shop">${live}</div><h3 class="part">시안</h3></div>` : ''}<div class="svc">${head('내 복,<br>곁에 지니기', '매일 보는 물건에 담아요. 아직은 시안이라 팔지 않아요.')}<div class="shop">${D.products.map(goodsCard).join('')}</div>
+      <p class="svc-note">다른 복의 굿즈는 시안을 준비하고 있어요.</p></div>`;
     },
 
     login() {
-      return `<h1>로그인 · 회원가입</h1><p class="sub">내 복 확인과 둘러보기는 그냥 할 수 있어요. 로그인은 신청·구매·문의할 때만 하면 돼요.</p>
-      <div class="stack"><button class="social kakao" disabled>카카오로 시작하기</button><button class="social naver" disabled>네이버로 시작하기</button><button class="social mail" disabled>이메일로 가입하기</button></div>
-      <div class="box">아직 연결 전이에요. 다음 단계에서 열려요.</div>`;
+      return `<div class="svc narrow">${head('로그인 · 회원가입', '내 복 확인과 둘러보기는 그냥 할 수 있어요. 로그인은 신청·구매·문의할 때만 하면 돼요.')}
+      <div class="panel"><div class="btns"><button class="cta line" disabled>카카오로 시작하기</button><button class="cta line" disabled>네이버로 시작하기</button><button class="cta line" disabled>이메일로 가입하기</button></div>
+      <p class="fine">아직 연결 전이에요. 다음 단계에서 열려요.</p></div></div>`;
     },
 
     test(step, code) {
@@ -111,24 +144,24 @@
       const n = Math.min(Number(step) || 0, total + 1);
       if (!n) {
         const saved = store.get('result', null);
-        return `<h1>2027년, 당신이<br>챙겨야 할 복은?</h1><p class="sub">질문 ${total}개만 답하면 내 복이 나와요. 3분, 로그인 없이.<br><small>재미로 보는 이야기예요.</small></p>
-        <div class="stack"><button class="btn red wide" data-act="start">내 복 알아보기</button>${saved && item(saved) ? `<a class="btn wide" href="#/test/result/${saved}">지난번에 나온 내 복</a>` : ''}</div>`;
+        return `<div class="svc narrow">${head('2027년, 당신이<br>챙겨야 할 복은?', `질문 ${total}개만 답하면 내 복이 나와요. 3분, 로그인 없이.<br>재미로 보는 이야기예요.`)}
+        <div class="stack"><button class="cta" data-act="start">내 복 알아보기</button>${saved && item(saved) ? `<a class="cta line" href="#/test/result/${saved}">지난번에 나온 내 복</a>` : ''}</div></div>`;
       }
       if (n > answers.length + 1) { location.replace('#/test'); return ''; }
       const bar = (i) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total + 1}" aria-valuenow="${i}"><i style="width:${(i / (total + 1)) * 100}%"></i></div>`;
       if (n <= total) {
         const q = D.questions[n - 1];
-        return `${back(n > 1 ? '#/test/' + (n - 1) : '#/test', '이전')}<p class="sub">내 복 찾는 중 · ${n} / ${total + 1}</p>${bar(n - 1)}<h1>${esc(q.q)}</h1>
-        <div class="stack">${q.a.map((o, i) => `<button class="opt" data-act="answer" data-q="${n - 1}" data-i="${i}" aria-pressed="${answers[n - 1] === i}">${esc(o.t)}</button>`).join('')}</div>`;
+        return `<div class="svc narrow">${back(n > 1 ? '#/test/' + (n - 1) : '#/test', '이전')}<p class="dt-k">내 복 찾는 중 · ${n} / ${total + 1}</p>${bar(n - 1)}${head(esc(q.q))}
+        <div class="stack">${q.a.map((o, i) => `<button class="opt" data-act="answer" data-q="${n - 1}" data-i="${i}" aria-pressed="${answers[n - 1] === i}">${esc(o.t)}</button>`).join('')}</div></div>`;
       }
       const known = store.get('known', []);
-      return `${back('#/test/' + total, '이전')}<p class="sub">${total + 1} / ${total + 1}</p>${bar(total)}<h1>들어 본 이름이 있나요?</h1><p class="sub">점수에는 들어가지 않아요. 없으면 바로 확인하세요.</p>
+      return `<div class="svc narrow">${back('#/test/' + total, '이전')}<p class="dt-k">${total + 1} / ${total + 1}</p>${bar(total)}${head('들어 본 이름이 있나요?', '점수에는 들어가지 않아요. 없으면 바로 확인하세요.')}
       <div class="chips">${D.items.map((h) => `<button class="opt" data-act="known" data-id="${h.id}" aria-pressed="${known.includes(h.id)}">${esc(h.name)}</button>`).join('')}</div>
-      <div class="stack"><button class="btn red wide" data-act="finish">내 복 보기</button></div>`;
+      <div class="stack"><button class="cta" data-act="finish">내 복 보기</button></div></div>`;
     },
 
     missing() {
-      return '<h1>없는 화면이에요</h1><div class="stack"><a class="btn wide" href="#/">홈으로</a></div>';
+      return `<div class="svc narrow">${head('없는 화면이에요')}<div class="stack"><a class="cta line" href="#/">홈으로</a></div></div>`;
     }
   };
 
@@ -136,22 +169,22 @@
   function makeAndKeep(h) {
     const classes = D.classes.filter((c) => c.item === h.id);
     const goods = D.products.filter((p) => p.item === h.id);
-    return `<h2 id="make">${esc(h.bok)} 만들기</h2>${classes.length ? `<div class="list">${classes.map(classRow).join('')}</div>` : '<div class="box">클래스를 준비하고 있어요.</div>'}
-    <h2 id="keep">${esc(h.bok)} 지니기</h2>${goods.length ? `<div class="grid">${goods.map(goodsCard).join('')}</div>` : `<div class="box"><b>${esc(h.keep)}</b><br>시안을 준비하고 있어요.</div>`}`;
+    return `<section class="dt-sec" id="make"><h3>${esc(h.bok)} 만들기</h3>${classes.length ? classList(classes) : '<p>클래스를 준비하고 있어요.</p>'}</section>
+    <section class="dt-sec" id="keep"><h3>${esc(h.bok)} 지니기</h3>${goods.length ? `<div class="shop">${goods.map(goodsCard).join('')}</div>` : `<div class="dt-wait"><b>${esc(h.keep)}</b>시안을 준비하고 있어요.</div>`}</section>`;
   }
 
   function resultPage(code) {
     const h = item(code);
     if (!h) return pages.missing();
-    return `<div class="result"><p class="sub">2027년, 당신이 챙겨야 할 복은</p>${glyph(h, true)}<h1 class="bok">${esc(h.bok)}</h1><p class="story">${esc(h.line)}</p>
-    <p>${esc(h.story)}</p><p>${h.words.map((w) => `<span class="tag red">#${esc(w)}</span>`).join('')}</p><p><b>${esc(h.name)}</b>의 손에서 빌린 복이에요. ${esc(h.desc)}</p>
-    <p class="note">복과 종목의 연결은 재미로 붙인 비유예요. 전통에서 정해진 뜻은 아니에요.</p></div>
+    return `<div class="svc narrow"><div class="done"><p class="dt-k">2027년, 당신이 챙겨야 할 복은</p><div class="seal" aria-hidden="true">${h.glyph}</div><h2 class="bok">${esc(h.bok)}</h2>
+    <p class="dt-lede"><b>${esc(h.line)}</b></p><p class="dt-lede">${esc(h.story)}</p><p class="words">${h.words.map((w) => `<span>#${esc(w)}</span>`).join('')}</p><p><b>${esc(h.name)}</b>의 손에서 빌린 복이에요. ${esc(h.desc)}</p>
+    <p class="dt-note">복과 종목의 연결은 재미로 붙인 비유예요. 전통에서 정해진 뜻은 아니에요.</p></div>
     <div id="aibox" data-code="${esc(code)}"></div>
-    <div class="stack two"><button class="btn red" data-act="jump" data-to="make">내 복 만들기</button><button class="btn dark" data-act="jump" data-to="keep">내 복 지니기</button></div>
-    <div class="stack"><button class="btn wide" data-act="share" data-id="${code}">친구는 무슨 복인지 물어보기</button>
-    <button class="btn wide" data-act="card" data-id="${code}">내 복 부적 저장하기</button></div>
+    <div class="two"><button class="cta" data-act="jump" data-to="make">내 복 만들기</button><button class="cta line" data-act="jump" data-to="keep">내 복 지니기</button></div>
+    <div class="stack"><button class="cta line" data-act="share" data-id="${code}">친구는 무슨 복인지 물어보기</button>
+    <button class="cta line" data-act="card" data-id="${code}">내 복 부적 저장하기</button></div>
     ${makeAndKeep(h)}
-    <div class="stack"><button class="btn wide" data-act="start">다른 복도 궁금하다면 다시 해 보기</button></div>`;
+    <div class="stack"><button class="cta line" data-act="start">다른 복도 궁금하다면 다시 해 보기</button></div></div>`;
   }
 
   /* 인스타 스토리 크기(1080x1920) 결과 카드 */
@@ -166,29 +199,29 @@
       x.font = `${weight || 700} ${size}px ${font}`;
       x.fillText(t, 540, y);
     };
-    /* 부적처럼: 어두운 바탕에 종이 한 장, 붉은 겹테두리 */
-    x.fillStyle = '#231d18';
+    /* 부적처럼: 검은 바탕에 흰 종이 한 장, 겹테두리 */
+    x.fillStyle = '#000';
     x.fillRect(0, 0, 1080, 1920);
-    x.fillStyle = '#f6f1e9';
+    x.fillStyle = '#fff';
     x.fillRect(90, 150, 900, 1500);
-    x.strokeStyle = '#b8332a';
+    x.strokeStyle = '#000';
     x.lineWidth = 14;
     x.strokeRect(125, 185, 830, 1430);
     x.lineWidth = 4;
     x.strokeRect(150, 210, 780, 1380);
     x.textAlign = 'center';
     x.textBaseline = 'middle';
-    text('2027년 내가 챙길 복', 330, 52, '#756a5f', 600);
-    text(h.bok, 500, 170, '#b8332a', 800);
-    x.fillStyle = h.color;
+    text('2027년 내가 챙길 복', 330, 52, '#555', 600);
+    text(h.bok, 500, 170, '#000', 500);
+    x.fillStyle = '#000';
     x.beginPath();
     x.arc(540, 870, 210, 0, Math.PI * 2);
     x.fill();
     text(h.glyph, 875, 230, '#fff', 500);
-    text(h.line, 1190, 56, '#231d18', 700);
-    text(h.words.map((w) => '#' + w).join('  '), 1300, 44, '#b8332a', 600);
-    text(h.name + '의 손에서 빌린 복', 1460, 42, '#756a5f', 500);
-    text('너는 무슨 복?  · 공명', 1760, 44, '#cdbfad', 600);
+    text(h.line, 1190, 56, '#000', 700);
+    text(h.words.map((w) => '#' + w).join('  '), 1300, 44, '#000', 600);
+    text(h.name + '의 손에서 빌린 복', 1460, 42, '#555', 500);
+    text('너는 무슨 복?  · 공명', 1760, 44, '#fff', 600);
     c.toBlob((blob) => {
       if (!blob) return toast('카드를 만들지 못했어요');
       const a = document.createElement('a');
@@ -213,6 +246,7 @@
   }
 
   const actions = {
+    go(el) { location.hash = el.dataset.to; },
     start() { store.set('answers', []); store.set('known', []); location.hash = '#/test/1'; },
     answer(el) {
       const answers = store.get('answers', []);
@@ -250,8 +284,10 @@
     const name = page || 'home';
     const view = $('#view');
     view.innerHTML = (Object.hasOwn(pages, name) ? pages[name] : pages.missing)(a, b);
-    document.querySelectorAll('.tabs a').forEach((t) => t.classList.toggle('on', t.dataset.tab === name));
-    if (moved) { window.scrollTo(0, 0); view.focus({ preventScroll: true }); }
+    /* 한옥 그림은 처음 화면에서만 보인다 */
+    document.body.dataset.view = name;
+    document.querySelectorAll('.menu a').forEach((t) => (t.dataset.tab === name ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')));
+    if (moved) { window.scrollTo({ top: 0, behavior: 'instant' }); view.focus({ preventScroll: true }); }
     window.GM.after.forEach((f) => f(name, a, b));
   }
 
@@ -262,6 +298,6 @@
   window.addEventListener('hashchange', () => render(true));
   window.GONGMYEONG = { scoreOf };
   /* shop.js 가 화면과 동작을 더한다 */
-  window.GM = { pages, actions, render, esc, item, glyph, back, toast, store, after: [] };
+  window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, after: [] };
   render(false);
 })();

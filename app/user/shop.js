@@ -49,36 +49,36 @@
     const link = $('.login');
     const on = !!session.get();
     link.textContent = on ? '내 주문' : '로그인';
-    link.setAttribute('href', on ? '#/orders' : '#/login');
+    link.closest('a').setAttribute('href', on ? '#/orders' : '#/login');
   }
 
   /* ── 굿즈 ── */
-  const picture = (p) => p.images && p.images[0]
-    ? `<img class="thumb" src="${esc(p.images[0])}" alt="${esc(p.title)}">`
-    : `<div class="thumb nopic">${item(p.item_id) ? glyph(item(p.item_id), true) : ''}</div>`;
+  const picture = (p) => (p.images && p.images.length
+    ? `<div class="gallery">${p.images.map((src) => `<img src="${esc(src)}" alt="${esc(p.title)}">`).join('')}</div>`
+    : `<div class="dt-ph">${G.motif(p.item_id)}</div>`);
   const priceText = (p) => (p.is_sample ? '시안' : p.price ? won(p.price) : '가격 미정');
-  const card = (p) => `<a class="card" href="#/goods/${esc(p.id)}">${picture(p)}<div class="body"><span class="tag${p.is_sample ? ' gray' : ' red'}">${p.is_sample ? '시안' : '판매 중'}</span><b>${esc(p.title)}</b><small>${esc(priceText(p))}</small></div></a>`;
+  const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '시안' : '판매 중', kicker: '', name: esc(p.title), price: esc(priceText(p)) });
 
   const base = { goods: G.pages.goods, login: G.pages.login, home: G.pages.home, classes: G.pages.classes };
 
-  G.pages.home = () => base.home() + (posts.length ? `<h2>새 소식</h2><div class="list">${posts.slice(0, 5).map(newsRow).join('')}</div>` : '');
+  G.pages.home = () => base.home() + (posts.length ? `<section class="home-sec"><h2>새 소식</h2><div class="insta">${posts.slice(0, 6).map(newsTile).join('')}</div></section>` : '');
   G.pages.classes = (id) => base.classes(id) + (id ? related(id) : '');
   G.pages.news = (id) => {
     const p = posts.find((x) => x.id === id);
-    if (!p) return `<h1>새 소식</h1><div class="list">${posts.length ? posts.map(newsRow).join('') : '<div class="box">아직 올라온 소식이 없어요.</div>'}</div>`;
-    return `${back('#/', '홈')}<h1>${esc((p.body || {}).title)}</h1>${postHtml(p)}`;
+    if (!p) return `<div class="svc">${G.head('새 소식')}${posts.length ? `<div class="insta">${posts.map(newsTile).join('')}</div>` : '<p class="empty">아직 올라온 소식이 없어요.</p>'}</div>`;
+    return `<div class="svc narrow">${back('#/', '홈')}${G.head(esc((p.body || {}).title))}${postHtml(p)}</div>`;
   };
 
   G.pages.goods = (id) => {
     const p = products.find((x) => x.id === id);
     if (p) {
       const can = !p.is_sample && p.price;
-      return `${back('#/goods', '굿즈')}${p.images && p.images.length ? `<div class="gallery">${p.images.map((src) => `<img src="${esc(src)}" alt="${esc(p.title)}">`).join('')}</div>` : picture(p)}
-      <h1>${esc(p.title)}</h1><p class="lead">${esc(priceText(p))}</p><p>${esc(p.description)}</p>
-      <div class="stack">${can ? `<a class="btn red wide" href="#/order/${esc(p.id)}">주문하기</a>` : '<button class="btn wide" disabled>구매 준비 중</button>'}<a class="btn wide" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div>`;
+      return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈')}<h2>${esc(p.title)}</h2><p class="dt-lede">${esc(p.description)}</p>${picture(p)}</article>
+      <aside class="panel"><div class="sum first"><b>${esc(priceText(p))}</b></div>
+      <div class="btns">${can ? `<a class="cta" href="#/order/${esc(p.id)}">주문하기</a>` : '<button class="cta" disabled>구매 준비 중</button>'}<a class="cta line" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div></aside></div></div>`;
     }
     if (id) return base.goods(id);
-    return (products.length ? `<h1>지금 올라온 굿즈</h1><div class="grid">${products.map(card).join('')}</div><h2>시안</h2>` : '') + base.goods();
+    return base.goods(undefined, products.map(card).join(''));
   };
 
   const goodsPage = G.pages.goods;
@@ -89,10 +89,10 @@
     if (!p || p.is_sample || !p.price) return G.pages.missing();
     if (!session.get()) {
       store.set('after', '#/order/' + id);
-      return `<h1>로그인하면 주문할 수 있어요</h1><div class="stack"><a class="btn red wide" href="#/login">로그인 · 회원가입</a></div>`;
+      return `<div class="svc narrow">${G.head('로그인하면 주문할 수 있어요')}<div class="stack"><a class="cta" href="#/login">로그인 · 회원가입</a></div></div>`;
     }
-    return `${back('#/goods/' + esc(id), '상품')}<h1>주문하기</h1><div class="box"><b>${esc(p.title)}</b><br>${won(p.price)}</div>
-    <form id="orderForm" class="form" data-id="${esc(p.id)}">
+    return `<div class="svc narrow">${back('#/goods/' + esc(id), '상품')}${G.head('주문하기', `${esc(p.title)} · ${won(p.price)}`)}
+    <div class="panel"><form id="orderForm" class="form" data-id="${esc(p.id)}">
       <label>수량<input name="qty" type="number" min="1" max="10" value="1" required></label>
       <label>받는 분<input name="receiver" maxlength="40" autocomplete="name" required></label>
       <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" required></label>
@@ -101,29 +101,31 @@
       <label>메모 (선택)<input name="memo" maxlength="200"></label>
       <p class="sub">주문 처리와 배송을 위해 이름·연락처·주소를 저장하고, 담당 직원만 봐요. 결제는 아직 연결 전이라 주문을 접수한 뒤 따로 안내해요.</p>
       <label class="check"><input type="checkbox" required> 위 내용에 동의해요</label>
-      <button class="btn red wide">주문 접수하기</button>
-    </form>`;
+      <button class="cta">주문 접수하기</button>
+    </form></div></div>`;
   };
 
   G.pages.orders = () => {
     if (!session.get()) return base.login ? G.pages.login() : '';
-    if (!myOrders) { loadOrders(); return '<h1>내 주문</h1><p class="sub">불러오는 중이에요…</p>'; }
-    return `<h1>내 주문</h1><p class="sub">${esc(session.get().email || '')}</p>
-    <div class="list">${myOrders.length ? myOrders.map((o) => `<div class="box"><span class="tag red">${STATUS[o.status] || esc(o.status)}</span><br><b>${esc((o.products && o.products.title) || '굿즈')}</b> · ${o.qty}개 · ${won(o.amount)}<br><small>${esc(String(o.created_at).slice(0, 10))}${o.tracking_no ? ' · ' + esc((o.courier || '') + ' ' + o.tracking_no) : ''}</small><div class="stack">${o.status === 'ordered' ? `<button class="btn wide" data-act="cancelOrder" data-id="${esc(o.id)}">주문 취소</button>` : ''}<a class="btn wide" href="#/ask/shipping/${esc(o.id)}">이 주문 문의하기</a></div></div>`).join('') : '<div class="box">아직 주문이 없어요.</div>'}</div>
-    <div class="stack"><a class="btn wide" href="#/ask">문의하기 · 내 문의 보기</a><button class="btn wide" data-act="logout">로그아웃</button></div>`;
+    if (!myOrders) { loadOrders(); return `<div class="svc narrow">${G.head('내 주문', '불러오는 중이에요…')}</div>`; }
+    return `<div class="svc narrow">${G.head('내 주문', esc(session.get().email || ''))}
+    <div class="recs">${myOrders.length ? myOrders.map((o) => `<div class="rec"><span class="k">${esc(String(o.created_at).slice(0, 10))} 주문</span><span class="st${o.status === 'cancelled' ? ' off' : ''}">${STATUS[o.status] || esc(o.status)}</span>
+      <h4>${esc((o.products && o.products.title) || '굿즈')}</h4><p>${o.qty}개 · ${won(o.amount)}${o.tracking_no ? ' · ' + esc((o.courier || '') + ' ' + o.tracking_no) : ''}</p>
+      <div class="acts">${o.status === 'ordered' ? `<button data-act="cancelOrder" data-id="${esc(o.id)}">주문 취소</button>` : ''}<a href="#/ask/shipping/${esc(o.id)}">이 주문 문의하기</a></div></div>`).join('') : '<p class="empty">아직 주문이 없어요.</p>'}</div>
+    <div class="stack"><a class="cta line" href="#/ask">문의하기 · 내 문의 보기</a><button class="cta line" data-act="logout">로그아웃</button></div></div>`;
   };
 
   G.pages.login = () => {
     if (!cfg.url) return base.login();
     if (session.get()) return G.pages.orders();
-    return `<h1>로그인 · 회원가입</h1><p class="sub">내 복 확인과 둘러보기는 그냥 할 수 있어요. 로그인은 살 때와 문의할 때만 하면 돼요.</p>
-    <div class="stack"><button class="social kakao${external.kakao ? ' on' : ''}" data-act="kakao" ${external.kakao ? '' : 'disabled'}>카카오로 시작하기${external.kakao ? '' : ' (준비 중)'}</button></div>
+    return `<div class="svc narrow">${G.head('로그인 · 회원가입', '내 복 확인과 둘러보기는 그냥 할 수 있어요. 로그인은 살 때와 문의할 때만 하면 돼요.')}
+    <div class="panel"><div class="btns"><button class="cta line" data-act="kakao" ${external.kakao ? '' : 'disabled'}>카카오로 시작하기${external.kakao ? '' : ' (준비 중)'}</button></div>
     <form id="loginForm" class="form">
       <label>이메일<input name="email" type="email" autocomplete="username" required></label>
       <label>비밀번호 (8자 이상)<input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
-      <button class="btn dark wide" name="mode" value="login">로그인</button>
-      <button class="btn wide" name="mode" value="signup">이메일로 가입하기</button>
-    </form>`;
+      <button class="cta" name="mode" value="login">로그인</button>
+      <button class="cta line" name="mode" value="signup">이메일로 가입하기</button>
+    </form></div></div>`;
   };
 
   /* ── 문의 ── 답변은 직원이 inquiries.answer 에 적으면 '내 문의'에 보인다 */
@@ -141,23 +143,23 @@
   }
 
   G.pages.ask = (cat, ref) => {
-    if (!cfg.url) return '<h1>문의하기</h1><div class="box">문의 접수를 준비하고 있어요. 곧 이 화면에서 남길 수 있어요.</div>';
+    if (!cfg.url) return `<div class="svc narrow">${G.head('문의하기', '문의 접수를 준비하고 있어요. 곧 이 화면에서 남길 수 있어요.')}</div>`;
     if (!session.get()) {
       store.set('after', location.hash);
-      return '<h1>문의하기</h1><p class="sub">답변을 이 화면에서 보여 드리려고 로그인이 필요해요.</p><div class="stack"><a class="btn red wide" href="#/login">로그인 · 회원가입</a></div>';
+      return `<div class="svc narrow">${G.head('문의하기', '답변을 이 화면에서 보여 드리려고 로그인이 필요해요.')}<div class="stack"><a class="cta" href="#/login">로그인 · 회원가입</a></div></div>`;
     }
     const order = cat === 'shipping' && UUID.test(ref || '') ? ref : '';
     const about = askAbout(cat, ref);
     const prefix = about ? `[${about}] ` : '';
-    return `<h1>문의하기</h1>
-    <form id="askForm" class="form" data-order="${order}" data-prefix="${esc(prefix)}">
+    return `<div class="svc narrow">${G.head('문의하기')}
+    <div class="panel"><form id="askForm" class="form" data-order="${order}" data-prefix="${esc(prefix)}">
       <label>어떤 문의인가요?<select name="category" required><option value="">골라 주세요</option>${Object.entries(ASK).map(([k, v]) => `<option value="${k}"${k === cat ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
       ${order ? '<p class="sub">주문 내역에서 연 문의예요. 어떤 주문인지 함께 전달돼요.</p>' : ''}
       <label>내용 (1,000자까지)<textarea name="body" rows="6" maxlength="1000" required>${esc(prefix)}</textarea></label>
       <p class="sub">남긴 내용은 저장되고 담당 직원이 봐요. 답변은 아래 '내 문의'에 보여요. 계좌·카드번호는 적지 마세요.</p>
-      <button class="btn red wide">문의 보내기</button>
-    </form>
-    <h2>내 문의</h2><div id="myAsks" class="list"><div class="box">불러오는 중이에요…</div></div>`;
+      <button class="cta">문의 보내기</button>
+    </form></div>
+    <h3 class="part">내 문의</h3><div id="myAsks" class="recs"><p class="empty">불러오는 중이에요…</p></div></div>`;
   };
 
   /* 목록만 따로 채운다. 화면 전체를 다시 그리면 쓰던 글이 지워진다 */
@@ -168,8 +170,8 @@
     try {
       /* 직원 계정은 모든 문의를 읽을 수 있어서 내 것만 고른다 */
       rows = await api('/rest/v1/inquiries?select=category,body,answer,created_at&user_id=eq.' + encodeURIComponent(session.get().id) + '&order=created_at.desc', { auth: true });
-    } catch (e) { box.innerHTML = '<div class="box">문의를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>'; return; }
-    box.innerHTML = rows.length ? rows.map((q) => `<div class="box"><span class="tag${q.answer ? ' red' : ' gray'}">${q.answer ? '답변 완료' : '답변 대기'}</span><br><b>${esc(ASK[q.category] || q.category)}</b> · <small>${esc(String(q.created_at).slice(0, 10))}</small><p class="pre">${esc(q.body)}</p>${q.answer ? `<p class="pre answer">${esc(q.answer)}</p>` : ''}</div>`).join('') : '<div class="box">아직 남긴 문의가 없어요.</div>';
+    } catch (e) { box.innerHTML = '<p class="empty">문의를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; return; }
+    box.innerHTML = rows.length ? rows.map((q) => `<div class="rec"><span class="k">${esc(String(q.created_at).slice(0, 10))}</span><span class="st${q.answer ? ' on' : ' off'}">${q.answer ? '답변 완료' : '답변 대기'}</span><h4>${esc(ASK[q.category] || q.category)}</h4><p class="pre">${esc(q.body)}</p>${q.answer ? `<p class="pre answer">${esc(q.answer)}</p>` : ''}</div>`).join('') : '<p class="empty">아직 남긴 문의가 없어요.</p>';
   }
   G.after.push((name) => { if (name === 'ask') fillAsks(); });
 
@@ -194,13 +196,16 @@
   }
   const postHtml = (p) => {
     const b = p.body || {};
-    return `<div class="cards">${(b.slides || []).map((s) => `<div class="slide"><b>${esc(s.h)}</b><p class="pre">${esc(s.t)}</p></div>`).join('')}</div><p class="pre">${esc(b.post || '')}</p>`;
+    return `<div class="slides">${(b.slides || []).map((x) => `<div class="slide"><b>${esc(x.h)}</b><p class="pre">${esc(x.t)}</p></div>`).join('')}</div><p class="pre">${esc(b.post || '')}</p>`;
   };
-  const newsRow = (p) => {
+  const newsTile = (p) => {
     const h = D.items.find((x) => x.id === (p.body || {}).item);
-    return `<a class="row" href="#/news/${esc(p.id)}">${h ? glyph(h) : ''}<span><span class="tag red">소식</span><b style="display:block">${esc((p.body || {}).title)}</b><small>${esc(String(p.created_at).slice(0, 10))}</small></span></a>`;
+    return `<a href="#/news/${esc(p.id)}">${h ? G.motif(h.id) : ''}<span class="t">${esc((p.body || {}).title)}</span><span class="m">소식 · ${esc(String(p.created_at).slice(0, 10))}</span></a>`;
   };
-  const related = (ref) => posts.filter((p) => (p.body || {}).ref === ref).map((p) => `<h2>카드뉴스</h2>${postHtml(p)}`).join('');
+  const related = (ref) => {
+    const list = posts.filter((p) => (p.body || {}).ref === ref);
+    return list.length ? `<div class="svc">${list.map((p) => `<h3 class="part">카드뉴스</h3>${postHtml(p)}`).join('')}</div>` : '';
+  };
 
   async function loadOrders() {
     /* 직원 계정은 모든 주문을 읽을 수 있어서 내 것만 고른다 */
@@ -248,7 +253,7 @@
     box.innerHTML = `<div class="box"><b>AI가 써 주는 내 2027년 이야기</b>
       ${saved ? `<p>${esc(saved.story)}</p><p class="lead">${esc(saved.tip)}</p>` : ''}
       <label class="form">요즘 고민 한 줄 (선택)<input id="ainote" maxlength="60" placeholder="예: 새 일을 시작하고 싶어요"></label>
-      <div class="stack"><button class="btn wide" data-act="story">${saved ? '다시 써 달라고 하기' : '내 이야기 받기'}</button></div>
+      <div class="stack"><button class="cta line" data-act="story">${saved ? '다시 써 달라고 하기' : '내 이야기 받기'}</button></div>
       <p class="sub">재미로 보는 글이에요. 무료 AI를 쓰니 이름·연락처는 적지 마세요.</p></div>`;
   }
   G.after.push(fillStory);
