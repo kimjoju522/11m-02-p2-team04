@@ -22,7 +22,9 @@
     </nav>
     <a class="logo" href="#/" aria-label="공명 처음 화면으로"><img src="design/logo.png" alt="공명 孔明"></a>
     <div class="right">
-      <a class="my" href="#/login" aria-label="마이페이지 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="my-t">마이</span><span class="my-n" id="my-n" data-zero>0</span></a>
+      <!-- 처음엔 로그인·회원가입, 로그인하면 마이 (shop.js 의 header 가 바꾼다) -->
+      <span class="auth" id="auth-out"><a class="my" href="#/login">로그인</a><a class="my fill" href="#/signup">회원가입</a></span>
+      <a class="my" id="my-btn" href="#/orders" aria-label="마이페이지 열기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="my-t">마이</span><span class="my-n" id="my-n" data-zero>0</span></a>
     </div>
   </header>
   <nav class="crumb" aria-label="현재 위치"><a href="#/">처음으로</a><span aria-hidden="true">/</span><span id="crumb-t"></span></nav>

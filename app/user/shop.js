@@ -46,11 +46,12 @@
   const here = () => location.origin + location.pathname;
 
   function header() {
-    /* v48 의 '마이' 버튼: 로그인 전엔 로그인 화면, 뒤엔 내 주문. 숫자는 진행 중인 주문 수 */
-    const link = $('.my'), n = $('#my-n');
+    /* 오른쪽 위: 로그인 전엔 로그인·회원가입, 뒤엔 '마이'(내 주문). 숫자는 진행 중인 주문 수 */
+    const n = $('#my-n');
     const on = !!session.get();
     const count = on && myOrders ? myOrders.filter((o) => o.status !== 'cancelled').length : 0;
-    link.setAttribute('href', on ? '#/orders' : '#/login');
+    $('#auth-out').hidden = on;
+    $('#my-btn').hidden = !on;
     n.textContent = count;
     n.toggleAttribute('data-zero', count === 0);
   }
@@ -119,18 +120,22 @@
     <div class="stack"><a class="cta line" href="#/ask">문의하기 · 내 문의 보기</a><button class="cta line" data-act="logout">로그아웃</button></div></div>`;
   };
 
-  G.pages.login = () => {
+  /* 로그인과 회원가입은 같은 칸을 쓰고, 어느 쪽으로 왔느냐에 따라 앞 버튼만 바뀐다 */
+  const authPage = (join) => {
     if (!cfg.url) return base.login();
     if (session.get()) return G.pages.orders();
-    return `<div class="svc narrow">${G.head('로그인 · 회원가입', '내 복 확인과 둘러보기는 그냥 할 수 있어요. 로그인은 살 때와 문의할 때만 하면 돼요.')}
-    <div class="panel"><div class="btns"><button class="cta line" data-act="kakao" ${external.kakao ? '' : 'disabled'}>카카오로 시작하기${external.kakao ? '' : ' (준비 중)'}</button></div>
+    const kakao = `<button class="cta line" data-act="kakao" ${external.kakao ? '' : 'disabled'}>카카오로 ${join ? '가입하기' : '로그인'}${external.kakao ? '' : ' (준비 중)'}</button>`;
+    return `<div class="svc narrow">${G.head(join ? '회원가입' : '로그인', '둘러보기와 MBTI 테스트는 그냥 할 수 있어요. 로그인은 살 때와 문의할 때만 하면 돼요.')}
+    <div class="panel"><div class="btns">${kakao}</div>
     <form id="loginForm" class="form">
-      <label>이메일<input name="email" type="email" autocomplete="username" required></label>
-      <label>비밀번호 (8자 이상)<input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
-      <button class="cta" name="mode" value="login">로그인</button>
-      <button class="cta line" name="mode" value="signup">이메일로 가입하기</button>
-    </form></div></div>`;
+      <label>이메일<input name="email" type="email" autocomplete="${join ? 'email' : 'username'}" required></label>
+      <label>비밀번호 (8자 이상)<input name="password" type="password" minlength="8" autocomplete="${join ? 'new-password' : 'current-password'}" required></label>
+      ${join ? '<button class="cta" name="mode" value="signup">이메일로 가입하기</button>' : '<button class="cta" name="mode" value="login">로그인</button>'}
+    </form>
+    <p class="fine">${join ? '이미 가입했다면 <a href="#/login">로그인</a>' : '처음이라면 <a href="#/signup">회원가입</a>'}</p></div></div>`;
   };
+  G.pages.login = () => authPage(false);
+  G.pages.signup = () => authPage(true);
 
   /* ── 문의 ── 답변은 직원이 inquiries.answer 에 적으면 '내 문의'에 보인다 */
   const ASK = { product: '상품', shipping: '배송', refund: '환불·취소', class: '원데이 클래스', etc: '기타' };
@@ -263,7 +268,7 @@
   }
   G.after.push(fillStory);
   /* 내 주문은 열 때마다 새로 받는다 (매니저가 바꾼 상태가 보이게) */
-  G.after.push((name) => { if (name !== 'orders' && name !== 'login') myOrders = null; });
+  G.after.push((name) => { if (!['orders', 'login', 'signup'].includes(name)) myOrders = null; });
 
   document.addEventListener('submit', async (e) => {
     const f = e.target;
@@ -327,6 +332,7 @@
   }
 
   async function start() {
+    header();   /* 저장된 로그인이 있으면 처음부터 '마이'를 보인다 */
     try {
       const res = await fetch('api/config');
       if (res.ok) cfg = { ...cfg, ...(await res.json()) };

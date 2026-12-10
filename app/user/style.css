@@ -1,6 +1,11 @@
 /* design/design.css(모던 한옥)를 그대로 두고, 우리 화면에만 있는 것을 같은 말투(검정·흰색·먹선)로 맞춘다 */
 .topbar{z-index:10}
 .my{text-decoration:none}
+/* 오른쪽 위: 로그인 전 로그인·회원가입, 로그인 뒤 마이 */
+.my[hidden],.auth[hidden]{display:none}
+.auth{display:flex;gap:8px}
+.my.fill{background:var(--ink);color:var(--white)}
+.my.fill:hover,.my.fill:focus-visible{background:var(--white);color:var(--ink)}
 #view:focus{outline:none}
 :focus-visible{outline:2px solid var(--black);outline-offset:3px}
 u,.room-ph figcaption a{text-underline-offset:4px}
@@ -100,6 +105,8 @@ footer a{text-underline-offset:3px}
 @media(max-width:1100px){.panel,.room-class{--stick:170px}}
 @media(max-width:900px){.panel{position:static}}
 @media(max-width:720px){
+  .auth{gap:6px}
+  .auth .my{padding:7px 10px;font-size:13px}
   .two{grid-template-columns:1fr}
   .room-class{position:static}
 }
