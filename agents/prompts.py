@@ -1,4 +1,4 @@
-"""운영 매니저 웹의 에이전트 5개가 읽는 지시문. 근거: 웹기능정리 v07, 시스템 아키텍처 원페이지.
+"""운영 매니저 웹의 에이전트 6개가 읽는 지시문. 근거: 웹기능정리 v07, 시스템 아키텍처 원페이지.
 
 세부지침안(P0·M·A·B·C)이 확정되면 COMMON 과 TASK 를 그 내용으로 바꾼다.
 """
@@ -75,5 +75,15 @@ input 의 facts(매니저가 입력한 사실)와 source(공명인 말, 종목 �
 - 이미 목록에 있는 일은 add 에 다시 넣지 않는다. 말하지 않은 일을 지어내지 않는다. 질문만 했으면 add, done, move 는 빈 목록""",
         'schema': _obj(reply=STR, add={'type': 'array', 'items': _obj(text=STR, due=STR, time=STR, hid=STR)},
                        done=STRS, move={'type': 'array', 'items': _obj(id=STR, due=STR)}),
+    },
+    6: {
+        'name': '심사', 'tier': 'light',
+        'task': """[네 역할: 6 심사]
+같은 요청에 여러 작성자가 쓴 candidates 중 하나를 고른다. 글을 고치지 않는다.
+기준(앞이 먼저): 1) input·facts 에 없는 사실(날짜·금액·장소·인원·유래)을 만들지 않았는가
+2) 2030 이 멈춰서 읽을 첫 문장인가 3) 짧고 자연스러운 해요체인가 4) 과장 표현이 없는가
+- best: 고른 후보의 번호(i)
+- reason: 고른 이유 한 줄 (40자 안팎)""",
+        'schema': _obj(best={'type': 'integer'}, reason=STR),
     },
 }

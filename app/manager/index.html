@@ -413,7 +413,7 @@ function renderDock(){
  const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['free','groq','claude','gpt'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
  d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">
  ${ROLES.filter(r=>(r[0]==='todo')===bot).map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}
- ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> ${bot?'AI 안 쓰고 날짜만 읽어서 정리':'AI 안 쓰고 예시 문구로 만들기'}</label>
+ ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${!bot&&choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare!==false?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> ${bot?'AI 안 쓰고 날짜만 읽어서 정리':'AI 안 쓰고 예시 문구로 만들기'}</label>
  ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 공명 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}">AI 선택: ${esc(aiLabel())} ${ui.aiOpen?'▲':'▼'}</button>`;
 }
@@ -828,8 +828,8 @@ function sRun(t,W){
  const seq=SEQ[t],R=W.run;
  const chips=Object.keys(AG).map(Number).map(n=>{const use=seq.includes(n);const st=R?.state?.[n];const c=!use?'skip':st==='run'?'run':st==='done'?'done':'';return `<div class="${c}"><b>${n} · ${AG[n].n}</b>${AG[n].d}<br><span class="chip ${AG[n].m==='상위'?'red':'blue'}">${AG[n].m}</span> ${!use?'<span class="small muted">이번엔 안 써요</span>':st==='run'?'<b>만드는 중…</b>':st==='done'?'<b>끝났어요 ✓</b>':st==='fail'?'<b>실패</b>':''}</div>`}).join('<div class="ar">→</div>');
  let after='';
- if(R?.done){const b=bk(R.bid);after=`<div class="card mt" style="max-width:900px;border-color:var(--green)"><h3>${chip('끝났어요','green')} ${esc(b.title)}</h3><p class="small">초안이 만들어졌어요. 사실 확인에서 <b>${b.flags.filter(f=>f.type!=='note').length}개</b>를 표시했어요. 확인·게시에서 미리 보고, 고치고, 공명인 확인을 받아 게시해요.</p><div class="row mt2">${B('확인·게시에서 열기','openb',{id:b.id},'ok big')}${B('하나 더 만들기','wreset',{t},'ghost')}</div></div>`}
- return `<div class="card" style="max-width:900px"><h3>에이전트 호출 · 순서 ${seq.join(' → ')}</h3><div class="ag">${chips}</div>
+ if(R?.done){const b=bk(R.bid);after=`<div class="card mt" style="max-width:900px;border-color:var(--green)"><h3>${chip('끝났어요','green')} ${esc(b.title)}</h3>${pickedLine(b)}${R.failed?.length?`<p class="small muted">답을 받지 못한 AI: ${R.failed.join(', ')}</p>`:''}<p class="small">초안이 만들어졌어요. 사실 확인에서 <b>${b.flags.filter(f=>f.type!=='note').length}개</b>를 표시했어요. 확인·게시에서 미리 보고, 고치고, 공명인 확인을 받아 게시해요.</p><div class="row mt2">${B('확인·게시에서 열기','openb',{id:b.id},'ok big')}${B('하나 더 만들기','wreset',{t},'ghost')}</div></div>`}
+ return `<div class="card" style="max-width:900px"><h3>에이전트 호출 · ${STAGE[t].map(s=>s.join(' + ')).join(' → ')} (+ 는 동시에)</h3><div class="ag">${chips}</div>
  <p class="small muted mt2">${(()=>{const ids=seq.map(n=>R?R.ai[n]:aiFor(n));return ids.every(i=>i==='none')?'AI 없이, 입력한 값으로 예시 문구를 만들어요.':`<b>${aiNames(ids)}</b>로 만들어요. 1~2분 걸릴 수 있어요. 일정·장소·가격·공명인 말씀은 입력한 그대로 붙여요.`})()} 날짜·금액·인원은 글과 입력값을 한 번 더 대조해요.</p>
  ${seq.some(n=>(R?R.ai[n]:aiFor(n))==='free')?'<p class="small">무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요. 질문 답에 이름·연락처를 적지 마세요 (전화번호·이메일은 자동으로 가려요).</p>':''}
  ${R&&R.err?`<div class="err mt">${esc(R.err)}</div><div class="row mt2">${B('다시 시도','wrun',{t},'ai big')}${B('AI 없이 예시 문구로 만들기','wrunnone',{t},'ghost')}${B('이전으로','wback',{t},'ghost')}</div>`:''}
@@ -844,22 +844,51 @@ function wizValidate(t,W){
  if(key==='pick'){if(!d.kinds.intro&&!d.kinds.types)return '만들 홍보물을 하나 이상 골라 주세요.';if(d.kinds.types&&!d.types.length)return '공유 카드를 만들 결과 유형을 하나 이상 골라 주세요.';return ''}
  return '';
 }
+/* 서로 기다릴 필요가 없는 에이전트는 같은 묶음에서 동시에 부른다 */
+const STAGE={class:[[1],[2,3],[4]],goods:[[1],[3],[4]],quiz:[[3],[4]]};
+const compareOn=()=>aiPref().compare!==false;
+const readyAis=()=>aiChoices().filter(p=>p.ready).map(p=>p.id);
+/* 여러 AI 를 동시에 부른다. 첫 답이 온 뒤에는 grace 만 더 기다린다 */
+function gather(jobs,grace=45000){return new Promise(resolve=>{const out=[];let done=0,timer=null,closed=false;const finish=()=>{if(!closed){closed=true;clearTimeout(timer);resolve(out)}};
+ jobs.forEach(j=>j.p.then(o=>{if(!closed){out.push({ai:j.ai,o});if(!timer)timer=setTimeout(finish,grace)}},e=>{if(!closed)out.push({ai:j.ai,err:e.message})}).then(()=>{if(++done===jobs.length)finish()}))})}
+/* 인스타 글은 여러 AI 가 동시에 쓰고, 심사(에이전트 6)가 하나를 고른다 */
+async function writeBest(ais,b,h,p,prefer,judge){
+ const data=agentData(3,b,h,p),all=await gather(ais.map(ai=>({ai,p:callAgent(ai,3,data)}))),ok=all.filter(x=>x.o);
+ if(!ok.length)throw new Error(all.map(x=>AINAME[x.ai]+': '+x.err).join(' / ')||'AI 호출에 실패했어요.');
+ let pick=Math.max(0,ok.findIndex(x=>x.ai===prefer)),why='';
+ if(ok.length>1){try{const j=await callAgent(judge,6,{kind:KIND[b.kind],input:b.input,facts:b.facts,candidates:ok.map((x,i)=>({i,slides:x.o.slides,body:x.o.body,tags:x.o.tags}))});if(ok[j.best]){pick=j.best;why=j.reason}}catch(e){why='심사에 실패해 '+AINAME[ok[pick].ai]+' 안을 썼어요'}}
+ return{o:ok[pick].o,alts:ok.map(x=>({ai:x.ai,o:x.o})),pick,why,failed:all.filter(x=>x.err).map(x=>AINAME[x.ai])}
+}
 async function wizRun(t,forced){
- const W=ui.wiz[t],seq=SEQ[t],ai=Object.fromEntries(seq.map(n=>[n,forced||aiFor(n)])),via=aiNames(Object.values(ai));if(W.run&&!W.run.done&&!W.run.err)return;
- W.run={state:{},done:false,err:'',ai};ui.aiOpen=false;render();
+ const W=ui.wiz[t],seq=SEQ[t],ai=Object.fromEntries(seq.map(n=>[n,forced||aiFor(n)]));if(W.run&&!W.run.done&&!W.run.err)return;
+ const many=!forced&&compareOn()&&ai[3]!=='none'?readyAis():[];
+ W.run={state:{},done:false,err:'',ai,many};ui.aiOpen=false;render();
  const e=elder(),h=heri(e.hid),{b,p,add}=buildBundle(t,W,e,h);
- for(const n of seq){W.run.state[n]='run';render();
-  try{if(ai[n]==='none')await sleep(400);else await runAgent(ai[n],n,b,h,p)}
-  catch(err){W.run.state[n]='fail';W.run.err=err.message;render();return}
-  W.run.state[n]='done';render()}
+ let best=null;
+ for(const stage of STAGE[t]){
+  stage.forEach(n=>W.run.state[n]='run');render();
+  const res=await Promise.all(stage.map(async n=>{
+   try{let o=null;
+    if(ai[n]==='none')await sleep(300);
+    else if(n===3&&many.length>1){best=await writeBest(many,b,h,p,ai[3],ai[4]!=='none'?ai[4]:ai[3]);o=best.o}
+    else o=await callAgent(ai[n],n,agentData(n,b,h,p));
+    W.run.state[n]='done';render();return{n,o}
+   }catch(err){W.run.state[n]='fail';render();return{n,err}}
+  }));
+  const bad=res.find(r=>r.err);if(bad){W.run.err=bad.err.message;render();return}
+  res.forEach(r=>{if(r.o)applyAgent(r.n,b,r.o)});
+ }
  if(!sess)return;
+ const used=seq.map(n=>ai[n]);if(best){used.push(...best.alts.map(x=>x.ai));if(best.alts.length>1){b.alts=best.alts;b.pick=best.pick;b.why=best.why}W.run.failed=best.failed}
+ const via=aiNames(used);
  add();recheck(b);
- b.log.push({at:today(),t:'초안 만들어짐 (에이전트 '+seq.join('→')+' · '+via+')'});
+ b.log.push({at:today(),t:'초안 만들어짐 (에이전트 '+STAGE[t].map(s=>s.join('+')).join('→')+' · '+via+')'});
  S.contents.unshift(b);
- S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title,kind:t,at:today(),via,high:seq.filter(n=>ai[n]!=='none'&&AG[n].m==='상위').length,light:seq.filter(n=>ai[n]!=='none'&&AG[n].m!=='상위').length});
+ S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title,kind:t,at:today(),via,high:seq.filter(n=>ai[n]!=='none'&&AG[n].m==='상위').length,light:seq.filter(n=>ai[n]!=='none'&&AG[n].m!=='상위').length+(best?best.alts.length:0)});
  S.tasks.push({id:uid('t'),text:(t==='quiz'?'홍보물 확인 후 올리기 — ':'공명인 확인 받기 — ')+b.title.slice(0,24),due:day(t==='quiz'?1:3),done:false,ref:KIND[t],bid:b.id,hid:b.hid,time:''});
  save();W.run.done=true;W.run.bid=b.id;render();
 }
+const pickedLine=b=>b.alts?`<p class="small"><b>${b.alts.map(x=>AINAME[x.ai]).join('·')}</b>가 동시에 쓰고 <b>${AINAME[b.alts[b.pick].ai]}</b> 안을 골랐어요${b.why?' — '+esc(b.why):''}</p>`:'';
 function buildBundle(t,W,e,h){
  const d=W.d,id=uid('b'),base={id,kind:t,elderId:e.id,hid:h.id,status:'draft',pv:0,sv:0,at:today(),log:[]};
  if(t==='class'){
@@ -913,7 +942,7 @@ function vDetail(b){
  if(b.status==='pub')act=`<span class="chip green">게시됨 — 사용자 웹에 공개 중</span>`+B('게시 내리기','unpubb',{id:b.id},'ghost sm');
  let body='';
  if(ui.rtab==='prev')body=vPrev(b);
- if(ui.rtab==='cards')body=`<div class="sl">${b.slides.map((s,i)=>`<div class="slw">${slideH(s,i,b.slides.length)}${B('이미지 저장','savepng',{id:b.id,i},'sm ghost')}</div>`).join('')}</div>${b.hid&&CONN.some(c=>c.id==='cloudflare'&&c.ready)?`<div class="mt2">${B('AI 시안 그림 만들기','aiimg',{id:b.id},'sm ai')}</div>`:''}<p class="small muted mt2">이미지 저장은 인스타 4:5(1080×1350) PNG로 내려받아요.</p>`;
+ if(ui.rtab==='cards')body=`${b.alts?`<div class="row" style="margin-bottom:10px"><span class="small"><b>AI별 안</b></span>${b.alts.map((x,i)=>B(AINAME[x.ai]+(i===b.pick?' ✓':''),'usealt',{id:b.id,i},'sm '+(i===b.pick?'ok':'ghost'))).join('')}</div>${pickedLine(b)}`:''}<div class="sl">${b.slides.map((s,i)=>`<div class="slw">${slideH(s,i,b.slides.length)}${B('이미지 저장','savepng',{id:b.id,i},'sm ghost')}</div>`).join('')}</div>${b.hid&&CONN.some(c=>c.id==='cloudflare'&&c.ready)?`<div class="mt2">${B('AI 시안 그림 만들기','aiimg',{id:b.id},'sm ai')}</div>`:''}<p class="small muted mt2">이미지 저장은 인스타 4:5(1080×1350) PNG로 내려받아요.</p>`;
  if(ui.rtab==='post')body=`<div class="pre">${esc(b.post)}</div><div class="row mt2">${B('본문 복사','copypost',{id:b.id},'sm')}${B('해시태그 복사','copytags',{id:b.id},'sm')}</div><div class="mt2">${b.tags.map(t=>chip(t,'blue')).join(' ')}</div><p class="small muted mt2">카드뉴스·포스트는 저장하고, 본문 글은 복사해서 인스타에 직접 올려요.</p>`;
  if(ui.rtab==='fact')body=vFact(b);
  if(ui.rtab==='rec')body=`<div class="pre">${esc(Object.entries(b.input).map(([k,v])=>k+': '+(Array.isArray(v)?v.join(', '):v)).join('\n'))}</div><h3 class="mt">처리 기록</h3>${b.log.map(l=>`<div class="small">${l.at} · ${esc(l.t)}</div>`).join('')}`;
@@ -1084,6 +1113,8 @@ const ACT={
   S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title+(d.p==='check'?' (사실 확인만)':' (부분 수정)'),kind:b.kind,at:today(),via,high:none?0:1,light:none||d.p==='check'?0:1});
   if(d.p!=='check'&&b.status!=='draft'&&b.status!=='pub'){b.status='draft';b.log.push({at:today(),t:'내용이 바뀌어 초안으로 돌아감'})}
   save();render();toast('다시 만들었어요')},
+ usealt(d){const b=bk(d.id),i=+d.i;if(!b?.alts?.[i]||i===b.pick)return;if(b.status==='pub')return toast('게시를 내린 뒤에 바꿀 수 있어요');
+  applyAgent(3,b,b.alts[i].o);b.pick=i;b.why='';b.flags=b.flags.filter(f=>!f.ai);recheck(b);if(b.status!=='draft'){b.status='draft';b.log.push({at:today(),t:'내용이 바뀌어 초안으로 돌아감'})}b.log.push({at:today(),t:AINAME[b.alts[i].ai]+' 안으로 바꿈'});save();render();toast('바꿨어요. 사실 확인을 다시 해 주세요')},
  savepng(d){const b=bk(d.id);savePNG(b.slides[+d.i],+d.i,b.slides.length)},
  copypost(d){copy(bk(d.id).post)},copytags(d){copy(bk(d.id).tags.join(' '))},
  reply(d){
@@ -1117,6 +1148,7 @@ document.addEventListener('change',e=>{
  if(D.w!==undefined&&(el.type==='checkbox'||el.type==='radio')){setp(W.d,D.w,el.type==='checkbox'?el.checked:el.value);if(D.w==='pid'||D.w.startsWith('kinds'))render();return}
  if(D.wm){let a=getp(W.d,D.wm)||[];a=el.checked?[...new Set([...a,el.value])]:a.filter(x=>x!==el.value);setp(W.d,D.wm,a);return}
  if(D.file){W.files=[...el.files].map(f=>f.name);render();return}
+ if(D.change==='aicompare'){setAiPref({...aiPref(),compare:el.checked});render();return}
  if(D.change==='aioff'){setAiPref({...aiPref(),[ui.route==='bot'?'botoff':'off']:el.checked});render();return}
  if(D.change==='elder'){S.elderId=el.value;save();render();return}
  if(D.change==='botpick'){const P=S.chat[+D.i]?.prop;if(P){P[D.k][+D.n].on=el.checked;save()}return}

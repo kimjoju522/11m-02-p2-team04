@@ -38,7 +38,9 @@ KEEP_ENV = ('HOME', 'USER', 'LOGNAME', 'SHELL', 'TERM', 'LANG', 'LC_ALL', 'TMPDI
             'CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY')
 LABEL = {'claude': 'Claude (내 계정)', 'gpt': 'GPT (내 계정)', 'free': '무료 API (Gemini)',
          'groq': '무료 API (Groq)'}
-GATE = threading.BoundedSemaphore(1)   # 한 번에 한 호출
+# AI 마다 동시에 부를 수 있는 수. 서로 다른 AI 와 서로 다른 일은 함께 돈다.
+GATES = {k: threading.BoundedSemaphore(n) for k, n in
+         (('claude', 3), ('gpt', 2), ('free', 4), ('groq', 4), ('image', 1))}
 PHONE = re.compile(r'01[016789][-. ]?\d{3,4}[-. ]?\d{4}')
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+(\.[\w-]+)+')
 
@@ -276,15 +278,15 @@ def make_image(hid):
     env = load_env()
     if not (env.get('CF_ACCOUNT_ID') and env.get('CF_API_TOKEN')):
         raise AIError('Cloudflare 키가 아직 없어요. API 연결 화면을 확인해 주세요.')
-    if not GATE.acquire(timeout=1):
-        raise AIError('다른 만들기가 진행 중이에요. 끝난 뒤에 다시 해 주세요.')
+    if not GATES['image'].acquire(timeout=1):
+        raise AIError('다른 그림을 만들고 있어요. 끝난 뒤에 다시 해 주세요.')
     try:
         data = fetch_json('https://api.cloudflare.com/client/v4/accounts/%s/ai/run/@cf/black-forest-labs/flux-1-schnell'
                           % urllib.parse.quote(env['CF_ACCOUNT_ID'], safe=''),
                           {'Authorization': 'Bearer ' + env['CF_API_TOKEN']},
                           {'prompt': motif + ', calm background, soft natural light, no text, no people', 'steps': 4}, 120)
     finally:
-        GATE.release()
+        GATES['image'].release()
     image = (data.get('result') or data).get('image')
     if not isinstance(image, str) or not re.fullmatch(r'[A-Za-z0-9+/=\s]+', image):
         raise AIError('그림을 받지 못했어요. 다시 해 주세요.')
@@ -319,12 +321,13 @@ def call_agent(provider, agent, data):
         raise AIError('%s 가 아직 연결되지 않았어요.' % LABEL[provider])
     system = prompts.COMMON + '\n\n' + spec['task']
     user = json.dumps(redact(data), ensure_ascii=False)
-    if not GATE.acquire(timeout=1):
-        raise AIError('다른 만들기가 진행 중이에요. 끝난 뒤에 다시 해 주세요.')
+    gate = GATES[provider]
+    if not gate.acquire(timeout=120):
+        raise AIError('다른 만들기가 너무 많아요. 끝난 뒤에 다시 해 주세요.')
     try:
         return check(ASK[provider](system, user, spec['schema'], spec['tier']), spec['schema'])
     finally:
-        GATE.release()
+        gate.release()
 
 
 # ── 이 컴퓨터 알림: 화면이 보낸 할 일을 저장해 두고, 때가 되면 맥 알림을 띄운다 ──
