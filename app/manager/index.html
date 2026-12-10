@@ -1150,16 +1150,42 @@ function buildBundle(t,W,e,h){
  return{b:{...base,hid:'',elderId:'',refId:'',title:g.title,page:null,slides:g.slides,post:g.post,tags:g.tags,facts:[],flags:g.flags,input:inp},add:()=>{}};
 }
 
-/* ───────── MBTI 테스트 통계 ───────── */
+/* ───────── MBTI 테스트 통계 ─────────
+   사용자 웹이 quiz_logs 에 남긴 결과 종류를 센다(이름 없음). 직원 계정으로 연결해야 읽힌다(RLS). */
+let QSTAT={at:0,busy:false,rows:null,apps:[],orders:[],err:''};
+async function loadQuizStat(){
+ if(!SB||!SBS||QSTAT.busy||Date.now()-QSTAT.at<5000)return;
+ QSTAT.busy=true;
+ /* 한 번에 1000줄까지만 오므로 끝까지 나눠 받는다 */
+ const all=async path=>{let out=[];for(let off=0;;off+=1000){const r=await sb(path+'&order=id&limit=1000&offset='+off);out=out.concat(r);if(r.length<1000)return out}};
+ try{
+  const [rows,apps,orders]=await Promise.all([all('/rest/v1/quiz_logs?select=result_type'),all('/rest/v1/applications?select=status&is_demo=eq.false'),all('/rest/v1/orders?select=status')]);
+  QSTAT={...QSTAT,rows,apps,orders,err:''};
+ }catch(e){QSTAT={...QSTAT,err:e.message}}
+ QSTAT.busy=false;QSTAT.at=Date.now();
+ if(ui.route==='quiz'&&ui.qtab==='stat')render();
+}
 function vQuiz(){
  const tb=(k,l)=>`<button class="${ui.qtab===k?'on':''}" data-act="qtab" data-k="${k}">${l}</button>`;
  if(ui.qtab==='make')return `<div class="tabs">${tb('make','홍보 만들기')}${tb('stat','통계')}</div>${vWiz('quiz')}`;
- const q=S.quiz,max=Math.max(...Object.values(q.dist));
+ const live=!!(SB&&SBS);
+ if(live)loadQuizStat();
+ const q=S.quiz,wait=live&&!QSTAT.rows;
+ const dist=live?Object.fromEntries(S.heritage.map(h=>[h.id,(QSTAT.rows||[]).filter(r=>r.result_type===HIDDB[h.id]).length])):q.dist;
+ const max=Math.max(1,...Object.values(dist));
+ /* 신청·주문은 관리자·운영 매니저만 읽을 수 있다 */
+ const edit=ONLINE.role==='admin'||ONLINE.role==='manager';
+ const count=list=>wait?'…':edit?list.filter(x=>x.status!=='canceled'&&x.status!=='refunded').length:'—';
+ const card=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+ const cards=live?[card(wait?'…':QSTAT.rows.length,'테스트 완료'),card(count(QSTAT.apps),'클래스 신청 (온라인)'),card(count(QSTAT.orders),'굿즈 주문 (온라인)')]
+  :[card(q.participants,'참여 (예시)'),card(q.shares,'결과 카드 공유 (예시)'),card(S.applications.length,'클래스 신청 (목록 기준)'),card(S.orders.length,'굿즈 주문 (목록 기준)')];
+ const err=live&&(QSTAT.err||ONLINE.err);
  return ph('만들기 · AI 사용','MBTI 테스트 홍보·통계','홍보물이 유입이 되고 다시 다음 홍보에 반영되는 고리를 숫자로 봐요.')+
  `<div class="tabs">${tb('make','홍보 만들기')}${tb('stat','통계')}</div>
- <div class="banner">참여·공유·유형 분포는 <b>예시 숫자</b>예요 (quiz_logs를 연결하면 실제 값으로 바뀌어요). 통계 화면은 우선순위가 아직 정해지지 않았어요. 신청·주문 수는 실제 목록에서 세요.</div>
- <div class="grid" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><b>${q.participants}</b><span>참여 (예시)</span></div><div class="stat"><b>${q.shares}</b><span>결과 카드 공유 (예시)</span></div><div class="stat"><b>${S.applications.length}</b><span>클래스 신청 (목록 기준)</span></div><div class="stat"><b>${S.orders.length}</b><span>굿즈 주문 (목록 기준)</span></div></div>
- <div class="card mt bars" style="max-width:720px"><h3>결과 유형 분포 (예시)</h3>${S.heritage.map(h=>`<div class="br"><span>${h.name}</span><div class="bb"><i style="width:${q.dist[h.id]/max*100}%"></i></div><span>${q.dist[h.id]}</span></div>`).join('')}<p class="small muted">많이 나온 유형의 클래스·굿즈부터 먼저 알리면 좋아요. 이름 없이 결과 유형만 기록해요.</p></div>`;
+ <div class="banner">${live?`사용자 웹에서 테스트를 끝낸 <b>실제 기록</b>이에요. 이름 없이 결과 종류만 남고, 다시 하면 한 번 더 세요. 결과 카드 공유 수는 아직 기록하지 않아요. ${B('새로고침','qtab',{k:'stat'},'sm ghost')}`:'아래는 <b>예시 숫자</b>예요. 직원 계정으로 온라인 연결을 하면 실제 기록이 보여요.'}</div>
+ ${err?`<div class="err">${esc(err)}</div>`:''}${live?'':vOnlineOrders()}
+ <div class="grid mt" style="grid-template-columns:repeat(${cards.length},1fr)">${cards.join('')}</div>
+ <div class="card mt bars" style="max-width:720px"><h3>결과 유형 분포${live?'':' (예시)'}</h3>${S.heritage.map(h=>`<div class="br"><span>${h.name}</span><div class="bb"><i style="width:${dist[h.id]/max*100}%"></i></div><span>${wait?'…':dist[h.id]}</span></div>`).join('')}<p class="small muted">${live&&!wait&&!QSTAT.rows.length?'아직 기록이 없어요. 사용자 웹에서 테스트를 끝내면 여기에 쌓여요.':'많이 나온 유형의 클래스·굿즈부터 먼저 알리면 좋아요. 이름 없이 결과 유형만 기록해요.'}</p></div>`;
 }
 
 /* ───────── 확인·게시 ───────── */
