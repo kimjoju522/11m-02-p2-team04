@@ -53,7 +53,15 @@
   const priceText = (p) => (p.is_sample ? '시안' : p.price ? won(p.price) : '가격 미정');
   const card = (p) => `<a class="card" href="#/goods/${esc(p.id)}">${picture(p)}<div class="body"><span class="tag${p.is_sample ? ' gray' : ' red'}">${p.is_sample ? '시안' : '판매 중'}</span><b>${esc(p.title)}</b><small>${esc(priceText(p))}</small></div></a>`;
 
-  const base = { goods: G.pages.goods, login: G.pages.login };
+  const base = { goods: G.pages.goods, login: G.pages.login, home: G.pages.home, classes: G.pages.classes };
+
+  G.pages.home = () => base.home() + (posts.length ? `<h2>새 소식</h2><div class="list">${posts.slice(0, 5).map(newsRow).join('')}</div>` : '');
+  G.pages.classes = (id) => base.classes(id) + (id ? related(id) : '');
+  G.pages.news = (id) => {
+    const p = posts.find((x) => x.id === id);
+    if (!p) return `<h1>새 소식</h1><div class="list">${posts.length ? posts.map(newsRow).join('') : '<div class="box">아직 올라온 소식이 없어요.</div>'}</div>`;
+    return `${back('#/', '홈')}<h1>${esc((p.body || {}).title)}</h1>${postHtml(p)}`;
+  };
 
   G.pages.goods = (id) => {
     const p = products.find((x) => x.id === id);
@@ -66,6 +74,9 @@
     if (id) return base.goods(id);
     return (products.length ? `<h1>지금 올라온 굿즈</h1><div class="grid">${products.map(card).join('')}</div><h2>시안</h2>` : '') + base.goods();
   };
+
+  const goodsPage = G.pages.goods;
+  G.pages.goods = (id) => goodsPage(id) + (id ? related(id) : '');
 
   G.pages.order = (id) => {
     const p = products.find((x) => x.id === id);
@@ -159,6 +170,32 @@
   async function loadProducts() {
     try { products = await api('/rest/v1/products?status=eq.published&select=*&order=created_at.desc'); } catch (e) { products = []; }
   }
+
+  /* ── 클래스·홍보물 ── 운영 매니저 웹에서 게시한 것만 보여 준다(id가 gm- 로 시작) */
+  let posts = [];
+  const examples = D.classes;
+  async function loadClasses() {
+    let rows = [];
+    try { rows = await api('/rest/v1/classes?status=eq.published&id=like.gm-*&select=*&order=starts_at'); } catch (e) { /* 못 받으면 예시만 */ }
+    const real = rows.filter((r) => D.items.some((h) => h.id === r.item_id)).map((r) => ({
+      id: r.id, item: r.item_id, name: r.title, intro: r.activity, points: String(r.note || '').split('\n').filter(Boolean),
+      startsAt: r.starts_at, minutes: r.duration_min, place: r.place, price: r.price, capacity: r.capacity, takeaway: r.takeaway
+    }));
+    D.classes = real.concat(examples.filter((c) => !real.some((x) => x.item === c.item)));
+  }
+  async function loadPosts() {
+    try { posts = await api('/rest/v1/rpc/published_posts', { method: 'POST', body: {} }); } catch (e) { posts = []; }
+  }
+  const postHtml = (p) => {
+    const b = p.body || {};
+    return `<div class="cards">${(b.slides || []).map((s) => `<div class="slide"><b>${esc(s.h)}</b><p class="pre">${esc(s.t)}</p></div>`).join('')}</div><p class="pre">${esc(b.post || '')}</p>`;
+  };
+  const newsRow = (p) => {
+    const h = D.items.find((x) => x.id === (p.body || {}).item);
+    return `<a class="row" href="#/news/${esc(p.id)}">${h ? glyph(h) : ''}<span><span class="tag red">소식</span><b style="display:block">${esc((p.body || {}).title)}</b><small>${esc(String(p.created_at).slice(0, 10))}</small></span></a>`;
+  };
+  const related = (ref) => posts.filter((p) => (p.body || {}).ref === ref).map((p) => `<h2>카드뉴스</h2>${postHtml(p)}`).join('');
+
   async function loadOrders() {
     /* 직원 계정은 모든 주문을 읽을 수 있어서 내 것만 고른다 */
     try { myOrders = await api('/rest/v1/orders?select=*,products(title)&user_id=eq.' + encodeURIComponent(session.get().id) + '&order=created_at.desc', { auth: true }); } catch (e) { myOrders = []; toast(e.message); }
@@ -281,7 +318,7 @@
     if (cfg.url) {
       const back_ = await fromRedirect();
       try { external = (await api('/auth/v1/settings')).external || {}; } catch (e) { external = {}; }
-      await loadProducts();
+      await Promise.all([loadProducts(), loadClasses(), loadPosts()]);
       header();
       if (back_) return enter();
     }

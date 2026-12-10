@@ -39,8 +39,12 @@
   const itemCard = (h) => `<a class="card" href="#/items/${h.id}"><div class="body">${glyph(h)}<b>${esc(h.bok)}</b><small>${esc(h.name)} · ${esc(h.line)}</small></div></a>`;
   const classRow = (c) => {
     const h = item(c.item);
-    return `<a class="row" href="#/classes/${c.id}">${glyph(h)}<span><span class="tag${c.example ? ' gray' : ''}">${c.example ? '예시' : '모집'}</span><small class="hook">${esc(h.bok)} 만들기</small><b style="display:block">${esc(c.name)}</b></span></a>`;
+    return `<a class="row" href="#/classes/${c.id}">${glyph(h)}<span><span class="tag${c.example || isPast(c) ? ' gray' : ''}">${c.example ? '예시' : isPast(c) ? '지난 회차' : '모집'}</span><small class="hook">${esc(h.bok)} 만들기</small><b style="display:block">${esc(c.name)}</b></span></a>`;
   };
+  const isPast = (c) => c.startsAt && new Date(c.startsAt) < new Date();
+  const when = (v) => new Date(v).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const factsOf = (c) => [['일정', c.startsAt && when(c.startsAt)], ['장소', c.place], ['걸리는 시간', c.minutes && c.minutes + '분'], ['정원', c.capacity && c.capacity + '명'], ['가격', c.price != null && c.price.toLocaleString('ko-KR') + '원'], ['가져가는 것', c.takeaway]]
+    .filter((f) => f[1]).map(([k, v]) => `<b>${k}</b> ${esc(v)}`).join('<br>');
   const goodsCard = (p) => `<a class="card" href="#/goods/${p.id}"><img class="thumb" src="${p.images[0]}" alt="${esc(p.name)} 시안"><div class="body"><span class="tag gray">시안</span><small class="hook">${esc(item(p.item).bok)} 지니기</small><b>${esc(p.name)}</b><small>${esc(item(p.item).name)} · 가격 미정</small></div></a>`;
   const back = (href, label) => `<a class="back" href="${href}">‹ ${label}</a>`;
 
@@ -68,12 +72,12 @@
         const c = D.classes.find((x) => x.id === id);
         if (!c) return pages.missing();
         const h = item(c.item);
-        return `${back('#/classes', '클래스')}<span class="tag gray">예시 클래스</span><h1>${esc(h.bok)},<br>내 손으로 만들기</h1><p class="lead">${esc(c.name)}</p><p>${esc(c.intro)}</p>
+        return `${back('#/classes', '클래스')}${c.example ? '<span class="tag gray">예시 클래스</span>' : `<span class="tag${isPast(c) ? ' gray' : ' red'}">${isPast(c) ? '지난 회차' : '모집'}</span>`}<h1>${esc(h.bok)},<br>내 손으로 만들기</h1><p class="lead">${esc(c.name)}</p><p>${esc(c.intro)}</p>
         <div class="box"><b>이런 점이 좋아요</b><ul>${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>
-        <div class="box">일정·장소·정원·가격은 아직 정해지지 않았어요.</div>
+        <div class="box">${c.example ? '일정·장소·정원·가격은 아직 정해지지 않았어요.' : factsOf(c)}</div>
         <div class="stack"><button class="btn wide" disabled>곧 열려요 · 신청 준비 중</button><a class="btn wide" href="#/ask/class/${c.id}">이 클래스 문의하기</a><a class="btn wide" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div>`;
       }
-      return `<h1>내 복은<br>내 손으로</h1><p class="sub">직접 만든 건 오래 남아요. 아래는 화면을 보여 주는 예시예요.</p>
+      return `<h1>내 복은<br>내 손으로</h1><p class="sub">직접 만든 건 오래 남아요. ${D.classes.some((c) => !c.example) ? '‘예시’ 표시는 화면을 보여 주는 보기예요.' : '아래는 화면을 보여 주는 예시예요.'}</p>
       <div class="list">${D.classes.map(classRow).join('')}</div>
       <h2>2026년에 실제로 열린 체험</h2><p class="sub">대구무형유산전수교육관 토요 무료 체험이에요. 올해 일정은 끝났어요.</p>
       <div class="box">${D.past.map((p) => `<a href="#/items/${p.item}">${day(p.date)} · <b>${esc(item(p.item).name)}</b></a>`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></div>`;
@@ -88,7 +92,7 @@
         <span class="tag gray">시안</span><p class="lead">${esc(h.bok)} 지니기</p><h1>${esc(p.name)}</h1><p><b>${esc(p.hook)}</b><br>${esc(p.desc)}</p>
         <div class="box"><b>가격 미정</b><br>실제 상품과 모습이 다를 수 있어요.<br>결제를 열면 이렇게 낼 수 있게 할 예정이에요.<div class="pays"><span>네이버페이</span><span>토스페이</span><span>카카오페이</span><span>카드</span></div></div>
         <div class="stack"><button class="btn red wide" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${liked ? '♥ 내 복으로 담았어요' : '♡ 이 복 담아 두기'}</button>
-        <button class="btn wide" disabled>구매 준비 중</button><a class="btn wide" href="#/classes/ex-${h.id}">직접 만들어 보기</a><a class="btn wide" href="#/ask/product/${p.id}">이 상품 문의하기</a></div>`;
+        <button class="btn wide" disabled>구매 준비 중</button><a class="btn wide" href="#/classes/${(D.classes.find((c) => c.item === h.id) || {}).id || ''}">직접 만들어 보기</a><a class="btn wide" href="#/ask/product/${p.id}">이 상품 문의하기</a></div>`;
       }
       return `<h1>내 복,<br>곁에 지니기</h1><p class="sub">매일 보는 물건에 담아요. 아직은 시안이라 팔지 않아요.</p><div class="grid">${D.products.map(goodsCard).join('')}</div>
       <div class="box">다른 복의 굿즈는 시안을 준비하고 있어요.</div>`;
