@@ -1,6 +1,6 @@
 # 📚 Git Convention (공명 프로젝트)
 
-이 문서는 공명 팀 저장소([skyapple11-ui/11m-02-p2-team04](https://github.com/skyapple11-ui/11m-02-p2-team04))에서 쓰는 **브랜치 운영 방식, 커밋 메시지 규칙, PR 규칙, 파일 정리 기준**을 정한다.
+이 문서는 공명 팀 저장소([kimjoju522/11m-02-p2-team04](https://github.com/kimjoju522/11m-02-p2-team04))에서 쓰는 **브랜치 운영 방식, 커밋 메시지 규칙, PR 규칙, 파일 정리 기준**을 정한다.
 
 > 용어 한 줄 정리
 > - **브랜치(branch)**: 원본을 건드리지 않고 따로 작업하는 "복사본 작업 공간"
