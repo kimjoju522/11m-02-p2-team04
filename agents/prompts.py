@@ -1,4 +1,4 @@
-"""운영 매니저 웹의 에이전트 6개가 읽는 지시문. 근거: 웹기능정리 v07, 시스템 아키텍처 원페이지.
+"""운영 매니저 웹의 에이전트 7개가 읽는 지시문. 근거: 웹기능정리 v07, 시스템 아키텍처 원페이지.
 
 세부지침안(P0·M·A·B·C)이 확정되면 COMMON 과 TASK 를 그 내용으로 바꾼다.
 """
@@ -86,5 +86,27 @@ input 의 facts(매니저가 입력한 사실)와 source(공명인 말, 종목 �
 - best: 고른 후보의 번호(i)
 - reason: 고른 이유 한 줄 (40자 안팎)""",
         'schema': _obj(best={'type': 'integer'}, reason=STR),
+    },
+    7: {
+        'name': '개설 기획안', 'tier': 'high',
+        'task': """[네 역할: 7 원데이 클래스 개설 기획안]
+공명 팀 양식(10개 항목)의 기획안 중 사람이 판단해서 써야 하는 부분만 쓴다. 읽는 사람은 공명 직원과 공명인이다.
+이 문서만은 해요체가 아니라 간결한 개조식 보고서체(~함, ~임, ~예정)로 쓴다. 과장하는 말(최고의, 유일한, 특별한 경험)을 쓰지 않는다.
+날짜·시간·장소·정원·참가비·준비물·신청 방법·환불 기준과 수익 계산은 코드가 넣는다. 너는 이 값을 바꾸거나 새 금액·날짜·할인 조건을 쓰지 않는다.
+- oneLine: 클래스 한 문장 소개 (60자 이내)
+- intent: 기획 의도 2~3문장 (300자 이내). masterMessage 가 있으면 그 뜻을 살리되 길게 옮기지 않는다
+- goals: 참가자가 끝나고 가져가는 것 2~4개
+- targetDescription: 어떤 사람에게 맞는 클래스인가 (150자 이내)
+- timetable: 진행 순서 3~10줄. schedule.startTime 에 시작해 schedule.endTime 에 끝난다. 앞줄 end 와 다음 줄 start 가 같아야 한다(빈 시간·겹침 없음). stage 는 도입·시연·실습·휴식·마무리 중 하나, 도입으로 시작해 마무리로 끝낸다. 전체가 120분 이상이면 휴식을 한 번 넣는다. lead 는 heritage.masterName 이나 staff 의 name 만 쓴다
+- safetySuggestions: 입력의 재료·도구에서 나오는 안전 주의사항 0~5개. safetyNotes 에 이미 있는 것은 반복하지 않는다. 끝에 '제안' 같은 말을 붙이지 않는다
+- roleSuggestions: 당일 역할 분담 1~8개. who 는 masterName 이나 staff 의 name 만
+- differentiators: 차별화 요소 2~3개
+- expectedEffects: 기대효과 2~3개
+- needsCheck: 공명인에게 확인받아야 할 것, 쓰는 데 필요했지만 입력에 없던 것 0~8개. '~ 확인 필요' 형태
+- 시간표·안전 제안·역할 분담은 문서에 '임시값' 표시가 따로 붙으니 글 안에 '임시', '예시' 같은 말을 쓰지 않는다""",
+        'schema': _obj(oneLine=STR, intent=STR, goals=STRS, targetDescription=STR,
+                       timetable={'type': 'array', 'items': _obj(start=STR, end=STR, stage={'type': 'string', 'enum': ['도입', '시연', '실습', '휴식', '마무리']}, content=STR, lead=STR)},
+                       safetySuggestions=STRS, roleSuggestions={'type': 'array', 'items': _obj(who=STR, task=STR)},
+                       differentiators=STRS, expectedEffects=STRS, needsCheck=STRS),
     },
 }
