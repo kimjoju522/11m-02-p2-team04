@@ -120,13 +120,22 @@
     <div class="stack"><a class="cta line" href="#/ask">문의하기 · 내 문의 보기</a><button class="cta line" data-act="logout">로그아웃</button></div></div>`;
   };
 
+  /* 간편 로그인. 카카오·구글은 Supabase 기본 제공, 네이버는 Supabase 의 사용자 지정 공급자(custom:naver).
+     카카오·구글은 Supabase 설정에서 켜면 버튼이 저절로 살아난다. 네이버는 설정 목록에 안 보여서 NAVER_ON 으로 켠다. */
+  const NAVER_ON = false;
+  const SOCIAL = [['kakao', '카카오'], ['custom:naver', '네이버'], ['google', '구글']];
+  const isOn = (id) => (id === 'custom:naver' ? NAVER_ON : !!external[id]);
+
   /* 로그인과 회원가입은 같은 칸을 쓰고, 어느 쪽으로 왔느냐에 따라 앞 버튼만 바뀐다 */
   const authPage = (join) => {
     if (!cfg.url) return base.login();
     if (session.get()) return G.pages.orders();
-    const kakao = `<button class="cta line" data-act="kakao" ${external.kakao ? '' : 'disabled'}>카카오로 ${join ? '가입하기' : '로그인'}${external.kakao ? '' : ' (준비 중)'}</button>`;
+    const social = SOCIAL.map(([id, name]) => {
+      const on = isOn(id);
+      return `<button type="button" class="cta line sns sns-${id.replace('custom:', '')}" data-act="oauth" data-provider="${id}" ${on ? '' : 'disabled'}>${name}로 ${join ? '가입하기' : '로그인'}${on ? '' : ' (준비 중)'}</button>`;
+    }).join('');
     return `<div class="svc narrow">${G.head(join ? '회원가입' : '로그인', '둘러보기와 MBTI 테스트는 그냥 할 수 있어요. 로그인은 살 때와 문의할 때만 하면 돼요.')}
-    <div class="panel"><div class="btns">${kakao}</div>
+    <div class="panel"><div class="btns">${social}</div><p class="or"><span>또는 이메일로</span></p>
     <form id="loginForm" class="form">
       <label>이메일<input name="email" type="email" autocomplete="${join ? 'email' : 'username'}" required></label>
       <label>비밀번호 (8자 이상)<input name="password" type="password" minlength="8" autocomplete="${join ? 'new-password' : 'current-password'}" required></label>
@@ -230,7 +239,9 @@
   }
 
   Object.assign(G.actions, {
-    kakao() { location.href = cfg.url + '/auth/v1/authorize?provider=kakao&redirect_to=' + encodeURIComponent(here()); },
+    oauth(el) {
+      location.href = cfg.url + '/auth/v1/authorize?provider=' + encodeURIComponent(el.dataset.provider) + '&redirect_to=' + encodeURIComponent(here());
+    },
     logout() { session.set(null); myOrders = null; header(); location.hash = '#/'; },
     async cancelOrder(el) {
       try { await api('/rest/v1/rpc/cancel_order', { method: 'POST', auth: true, body: { p_id: el.dataset.id } }); toast('주문을 취소했어요'); }
@@ -320,6 +331,13 @@
 
   /* 카카오 로그인이나 메일 확인 뒤에 돌아오면 주소에 토큰이 붙어 온다 */
   async function fromRedirect() {
+    /* 간편 로그인을 취소했거나 메일 인증 링크가 만료되면 #error=… 로 돌아온다 */
+    if (/^#error/.test(location.hash) || /[?&]error=/.test(location.search)) {
+      const q = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+      history.replaceState(null, '', location.pathname + '#/login');
+      toast(/expired/.test(q.get('error_code') || q.get('error_description') || '') ? '인증 링크가 만료됐어요. 다시 가입하거나 로그인해 주세요' : '로그인하지 못했어요. 다시 해 주세요');
+      return false;
+    }
     if (!location.hash.startsWith('#access_token=')) return false;
     const q = new URLSearchParams(location.hash.slice(1));
     history.replaceState(null, '', location.pathname + '#/');

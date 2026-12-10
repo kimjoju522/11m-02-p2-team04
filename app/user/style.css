@@ -6,6 +6,9 @@
 .auth{display:flex;gap:8px}
 .my.fill{background:var(--ink);color:var(--white)}
 .my.fill:hover,.my.fill:focus-visible{background:var(--white);color:var(--ink)}
+/* 로그인·회원가입: 간편 로그인 세 개 아래 '또는 이메일로' 줄 */
+.or{display:flex;align-items:center;gap:12px;margin:18px 0 4px;font-size:13px;color:var(--muted)}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid rgba(0,0,0,.16)}
 #view:focus{outline:none}
 :focus-visible{outline:2px solid var(--black);outline-offset:3px}
 u,.room-ph figcaption a{text-underline-offset:4px}
