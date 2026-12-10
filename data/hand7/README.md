@@ -1,13 +1,13 @@
 # data/hand7 (손 7종목 Supabase 데이터)
 
-> 구분: 데이터 · 기본 지침: 없음 · 진행: 초안 v2 · 최종 수정: 2026-12-11 03:20 · 최종 수정자: Minji
+> 구분: 데이터 · 기본 지침: 없음 · 진행: 초안 v3 · 최종 수정: 2026-12-11 · 최종 수정자: Minji
 > 목차: [../../README.md](../../README.md)
 
 ## 요약
 
-- 사용자 웹 '7종목 상세' 화면에 쓸 손 7종목 데이터를 Supabase에 바로 넣을 수 있는 CSV 4개와 테이블 초안 SQL로 만들었다. 사진 62장도 이 폴더 `사진/<종목>/`에 있다(research에서 옮김).
-- 값의 원본은 [research/손_7종목_상세_조사.md](../../research/손_7종목_상세_조사.md)와 사진 목록(`사진/<종목>/_목록.tsv`)이다. **CSV를 직접 고치지 말고 원본을 고친 뒤 다시 만든다.**
-- 종목 id는 승희님 브랜치 `app/user/data.js`·`heritage_items`의 id(jogakjang 등)를 따른다. SQL은 아직 초안이라 `supabase/migrations/`에 넣지 않았다(승희님과 확인 뒤).
+- 사용자 웹 '7종목 상세' 화면에 **나갈 값만** 종목별 md에 모은다. 각 md의 표는 `항목 | 저장 위치 | 상태 | 값` 모양이고, 상태 `기존` = 팀 기본 스키마에 있는 칸, `제안` = [schema.sql](schema.sql)로 더할 칸이다.
+- 조사 메모·출처 비교·미확인 값은 여기 넣지 않는다. 그 근거는 [research/손_7종목_상세_조사.md](../../research/손_7종목_상세_조사.md)와 [research/손_7종목/](../../research/손_7종목/)에 있다.
+- 종목 id는 승희님 브랜치 `heritage_items`의 id(dancheongjang 등)를 따른다. SQL은 초안이라 `supabase/migrations/`에 넣지 않았다(승희님과 확인 뒤).
 
 ## 목차
 
@@ -18,30 +18,28 @@
 
 ## 파일
 
-| 파일 | 행 | 내용 | 원본 |
-|---|---|---|---|
-| [schema_draft.sql](schema_draft.sql) | - | heritage_items 칸 추가 + 새 테이블 3개 + 읽기 권한 | - |
-| [heritage_items_hand7.csv](heritage_items_hand7.csv) | 7 | 지정번호·지정일·소재·보유자·인정일·공식 설명·영상 | 전체 문서 1장 |
-| [heritage_steps.csv](heritage_steps.csv) | 33 | 만드는 과정(번호 단계만, '참고' 행 제외) | 2장 |
-| [heritage_masters.csv](heritage_masters.csv) | 7 | 보유자 소개('더 보기'용) | 4-1 |
-| [heritage_photos.csv](heritage_photos.csv) | 62 | 사진 파일 경로(이 폴더 기준)·설명·공공누리·원본 URL | 사진 `_목록.tsv` |
+| 파일 | 내용 | 진행 |
+|---|---|---|
+| [schema.sql](schema.sql) | `heritage_items`에 상세 화면 칸 추가 + 새 테이블 `heritage_steps`(만드는 과정) + 읽기 권한. 종목 md의 저장 위치 칸을 모은 것 | 초안 |
+| [seed.sql](seed.sql) | 종목 md에서 자동 생성한 값 넣기 초안(heritage_items update + heritage_steps). 다시 만들기: 개인 `docs/seed_26-12-11/gen_seed.pl` | 초안 |
+| [단청장_공개데이터.md](단청장_공개데이터.md) | 단청장 화면 값: 첫 화면·만드는 과정 4단계·문양·장인·출처·영상 | 완료(사용자) |
+| [대고장_공개데이터.md](대고장_공개데이터.md) | 대고장 화면 값: 첫 화면·만드는 과정 5단계·장인·출처·영상 | 완료(사용자) |
+| 조각장·소목장·창호장·모필장·하향주 | 아직 없음. 같은 모양으로 `<종목>_공개데이터.md`를 만든다 | - |
+| `사진/<종목>/` | 화면에 쓰는 사진과 후보. `_목록.tsv`에 원본 URL·설명·공공누리 | - |
 
-- 출처: 글은 `source_url` 칸 하나만 남겼다. 사진은 공공누리 제1·4유형 모두 출처 표시가 조건이라 `source_org`·`source_url`을 반드시 넣는다.
-- `check_status`로 '일부만 확인' 값(대고장·하향주 보유자 인정일 등)을 화면에서 걸러낼 수 있다.
-- 출처끼리 다른 값(전체 문서 5장)은 DB에 넣지 않았다.
-- 다시 만들기: research/에서 `perl gen_csv.pl 손_7종목_상세_조사.md 손_7종목 ../data/hand7` (스크립트는 Minji 개인 폴더에 있음).
+- 사진은 출처 표시가 이용 조건이라 `*_credit`·`*_source_url`·`*_license`를 반드시 같이 넣는다. '내부 MVP 시연용'으로 적힌 사진은 외부 공개 전에 재사용 허락을 확인한다.
 
 ## 넣는 순서
 
-1. `schema_draft.sql` 실행(또는 마이그레이션으로 옮겨 main 머지).
-2. heritage_items: 7종목 행은 이미 있으므로 CSV 값으로 새 칸만 update.
-3. heritage_steps → heritage_masters → heritage_photos 순서로 CSV import.
+1. 종목 md에서 화면 문구와 사진을 확정한다(저장 위치 칸이 곧 DB 칸).
+2. 승희님과 [schema.sql](schema.sql) 칸 이름을 맞춘 뒤 `supabase/migrations/`로 옮긴다.
+3. 값이 확정된 md에서 seed(SQL 또는 CSV)를 만들어 테스트 환경에서 단청장 한 건으로 연결을 확인한다.
 
 ## 정할 것
 
+- '필드명 협의'로 적힌 상세 제목·이미지 캡션 칸 이름(schema.sql에는 `detail_title`·`image_caption`으로 제안).
 - 새 칸·테이블을 이 구조로 받을지, 마이그레이션 SQL은 누가 넣을지(승희님).
-- 사진을 Supabase Storage에 올릴지 웹 `images/`에 둘지 → 정해지면 `file_path`를 그 경로로.
-- 웹에 띄울 사진만 고를지(지금은 내려받은 62장 전부).
+- 사진을 Supabase Storage에 올릴지 웹 `images/`에 둘지 → 정해지면 `image_path`를 그 경로로.
 
 ## 변경 기록
 
@@ -49,3 +47,4 @@
 |---|---|---|---|
 | v1 | 2026-12-11 | Minji | CSV 4개와 테이블 초안 SQL 작성 |
 | v2 | 2026-12-11 | Minji | research/손_7종목/사진/을 이 폴더 사진/으로 옮기고 file_path를 이 폴더 기준으로 |
+| v3 | 2026-12-11 | Minji | data/ 폴더 통일안: 종목별 공개 데이터 md(`<종목>_공개데이터.md`, 단청장·대고장)와 그 저장 위치를 모은 schema.sql로 바꿈. CSV 4개는 앞서 삭제됨(418ead5) |
