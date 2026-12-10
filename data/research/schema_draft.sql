@@ -15,9 +15,7 @@ create table if not exists public.research_evidence (
   value         numeric,         -- 숫자만 (범위 값은 비우고 note에)
   unit          text,            -- % / 억 원 / 명 / 지수 ...
   base          text,            -- 모수·기준 (구매자 중, 응답자 전체 ...)
-  label         text,            -- [추정] [가설] [해석]
   source_url    text,            -- 여러 개면 ' ; '
-  check_status  text,            -- 원문 확인 / 원문 확인 필요 / 계산값 / 미검증
   note          text
 );
 
@@ -33,8 +31,7 @@ create table if not exists public.research_cases (
   price         text,            -- 원문 그대로 (1만 원, 무료)
   period        text,
   result        text,            -- 성과 한 줄
-  source_url    text,
-  check_status  text
+  source_url    text
 );
 
 create index if not exists research_evidence_doc_idx on public.research_evidence (doc);
