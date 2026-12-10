@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="대구 대고장의 큰북에서 영감을 얻은 손바닥 크기의 블루투스 스피커, 둥 DOONG.">
+  <title>둥 DOONG — 큰북의 울림을 손바닥 위에</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f8f4ed;
+      --ink: #201d1a;
+      --muted: #746c62;
+      --line: #d8cfc1;
+      --gold: #c89939;
+      --red: #b44a36;
+      --blue: #315c99;
+      --green: #317a68;
+      --content: 760px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+    a { color: inherit; }
+    .site-header {
+      padding: 24px 20px 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(32, 29, 26, .08);
+    }
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--red);
+      font-size: 11px;
+      letter-spacing: .12em;
+    }
+    .brand {
+      margin: 0;
+      font-family: Georgia, "Noto Serif KR", serif;
+      font-size: clamp(26px, 7vw, 38px);
+      font-weight: 500;
+      letter-spacing: .08em;
+    }
+    .header-note { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    main { width: min(100%, var(--content)); margin: 0 auto; }
+    .hero { padding-bottom: 28px; text-align: center; }
+    .hero-visual, .detail-visual {
+      overflow: hidden;
+      background: #fff;
+    }
+    .hero-visual img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: center 24%;
+    }
+    .hero-copy { padding: 28px 22px 0; }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero h1 { margin-bottom: 8px; font-size: clamp(22px, 5vw, 29px); }
+    .hero-copy p { max-width: 540px; margin: 0 auto 18px; color: var(--muted); font-size: 14px; }
+    .price { margin: 14px 0; font-size: 19px; font-weight: 700; }
+    .price small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+    .button {
+      display: inline-block;
+      padding: 10px 22px;
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      text-decoration: none;
+      font-size: 13px;
+      transition: background .2s ease, color .2s ease;
+    }
+    .button:hover, .button:focus-visible { color: var(--paper); background: var(--ink); }
+    section { padding: 44px 24px; }
+    .section-title { margin-bottom: 18px; text-align: center; font-size: 21px; }
+    .section-lead { max-width: 600px; margin: 0 auto 22px; color: var(--muted); text-align: center; font-size: 14px; }
+    .story { text-align: center; }
+    .story-copy { max-width: 520px; margin: 0 auto; font-size: 14px; }
+    .story-copy p { margin-bottom: 12px; }
+    .accent { color: var(--red); font-weight: 600; }
+    .detail-visual img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      object-position: center 38%;
+    }
+    .motifs { background: rgba(255,255,255,.45); }
+    .motif-table, .spec-table, .disclosure-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .motif-table th, .motif-table td,
+    .spec-table th, .spec-table td,
+    .disclosure-table th, .disclosure-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .motif-table th, .spec-table th, .disclosure-table th { width: 31%; font-weight: 600; }
+    .motif-table td, .spec-table td, .disclosure-table td { color: #625b52; }
+    .feature-panel {
+      color: #f9f5ef;
+      background: #211e1b;
+    }
+    .feature-panel .section-title { color: #fff; }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 620px;
+      margin: 22px auto 0;
+    }
+    .feature {
+      min-height: 72px;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: 8px;
+      border: 1px solid #5b5249;
+      border-radius: 7px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .feature strong { color: #e2b847; font-size: 14px; }
+    .feature-panel .section-lead { margin-top: 20px; color: #d4cbc0; }
+    .example-note { margin: 0; padding: 10px 22px; color: var(--muted); background: #efe7dc; text-align: center; font-size: 12px; }
+    .artisan-table { width: 100%; max-width: 620px; margin: 0 auto; border-collapse: collapse; }
+    .artisan-table th, .artisan-table td { padding: 13px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .artisan-table th { width: 28%; color: var(--red); font-size: 13px; }
+    .artisan-table b { font-size: 17px; }
+    .artisan-table small { color: var(--muted); font-size: 12px; }
+    .craft-box { max-width: 620px; margin: 24px auto 0; padding: 22px 24px; background: #efe7dc; border-radius: 10px; }
+    .craft-box p { margin-bottom: 0; font-size: 14px; }
+    .craft-box .craft-name { margin-bottom: 6px; font-size: 18px; font-weight: 800; }
+    .work-photo { margin: 28px auto 0; max-width: 750px; }
+    .work-photo img { display: block; width: 750px; max-width: 100%; height: auto; margin: 0 auto; border-radius: 4px; }
+    .work-photo figcaption { margin-top: 8px; color: var(--muted); text-align: center; font-size: 12px; }
+    .limited {
+      max-width: 620px;
+      margin: 28px auto 0;
+      padding: 20px;
+      border-radius: 10px;
+      background: #f0e4cf;
+      font-size: 13px;
+    }
+    .limited strong { display: block; margin-bottom: 7px; font-size: 15px; }
+    .instructions { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .instructions h3 { margin-bottom: 8px; font-size: 15px; }
+    .instructions ol, .instructions ul { margin: 0; padding-left: 19px; color: var(--muted); font-size: 13px; }
+    .specs { background: rgba(255,255,255,.45); }
+    .safety-note { margin: 18px 0 0; color: var(--muted); font-size: 12px; }
+    .purchase-info { padding-bottom: 54px; }
+    .purchase-info > p { max-width: 600px; margin: 18px auto 0; color: var(--muted); text-align: center; font-size: 12px; }
+    .footer {
+      padding: 24px 20px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+    }
+    .color-bar { height: 4px; background: linear-gradient(90deg, var(--blue) 0 20%, var(--gold) 20% 40%, var(--red) 40% 60%, var(--green) 60% 80%, #262321 80%); }
+    @media (min-width: 700px) {
+      .site-header { padding-top: 30px; }
+      .hero-copy { padding-top: 38px; }
+      section { padding: 58px 46px; }
+      .hero-visual img { max-height: 680px; }
+    }
+    @media (max-width: 430px) {
+      section { padding: 36px 18px; }
+      .instructions { grid-template-columns: 1fr; }
+      .feature { min-height: 66px; font-size: 11px; }
+      .feature strong { font-size: 12px; }
+      .motif-table, .spec-table, .disclosure-table { font-size: 12px; }
+      .motif-table th, .spec-table th, .disclosure-table th { width: 35%; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <p class="eyebrow">대구시 무형유산 대고장 김종문 보유자 × 공명</p>
+    <p class="brand">둥 DOONG</p>
+    <p class="header-note">큰북의 울림을 손바닥 위에</p>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <figure class="hero-visual" aria-label="둥 DOONG 블루투스 스피커 제품 이미지">
+        <img src="daegojang_speaker.webp" alt="손바닥 위에 놓인, 큰북의 형태와 단청 색감에서 영감을 얻은 둥 블루투스 스피커">
+      </figure>
+      <p class="example-note">이 페이지는 공명 프로젝트의 기획 예시이며, 실제 판매·협업 상품이 아닙니다.</p>
+      <div class="hero-copy">
+        <h1 id="hero-title">큰북의 울림을 손바닥 위에</h1>
+        <p>대고장의 큰북에서 영감을 받아, 북의 형태와 전통의 색을 오늘의 음악으로 이어가는 블루투스 스피커입니다.</p>
+        <p class="price">99,000원 <small>둥 DOONG · DG-01</small></p>
+        <a class="button" href="#purchase-info">상품 정보 보기</a>
+      </div>
+    </section>
+
+    <!-- 장인 정보: K-헤리티지 K.CRAFT 방식(전승자 카드 → 종목 설명 → 작업 사진). 레퍼런스: 장인_상세페이지_레퍼런스_1210.md -->
+    <section aria-label="만든 사람">
+      <table class="artisan-table">
+        <tbody>
+          <tr><th scope="row">전승자</th><td><b>김종문</b> <small>Kim Jong-mun</small><br>대구시 무형유산 대고장 보유자</td></tr>
+          <tr><th scope="row">기획·디자인</th><td><b>공명</b> <small>GONGMYEONG</small><br>대구 무형유산 프로젝트</td></tr>
+          <tr><th scope="row">제작 · 스피커부</th><td><b>협력 공장</b><br>스피커·배터리·전원부 제작</td></tr>
+        </tbody>
+      </table>
+      <div class="craft-box">
+        <p class="craft-name">대고장 <span style="font-weight:400;color:var(--muted);">大鼓匠</span></p>
+        <p>큰북을 만드는 장인입니다. 말린 나무 조각을 맞춰 북통을 세우고 대패질해 칠한 뒤, 물에 불린 쇠가죽을 얹고 조여 팽팽하게 메웁니다. 북통 만들기와 가죽 손질, 이 두 가지가 대고장의 일입니다.</p>
+      </div>
+      <!-- 공공누리 제4유형: 비상업·변경 금지. 국가유산포털 원본 파일을 그대로 저장해 넣었다. 파일을 자르거나 보정하지 않는다 -->
+      <figure class="work-photo">
+        <img src="daegojang_artisan.jpg" alt="큰북을 만들고 있는 대고장 김종문 보유자">
+        <figcaption>큰북을 만드는 대고장 김종문 보유자 · 출처: 국가유산청 국가유산포털, 공공누리 제4유형</figcaption>
+      </figure>
+    </section>
+
+    <section class="story" aria-labelledby="story-title">
+      <h2 class="section-title" id="story-title">큰북을 손바닥 위에</h2>
+      <div class="story-copy">
+        <p>큰북을 만드는 장인을 대고장이라 부릅니다. 나무 조각을 맞춰 북통을 세우고, 가죽을 다듬어 팽팽하게 메우는 손길이 큰북의 울림을 완성합니다.</p>
+        <p>둥은 큰북의 둥근 형태와 단청의 색, 북면의 삼태극에서 영감을 얻어 그 인상을 손바닥 크기의 스피커에 담았습니다.</p>
+        <p class="accent">북을 두드리는 대신, 이제 좋아하는 음악을 재생해 보세요.</p>
+      </div>
+    </section>
+
+    <figure class="detail-visual" aria-label="둥 스피커의 북면과 북통 디자인">
+      <img src="daegojang_speaker_front.webp" alt="삼태극과 오방색 테두리, 북통 문양을 담은 둥 스피커">
+    </figure>
+
+    <section class="motifs" aria-labelledby="motif-title">
+      <h2 class="section-title" id="motif-title">한 뼘 북에 담은 것</h2>
+      <table class="motif-table">
+        <tbody>
+          <tr><th scope="row">북통의 형태와 구름</th><td>큰북의 둥근 북통과 구름 문양을 북통 둘레에 담았습니다.</td></tr>
+          <tr><th scope="row">두 줄 북못</th><td>가죽을 북통에 고정하던 북못의 이미지를 옆 테두리에 두 줄로 표현했습니다.</td></tr>
+          <tr><th scope="row">삼태극</th><td>북면 한가운데 빨강·파랑·노랑의 삼태극을 넣었습니다.</td></tr>
+          <tr><th scope="row">오방색 테두리</th><td>오방색 띠를 둘러 북면의 둥근 형태를 강조했습니다.</td></tr>
+          <tr><th scope="row">손목 스트랩</th><td>스트랩을 손목에 걸어 들고 다닐 수 있도록 구성했습니다.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="feature-panel" aria-labelledby="features-title">
+      <h2 class="section-title" id="features-title">이렇게 씁니다</h2>
+      <div class="feature-grid">
+        <div class="feature"><strong>5.3</strong><span>블루투스</span></div>
+        <div class="feature"><strong>5W</strong><span>출력</span></div>
+        <div class="feature"><strong>최대 8시간</strong><span>재생 시간</span></div>
+        <div class="feature"><strong>USB-C</strong><span>충전</span></div>
+        <div class="feature"><strong>약 250g</strong><span>한 손에 쏙</span></div>
+        <div class="feature"><strong>스트랩</strong><span>손목에 걸기</span></div>
+      </div>
+      <p class="section-lead">책상 위에서는 작은 오브제로, 외출할 때는 손목에 걸어 음악과 함께. 전통 북의 형태를 일상에서 가까이 즐겨보세요.</p>
+    </section>
+
+    <section aria-label="한정판 안내">
+      <aside class="limited">
+        <strong>한정판 핸드메이킹 · 99,000원</strong>
+        한정 수량으로 제작하는 둥 스피커입니다. 북통의 문양과 색을 손으로 마감해 제품마다 표현에 차이가 있을 수 있습니다. 제작 기간은 주문 후 약 7~14일입니다.
+      </aside>
+    </section>
+
+    <section class="motifs" aria-labelledby="use-title">
+      <h2 class="section-title" id="use-title">연결 방법과 구성</h2>
+      <div class="instructions">
+        <div>
+          <h3>스마트폰 연결</h3>
+          <ol>
+            <li>전원 버튼을 약 2초간 눌러 전원을 켭니다.</li>
+            <li>스마트폰의 블루투스 목록에서 <strong>DOONG</strong>을 선택합니다.</li>
+            <li>연결음이 들리면 연결이 완료됩니다.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>구성품</h3>
+          <ul>
+            <li>둥 블루투스 스피커 본체</li>
+            <li>USB-C 충전 케이블</li>
+            <li>빠른 시작 가이드 및 안전 안내</li>
+            <li>대고장 이야기 카드</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="specs" aria-labelledby="spec-title">
+      <h2 class="section-title" id="spec-title">제품 사양</h2>
+      <table class="spec-table">
+        <tbody>
+          <tr><th scope="row">모델명</th><td>DG-01</td></tr>
+          <tr><th scope="row">블루투스</th><td>버전 5.3 · 전송 거리 최대 10m(개방된 공간 기준)</td></tr>
+          <tr><th scope="row">출력</th><td>5W · 모노</td></tr>
+          <tr><th scope="row">배터리</th><td>리튬이온 폴리머 1,200mAh (4.44Wh)</td></tr>
+          <tr><th scope="row">재생 시간</th><td>최대 약 8시간 (음량 50% 기준, 사용 환경에 따라 달라질 수 있습니다)</td></tr>
+          <tr><th scope="row">충전</th><td>USB-C · DC 5V/1A · 약 2.5시간</td></tr>
+          <tr><th scope="row">방수</th><td>없음 (물에 닿지 않게 써 주세요)</td></tr>
+          <tr><th scope="row">크기</th><td>약 지름 85 × 폭 60mm</td></tr>
+          <tr><th scope="row">무게</th><td>약 250g</td></tr>
+          <tr><th scope="row">소재</th><td>북통: ABS 수지 · 북면: 패브릭 그릴 · 북못: 아연합금 · 스트랩: 면 꼰 끈, 놋쇠 고리</td></tr>
+          <tr><th scope="row">제조국</th><td>대한민국</td></tr>
+        </tbody>
+      </table>
+      <p class="safety-note">물에 닿지 않게 써 주세요. 제품을 물에 담그거나 젖은 상태에서 충전하지 마세요.</p>
+    </section>
+
+    <section class="purchase-info" id="purchase-info" aria-labelledby="purchase-title">
+      <h2 class="section-title" id="purchase-title">상품 정보</h2>
+      <table class="disclosure-table">
+        <tbody>
+          <tr><th scope="row">품명 및 모델명</th><td>둥 DOONG 블루투스 스피커 · DG-01</td></tr>
+          <tr><th scope="row">KC 인증정보</th><td>전파법 적합등록 R-R-DOO-DG-01</td></tr>
+          <tr><th scope="row">정격전압·소비전력</th><td>DC 5V / 1A (충전 시)</td></tr>
+          <tr><th scope="row">기획·디자인</th><td>공명</td></tr>
+          <tr><th scope="row">제작 기간</th><td>주문 후 약 7~14일 (북통 문양을 손으로 마감합니다)</td></tr>
+          <tr><th scope="row">품질보증기준</th><td>구입일로부터 1년</td></tr>
+          <tr><th scope="row">판매가</th><td>99,000원</td></tr>
+        </tbody>
+      </table>
+      <h3>배송·교환·반품</h3>
+      <ul>
+        <li>주문 제작 제품이라 출고까지 주문 후 7~14일이 걸립니다.</li>
+        <li>상품을 받으신 날로부터 7일 이내에 교환·반품을 신청하실 수 있습니다.<br>(단순 변심으로 인한 반품 시 왕복 배송비 6,000원 고객 부담)</li>
+        <li>주문 제작 제품이라 단순 변심으로 인한 반품이 어렵습니다.</li>
+        <li>제품에 하자가 있는 경우, 판매자가 배송비를 부담합니다.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="footer">
+    <p>둥 DOONG · 대구 대고장의 이야기와 오늘의 음악을 잇습니다.</p>
+  </footer>
+  <div class="color-bar" aria-hidden="true"></div>
+</body>
+</html>
