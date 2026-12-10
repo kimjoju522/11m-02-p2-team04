@@ -115,3 +115,11 @@ test('참가비를 사람이 임시로 넣고 근거를 적으면 임시값 표�
   assert.ok(fee);
   assert.match(fee.basis, /팀 결정/);
 });
+
+test('참가비 임시값은 10번에 사례에서 뽑았다고 쓰지 않고 사람이 정한 값이라고 쓴다', () => {
+  const seed = JSON.parse(readFileSync(new URL('../examples/seeds/대고장.seed.json', import.meta.url), 'utf8'));
+  const { input, proposals } = applyProposals(seed);
+  const md = renderMarkdown(input, output(), [], proposals.filter((p) => p.path === 'fee.amount'));
+  assert.match(md, /사람이 임시로 정한 값/);
+  assert.doesNotMatch(md, /1인 참가비 40,000원은\(는\) 참고 사례/);
+});

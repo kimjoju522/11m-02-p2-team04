@@ -318,3 +318,16 @@ test('다시 시켜도 안 되면 오류로 끝낸다', async () => {
     (error) => error instanceof OutputError,
   );
 });
+
+test('준비물에 없는 보호구를 안전 주의사항에 쓰면 오류로 잡는다', () => {
+  const inp = input();
+  const bad = output();
+  bad.safetySuggestions = ['작업 중 손 보호를 위해 장갑 착용 필요함'];
+  inp.materials.providedByHost = ['재단된 판재'];
+  inp.materials.broughtByParticipant = [];
+  const result = validateOutput(bad, inp);
+  assert.equal(result.ok, false);
+  assert.match(result.errors.join('\n'), /장갑/);
+  inp.materials.providedByHost = ['재단된 판재', '작업용 장갑'];
+  assert.equal(validateOutput(bad, inp).ok, true);
+});

@@ -130,7 +130,7 @@ export function applyProposals(seed, ref = reference) {
   }
 
   if (!empty(input.fee.amount) && !empty(input.fee.provisionalNote)) {
-    proposals.push({ path: 'fee.amount', label: '1인 참가비', text: formatWon(input.fee.amount), basis: input.fee.provisionalNote });
+    proposals.push({ path: 'fee.amount', label: '1인 참가비', text: formatWon(input.fee.amount), basis: input.fee.provisionalNote, provisional: true });
   }
 
   return { input, proposals, design };

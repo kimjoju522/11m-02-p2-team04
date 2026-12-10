@@ -20,6 +20,9 @@ export function parseOutput(text) {
   }
 }
 
+/** 준비물에 적혀 있지 않으면 안전 주의사항에서 요구할 수 없는 보호구·소모품. */
+const GEAR_WORDS = ['장갑', '앞치마', '마스크', '보안경', '보호안경', '귀마개', '토시', '보호구', '방진', '손목 보호대'];
+
 function collectText(ai) {
   return [
     ai.oneLine, ai.intent, ai.targetDescription,
@@ -101,6 +104,19 @@ export function validateOutput(ai, input) {
   for (const match of text.matchAll(/(\d{1,2})월\s*(\d{1,2})일/g)) {
     if (!allowedDates.has(`${Number(match[1])}-${Number(match[2])}`)) {
       warnings.push(`AI가 쓴 글에 입력에 없는 날짜 "${match[0]}"이 있습니다. 사실인지 확인 필요.`);
+    }
+  }
+
+  // 4. 준비물에 없는 보호구·물품을 안전 주의사항·진행에서 요구하지 않았는지
+  const stock = [
+    ...(input.materials?.providedByHost ?? []),
+    ...(input.materials?.broughtByParticipant ?? []),
+    ...(input.safetyNotes ?? []),
+  ].join('\n');
+  const itemText = [...ai.safetySuggestions, ...ai.timetable.map((r) => r.content), ...ai.roleSuggestions.map((r) => r.task)].join('\n');
+  for (const item of GEAR_WORDS) {
+    if (itemText.includes(item) && !stock.includes(item)) {
+      errors.push(`'${item}'을(를) 안전 주의사항·진행에 썼지만 준비물(주최 준비물·참가자 준비물)에 없습니다. 준비물에 없는 물품은 요구하지 말고 해당 문장을 빼세요.`);
     }
   }
 

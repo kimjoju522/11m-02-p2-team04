@@ -22,6 +22,10 @@ export function overlapsAny(item, others, threshold = 0.5) {
 
 export const AI_MARK = 'AI 제안 · 임시값';
 // 설계 제안 단계(src/propose.js)가 참고 사례에서 뽑아 채운 숫자에 붙는 표시. 역시 확정값이 아니다.
+const proposalLine = (p) => (p.provisional
+  ? `${p.label} ${p.text}은(는) 사람이 임시로 정한 값이며 사례에서 직접 뽑은 값이 아님. 팀이 정한 값으로 교체 필요. 정한 이유: ${p.basis}`
+  : `${p.label} ${p.text}은(는) 참고 사례에서 뽑은 제안값임. 전승자와 정한 값으로 교체 필요. 근거: ${p.basis}`);
+
 export const PROPOSAL_MARK = '사례 기준 제안 · 임시값';
 
 const ceil100 = (amount) => Math.ceil(amount / 100 - 1e-9) * 100;
@@ -111,7 +115,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
   ];
 
   const autoChecks = [
-    ...proposals.map((p) => `${p.label} ${p.text}은(는) 참고 사례에서 뽑은 제안값임. 전승자와 정한 값으로 교체 필요. 근거: ${p.basis}`),
+    ...proposals.map(proposalLine),
     `"${AI_MARK}" 표시 부분(${tempParts.join(', ')})은 임시값임. 팀과 전승자가 정한 내용으로 교체 필요`,
     ...(f.money.verdict === 'safe' && (input.costs.perPerson.length || input.costs.fixed.length) ? [] : [`수익 구조: ${money.verdicts[0]}. 7번 확인 필요`]),
     ...(!input.place.directions ? ['오시는 길 미입력. 안내 문구 확인 필요'] : []),
@@ -124,7 +128,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
     ...(/^미정/.test(input.recruit.refundPolicy) ? ['환불·취소 기준 미정'] : []),
   ];
   const groups = [
-    ['사례에서 뽑은 제안값', proposals.map((p) => `${p.label} ${p.text}은(는) 참고 사례에서 뽑은 제안값임. 전승자와 정한 값으로 교체 필요. 근거: ${p.basis}`)],
+    ['사례에서 뽑은 제안값', proposals.map(proposalLine)],
     ['사람에게 확인할 질문 (전승자·교육관)', input.checkQuestions ?? []],
     ['미입력·미정 항목', [...autoChecks.filter((c) => /미입력|7번 확인 필요/.test(c)), ...undecided]],
     ['임시값 표시 부분', autoChecks.filter((c) => c.startsWith(`"${AI_MARK}"`))],
