@@ -160,7 +160,8 @@
     try { products = await api('/rest/v1/products?status=eq.published&select=*&order=created_at.desc'); } catch (e) { products = []; }
   }
   async function loadOrders() {
-    try { myOrders = await api('/rest/v1/orders?select=*,products(title)&order=created_at.desc', { auth: true }); } catch (e) { myOrders = []; toast(e.message); }
+    /* 직원 계정은 모든 주문을 읽을 수 있어서 내 것만 고른다 */
+    try { myOrders = await api('/rest/v1/orders?select=*,products(title)&user_id=eq.' + encodeURIComponent(session.get().id) + '&order=created_at.desc', { auth: true }); } catch (e) { myOrders = []; toast(e.message); }
     G.render(false);
   }
   function enter() {
