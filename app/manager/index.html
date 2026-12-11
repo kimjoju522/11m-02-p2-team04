@@ -420,6 +420,28 @@ button.ckr:hover>span:last-child{text-decoration:underline}
  .top{position:static;padding:10px 12px;gap:8px}
  .top label{flex:1 1 100%}.top select{flex:1;min-width:0}
 }
+/* 홈 성과 대시보드 (클래스·굿즈·테스트) */
+.perfh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+.perfh .note{font-size:13px;color:var(--muted)}
+.prange{display:flex;gap:6px}.prange button{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+.prange button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pkpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pk{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;min-width:0}
+.pk .lb{display:flex;align-items:center;gap:7px;font-weight:600;color:var(--ink2)}.pk .lb i{width:11px;height:11px;border-radius:3px;background:var(--c)}
+.pk .big{font-size:32px;font-weight:700;line-height:1.15;margin:8px 0 2px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pk .big small{font-size:15px;font-weight:600;margin-left:2px}
+.pk .mu{font-size:13px;color:var(--muted)}.pk .mu b{color:var(--ink)}
+.ptr{height:9px;border-radius:5px;background:var(--s);overflow:hidden;margin:10px 0 8px}.ptr i{display:block;height:100%;border-radius:5px;background:var(--c)}
+.pk .ft{margin-top:auto;padding-top:10px}
+.pdet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.pdet .card{margin:0}.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:end;margin-top:10px;font-size:14px}
+.prow .ptr{grid-column:1/-1;margin:0;height:8px}.prow span:nth-child(2){font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.workbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0}
+.workbar>b{margin-right:4px}.workbar .cnt{border:1px solid var(--line);background:var(--gray-s);color:var(--ink2);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.workbar .cnt.hot{background:var(--red-s);border-color:var(--red-s);color:var(--red-t);font-weight:600}
+.workbar .fold{margin-left:auto}
+@media(max-width:1100px){.pkpi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pkpi .pk:last-child{grid-column:1/-1}}
+@media(max-width:700px){.pkpi,.pdet{grid-template-columns:minmax(0,1fr)}.pkpi .pk:last-child{grid-column:auto}.workbar .fold{margin-left:0}}
 </style>
 </head>
 <body>
@@ -1385,8 +1407,41 @@ function vHome(){
  const prof=`<div class="card prof"><div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap"><div class="av" aria-hidden="true">${esc((S.user||'?').slice(0,1))}</div><div style="min-width:0"><b>${esc(S.user||'')}</b><div class="small muted">${ROLEL[sess.role]||'운영 매니저'}</div></div></div><dl><dt>오늘</dt><dd>${mdk(t)}</dd><dt>저장</dt><dd>${shared?chip('팀과 함께','green'):chip('이 브라우저만','')}</dd><dt>AI 사용</dt><dd>${nAi}회</dd><dt>보는 사람</dt><dd>${who()?esc(heri(who()).name):'7종목 전체'}</dd></dl>${isAdmin()?B('AI·인스타 연결 보기','nav',{to:'api'},'wide'):B('확인·게시 보기','nav',{to:'review'},'wide')}</div>`;
  const promo=`<div class="promo"><div><b>헷갈리면 울림이에게 물어보세요</b><small>도움 봇 울림이가 화면과 버튼 쓰는 법을 바로 알려 줘요</small></div><button data-act="helptoggle">물어보기</button></div>`;
  const memo=`<div class="card memo"><h3>내 메모</h3><textarea id="memo" aria-label="내 메모" maxlength="2000" placeholder="잊지 말 일이나 다음 사람에게 전할 말을 적어 두세요">${esc(ui.memoDraft??S.memo??'')}</textarea><div class="row" style="justify-content:space-between;align-items:center"><span class="small muted">이 브라우저에만 저장돼요</span>${B('저장','memosave',{},'sm ghost')}</div></div>`;
- return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 오늘 할 일과 홍보 진행 상황이에요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ MBTI 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+
- `<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`;
+ /* ── 성과 대시보드: 원데이 클래스 · 굿즈 · 테스트 ──
+    온라인 연결(직원 계정)이면 사용자 웹의 실제 신청·주문·테스트 기록, 아니면 이 컴퓨터의 예시 목록을 센다. */
+ const live=!!(SB&&SBS)&&ONLINE.loaded&&!ONLINE.err&&(ONLINE.role==='admin'||ONLINE.role==='manager');
+ if(SB&&SBS)loadQuizStat();
+ const pr=ui.prange||'month',inR=d=>{d=String(d||'').slice(0,10);return pr==='all'||(pr==='month'?d.slice(0,7)===t.slice(0,7):d>=day(-6)&&d<=t)};
+ const won=n=>n>=10000?(Math.round(n/1000)/10)+'만 원':n.toLocaleString()+'원',pc=(a,b)=>b?Math.min(100,Math.round(a/b*100)):0;
+ const short=x=>String(x||'').split(/ — | · /)[0];
+ const myCls=S.classes.filter(c=>mine(c.hid));
+ const pApps=(live?(ONLINE.apps||[]).filter(appMine).map(a=>{const hid=DBHID[a.classes?.item_id]||'',same=myCls.filter(x=>x.hid===hid);return {d:a.created_at,n:+a.people||1,nw:a.status==='applied',st:a.status,c:myCls.find(x=>x.name===a.classes?.title)||(same.length===1?same[0]:null),title:a.classes?.title||'클래스'}})
+  :S.applications.filter(a=>mine(appHid(a))).map(a=>({d:a.at,n:+a.people||1,nw:a.status==='new',st:a.status,c:cls(a.classId),title:cls(a.classId)?.name||'클래스'}))).filter(a=>a.st!=='canceled'&&inR(a.d));
+ const crow={};myCls.filter(c=>c.published&&c.date>=t).forEach(c=>crow[c.id]={name:c.name,n:0,cap:+c.cap||0});
+ pApps.forEach(a=>{const k=a.c?a.c.id:'t:'+a.title;crow[k]=crow[k]||{name:a.c?a.c.name:a.title,n:0,cap:a.c?+a.c.cap||0:0};crow[k].n+=a.n});
+ const cRows=Object.values(crow).sort((a,b)=>b.n-a.n),cN=pApps.reduce((n,a)=>n+a.n,0),cCap=cRows.reduce((n,r)=>n+r.cap,0),cWon=pApps.reduce((n,a)=>n+a.n*(+a.c?.price||0),0),cNew=pApps.filter(a=>a.nw).length;
+ const pOrd=(live?(ONLINE.orders||[]).filter(o=>mine(DBHID[o.products?.item_id]||'')).map(o=>({d:o.created_at,q:+o.qty||1,amt:+o.amount||0,nw:o.status==='ordered',st:o.status}))
+  :S.orders.filter(o=>mine(ordHid(o))).map(o=>({d:o.at,q:+o.qty||1,amt:(+o.qty||1)*(+prd(o.productId)?.price||0),nw:o.status==='new',st:o.status}))).filter(o=>o.st!=='canceled'&&o.st!=='refunded'&&inR(o.d));
+ const gStock=(live?(ONLINE.products||[]).filter(x=>x.status==='published'&&mine(DBHID[x.item_id]||'')):S.products.filter(x=>x.published&&mine(x.hid))).reduce((n,x)=>n+(+x.stock||0),0);
+ const gQ=pOrd.reduce((n,o)=>n+o.q,0),gWon=pOrd.reduce((n,o)=>n+o.amt,0),gNew=pOrd.filter(o=>o.nw).length;
+ const qWait=live&&!QSTAT.rows,qRows=QSTAT.rows||[];
+ const qDist=live?Object.fromEntries(S.heritage.map(h=>[h.id,qRows.filter(r=>r.result_type===HIDDB[h.id]).length])):S.quiz.dist;
+ const qN=live?qRows.length:S.quiz.participants,qTop=[...S.heritage].map(h=>({name:h.name,n:qDist[h.id]||0})).sort((a,b)=>b.n-a.n);
+ const kpi=(c,s,label,big,unit,sub,pct,foot,btn)=>`<div class="pk" style="--c:${c};--s:${s}"><div class="lb"><i aria-hidden="true"></i>${label}</div><div class="big">${big}<small>${unit}</small></div><div class="mu">${sub}</div><div class="ptr" role="img" aria-label="${pct}%"><i style="width:${pct}%"></i></div><div class="mu">${foot}</div><div class="ft">${btn}</div></div>`;
+ const kpis=`<div class="pkpi">`+
+  kpi('var(--k-class)','var(--k-class-s)','원데이 클래스',cN,'명',cCap?`신청 · 정원 ${cCap}명 중 ${pc(cN,cCap)}%`:'신청 · 열린 클래스가 아직 없어요',pc(cN,cCap),`참가비 예상 <b>${won(cWon)}</b>${cNew?` · 새 신청 <b>${cNew}건</b>`:''}`,B('신청 보기','nav',{to:'inbox'},'sm ghost'))+
+  kpi('var(--k-goods)','var(--k-goods-s)','굿즈',pOrd.length,'건',`주문 · 매출 ${won(gWon)}`,pc(gQ,gQ+gStock),`재고 <b>${gStock}개</b> 남음${gNew?` · 새 주문 <b>${gNew}건</b>`:''}`,B('주문 보기','nav',{to:'inbox'},'sm ghost'))+
+  (live?kpi('var(--k-quiz)','var(--k-quiz-s)','테스트',qWait?'…':qN,'명','참여 · 전체 기간',qWait?0:pc(qTop[0].n,qN),qN?`가장 많은 유형 <b>${esc(qTop[0].name)}</b> ${pc(qTop[0].n,qN)}%`:'아직 기록이 없어요',B('통계 보기','quizstat',{},'sm ghost'))
+   :kpi('var(--k-quiz)','var(--k-quiz-s)','테스트',qN,'명',`참여 · 결과 공유 ${S.quiz.shares}번`,pc(S.quiz.shares,qN),`공유한 비율 <b>${pc(S.quiz.shares,qN)}%</b> · 전체 기간`,B('통계 보기','quizstat',{},'sm ghost')))+`</div>`;
+ const prow=(name,v,pct,col)=>`<div class="prow"><span title="${esc(name)}">${esc(name)}</span><span>${v}</span><div class="ptr" style="--c:${col[0]};--s:${col[1]}"><i style="width:${pct}%"></i></div></div>`;
+ const qMax=Math.max(1,qTop[0]?.n||0),qRest=qTop.slice(2).reduce((n,x)=>n+x.n,0);
+ const det=`<div class="pdet"><div class="card"><h3>클래스별 신청</h3>${cRows.length?cRows.slice(0,4).map(r=>prow(short(r.name),r.cap?`${r.n}/${r.cap}명${r.n>=r.cap?' 마감':''}`:`${r.n}명`,r.cap?pc(r.n,r.cap):(r.n?100:0),['var(--k-class)','var(--k-class-s)'])).join(''):'<div class="empty">이 기간에 신청이 없어요.</div>'}</div>`+
+  `<div class="card"><h3>테스트에서 많이 나온 유형</h3>${qWait?'<div class="empty">불러오는 중이에요…</div>':qN?qTop.slice(0,2).map(x=>prow(x.name,x.n+'명',pc(x.n,qMax),['var(--k-quiz)','var(--k-quiz-s)'])).join('')+prow(`나머지 ${qTop.length-2}종목`,qRest+'명',pc(qRest,qMax),['#c9c6c2','var(--gray-s)']):'<div class="empty">아직 기록이 없어요.</div>'}</div></div>`;
+ const perfHead=`<div class="perfh"><div><h2 style="margin:0">성과</h2><div class="note">${live?'사용자 웹에 들어온 실제 기록이에요.':'예시 숫자예요. 직원 계정으로 온라인 연결하면 실제 기록이 보여요.'}</div></div><div class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</div></div>`;
+ const wOpen=!!ui.workOpen;
+ const workbar=`<div class="workbar"><b>지금 할 일</b><button class="cnt${nn?' hot':''}" data-act="nav" data-to="inbox">새 신청·주문 ${nn}</button><button class="cnt${late?' hot':''}" data-act="nav" data-to="tasks">오늘 할 일 ${todo.length}${late?` (밀린 일 ${late})`:''}</button><button class="cnt" data-act="nav" data-to="review">확인할 홍보 ${ing.length}</button><button class="fold" data-act="workfold" aria-expanded="${wOpen}">${wOpen?'접어두기 ▴':'할 일·일정 펼치기 ▾'}</button></div>`;
+ return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 원데이 클래스·굿즈·테스트 성과예요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ MBTI 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+
+ perfHead+kpis+det+workbar+(wOpen?`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`:'');
 }
 /* ───────── API 연결 (총괄 관리자) ───────── */
 let CONN=[];const CONNMSG={};
@@ -1741,7 +1796,7 @@ async function loadQuizStat(){
   QSTAT={...QSTAT,rows,apps,orders,err:''};
  }catch(e){QSTAT={...QSTAT,err:e.message}}
  QSTAT.busy=false;QSTAT.at=Date.now();
- if(ui.route==='quiz'&&ui.qtab==='stat')render();
+ if((ui.route==='quiz'&&ui.qtab==='stat')||(ui.route==='home'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')))render();
 }
 function vQuiz(){
  const tb=(k,l)=>`<button class="${ui.qtab===k?'on':''}" data-act="qtab" data-k="${k}">${l}</button>`;
@@ -2236,6 +2291,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  aitoggle(){ui.aiOpen=!ui.aiOpen;renderDock()},
  htab(d){ui.htab=d.k;render()},
  sumfold(){ui.sumFold=!ui.sumFold;render()},
+ prange(d){ui.prange=d.k;render()},workfold(){ui.workOpen=!ui.workOpen;render()},quizstat(){ui.qtab='stat';go('quiz')},
  memosave(){S.memo=($('#memo')?.value||'').slice(0,2000);ui.memoDraft=undefined;save();toast('메모를 저장했어요');render()},
  async sharenow(){if(!shareOn())return toast('온라인 로그인 뒤에 팀과 함께 저장해요');SHARE_ST.ok=null;await syncShared(false);if(SHARE_ST.ok)toast('팀과 맞췄어요')},
  async apicheck(d){CONNMSG[d.id]=null;toast('확인하고 있어요');try{const j=await localApi('/api/check',{id:d.id});CONNMSG[d.id]={ok:true,t:j.message}}catch(e){CONNMSG[d.id]={ok:false,t:e.message}}await Promise.all([loadConn(),loadProviders()])},
