@@ -238,10 +238,12 @@ body.hasdock .side{padding-bottom:78px}
 .conn{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .conn code{background:var(--gray-s);border-radius:5px;padding:1px 6px;font-size:12px}
 @media(max-width:1100px){.dash{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
-/* ───── 업무용 색: 로고는 사용자 웹과 같게, 나머지는 오래 보며 일하기 편하게 ─────
-   바탕은 눈부심이 적은 옅은 회색, 카드는 흰색, 누르는 것은 남색 하나. 빨강=새로 들어옴, 초록=끝남, 파랑=AI. */
-:root{--paper:#f5f6f8;--card:#fff;--ink:#1f2733;--ink2:#394150;--muted:#5f6877;--line:#e1e4ea;--gray-s:#eef0f4;--accent:#24416e;--accent-s:#e8edf6;
- --red:#c8372d;--red-s:#fcebe9;--green:#0e8a6a;--green-s:#e3f4ee;--gold:#b8860b;--gold-s:#fdf3da;--blue:#2b63c4;--blue-s:#e8effb;--vio:#9c3f8f;--vio-s:#f6eaf4}
+/* ───── 업무용 색 (2026-12-11 김승희가 준 참고 이미지): 로고는 사용자 웹과 같게, 구성은 그대로 ─────
+   옅은 회색 바탕, 흰 사이드바·흰 카드, 고른 메뉴는 살구색, 누르는 버튼은 숯색, AI·링크는 파랑.
+   빨강=새로 들어옴·급함, 청록=끝남. 글자 대비는 4.5 이상으로 맞췄다. */
+:root{--paper:#f6f6f8;--card:#fff;--ink:#1d1d21;--ink2:#3b3b42;--muted:#6b6b75;--line:#e7e7ec;--gray-s:#f0f0f3;
+ --accent:#26262b;--accent-h:#3a3a41;--accent-s:#fde8dd;--mark:#e8603c;--kick:#b4502f;
+ --red:#c23a24;--red-s:#fdebe5;--green:#0d7f72;--green-s:#e1f4f1;--gold:#b8860b;--gold-s:#fdf3da;--blue:#2a64d6;--blue-s:#e9f0fd;--vio:#6a47c2;--vio-s:#efeafb}
 .slide{position:relative;background:#faf8f4;border:1px solid var(--line);border-top:none;border-radius:6px;padding:15cqw 9cqw 12cqw}
 .slide::before{content:'';position:absolute;left:0;right:0;top:0;height:1.8%;background:#151515;border-radius:6px 6px 0 0}
 .slide .sn{position:absolute;top:4.2cqw;right:6cqw;font-size:3.2cqw;font-weight:700;color:#151515}
@@ -260,20 +262,21 @@ body.hasdock .side{padding-bottom:78px}
 .side{background:#fff;color:var(--ink);border-right:1px solid var(--line)}
 .brand{border-bottom-color:var(--line)}
 .brand small,.ng,.sidefoot{color:var(--muted)}
-.ng i{color:#8a93a2}
+.ng i{color:#9a9aa3}
 .nav{color:var(--ink2)}.nav:hover{background:var(--gray-s)}
-.nav.on,.nav.on:hover{background:var(--accent-s);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
-.sidefoot{border-top-color:var(--line)}.sidefoot button{color:var(--accent)}
+.nav.on,.nav.on:hover{background:var(--accent-s);color:var(--ink);box-shadow:none}.nav.on .dot{background:var(--mark)}
+.sidefoot{border-top-color:var(--line)}.sidefoot button{color:var(--blue)}
 .top{background:#fff}
-.kick{color:var(--accent)}
-.btn{border-color:#c3c9d4}
-.btn.dark,.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn.dark:hover,.btn.pri:hover{background:#1b3256}
-.btn.ok:hover{background:#0b7358}.btn.ai:hover{background:#2253aa}
+.kick{color:var(--kick)}
+.btn{border-color:#d4d4dc}
+.btn.dark,.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn.dark:hover,.btn.pri:hover{background:var(--accent-h)}
+.btn.ok:hover{background:#0a6a5f}.btn.ai:hover{background:#2153b5}
 .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.seg button.on,.msg.me .bub{background:var(--accent);color:#fff}
+.seg button.on{background:var(--accent);color:#fff}.msg.me .bub{background:var(--blue);color:#fff}
+.helppill,#newver{background:var(--accent)}
 .whobar button.on,.stg div.cur{background:var(--accent);border-color:var(--accent);color:#fff}
 .bub{background:var(--gray-s)}
-.bar i,.bars .bb i{background:#3a66a3}
+.bar i,.bars .bb i{background:var(--blue)}
 @media(max-width:900px){.side{border-right:0;border-bottom:1px solid var(--line)}}
 </style>
 </head>
@@ -1132,7 +1135,7 @@ function vHome(){
  const tab=ui.htab||'today',list=tab==='today'?todo:tab==='week'?open.filter(x=>x.due<=day(7)):open;
  const tasks=`<div class="card"><h3>할 일 <span class="seg2">${[['today','오늘'],['week','7일'],['all','전체']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="htab" data-k="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</span></h3>${list.length?list.slice(0,8).map(x=>`<div class="li"><input type="checkbox" data-change="task" data-id="${x.id}" aria-label="완료"><div class="tt"><b>${esc(x.text)}</b><span class="small muted">${whoChip(taskHid(x),x.text)}${when(x)} ${x.ref?'· '+esc(x.ref):''}</span></div>${x.bid&&bk(x.bid)?B('열기','openb',{id:x.bid},'sm ok'):''}</div>`).join('')+(list.length>8?`<p class="small muted mt2">${list.length-8}개 더 있어요.</p>`:''):'<div class="empty">할 일을 모두 마쳤어요.</div>'}<div class="mt2">${B('+ 할 일 넣기','nav',{to:'tasks'},'sm ghost')} ${B('봇이랑 정리하기','nav',{to:'bot'},'sm ai')}</div></div>`;
 
- const COL=['#86a9d6','#5a85c0','#3a66a3','#22406b'],counts=STAGES.map(s=>mineC.filter(b=>b.status===s[0]).length),total=mineC.length,C=2*Math.PI*46;
+ const COL=['#c9d8f6','#7fa5ee','#2a64d6','#3fb0aa'],counts=STAGES.map(s=>mineC.filter(b=>b.status===s[0]).length),total=mineC.length,C=2*Math.PI*46;
  let off=0;const arcs=counts.map((n,i)=>{if(!n)return'';const len=C*n/total,gap=n===total?0:2,out=`<circle cx="60" cy="60" r="46" fill="none" stroke="${COL[i]}" stroke-width="14" stroke-dasharray="${Math.max(len-gap,1)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${STAGES[i][1]} ${n}건</title></circle>`;off+=len;return out}).join('');
  const donut=`<div class="card"><h3>홍보 진행률</h3>${total?`<div class="donut"><svg width="128" height="128" viewBox="0 0 120 120" role="img" aria-label="${STAGES.map((s,i)=>s[1]+' '+counts[i]+'건').join(', ')}">${arcs}<text x="60" y="60" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${Math.round(nPub/total*100)}%</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--muted)">게시 완료</text></svg><div class="legend">${STAGES.map((s,i)=>`<div style="--c:${COL[i]}"><i></i>${s[1]}<em>${counts[i]}</em></div>`).join('')}</div></div>`:'<div class="empty">아직 만든 홍보물이 없어요.</div>'}</div>`;
 
