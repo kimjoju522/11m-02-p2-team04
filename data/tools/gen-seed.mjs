@@ -127,7 +127,19 @@ function hand7(file) {
 }
 
 // 클래스 md: `### 이름 (\`id\`)` 아래 4열 표 하나 = classes 행 하나. 값 '-'는 null.
-const CLASS_NUM = new Set(['duration_min', 'price', 'capacity', 'seed_count']);
+const CLASS_NUM = new Set(['duration_min', 'price', 'capacity', 'seed_count', 'min_people']);
+// 목록 칸: 값을 ' / '로 나눈다. steps 는 '단계(분) 내용'을 [{stage, minutes, content}] jsonb 로 바꾼다
+const CLASS_ARR = new Set(['tools', 'materials']);
+const arr = (v) => (v === undefined ? "'{}'" : `array[${v.split(' / ').map((x) => sq(x.trim())).join(', ')}]::text[]`);
+const steps = (v) => {
+  if (v === undefined) return "'[]'::jsonb";
+  const out = v.split(' / ').map((x) => {
+    const m = x.trim().match(/^(\S+)\(([\d~]+)분\) (.+)$/);
+    if (!m) throw new Error(`진행 순서 모양이 '단계(분) 내용'이 아님: ${x}`);
+    return { stage: m[1], minutes: m[2], content: m[3] };
+  });
+  return `${sq(JSON.stringify(out))}::jsonb`;
+};
 function classes(file) {
   const L = readLines(file); const rows = []; let cur = null;
   for (const l of L) {
@@ -137,7 +149,7 @@ function classes(file) {
   }
   return rows.map((r) => {
     const k = Object.keys(r).sort();
-    const val = (c) => (CLASS_NUM.has(c) ? (num(r[c]) ?? 'null') : c === 'starts_at' && r[c] ? `${sq(r[c])}::timestamptz` : sq(r[c]));
+    const val = (c) => (CLASS_NUM.has(c) ? (num(r[c]) ?? 'null') : CLASS_ARR.has(c) ? arr(r[c]) : c === 'steps' ? steps(r[c]) : c === 'starts_at' && r[c] ? `${sq(r[c])}::timestamptz` : sq(r[c]));
     return `insert into public.classes (${k.join(', ')})\nvalues (${k.map(val).join(', ')})\non conflict (id) do update set\n  ${k.filter((x) => x !== 'id').map((x) => `${x} = excluded.${x}`).join(',\n  ')};\n`;
   }).join('');
 }
@@ -182,7 +194,7 @@ const HEAD = {
     '-- 클래스 처음 값 seed 초안 (Minji, 2026-12-11) — *_공개데이터.md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',
     '-- 다시 만들기: gongmyeong/에서 node data/tools/gen-seed.mjs',
     '-- 먼저 baseline(classes 테이블) + hand7 seed(heritage_items 7종목 행) + 이 폴더 schema.sql이 적용돼 있어야 한다. 같은 id는 덮어쓴다(on conflict).',
-    '-- 아직 supabase/migrations·seed에 넣지 않음.',
+    '-- 칸: source_url 은 migrations 20261212100100, 난이도·대상·최소 인원·진행 순서·도구·재료는 20261212110300 (seed 전에 적용).',
   ],
   reference: [
     '-- 에이전트 참고 자료(가격·운영 참고값, 참고 사례) seed 초안 (Minji, 2026-12-11) — md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',

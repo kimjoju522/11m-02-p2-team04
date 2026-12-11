@@ -7,3 +7,13 @@ begin;
 alter table public.classes add column if not exists source_url text;
 
 commit;
+
+-- 상세 칸 (2026-12-12): 난이도·대상·최소 인원·진행 순서·도구·준비하는 재료.
+-- supabase/migrations/20261212110300_classes_detail.sql 과 같은 내용이다. 둘 중 하나만 돌려도 된다.
+alter table public.classes
+  add column if not exists level      text check (length(level) <= 20),
+  add column if not exists target     text check (length(target) <= 40),
+  add column if not exists min_people int  check (min_people > 0),
+  add column if not exists steps      jsonb not null default '[]'::jsonb check (jsonb_typeof(steps) = 'array'),
+  add column if not exists tools      text[] not null default '{}',
+  add column if not exists materials  text[] not null default '{}';
