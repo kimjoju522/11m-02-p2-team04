@@ -505,7 +505,7 @@ function recheck(b){
 /* ───────── 상태 (이 브라우저의 localStorage. 포트를 바꾸면 데이터가 따로 저장돼요) ───────── */
 let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.chat=s.chat||[];return s}}catch(e){}return seed()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}audit()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}audit();try{shareSoon()}catch(e){}}
 const tmp={};
 const ui={route:'home',wiz:{},calY:new Date().getFullYear(),calM:new Date().getMonth(),selDate:today(),sel:'',rtab:'prev',mtab:'her',itab:'apps',qtab:'make'};
 const heri=id=>S.heritage.find(h=>h.id===id)||{};
@@ -531,7 +531,7 @@ function renderTop(){
  const hi=S.costLog.reduce((n,c)=>n+c.high,0),li=S.costLog.reduce((n,c)=>n+c.light,0);
  $('#top').innerHTML=`${WHOROUTES.includes(ui.route)||ui.route==='api'||ui.route==='monitor'?'':`<label>담당 공명인 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
  <span class="sp"></span>
- 
+ ${shareBadge()}
  <button class="badge" data-act="cost">요청 ${S.costLog.length}건 · 상위 ${hi}회 · 경량 ${li}회</button>
  <button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><span class="badge">${esc(S.user||'')} · ${ROLEL[sess.role]||'운영 매니저'}</span><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?`<button class="btn sm dark" data-act="accts">${HOSTED?'계정 관리':'운영 매니저 계정'}</button>`:''}<button class="btn sm ghost" data-act="logout">나가기</button>`;
 }
@@ -780,8 +780,70 @@ async function loadOnline(quiet){
    const freshApp=appsNew().filter(a=>!beforeApp.includes(a.id)).length;
    if(quiet&&(fresh||freshAsk||freshApp))toast([freshApp?'새 클래스 신청 '+freshApp+'건':'',fresh?'새 굿즈 주문 '+fresh+'건':'',freshAsk?'새 문의 '+freshAsk+'건':''].filter(Boolean).join(' · ')+'이 들어왔어요')}
  }catch(e){ONLINE={...ONLINE,err:e.message,loaded:true}}
+ if(shareOn())syncShared(quiet);
  /* 글을 적는 중이면 화면을 다시 그리지 않는다 */
  if(!quiet||(['home','inbox','manage'].includes(ui.route)&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('#modal').classList.contains('on')))render();
+}
+/* ───────── 팀이 함께 보는 할 일·홍보 초안·기획안 (Supabase manager_items) ─────────
+   항목 하나를 한 줄로 올리고, 30초마다·이 창으로 돌아올 때 팀원이 바꾼 것을 받아 온다.
+   같은 것을 두 사람이 고치면 나중에 저장한 사람 것이 남는다. 지운 것은 deleted 로 남겨 다른 컴퓨터에서도 지운다.
+   이 컴퓨터에서 고쳤는지는 마지막으로 맞춘 내용의 지문(hash)과 비교해 안다. */
+const SHARE={task:'tasks',content:'contents',class:'classes',product:'products'},SHRKEY='gm_manager_share_v1';
+let SHR=(()=>{try{return JSON.parse(localStorage.getItem(SHRKEY))||{}}catch(e){return {}}})();
+let shareBusy=null,shareAgain=false,shareTimer=0,SHARE_ST={ok:null,at:'',err:''};
+const shrSave=()=>{try{localStorage.setItem(SHRKEY,JSON.stringify(SHR))}catch(e){}};
+const hsh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+s.length.toString(36)};
+const shareOn=()=>!!(SB&&SBS&&['admin','manager','member'].includes(ONLINE.role));
+function shareSoon(){if(!shareOn())return;clearTimeout(shareTimer);shareTimer=setTimeout(()=>syncShared(true),1500)}
+async function syncShared(bg){
+ if(!shareOn())return;
+ if(shareBusy){shareAgain=true;return shareBusy}
+ shareBusy=(async()=>{
+  try{
+   if(SHR.who!==SBS.uid||!SHR.h)SHR={who:SBS.uid,at:'',h:{}};   // 다른 계정이면 처음부터 다시 맞춘다
+   const since=SHR.at?'&updated_at=gt.'+encodeURIComponent(new Date(Date.parse(SHR.at)-60000).toISOString()):'';
+   const rows=await sb('/rest/v1/manager_items?select=kind,id,body,deleted,updated_at&order=updated_at.asc&limit=5000'+since);
+   let got=0,maxAt=SHR.at||'';
+   for(const r of rows||[]){
+    const arr=S[SHARE[r.kind]],k=r.kind+':'+r.id;if(!Array.isArray(arr))continue;
+    if(r.updated_at>maxAt)maxAt=r.updated_at;
+    const i=arr.findIndex(x=>x&&x.id===r.id),cur=i<0?null:arr[i],curH=cur?hsh(JSON.stringify(cur)):'';
+    /* 이 컴퓨터에서 고쳤거나 지웠는데 아직 안 올린 것은 받지 않고, 아래에서 올린다 */
+    if(SHR.h[k]&&(cur?curH!==SHR.h[k]:SHR.h[k]!=='-'))continue;
+    if(r.deleted){if(i>=0){arr.splice(i,1);got++}SHR.h[k]='-';continue}
+    if(!r.body||typeof r.body!=='object'||r.body.id!==r.id)continue;
+    const bH=hsh(JSON.stringify(r.body));
+    if(curH!==bH){if(i<0)arr.push(r.body);else arr[i]=r.body;got++}
+    SHR.h[k]=bH;
+   }
+   SHR.at=maxAt;
+   const up=[],here=new Set();
+   for(const [kind,key] of Object.entries(SHARE))for(const x of S[key]||[]){
+    if(!x||!x.id)continue;const k=kind+':'+x.id,h=hsh(JSON.stringify(x));here.add(k);
+    if(SHR.h[k]!==h)up.push({kind,id:String(x.id),body:x,deleted:false,_h:h,_k:k});
+   }
+   for(const k of Object.keys(SHR.h))if(!here.has(k)&&SHR.h[k]!=='-'){const c=k.indexOf(':');up.push({kind:k.slice(0,c),id:k.slice(c+1),body:{},deleted:true,_h:'-',_k:k})}
+   for(let s=0;s<up.length;s+=50){const part=up.slice(s,s+50);
+    await sb('/rest/v1/manager_items?on_conflict=kind,id',{method:'POST',body:part.map(({_h,_k,...r})=>r),headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
+    part.forEach(r=>{SHR.h[r._k]=r._h})}
+   shrSave();
+   if(got){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+   SHARE_ST={ok:true,at:new Date().toISOString(),err:''};
+   if(got&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('#modal').classList.contains('on'))render();else renderTop();
+   if(got&&bg)toast('팀원이 바꾼 내용 '+got+'개를 받아 왔어요');
+  }catch(e){
+   const miss=/manager_items|PGRST205|schema cache|does not exist/.test(e.message);
+   if(SHARE_ST.ok!==false&&!bg)toast(miss?'팀 저장 표가 아직 DB에 없어요. 이 컴퓨터에만 저장해요':'팀 저장을 하지 못했어요: '+e.message);
+   SHARE_ST={ok:false,at:new Date().toISOString(),err:miss?'팀이 함께 쓰는 표(manager_items)가 아직 DB에 없어요. SQL을 먼저 실행해 주세요. 그 전까지는 이 컴퓨터에만 저장해요.':e.message};renderTop();
+  }
+ })();
+ try{await shareBusy}finally{shareBusy=null;if(shareAgain){shareAgain=false;shareSoon()}}
+}
+function shareBadge(){
+ if(!SB||!SBS||!ONLINE.loaded)return '';
+ if(!shareOn())return '';
+ if(SHARE_ST.ok===false)return `<button class="badge" style="color:var(--red,#b42318)" data-act="sharenow" title="${esc(SHARE_ST.err)}">팀 저장 안 됨 · 다시</button>`;
+ return `<button class="badge" data-act="sharenow" title="할 일·홍보 초안·기획안을 팀과 함께 저장해요. 누르면 지금 맞춰요.">팀과 함께 저장${SHARE_ST.at?' · '+new Date(SHARE_ST.at).toTimeString().slice(0,5):''}</button>`;
 }
 async function loadShop(){try{const r=await fetch('/api/supabase');const j=r.ok?await r.json():{};SB=j.url?j:null}catch(e){SB=null}if(SB&&SBS)await loadOnline();else render()}
 const onlineMine=o=>mine(DBHID[o.products?.item_id]||'');
@@ -1754,6 +1816,7 @@ const ACT={
  wback(d){ui.wiz[d.t].run=null;render()},
  aitoggle(){ui.aiOpen=!ui.aiOpen;renderDock()},
  htab(d){ui.htab=d.k;render()},
+ async sharenow(){if(!shareOn())return toast('온라인 로그인 뒤에 팀과 함께 저장해요');SHARE_ST.ok=null;await syncShared(false);if(SHARE_ST.ok)toast('팀과 맞췄어요')},
  async apicheck(d){CONNMSG[d.id]=null;toast('확인하고 있어요');try{const j=await localApi('/api/check',{id:d.id});CONNMSG[d.id]={ok:true,t:j.message}}catch(e){CONNMSG[d.id]={ok:false,t:e.message}}await Promise.all([loadConn(),loadProviders()])},
  async aiimg(d){const b=bk(d.id);if(!b||ui.imgBusy)return;ui.imgBusy=true;toast('그림을 만들고 있어요');try{const j=await localApi('/api/image',{hid:b.hid});if(!/^data:image\/jpeg;base64,/.test(j.image))throw new Error('그림을 받지 못했어요.');modal('AI 시안 그림',`<img src="${esc(j.image)}" alt="AI가 만든 시안 그림" style="width:100%;border-radius:10px"><p class="small muted mt2">AI가 만든 <b>시안</b>이에요. 실제 작품이나 현장 사진처럼 쓰지 마세요.</p>`,`<a class="btn ok" href="${esc(j.image)}" download="gongmyeong_ai_draft.jpg" style="text-decoration:none">저장</a>`)}catch(e){toast(e.message)}ui.imgBusy=false},
  aiset(d){setAiPref({...aiPref(),[d.role]:d.id,[d.role==='todo'?'botoff':'off']:false});render()},
@@ -1889,6 +1952,7 @@ render();
 loadProviders();
 loadConn();
 loadShop();
+window.addEventListener('focus',()=>{if(sess&&shareOn())syncShared(true)});
 setInterval(()=>{if(sess&&SB&&SBS){loadOnline(true);if(ui.route==='monitor')loadAudit()}},30000);
 })();
 </script>
