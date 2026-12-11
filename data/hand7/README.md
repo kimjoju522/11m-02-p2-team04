@@ -21,7 +21,7 @@
 | 파일 | 내용 | 진행 |
 |---|---|---|
 | [schema.sql](schema.sql) | `heritage_items`에 상세 화면 칸 추가 + 새 테이블 `heritage_steps`(만드는 과정) + 읽기 권한. 종목 md의 저장 위치 칸을 모은 것 | 초안 |
-| [seed.sql](seed.sql) | 종목 md에서 자동 생성한 값 넣기 초안(heritage_items update + heritage_steps). 다시 만들기: 개인 `docs/seed_26-12-11/gen_seed.pl` | 초안 |
+| [seed.sql](seed.sql) | 종목 md에서 자동 생성한 값 넣기 초안(heritage_items update + heritage_steps). 다시 만들기: `node data/tools/gen-seed.mjs`([../tools/gen-seed.mjs](../tools/gen-seed.mjs)) | 초안 |
 | [단청장_공개데이터.md](단청장_공개데이터.md) | 단청장 화면 값: 첫 화면·만드는 과정 4단계·문양·장인·출처·영상 | 완료(사용자) |
 | [대고장_공개데이터.md](대고장_공개데이터.md) | 대고장 화면 값: 첫 화면·만드는 과정 5단계·장인·출처·영상 | 완료(사용자) |
 | 조각장·소목장·창호장·모필장·하향주 | 아직 없음. 같은 모양으로 `<종목>_공개데이터.md`를 만든다 | - |

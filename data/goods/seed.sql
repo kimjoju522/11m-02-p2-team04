@@ -1,4 +1,5 @@
 -- 굿즈샵 상품 seed 초안 (Minji, 2026-12-11) — *_공개데이터.md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.
+-- 다시 만들기: gongmyeong/에서 node data/tools/gen-seed.mjs
 -- 먼저 승희님 products 테이블(migrations 20261210120000) + 이 폴더 schema.sql이 적용돼 있어야 한다.
 -- 상품 id는 승희님 data.js(window-lamp·cardcase)를 따른다. 있으면 덮어쓰고(on conflict) 없으면 새로 넣는다.
 -- 이미지 경로는 지금 저장소 경로. Storage 등에 올리면 그 경로로 바꾼다. 아직 supabase/migrations·seed에 넣지 않음.

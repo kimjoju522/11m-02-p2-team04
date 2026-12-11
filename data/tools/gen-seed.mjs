@@ -1,0 +1,137 @@
+// data/goods·data/hand7의 *_공개데이터.md(원본)에서 seed.sql을 만든다.
+// 사용: 저장소 맨 위(gongmyeong/)에서  node data/tools/gen-seed.mjs
+// md의 `항목 | 저장 위치 | 상태 | 값` 표와 `(\`칸\`, 목록|글)` 소제목을 읽는다. seed.sql은 직접 고치지 말고 md를 고친 뒤 다시 실행한다.
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const DATA = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+// 굿즈 상품명 앞부분 → [products.id, item_id] (승희님 app/user/data.js의 id)
+const PRODUCT_ID = { 살빛: ['window-lamp', 'changhojang'], 새김: ['cardcase', 'jogakjang'] };
+
+const sq = (s) => (s === undefined || s === null || s === '' ? 'null' : `'${String(s).replace(/'/g, "''")}'`);
+const jstr = (s) => `"${String(s ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+const jobj = (o) => '{' + Object.keys(o).sort().map((k) => `${jstr(k)}:${jstr(o[k])}`).join(',') + '}';
+const jarr = (rows) => '[' + rows.map(jobj).join(',') + ']';
+const cells = (l) => {
+  const parts = l.replace(/^\|\s*/, '').replace(/\s*\|\s*$/, '').split(/\s*\|\s*/);
+  while (parts.length && parts[parts.length - 1] === '') parts.pop();
+  return parts;
+};
+const stripMd = (s) => s.replace(/\[([^\]]*)\]\(([^)]*)\)/g, '$1').replace(/\*\*/g, '');
+const mdLink = (s) => { const m = s.match(/\[([^\]]*)\]\(([^)]*)\)/); return m ? [m[1], m[2]] : [s, s]; };
+const num = (s) => { if (s === undefined || /없음/.test(s)) return undefined; const m = s.replace(/,/g, '').match(/(\d+)/); return m ? m[1] : undefined; };
+// split(sep, n): 마지막 조각에 나머지를 남긴다
+const splitN = (s, sep, n) => { const p = s.split(sep); return n > 1 && p.length > n ? [...p.slice(0, n - 1), p.slice(n - 1).join(sep)] : p; };
+const readLines = (f) => readFileSync(f, 'utf8').split('\n').map((l) => l.replace(/\r$/, ''));
+
+function goods(file, name) {
+  const L = readLines(file);
+  const v = {}; const specs = {}; const notice = [];
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i];
+    let m = l.match(/^###.*\(`([a-z_]+)`, (목록|글)\)/);
+    if (m) {
+      const [, fld, t] = m;
+      let j = i + 1;
+      if (t === '글') { while (L[j] === '') j++; v[fld] = L[j]; continue; }
+      while (!/^\|/.test(L[j])) j++;
+      const h = cells(L[j]); j += 2; const rows = [];
+      while (j < L.length && /^\|/.test(L[j])) { const c = cells(L[j]); const o = {}; h.forEach((k, x) => { o[k] = c[x] === undefined ? undefined : stripMd(c[x]); }); rows.push(o); j++; }
+      v[fld] = jarr(rows); continue;
+    }
+    m = l.match(/^\|[^|]*\| `products\.([^|]*)\| (기존|제안) \| (.*) \|$/);
+    if (m) {
+      const [, locs, , val] = m;
+      const sm = locs.match(/^specs` · (.*?)\s*$/);
+      if (sm) { specs[sm[1]] = stripMd(val); continue; }
+      const cols = [...new Set([locs.match(/^([a-z_]+)/)[1], ...[...locs.matchAll(/([a-z_]+)`/g)].map((x) => x[1])])];
+      const parts = cols.length > 1 ? splitN(val, ' · ', cols.length) : [val];
+      cols.forEach((c, x) => { v[c] = parts[x]; });
+      continue;
+    }
+    if (l === '```' && /notice/.test(L[i - 2] ?? '')) { let j = i + 1; while (L[j] !== '```') notice.push(L[j++]); i = j; }
+  }
+  const [id, item] = PRODUCT_ID[name.replace(/_.*/, '')];
+  const imgs = [...(v.images ?? '').matchAll(/\]\(([^)]*)\)/g)].map((x) => x[1].replace(/^\.\.\/\.\.\//, ''));
+  const ship = v.ship_type ?? ''; const days = ship.match(/\d+/g) ?? [];
+  const w = v.weight_g ?? ''; const kg = w.match(/([\d.]+)\s*kg/);
+  const pkg = (v.package_items ?? '').replace(/\([^)]*\)/g, '').replace(/\.\s.*/, '').split(',').map((x) => x.trim());
+  const arr = (a) => `array[${a.map(sq).join(',')}]::text[]`;
+  const c = {
+    id: sq(id), item_id: sq(item), title: sq(v.title), description: sq(v.description),
+    price: num(v.price) ?? 'null', list_price: num(v.list_price) ?? 'null', images: arr(imgs),
+    subtitle: sq(v.subtitle), hook: sq(v.hook), product_type: sq(v.product_type),
+    options: "'[]'", stock_limit: 'null', ship_fee: /무료/.test(v.ship_fee ?? '') ? 0 : (num(v.ship_fee) ?? 'null'),
+    ship_type: sq(/주문/.test(ship) ? '주문 제작' : '재고'), lead_days: days.length ? days[days.length - 1] : 'null', size_image: 'null',
+    size: sq(v.size), weight_g: kg ? Math.trunc(kg[1] * 1000) : (num(w) ?? 'null'), materials: sq(v.materials),
+    package_items: arr(pkg), care: sq(v.care), maker: sq(v.maker), origin_country: sq(v.origin_country),
+    warranty: sq(v.warranty), shipping_info: sq(v.shipping_info), notice: arr(notice), specs: sq(jobj(specs)) + '::jsonb',
+  };
+  for (const t of ['intro_scene', 'story_tradition', 'story_maker']) c[t] = sq(v[t]);
+  for (const t of ['motifs', 'selling_points', 'process_steps', 'use_scenes', 'recommend_for', 'faq', 'product_details', 'install_steps']) c[t] = sq(v[t] ?? '[]') + '::jsonb';
+  const k = Object.keys(c).sort();
+  return `insert into public.products (${k.join(', ')})\nvalues (\n  ${k.map((x) => c[x]).join(',\n  ')}\n)\non conflict (id) do update set\n  ${k.filter((x) => x !== 'id').map((x) => `${x} = excluded.${x}`).join(',\n  ')};\n`;
+}
+
+function hand7(file) {
+  const L = readLines(file);
+  const id = L.join('\n').match(/종목 ID `([a-z]+)`/)[1];
+  const v = {}; const src = []; const steps = {}; let sec = '';
+  const value = (col, val) => { const [, u] = mdLink(val); return /path$/.test(col) ? `data/hand7/${u}` : /url$/.test(col) ? u : stripMd(val); };
+  for (const l of L) {
+    const h = l.match(/^##+ (.*)/); if (h) sec = h[1];
+    if (!/^\|/.test(l)) continue;
+    const c = cells(l); if (!c.length || /^-+$/.test(c[0])) continue;
+    if (sec === '만드는 과정' && /^\d+$/.test(c[0]) && c.length === 4) {
+      const [e, t] = splitN(c[1], ' · ', 2); const [alt, p] = mdLink(c[3]);
+      steps[c[0]] = { easy_title: e, term: t, body: c[2], image_path: `data/hand7/${p}`, image_alt: alt }; continue;
+    }
+    if (sec === '장인과 작업' && /^\d+$/.test(c[0])) { src.push({ name: c[1], url: c[2] }); continue; }
+    const loc = c.find((x) => /`heritage_/.test(x));
+    if (!loc) {
+      if (c.length >= 3 && /필드명 협의/.test(c[1])) { const col = c[0] === '상세 제목' ? 'detail_title' : 'image_caption'; v[col] ??= stripMd(c[c.length - 1]); }
+      continue;
+    }
+    const m = loc.match(/`heritage_(items|steps)\.([a-z_]+)`/); if (!m) continue;
+    const [, tb, col] = m; const val = c[c.length - 1];
+    if (tb === 'items') { v[col] ??= value(col, val); continue; }
+    const r = c[0].match(/(\d+)(?:~(\d+))?/); const a = +r[1]; const b = r[2] ? +r[2] : a;
+    for (let n = a; n <= b; n++) (steps[n] ??= {})[col] = value(col, val);
+  }
+  const k = Object.keys(v).sort();
+  let out = `update public.heritage_items set\n  ${[...k.map((x) => `${x} = ${sq(v[x])}`), `source_links = ${sq(jarr(src))}::jsonb`].join(',\n  ')}\nwhere id = ${sq(id)};\n\n`;
+  const sc = ['easy_title', 'term', 'body', 'image_path', 'image_alt', 'image_credit', 'image_source_url', 'image_license', 'video_url', 'video_label'];
+  for (const n of Object.keys(steps).map(Number).sort((x, y) => x - y)) {
+    const s = steps[n];
+    out += `insert into public.heritage_steps (item_id, step_no, ${sc.join(', ')})\nvalues (${sq(id)}, ${n}, ${sc.map((x) => sq(s[x])).join(', ')})\non conflict (item_id, step_no) do update set ${sc.map((x) => `${x} = excluded.${x}`).join(', ')};\n`;
+  }
+  return out;
+}
+
+const HEAD = {
+  goods: [
+    '-- 굿즈샵 상품 seed 초안 (Minji, 2026-12-11) — *_공개데이터.md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',
+    '-- 다시 만들기: gongmyeong/에서 node data/tools/gen-seed.mjs',
+    '-- 먼저 승희님 products 테이블(migrations 20261210120000) + 이 폴더 schema.sql이 적용돼 있어야 한다.',
+    '-- 상품 id는 승희님 data.js(window-lamp·cardcase)를 따른다. 있으면 덮어쓰고(on conflict) 없으면 새로 넣는다.',
+    '-- 이미지 경로는 지금 저장소 경로. Storage 등에 올리면 그 경로로 바꾼다. 아직 supabase/migrations·seed에 넣지 않음.',
+  ],
+  hand7: [
+    '-- 손 7종목 상세 seed 초안 (Minji, 2026-12-11) — *_공개데이터.md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',
+    '-- 다시 만들기: gongmyeong/에서 node data/tools/gen-seed.mjs',
+    '-- 먼저 baseline heritage_items(7종목 행) + 이 폴더 schema.sql이 적용돼 있어야 한다. 종목 행은 update만 한다.',
+    "-- '내부 MVP 시연용' 사진은 외부 공개 전 재사용 허락 확인. 이미지 경로는 지금 저장소 경로.",
+    '-- 아직 supabase/migrations·seed에 넣지 않음.',
+  ],
+};
+
+for (const kind of ['goods', 'hand7']) {
+  const dir = join(DATA, kind);
+  const files = readdirSync(dir).filter((f) => f.endsWith('_공개데이터.md')).sort();
+  let body = '';
+  for (const f of files) body += `\n-- ===== ${kind}/${f} =====\n` + (kind === 'goods' ? goods(join(dir, f), f) : hand7(join(dir, f)));
+  writeFileSync(join(dir, 'seed.sql'), `${HEAD[kind].join('\n')}\nbegin;\n${body}commit;\n`);
+  console.log(`${kind}/seed.sql: ${files.length}개 md`);
+}
