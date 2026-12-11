@@ -384,7 +384,7 @@ def ig_route(path, body, role, host):
     if path == '/api/igconnect':
         if not HOSTED:
             raise ig.IGError('계정 연결은 Vercel 사이트(https)에서 해요. 연결하면 이 컴퓨터에서도 같은 계정으로 올라가요.', 400)
-        return {'url': c.authorize_url(str(body.get('who') or role), ig_redirect(host))}
+        return {'url': c.authorize_url(role, ig_redirect(host))}  # 이름은 페이스북 주소에 넣지 않는다
     if path == '/api/igdisconnect':
         c.disconnect()
         return {'ok': True}
