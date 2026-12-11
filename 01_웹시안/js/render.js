@@ -5,7 +5,7 @@ export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const SAEKDONG = '<div class="saek" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
-const PHOTO = (h) => `<div class="photo" style="height:${h}"><span>보존회 제공 사진 자리</span></div>`;
+const PHOTO = (h) => `<div class="photo" style="height:${h}"><span>연합회 제공 사진 자리</span></div>`;
 
 export function makePlan(answers, heritage) {
   return {

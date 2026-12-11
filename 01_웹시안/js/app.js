@@ -26,7 +26,7 @@ const tapGuard = createTapGuard(700); // 어르신 두 번 누름 방지
 
 const LOGO = `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="4" fill="var(--red)"/><circle cx="13" cy="13" r="8" fill="none" stroke="var(--red)" stroke-width="2" opacity=".55"/><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--red)" stroke-width="2" opacity=".25"/></svg>`;
 const SPEAKER = `<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
-const bar = () => `<header class="bar"><span class="logo">${LOGO}공명</span><span class="role">운영관리자</span><span class="chip">${esc(HERITAGE.name)}보존회 · 예시</span></header>`;
+const bar = () => `<header class="bar"><span class="logo">${LOGO}공명</span><span class="role">운영관리자</span><span class="chip">${esc(HERITAGE.name)} · 연합회 예시</span></header>`;
 const dock = (inner) => `<div class="dock"><div class="in">${inner}</div></div>`;
 const plain = (v) => String(v).replace(/\s*\(예시\)/g, '').replace(/["“”]/g, '').trim();
 const isSample = (v) => /\(예시\)/.test(String(v));
@@ -45,7 +45,7 @@ function home() {
     <ul class="req">${REQUESTS.map((r) => `<li><button data-act="req" data-id="${r.id}" class="${r.ready ? 'ready' : ''}">
       <span class="say">“${esc(r.label)}”</span><span class="out">${esc(r.result)}</span>
       ${r.ready ? '<span class="go" aria-hidden="true">→</span>' : '<span class="tag">시연 준비 중</span>'}</button></li>`).join('')}</ul>
-    <p class="sample">보존회, 전승자, 질문지 답은 모두 시연용 예시예요.</p></main>`;
+    <p class="sample">연합회, 전승자, 질문지 답은 모두 시연용 예시예요.</p></main>`;
 }
 
 function form() {
