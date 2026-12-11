@@ -18,3 +18,15 @@
 ## 키 관리
 
 `.env.example` 을 `.env` 로 복사해서 값을 채우세요. Publishable key 는 웹에서 써도 되지만, Secret key 와 DB 비밀번호는 절대 커밋하지 마세요.
+
+## 처음 값(seed) 넣기 — 손 7종목·클래스·굿즈·에이전트 참고 자료
+
+표 모양은 `supabase/migrations/20261212100000~100300` 마이그레이션이 만든다 (원본: Minji 브랜치 `data/*/schema.sql`).
+값은 마이그레이션이 적용된 뒤 대시보드 `SQL Editor`에서 아래 순서로 한 번씩 실행한다. 같은 id는 덮어쓰므로 다시 실행해도 된다.
+
+1. `data/hand7/seed.sql` — 7종목 행과 만드는 과정 (클래스가 종목을 가리키므로 먼저)
+2. `data/classes/seed.sql` — 지난 체험 회차(closed)와 예시(draft). 사용자 웹에는 매니저 웹이 게시한 `gm-` 클래스만 보인다
+3. `data/goods/seed.sql` — 굿즈 2종 상세
+4. `data/reference/seed.sql` — 가격·운영 참고값과 참고 사례 (직원만 읽기)
+
+값을 고칠 때는 `data/` 의 md를 고친 뒤 `node data/tools/gen-seed.mjs`로 seed를 다시 만든다. seed 안 이미지 경로는 아직 저장소 경로라, 화면에 쓰려면 Storage에 올린 뒤 경로를 바꾼다.
