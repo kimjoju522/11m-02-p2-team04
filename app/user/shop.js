@@ -6,8 +6,10 @@
   const $ = (s) => document.querySelector(s);
   const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
   const STATUS = { ordered: '주문 접수', paid: '결제 확인', preparing: '배송 준비', shipped: '발송', delivered: '배송 완료', canceled: '취소', refunded: '환불' };
-  let cfg = { url: '', key: '', ai: false }, external = {}, products = [], myOrders = null, myApps = [];
+  let cfg = { url: '', key: '', ai: false }, external = {}, products = [], myOrders = null, myApps = null, myReviews = [];
   const APPLY = { applied: '신청 접수', contacted: '연락드림', confirmed: '확정', attended: '참여 완료', canceled: '취소' };
+  const ACTIVE_APP = ['applied', 'contacted', 'confirmed'];          // 아직 다녀오지 않은 신청
+  const ACTIVE_ORDER = ['ordered', 'paid', 'preparing', 'shipped'];  // 아직 받지 않은 주문
 
   const session = {
     get: () => store.get('session', null),
@@ -47,10 +49,10 @@
   const here = () => location.origin + location.pathname;
 
   function header() {
-    /* 오른쪽 위: 로그인 전엔 로그인·회원가입, 뒤엔 '마이'(내 주문). 숫자는 진행 중인 주문 수 */
+    /* 오른쪽 위: 로그인 전엔 로그인·회원가입, 뒤엔 '마이'. 숫자는 진행 중인 신청과 주문 수 */
     const n = $('#my-n');
     const on = !!session.get();
-    const count = on && myOrders ? myOrders.filter((o) => o.status !== 'cancelled').length : 0;
+    const count = on ? (myApps || []).filter((a) => ACTIVE_APP.includes(a.status)).length + (myOrders || []).filter((o) => ACTIVE_ORDER.includes(o.status)).length : 0;
     $('#auth-out').hidden = on;
     $('#my-btn').hidden = !on;
     n.textContent = count;
@@ -111,15 +113,11 @@
     </form></div></div>`;
   };
 
+  /* 예전 '#/orders' 주소(로그인 뒤, 주문·신청 뒤)로 오면 처음 화면 위에 마이페이지 서랍을 연다 */
   G.pages.orders = () => {
-    if (!session.get()) return base.login ? G.pages.login() : '';
-    if (!myOrders) { loadOrders(); return `<div class="svc narrow">${G.head('내 주문', '불러오는 중이에요…')}</div>`; }
-    return `<div class="svc narrow">${G.head('내 주문·신청', esc(session.get().email || ''))}
-    <div class="recs">${myOrders.length ? myOrders.map((o) => `<div class="rec"><span class="k">${esc(String(o.created_at).slice(0, 10))} 주문</span><span class="st${o.status === 'cancelled' ? ' off' : ''}">${STATUS[o.status] || esc(o.status)}</span>
-      <h4>${esc((o.products && o.products.title) || '굿즈')}</h4><p>${o.qty}개 · ${won(o.amount)}${o.tracking_no ? ' · ' + esc((o.courier || '') + ' ' + o.tracking_no) : ''}</p>
-      <div class="acts">${o.status === 'ordered' ? `<button data-act="cancelOrder" data-id="${esc(o.id)}">주문 취소</button>` : ''}<a href="#/ask/shipping/${esc(o.id)}">이 주문 문의하기</a></div></div>`).join('') : '<p class="empty">아직 주문이 없어요.</p>'}</div>
-    ${appsHtml()}
-    <div class="stack"><a class="cta line" href="#/ask">문의하기 · 내 문의 보기</a><button class="cta line" data-act="logout">로그아웃</button></div></div>`;
+    if (!session.get()) return G.pages.login();
+    setTimeout(() => { location.replace(location.pathname + location.search + '#/'); openMy(); }, 0);
+    return '';
   };
 
   /* 간편 로그인. 카카오·구글은 Supabase 기본 제공, 네이버는 Supabase 의 사용자 지정 공급자(custom:naver).
@@ -143,7 +141,27 @@
       <label>비밀번호 (8자 이상)<input name="password" type="password" minlength="8" autocomplete="${join ? 'new-password' : 'current-password'}" required></label>
       ${join ? '<button class="cta" name="mode" value="signup">이메일로 가입하기</button>' : '<button class="cta" name="mode" value="login">로그인</button>'}
     </form>
-    <p class="fine">${join ? '이미 가입했다면 <a href="#/login">로그인</a>' : '처음이라면 <a href="#/signup">회원가입</a>'}</p></div></div>`;
+    <p class="fine">${join ? '이미 가입했다면 <a href="#/login">로그인</a>' : '처음이라면 <a href="#/signup">회원가입</a> · <a href="#/forgot">비밀번호를 잊었어요</a>'}</p></div></div>`;
+  };
+
+  /* ── 비밀번호 찾기 ── 메일로 받은 링크를 누르면 #/reset 에서 새 비밀번호를 정한다 */
+  G.pages.forgot = () => {
+    if (!cfg.url) return base.login();
+    return `<div class="svc narrow">${back('#/login', '로그인')}${G.head('비밀번호 찾기', '가입한 이메일을 적으면 비밀번호를 새로 정하는 링크를 보내 드려요.')}
+    <div class="panel"><form id="forgotForm" class="form">
+      <label>이메일<input name="email" type="email" autocomplete="email" required></label>
+      <button class="cta">링크 받기</button>
+    </form><p class="fine">메일이 안 보이면 스팸함도 확인해 주세요. 링크는 한 번만, 1시간 안에 쓸 수 있어요.</p></div></div>`;
+  };
+  G.pages.reset = () => {
+    if (!cfg.url) return base.login();
+    if (!session.get()) return `<div class="svc narrow">${G.head('링크가 만료됐어요', '비밀번호 찾기를 다시 해 주세요.')}<div class="stack"><a class="cta" href="#/forgot">비밀번호 찾기</a></div></div>`;
+    return `<div class="svc narrow">${G.head('새 비밀번호 정하기', esc(session.get().email || ''))}
+    <div class="panel"><form id="resetForm" class="form">
+      <label>새 비밀번호 (8자 이상)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+      <label>한 번 더<input name="again" type="password" minlength="8" autocomplete="new-password" required></label>
+      <button class="cta">비밀번호 바꾸기</button>
+    </form></div></div>`;
   };
   G.pages.login = () => authPage(false);
   G.pages.signup = () => authPage(true);
@@ -249,20 +267,114 @@
       <button class="btn red wide">신청하기</button>
     </form>`;
   };
-  const appsHtml = () => `<h2>내 클래스 신청</h2><div class="list">${myApps.length ? myApps.map((a) => `<div class="box"><span class="tag${a.status === 'canceled' ? ' gray' : ' red'}">${APPLY[a.status] || esc(a.status)}</span><br><b>${esc((a.classes && a.classes.title) || '클래스')}</b> · ${a.people}명<br><small>${esc(String(a.created_at).slice(0, 10))} 신청</small>${['applied', 'contacted', 'confirmed'].includes(a.status) ? `<div class="stack"><button class="btn wide" data-act="cancelApply" data-id="${esc(a.id)}">신청 취소</button></div>` : ''}</div>`).join('') : '<div class="box">아직 신청한 클래스가 없어요.</div>'}</div>`;
-
-  async function loadOrders() {
-    const mine = 'user_id=eq.' + encodeURIComponent(session.get().id) + '&order=created_at.desc';
-    try { myApps = await api('/rest/v1/applications?select=id,people,status,created_at,classes(title)&' + mine, { auth: true }); } catch (e) { myApps = []; }
-    /* 직원 계정은 모든 주문을 읽을 수 있어서 내 것만 고른다 */
-    try { myOrders = await api('/rest/v1/orders?select=*,products(title)&user_id=eq.' + encodeURIComponent(session.get().id) + '&order=created_at.desc', { auth: true }); } catch (e) { myOrders = []; toast(e.message); }
-    header();
-    G.render(false);
+  /* ── 마이페이지 (v48 의 오른쪽 서랍) ── 신청한 클래스 · 들은 클래스 · 주문한 굿즈 */
+  let mpTab = 'upcoming';
+  const mp = () => $('#mypage');
+  const md = (v) => esc(String(v).slice(5, 10).replace('-', '.'));
+  const seoulWhen = (v) => new Date(v).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const EMPTY = {
+    upcoming: '아직 신청한 클래스가 없어요.<br><a href="#/classes">원데이 클래스 보러 가기</a>',
+    attended: '다녀온 클래스가 여기에 쌓여요.<br>담당자가 참여 완료로 바꾸면 후기를 남길 수 있어요.',
+    order: '아직 주문한 굿즈가 없어요.<br><a href="#/goods">굿즈샵 보러 가기</a>'
+  };
+  function appRec(a) {
+    const c = a.classes || {}, gone = a.status === 'canceled', rv = myReviews.find((r) => r.application_id === a.id);
+    let acts = '';
+    if (ACTIVE_APP.includes(a.status)) acts = `<button type="button" data-mp="cancelApply" data-id="${esc(a.id)}">신청 취소</button><a href="#/ask/class/${esc(a.class_id)}">이 클래스 문의하기</a>`;
+    if (a.status === 'attended' && !rv) acts = `<button type="button" data-mp="review" data-id="${esc(a.id)}">후기 남기기</button>`;
+    return `<div class="rec${gone ? ' gone' : ''}" data-rid="${esc(a.id)}"><span class="k">원데이 클래스 · ${md(a.created_at)} 신청</span><span class="st${a.status === 'attended' ? ' on' : gone ? ' off' : ''}">${APPLY[a.status] || esc(a.status)}</span>
+      <h4>${esc(c.title || '클래스')}</h4><p>${c.starts_at ? esc(seoulWhen(c.starts_at)) : '날짜 미정'} · ${a.people}명${c.place ? ' · ' + esc(c.place) : ''}${a.status === 'applied' ? ' · 담당자가 연락드려요' : ''}</p>
+      ${rv ? `<blockquote>${esc(rv.body)}</blockquote>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
   }
+  function orderRec(o) {
+    const gone = ['canceled', 'refunded'].includes(o.status);
+    return `<div class="rec${gone ? ' gone' : ''}"><span class="k">굿즈 · ${md(o.created_at)} 주문</span><span class="st${o.status === 'delivered' ? ' on' : gone ? ' off' : ''}">${STATUS[o.status] || esc(o.status)}</span>
+      <h4>${esc((o.products && o.products.title) || '굿즈')}</h4><p>${o.qty}개 · ${won(o.amount)}${o.tracking_no ? ' · ' + esc((o.courier || '') + ' ' + o.tracking_no) : ''}${o.status === 'ordered' ? ' · 담당자가 연락드려요' : ''}</p>
+      <div class="acts">${o.status === 'ordered' ? `<button type="button" data-mp="cancelOrder" data-id="${esc(o.id)}">주문 취소</button>` : ''}<a href="#/ask/shipping/${esc(o.id)}">이 주문 문의하기</a></div></div>`;
+  }
+  function paintMy() {
+    const d = mp();
+    if (!d) return;
+    const apps = myApps || [], orders = myOrders || [];
+    const c = { upcoming: apps.filter((a) => ACTIVE_APP.includes(a.status)).length, attended: apps.filter((a) => a.status === 'attended').length, order: orders.filter((o) => !['canceled', 'refunded'].includes(o.status)).length };
+    Object.keys(c).forEach((k) => { $('#c-' + k).textContent = c[k]; });
+    d.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === mpTab)));
+    $('#mp-who').textContent = ((session.get() || {}).email || '') + '로 로그인했어요';
+    if (!myApps || !myOrders) { $('#mp-list').innerHTML = '<div class="mp-empty">불러오는 중이에요…</div>'; return; }
+    const list = mpTab === 'order' ? orders.map(orderRec) : apps.filter((a) => (mpTab === 'attended') === (a.status === 'attended')).map(appRec);
+    $('#mp-list').innerHTML = list.length ? list.join('') : `<div class="mp-empty">${EMPTY[mpTab]}</div>`;
+  }
+  function openMy(tab) {
+    if (!session.get()) { location.hash = '#/login'; return; }
+    if (tab) mpTab = tab;
+    paintMy();
+    if (!mp().open) mp().showModal();
+    loadMine();
+  }
+  async function loadMine() {
+    if (!session.get()) return;
+    /* 직원 계정은 모든 신청·주문을 읽을 수 있어서 내 것만 고른다 */
+    const mine = 'user_id=eq.' + encodeURIComponent(session.get().id) + '&order=created_at.desc';
+    const [apps, orders, reviews] = await Promise.all([
+      api('/rest/v1/applications?select=id,class_id,people,status,created_at,classes(title,starts_at,place)&' + mine, { auth: true }).catch(() => []),
+      api('/rest/v1/orders?select=*,products(title)&' + mine, { auth: true }).catch((e) => { toast(e.message); return []; }),
+      api('/rest/v1/reviews?select=application_id,body&' + mine, { auth: true }).catch(() => [])
+    ]);
+    myApps = apps; myOrders = orders; myReviews = reviews;
+    header();
+    paintMy();
+  }
+  const mpBox = mp();
+  if (mpBox) {
+    $('#my-btn').addEventListener('click', () => openMy());
+    mpBox.addEventListener('click', async (e) => {
+      if (e.target === mpBox || e.target.closest('[data-mp-close]') || e.target.closest('a[href^="#/"]')) return mpBox.close();
+      const tb = e.target.closest('[data-tab]');
+      if (tb) { mpTab = tb.dataset.tab; return paintMy(); }
+      const b = e.target.closest('[data-mp]');
+      if (!b) return;
+      const id = b.dataset.id, act = b.dataset.mp;
+      if (act === 'logout') { mpBox.close(); return G.actions.logout(); }
+      if (act === 'review') {
+        const box = document.createElement('textarea');
+        box.placeholder = '어땠나요? 한두 줄이면 충분해요';
+        box.maxLength = 300;
+        box.setAttribute('aria-label', '후기');
+        const ok = document.createElement('button');
+        ok.type = 'button'; ok.textContent = '후기 저장'; ok.dataset.mp = 'saveReview'; ok.dataset.id = id;
+        b.parentElement.replaceChildren(ok);
+        ok.parentElement.before(box);
+        return box.focus();
+      }
+      b.disabled = true;
+      try {
+        if (act === 'cancelApply') {
+          if (!window.confirm('클래스 신청을 취소할까요?')) { b.disabled = false; return; }
+          await api('/rest/v1/applications?id=eq.' + encodeURIComponent(id), { method: 'PATCH', auth: true, headers: { Prefer: 'return=minimal' }, body: { status: 'canceled' } });
+          toast('신청을 취소했어요');
+          await loadClasses();
+          G.render(false);
+        }
+        if (act === 'cancelOrder') {
+          if (!window.confirm('주문을 취소할까요?')) { b.disabled = false; return; }
+          await api('/rest/v1/rpc/cancel_order', { method: 'POST', auth: true, body: { p_id: id } });
+          toast('주문을 취소했어요');
+        }
+        if (act === 'saveReview') {
+          const body = (b.closest('.rec').querySelector('textarea').value || '').trim();
+          if (!body) { toast('후기를 적어 주세요'); b.disabled = false; return; }
+          await api('/rest/v1/reviews', { method: 'POST', auth: true, headers: { Prefer: 'return=minimal' }, body: { application_id: id, user_id: session.get().id, body } });
+          toast('후기를 남겼어요');
+        }
+      } catch (err) { toast(err.message); b.disabled = false; return; }
+      loadMine();
+    });
+  }
+
   function enter() {
     const next = store.get('after', '#/orders');
     store.set('after', '#/orders');
-    myOrders = null;
+    loadMine();
     if (location.hash === next) G.render(false); else location.hash = next;
   }
 
@@ -275,17 +387,17 @@
         toast('신청을 취소했어요');
         await loadClasses();
       } catch (e) { toast(e.message); }
-      myOrders = null;
+      loadMine();
       G.render(false);
     },
     oauth(el) {
       location.href = cfg.url + '/auth/v1/authorize?provider=' + encodeURIComponent(el.dataset.provider) + '&redirect_to=' + encodeURIComponent(here());
     },
-    logout() { session.set(null); myOrders = null; header(); location.hash = '#/'; },
+    logout() { session.set(null); myOrders = null; myApps = null; myReviews = []; header(); location.hash = '#/'; },
     async cancelOrder(el) {
       try { await api('/rest/v1/rpc/cancel_order', { method: 'POST', auth: true, body: { p_id: el.dataset.id } }); toast('주문을 취소했어요'); }
       catch (e) { toast(e.message); }
-      loadOrders();
+      loadMine();
     },
     async story(el) {
       const box = $('#aibox'), code = box.dataset.code, note = ($('#ainote').value || '').trim();
@@ -318,11 +430,10 @@
   }
   G.after.push(fillStory);
   /* 내 주문은 열 때마다 새로 받는다 (매니저가 바꾼 상태가 보이게) */
-  G.after.push((name) => { if (!['orders', 'login', 'signup'].includes(name)) myOrders = null; });
 
   document.addEventListener('submit', async (e) => {
     const f = e.target;
-    if (!['orderForm', 'loginForm', 'askForm', 'applyForm'].includes(f.id)) return;
+    if (!['orderForm', 'loginForm', 'askForm', 'applyForm', 'forgotForm', 'resetForm'].includes(f.id)) return;
     e.preventDefault();
     const fd = new FormData(f);
     const button = e.submitter || f.querySelector('button');
@@ -338,6 +449,14 @@
           await token('password', body);
         }
         enter();
+      } else if (f.id === 'forgotForm') {
+        await api('/auth/v1/recover?redirect_to=' + encodeURIComponent(here()), { method: 'POST', body: { email: String(fd.get('email')).trim() } });
+        f.outerHTML = '<p class="plain"><b>메일을 보냈어요.</b><br>메일함의 링크를 누르면 새 비밀번호를 정할 수 있어요.</p>';
+      } else if (f.id === 'resetForm') {
+        if (fd.get('password') !== fd.get('again')) { toast('두 비밀번호가 달라요'); button.disabled = false; return; }
+        await api('/auth/v1/user', { method: 'PUT', auth: true, body: { password: String(fd.get('password')) } });
+        toast('비밀번호를 바꿨어요');
+        location.hash = '#/';
       } else if (f.id === 'applyForm') {
         await api('/rest/v1/applications', {
           method: 'POST', auth: true, headers: { Prefer: 'return=minimal' },
@@ -397,6 +516,7 @@
       const user = await api('/auth/v1/user', { auth: true });
       session.set({ ...session.get(), id: user.id, email: user.email });
     } catch (e) { session.set(null); toast('로그인하지 못했어요'); return false; }
+    if (q.get('type') === 'recovery') store.set('after', '#/reset');   /* 비밀번호 찾기 메일의 링크 */
     return true;
   }
 
@@ -412,6 +532,7 @@
       await Promise.all([loadProducts(), loadClasses(), loadPosts()]);
       header();
       if (back_) return enter();
+      loadMine();   /* 오른쪽 위 숫자 */
     }
     G.render(false);
   }

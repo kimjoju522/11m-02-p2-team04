@@ -24,7 +24,7 @@
     <div class="right">
       <!-- 처음엔 로그인·회원가입, 로그인하면 마이 (shop.js 의 header 가 바꾼다) -->
       <span class="auth" id="auth-out"><a class="my" href="#/login">로그인</a><a class="my fill" href="#/signup">회원가입</a></span>
-      <a class="my" id="my-btn" href="#/orders" aria-label="마이페이지 열기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="my-t">마이</span><span class="my-n" id="my-n" data-zero>0</span></a>
+      <button class="my" id="my-btn" type="button" aria-haspopup="dialog" aria-label="마이페이지 열기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="my-t">마이</span><span class="my-n" id="my-n" data-zero>0</span></button>
     </div>
   </header>
   <nav class="crumb" aria-label="현재 위치"><a href="#/">처음으로</a><span aria-hidden="true">/</span><span id="crumb-t"></span></nav>
@@ -38,6 +38,18 @@
       <a href="#/ask">문의하기</a></span>
     <span>전통에 공명하다</span>
   </footer>
+  <!-- 마이페이지 (v48: 오른쪽에서 열림). 내용은 shop.js 가 채운다 -->
+  <dialog class="mypage" id="mypage" aria-labelledby="mp-h">
+    <div class="mp-top"><h2 id="mp-h">마이페이지</h2><button class="mp-x" type="button" data-mp-close>닫기 ✕</button></div>
+    <p class="mp-lead">신청한 클래스와 주문한 굿즈를 여기서 확인하고 취소할 수 있어요.</p>
+    <div class="mp-sum" role="tablist" aria-label="내 기록">
+      <button type="button" role="tab" data-tab="upcoming" aria-selected="true"><b id="c-upcoming">0</b><span>신청한 클래스</span></button>
+      <button type="button" role="tab" data-tab="attended" aria-selected="false"><b id="c-attended">0</b><span>들은 클래스</span></button>
+      <button type="button" role="tab" data-tab="order" aria-selected="false"><b id="c-order">0</b><span>주문한 굿즈</span></button>
+    </div>
+    <div class="mp-list" id="mp-list" role="tabpanel"></div>
+    <div class="mp-foot"><span><span id="mp-who"></span><br><a href="#/ask">문의하기 · 내 문의 보기</a></span><button type="button" data-mp="logout">로그아웃</button></div>
+  </dialog>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript>이 화면은 자바스크립트가 필요해요.</noscript>

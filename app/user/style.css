@@ -90,6 +90,7 @@ a.cta.line{color:var(--ink)}
 
 /* 주문·문의 기록 */
 .recs{border-top:1px solid var(--black)}
+.mp-foot a{color:var(--ink);text-underline-offset:3px}
 .rec .acts a{font-size:13.5px;color:var(--ink);text-underline-offset:3px}
 .pre{white-space:pre-wrap}
 .rec p.answer{background:var(--white) var(--mesh);border:1px solid var(--black);padding:12px 14px}
