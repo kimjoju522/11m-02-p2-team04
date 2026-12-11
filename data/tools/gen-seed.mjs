@@ -1,4 +1,4 @@
-// data/goods·data/hand7의 *_공개데이터.md(원본)에서 seed.sql을 만든다.
+// data/goods·data/hand7·data/classes의 *_공개데이터.md(원본)에서 seed.sql을 만든다.
 // 사용: 저장소 맨 위(gongmyeong/)에서  node data/tools/gen-seed.mjs
 // md의 `항목 | 저장 위치 | 상태 | 값` 표와 `(\`칸\`, 목록|글)` 소제목을 읽는다. seed.sql은 직접 고치지 말고 md를 고친 뒤 다시 실행한다.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -126,6 +126,22 @@ function hand7(file) {
   return out;
 }
 
+// 클래스 md: `### 이름 (\`id\`)` 아래 4열 표 하나 = classes 행 하나. 값 '-'는 null.
+const CLASS_NUM = new Set(['duration_min', 'price', 'capacity', 'seed_count']);
+function classes(file) {
+  const L = readLines(file); const rows = []; let cur = null;
+  for (const l of L) {
+    if (/^### /.test(l)) { cur = {}; rows.push(cur); continue; }
+    const m = cur && l.match(/^\|[^|]*\| `classes\.([a-z_]+)` \| (기존|제안) \| (.*) \|$/);
+    if (m) cur[m[1]] = m[3] === '-' ? undefined : m[3];
+  }
+  return rows.map((r) => {
+    const k = Object.keys(r).sort();
+    const val = (c) => (CLASS_NUM.has(c) ? (num(r[c]) ?? 'null') : c === 'starts_at' && r[c] ? `${sq(r[c])}::timestamptz` : sq(r[c]));
+    return `insert into public.classes (${k.join(', ')})\nvalues (${k.map(val).join(', ')})\non conflict (id) do update set\n  ${k.filter((x) => x !== 'id').map((x) => `${x} = excluded.${x}`).join(',\n  ')};\n`;
+  }).join('');
+}
+
 const HEAD = {
   goods: [
     '-- 굿즈샵 상품 seed 초안 (Minji, 2026-12-11) — *_공개데이터.md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',
@@ -141,13 +157,19 @@ const HEAD = {
     "-- '내부 MVP 시연용' 사진은 외부 공개 전 재사용 허락 확인. 이미지 경로는 지금 저장소 경로.",
     '-- 아직 supabase/migrations·seed에 넣지 않음.',
   ],
+  classes: [
+    '-- 클래스 처음 값 seed 초안 (Minji, 2026-12-11) — *_공개데이터.md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',
+    '-- 다시 만들기: gongmyeong/에서 node data/tools/gen-seed.mjs',
+    '-- 먼저 baseline(classes 테이블) + hand7 seed(heritage_items 7종목 행) + 이 폴더 schema.sql이 적용돼 있어야 한다. 같은 id는 덮어쓴다(on conflict).',
+    '-- 아직 supabase/migrations·seed에 넣지 않음.',
+  ],
 };
 
-for (const kind of ['goods', 'hand7']) {
+for (const kind of ['goods', 'hand7', 'classes']) {
   const dir = join(DATA, kind);
   const files = readdirSync(dir).filter((f) => f.endsWith('_공개데이터.md')).sort();
   let body = '';
-  for (const f of files) body += `\n-- ===== ${kind}/${f} =====\n` + (kind === 'goods' ? goods(join(dir, f), f) : hand7(join(dir, f)));
+  for (const f of files) body += `\n-- ===== ${kind}/${f} =====\n` + (kind === 'goods' ? goods(join(dir, f), f) : kind === 'classes' ? classes(join(dir, f)) : hand7(join(dir, f)));
   writeFileSync(join(dir, 'seed.sql'), `${HEAD[kind].join('\n')}\nbegin;\n${body}commit;\n`);
   console.log(`${kind}/seed.sql: ${files.length}개 md`);
 }
