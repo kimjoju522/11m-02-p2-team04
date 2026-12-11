@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공명 · BM 돈의 흐름</title>
+<meta name="claude:search" content="공명 프로젝트의 비즈니스 모델을 처음 보는 사람도 이해할 수 있게 정리한 두 쪽 문서입니다. 첫 쪽은 대구시·국가 지원사업 예산, 대구 관련 광고비와 2030의 클래스 참가비·굿즈 구매가 공명을 거쳐 장인·보존회로 나뉘는 흐름도와 4만 원 클래스, 2만 원 굿즈의 배분 막대를 보여 줍니다. 둘째 쪽은 수익원 표, 정산 순서, 무료 클래스와 하향주 성인인증 원칙, 확산 계획을 담았습니다.">
+<style>
+:root{--paper:#f6f1e9;--ink:#231d18;--muted:#7a6f64;--line:#e2d8ca;--red:#b8332a;--red-soft:#f6e1dd;--gold:#c9962e;--gold-soft:#fbf1d8;--green:#3e8e63;--green-soft:#e1f0e7;--blue:#3b6fb6;--blue-soft:#e1eaf7;--gray:#9a8f84;--gray-soft:#ece6dd}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d9d2c7;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);line-height:1.5;padding:24px 12px}
+.page{max-width:860px;margin:0 auto 24px;background:var(--paper);padding:32px 36px 28px;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.kicker{color:var(--red);font-weight:700;font-size:12px;letter-spacing:.06em}
+h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:4px 0 6px}
+.sub{color:var(--muted);font-size:13.5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}
+.steps div{background:var(--ink);color:var(--paper);border-radius:10px;padding:10px 12px;font-size:12.8px}
+.steps b{display:block;color:#ffb4a8;font-size:12px;margin-bottom:2px}
+.diagram{background:#fff;border-radius:14px;padding:12px 10px 6px;border:1px solid var(--line)}
+.diagram svg{width:100%;height:auto;display:block}
+h3.sec{font-size:15px;font-weight:800;margin:16px 0 8px}
+.bar-wrap{background:#fff;border-radius:12px;padding:11px 13px;border:1px solid var(--line);margin-bottom:8px}
+.bar-title{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px}
+.bar-title span{color:var(--muted);font-weight:500;font-size:12px}
+.bar{display:flex;height:30px;border-radius:7px;overflow:hidden}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;font-size:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend b{font-weight:800}
+.c-cost{background:var(--gray)}.c-gm{background:var(--red)}.c-pg{background:#c9b9a6}.c-mas{background:var(--green)}.c-un{background:var(--blue)}
+.story{margin:14px 0 4px;background:var(--green-soft);border:2px solid var(--green);border-radius:14px;padding:13px 16px}
+.story .q{font-size:21px;line-height:1.35;font-weight:800;letter-spacing:-.01em;margin-bottom:9px}
+.story .q b{color:var(--green)}
+.story .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.story .nums div{background:#fff;border-radius:10px;padding:8px 11px;font-size:12px;color:#4a4038}
+.story .big{display:block;font-size:24px;font-weight:800;color:var(--green);line-height:1.2}
+.story .nums div:last-child .big{color:var(--red)}
+.story small{font-size:15px}
+.story .eyebrow{display:inline-block;background:var(--ink);color:var(--paper);font-size:11.5px;font-weight:800;letter-spacing:.08em;border-radius:99px;padding:2px 11px;margin-bottom:7px}
+.story .lead{font-size:13px;color:#3f362f;margin:-3px 0 10px}
+.story .promise{margin-top:9px;font-size:12.8px;background:#fff;border-left:4px solid var(--red);border-radius:6px;padding:7px 11px}
+.story .promise b{color:var(--red)}
+.tell{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.tell div{background:#fff;border-radius:10px;border:1.5px dashed var(--green);padding:9px 11px;font-size:12.4px}
+.tell div b{display:block;color:var(--green);font-size:12px;margin-bottom:2px}
+.free{background:var(--gold-soft);border:1.5px dashed var(--gold);border-radius:10px;padding:9px 12px;font-size:12.6px;margin-top:4px}
+.free b{color:#8a6418}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:12.5px}
+th{background:var(--ink);color:var(--paper);text-align:left;padding:7px 10px;font-size:12px}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700}
+.hl td{background:var(--gold-soft)}
+.pct{color:var(--red);font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#fff;border-radius:12px;padding:11px 13px;border:2px solid var(--c)}
+.card h4{font-size:14px;color:var(--c);margin-bottom:5px}
+.card ol{padding-left:18px;font-size:12.5px}
+.card li{margin:2px 0}
+.card .ex{margin-top:7px;background:var(--s);border-radius:8px;padding:7px 9px;font-size:12px}
+.g{--c:var(--green);--s:var(--green-soft)}.b{--c:var(--blue);--s:var(--blue-soft)}
+ul.rule{list-style:none;font-size:12.6px}
+ul.rule li{padding:6px 0 6px 18px;border-top:1px dashed var(--line);position:relative}
+ul.rule li:before{content:"●";position:absolute;left:0;color:var(--red);font-size:9px;top:10px}
+.spread{display:flex;align-items:stretch;gap:6px;font-size:12.5px}
+.spread div{flex:1;background:#fff;border-radius:10px;padding:9px 10px;border:1.5px solid var(--line);text-align:center}
+.spread div b{display:block;font-size:13.5px}
+.spread .ar{flex:0 0 auto;border:none;background:none;padding:0;align-self:center;color:var(--red);font-weight:800}
+.todo{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.todo div{background:#fff;border:1.5px solid var(--red);border-radius:9px;padding:7px 9px;font-size:12px}
+.todo b{display:block;color:var(--red)}
+.note{font-size:11.5px;color:var(--muted);margin-top:6px}
+@media print{body{background:none;padding:0}.page{box-shadow:none;margin:0;max-width:none;border-radius:0;page-break-after:always}}
+@media (max-width:640px){.story .nums,.tell,.steps,.two,.todo{grid-template-columns:1fr}.spread{flex-direction:column}.spread .ar{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+
+<!-- 1쪽: 한눈에 보는 돈의 흐름 -->
+<section class="page">
+  <div class="kicker">공명 · BM · 2026.12.11 수정</div>
+  <h1>돈은 이렇게 흐릅니다</h1>
+  <p class="sub">공명은 <b>대구시·국가 사업을 따내</b> 운영하고, 부족한 수익은 <b>대구 로컬 클래스 확장과 광고</b>로 채웁니다. 거래에서는 작은 수수료만 받고, 거래액의 대부분은 장인과 보존회에 돌아갑니다.</p>
+
+  <div class="story">
+    <div class="eyebrow">맥이 끊긴다</div>
+    <div class="q">맥이 끊기면, <b>역사 하나가 사라집니다.</b></div>
+    <div class="lead">무형유산 하나가 사라지는 것은 우리의 오랜 역사 하나가 사라지는 것입니다. 당신의 클래스 한 번, 굿즈 하나가 끊기려는 맥을 다음 세대로 잇습니다.</div>
+    <div class="nums">
+      <div><span class="big">92%</span>클래스 참가비 중<br>장인의 수업·전승 활동에 쓰이는 몫</div>
+      <div><span class="big">86%</span>굿즈 제작비를 뺀 수익 중<br>장인과 보존회에 돌아가는 몫</div>
+      <div><span class="big">5%<small> · 5.5%</small></span>공명이 받는 몫<br>(클래스 · 굿즈)</div>
+    </div>
+    <div class="promise">그리고 공명이 번 돈의 일부도 다시 <b>우리 전통과 대구의 로컬 색을 잇는 데</b> 씁니다.</div>
+  </div>
+
+  <div class="steps">
+    <div><b>① 사업을 따내 운영</b>대구시·국가 사업을 따내고, 부족한 수익은 대구 로컬 클래스 확장과 광고로 채웁니다.</div>
+    <div><b>② 2030이 결제</b>사용자 웹에서 클래스를 신청하고 굿즈를 삽니다.</div>
+    <div><b>③ 대부분은 장인·보존회로</b>공명은 클래스 5%, 굿즈 5.5%만 받습니다.</div>
+  </div>
+
+  <div class="diagram">
+    <svg viewBox="0 0 800 470" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif" role="img" aria-label="돈의 흐름도: 대구시·국가 지원사업 예산, 대구 광고주의 광고비, 2030 참가비와 굿즈값이 공명을 거쳐 장인, 보존회, 실비, PG사로 나뉨">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#231d18"/></marker>
+        <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b8332a"/></marker>
+      </defs>
+
+      <!-- 열 제목 -->
+      <text x="130" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#7a6f64">돈을 내는 쪽</text>
+      <text x="400" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#7a6f64">거치는 곳</text>
+      <text x="690" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#7a6f64">돈을 받는 쪽</text>
+
+      <!-- 왼쪽: 내는 쪽 -->
+      <rect x="40" y="36" width="180" height="70" rx="12" fill="#fbf1d8" stroke="#c9962e" stroke-width="2"/>
+      <text x="130" y="62" text-anchor="middle" font-size="15" font-weight="800" fill="#231d18">대구시 · 국가</text>
+      <text x="130" y="82" text-anchor="middle" font-size="12" fill="#5a5048">예산 · 지원사업</text>
+      <text x="130" y="98" text-anchor="middle" font-size="11" fill="#8a6418">주수익 · 공모로 따냄</text>
+
+      <rect x="40" y="122" width="180" height="70" rx="12" fill="#efe6f5" stroke="#8a5aa8" stroke-width="2"/>
+      <text x="130" y="148" text-anchor="middle" font-size="15" font-weight="800" fill="#231d18">대구 광고주</text>
+      <text x="130" y="168" text-anchor="middle" font-size="12" fill="#5a5048">축제 · 관광 · 지역 가게</text>
+      <text x="130" y="184" text-anchor="middle" font-size="11" fill="#6c4388">보충 수익 · 방문자 기반</text>
+
+      <rect x="40" y="208" width="180" height="70" rx="12" fill="#e1f0e7" stroke="#3e8e63" stroke-width="2"/>
+      <text x="130" y="234" text-anchor="middle" font-size="15" font-weight="800" fill="#231d18">2030 · 클래스</text>
+      <text x="130" y="254" text-anchor="middle" font-size="12" fill="#5a5048">무형유산 · 대구 로컬 클래스</text>
+      <text x="130" y="270" text-anchor="middle" font-size="11" fill="#2f6e4c">대구·근교, 오프라인</text>
+
+      <rect x="40" y="294" width="180" height="70" rx="12" fill="#e1eaf7" stroke="#3b6fb6" stroke-width="2"/>
+      <text x="130" y="320" text-anchor="middle" font-size="15" font-weight="800" fill="#231d18">2030 · 굿즈</text>
+      <text x="130" y="340" text-anchor="middle" font-size="12" fill="#5a5048">굿즈샵 구매</text>
+      <text x="130" y="356" text-anchor="middle" font-size="11" fill="#2d5690">전국, 온라인</text>
+
+      <!-- 가운데: 공명 -->
+      <rect x="300" y="40" width="200" height="338" rx="16" fill="#231d18"/>
+      <text x="400" y="70" text-anchor="middle" font-size="19" font-weight="800" fill="#f6f1e9">공명</text>
+      <rect x="316" y="86" width="168" height="72" rx="10" fill="#3a312a"/>
+      <text x="400" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#f6f1e9">AI 에이전트 3개</text>
+      <text x="400" y="132" text-anchor="middle" font-size="11.5" fill="#d9cdbd">매니저가 소개·홍보물 제작</text>
+      <text x="400" y="148" text-anchor="middle" font-size="11.5" fill="#d9cdbd">(운영 매니저 웹)</text>
+      <rect x="316" y="170" width="168" height="72" rx="10" fill="#3a312a"/>
+      <text x="400" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#f6f1e9">사용자 웹</text>
+      <text x="400" y="216" text-anchor="middle" font-size="11.5" fill="#d9cdbd">신청·주문·결제(PG)</text>
+      <text x="400" y="232" text-anchor="middle" font-size="11.5" fill="#d9cdbd">하향주는 성인인증</text>
+      <rect x="316" y="254" width="168" height="110" rx="10" fill="#b8332a"/>
+      <text x="400" y="278" text-anchor="middle" font-size="12" font-weight="700" fill="#ffd9d3">공명이 갖는 것</text>
+      <text x="400" y="300" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">사업비 + 광고비</text>
+      <text x="400" y="322" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">+ 클래스 수수료 5%</text>
+      <text x="400" y="344" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">+ 굿즈 수수료 5.5%</text>
+
+      <!-- 왼쪽 → 공명 -->
+      <path d="M220 71 L298 112" stroke="#231d18" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+      <text x="262" y="82" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8a6418">사업비</text>
+      <path d="M220 157 L298 165" stroke="#231d18" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+      <text x="259" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6c4388">광고비</text>
+      <path d="M220 243 L298 212" stroke="#231d18" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+      <text x="257" y="219" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2f6e4c">참가비</text>
+      <path d="M220 329 L298 230" stroke="#231d18" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+      <text x="246" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d5690">굿즈값</text>
+
+      <!-- 오른쪽: 받는 쪽 -->
+      <rect x="590" y="40" width="200" height="80" rx="12" fill="#e1f0e7" stroke="#3e8e63" stroke-width="2.5"/>
+      <text x="690" y="68" text-anchor="middle" font-size="16" font-weight="800" fill="#231d18">장인</text>
+      <text x="690" y="89" text-anchor="middle" font-size="12" fill="#5a5048">실비 뺀 금액의 X%</text>
+      <text x="690" y="106" text-anchor="middle" font-size="11" fill="#2f6e4c">종목마다 입력값</text>
+
+      <rect x="590" y="136" width="200" height="72" rx="12" fill="#e1eaf7" stroke="#3b6fb6" stroke-width="2.5"/>
+      <text x="690" y="164" text-anchor="middle" font-size="16" font-weight="800" fill="#231d18">보존회</text>
+      <text x="690" y="186" text-anchor="middle" font-size="12" fill="#5a5048">나머지 (100−X)%</text>
+
+      <rect x="590" y="224" width="200" height="72" rx="12" fill="#ece6dd" stroke="#9a8f84" stroke-width="2"/>
+      <text x="690" y="252" text-anchor="middle" font-size="14" font-weight="800" fill="#231d18">실비 · 원가</text>
+      <text x="690" y="273" text-anchor="middle" font-size="11.5" fill="#5a5048">재료·장소·보험 / 생산·배송</text>
+
+      <rect x="590" y="312" width="200" height="66" rx="12" fill="#f3ece2" stroke="#c9b9a6" stroke-width="2"/>
+      <text x="690" y="338" text-anchor="middle" font-size="14" font-weight="800" fill="#231d18">PG사</text>
+      <text x="690" y="358" text-anchor="middle" font-size="11.5" fill="#5a5048">결제 수수료 약 3%</text>
+
+      <!-- 공명 → 오른쪽 -->
+      <path d="M500 206 L588 80" stroke="#231d18" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+      <path d="M500 206 L588 172" stroke="#231d18" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+      <path d="M500 206 L588 260" stroke="#231d18" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+      <path d="M500 206 L588 345" stroke="#231d18" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+
+      <!-- 선순환 -->
+      <path d="M400 378 L400 428 L22 428 L22 71 L38 71" stroke="#b8332a" stroke-width="2.2" stroke-dasharray="6 4" fill="none" marker-end="url(#ahr)"/>
+      <rect x="210" y="416" width="380" height="26" rx="13" fill="#f6e1dd"/>
+      <text x="400" y="434" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b8332a">클래스·방문자 수 ↑ → 다음 지원사업과 광고를 따는 근거</text>
+      <text x="400" y="462" text-anchor="middle" font-size="11" fill="#7a6f64">공명 수익의 일부는 전통과 대구 로컬 색을 잇는 데 다시 씀 · 무료(보조금) 클래스는 수수료 0%</text>
+    </svg>
+  </div>
+
+  <h3 class="sec">예시: 결제 한 건이 이렇게 나뉩니다 <span style="font-size:12px;color:var(--muted);font-weight:500">[가정 값]</span></h3>
+
+  <div class="bar-wrap">
+    <div class="bar-title">유료 클래스 참가비 40,000원 <span>장인 65% · 보존회 35% 가정</span></div>
+    <div class="bar">
+      <div class="c-cost" style="width:25%">실비</div>
+      <div class="c-gm" style="width:5%"></div>
+      <div class="c-pg" style="width:3%"></div>
+      <div class="c-mas" style="width:43.55%">장인</div>
+      <div class="c-un" style="width:23.45%">보존회</div>
+    </div>
+    <div class="legend">
+      <span><i class="c-cost"></i>실비 <b>10,000</b></span>
+      <span><i class="c-gm"></i>공명 5% <b>2,000</b></span>
+      <span><i class="c-pg"></i>PG 약 3% <b>1,200</b></span>
+      <span><i class="c-mas"></i>장인 <b>17,420</b></span>
+      <span><i class="c-un"></i>보존회 <b>9,380</b></span>
+    </div>
+  </div>
+
+  <div class="bar-wrap">
+    <div class="bar-title">굿즈 판매가 20,000원 <span>장인 70% · 보존회 30% 가정</span></div>
+    <div class="bar">
+      <div class="c-cost" style="width:40%">생산원가</div>
+      <div class="c-gm" style="width:5.5%"></div>
+      <div class="c-pg" style="width:3%"></div>
+      <div class="c-mas" style="width:36.05%">장인</div>
+      <div class="c-un" style="width:15.45%">보존회</div>
+    </div>
+    <div class="legend">
+      <span><i class="c-cost"></i>원가·배송 <b>8,000</b></span>
+      <span><i class="c-gm"></i>공명 5.5% <b>1,100</b></span>
+      <span><i class="c-pg"></i>PG 약 3% <b>600</b></span>
+      <span><i class="c-mas"></i>장인 <b>7,210</b></span>
+      <span><i class="c-un"></i>보존회 <b>3,090</b></span>
+    </div>
+  </div>
+
+  <div class="free"><b>무료(보조금) 클래스는?</b> 참가비가 0원이라 나눌 돈이 없습니다. 장인은 보조금 강사수당으로 받고, 공명 수수료는 받지 않습니다. 사이트에는 손익분기 대신 "1회 총비용 · 1인당 비용"만 보여 줍니다.</div>
+</section>
+
+<!-- 2쪽: 세부 -->
+<section class="page">
+  <div class="kicker">공명 · BM · 세부</div>
+  <h1>수익원과 정산 규칙</h1>
+  <p class="sub">기획안 3-5절과 같은 내용입니다. 숫자 예시는 모두 가정이며, 확인되면 바꿉니다.</p>
+
+  <h3 class="sec">수익원</h3>
+  <table>
+    <tr><th>수익원</th><th>누가 내나</th><th>공명이 받는 것</th><th>성격</th></tr>
+    <tr class="hl"><td>① 정부 예산 따내기</td><td>대구시·국가 예산 (공모·지원사업 수주)</td><td>사업비로 운영비 충당 [대상 사업·금액 조사 필요]</td><td><b>주수익</b></td></tr>
+    <tr><td>② 대구 로컬 클래스 (확장)</td><td>대구 체험·기술·크리에이터 클래스의 참가자</td><td>참가비 수수료 [수수료율 결정 필요]</td><td><b>보충 수익</b> (공명이 커진 뒤)</td></tr>
+    <tr><td>③ 광고</td><td>대구 축제·관광·문화 기관, 대구 지역 가게</td><td>광고비 (기간제 배너·패키지) [단가 조사 필요]</td><td><b>보충 수익</b> (방문자가 늘수록 커짐)</td></tr>
+    <tr><td>④ 무형유산 유료 클래스</td><td>2030 참가비</td><td>참가비의 <span class="pct">5%</span></td><td>보조 수익</td></tr>
+    <tr><td>⑤ 굿즈</td><td>2030 구매가</td><td>판매가의 <span class="pct">5.5%</span></td><td>보조 수익</td></tr>
+    <tr><td>무료(보조금) 클래스</td><td>없음</td><td><span class="pct">0%</span></td><td>성과 지표 (참가자 수, 2030 비율)</td></tr>
+  </table>
+  <p class="note">거래 수수료만으로는 규모가 작습니다 (참고: 부산 고와예 연 매출 3,200만 원). 그래서 주수익은 대구시·국가 사업으로 두고, 부족한 부분은 대구 로컬 클래스 확장과 광고로 채웁니다.</p>
+  <div class="free" style="margin-top:8px;background:var(--red-soft);border-color:var(--red)"><b style="color:var(--red)">재투자 약속</b> 공명이 번 수익의 일부는 우리 전통과 대구의 로컬 색을 이어 가는 데 다시 씁니다. 이 약속을 홍보에도 내세웁니다. [재투자 비율과 쓰는 곳 결정 필요]</div>
+
+  <h3 class="sec">대구 로컬 클래스로 넓힙니다</h3>
+  <div class="tell" style="grid-template-columns:repeat(3,1fr)">
+    <div><b>대구의 체험</b>약령시 한방, 근대골목처럼 대구에서만 할 수 있는 체험</div>
+    <div><b>대구의 기술</b>섬유·염색, 안경처럼 대구가 이어 온 기술</div>
+    <div><b>대구의 크리에이터</b>대구에서 활동하는 작가·공방의 원데이 클래스</div>
+  </div>
+  <p class="note">무형유산 클래스와 같은 신청·결제 흐름을 쓰고, 공명은 참가비 수수료를 받습니다. 2030이 "대구에서 무엇을 배울 수 있나"를 한곳에서 보게 되면 방문자가 늘고, 무형유산 클래스로도 이어집니다.</p>
+
+  <h3 class="sec">광고는 이렇게 싣습니다</h3>
+  <div class="two">
+    <div class="card" style="--c:#8a5aa8;--s:#efe6f5">
+      <h4>광고 자리</h4>
+      <ol>
+        <li>사용자 웹 홈 배너</li>
+        <li>MBTI 테스트 결과 화면 "이 종목과 함께 가 볼 대구"</li>
+        <li>클래스 상세 "근처에서 함께 들를 곳"</li>
+        <li>인스타 캐러셀 마지막 장 협찬</li>
+      </ol>
+      <div class="ex">광고 단가의 근거는 테스트 참여 수, 홈 방문 수, 인스타 도달 수입니다.</div>
+    </div>
+    <div class="card" style="--c:#8a5aa8;--s:#efe6f5">
+      <h4>광고 원칙</h4>
+      <ol>
+        <li>대구·전통과 관련된 광고만 싣는다</li>
+        <li>'광고' 표시를 붙인다</li>
+        <li>클래스 신청·굿즈 주문 흐름을 가로막지 않는다</li>
+        <li>사용자 연락처는 광고주에게 넘기지 않는다</li>
+      </ol>
+      <div class="ex">예상 광고주: 컬러풀대구페스티벌·치맥페스티벌 같은 대구 축제, 관광·문화 기관, 공방·카페·숙소</div>
+    </div>
+  </div>
+
+  <h3 class="sec">정산 순서</h3>
+  <div class="two">
+    <div class="card g">
+      <h4>유료 클래스</h4>
+      <ol>
+        <li>참가비에서 <b>실비</b>(재료·장소·보험)를 뺀다</li>
+        <li><b>공명 5%</b>(참가비 기준)와 <b>PG 약 3%</b>를 뺀다</li>
+        <li>남은 금액을 <b>장인 X% / 보존회 (100−X)%</b>로 나눈다</li>
+      </ol>
+      <div class="ex">40,000 − 10,000 − 2,000 − 1,200 = <b>26,800</b> → 장인 65% <b>17,420</b> / 보존회 35% <b>9,380</b></div>
+    </div>
+    <div class="card b">
+      <h4>굿즈</h4>
+      <ol>
+        <li>판매가에서 <b>생산원가·배송비</b>를 뺀다</li>
+        <li><b>공명 5.5%</b>(판매가 기준)와 <b>PG 약 3%</b>를 뺀다</li>
+        <li>남은 금액을 <b>장인 X%(모티프 사용 대가) / 보존회</b>로 나눈다. <b>굿즈는 장인 몫을 크게</b> 둔다</li>
+      </ol>
+      <div class="ex">20,000 − 8,000 − 1,100 − 600 = <b>10,300</b> → 장인 70% <b>7,210</b> / 보존회 30% <b>3,090</b></div>
+    </div>
+  </div>
+
+  <h3 class="sec">스토리라인: 맥이 끊긴다 → 내가 잇는다 → 공명도 잇는다</h3>
+  <p class="sub" style="font-size:12.6px">사용자 웹의 클래스·굿즈 결제를 <b>끊기려는 맥을 잇는 일</b>로 보여 줍니다. 퍼센트와 금액은 실제 정산 값으로 자동 계산합니다.</p>
+  <div class="spread" style="margin-bottom:8px">
+    <div><b>① 위기</b>"무형유산 하나가 사라지면, 대구의 오랜 역사 하나가 함께 사라집니다."</div>
+    <div class="ar">→</div>
+    <div><b>② 행동</b>"당신의 클래스 한 번, 굿즈 하나가 그 맥을 잇습니다."</div>
+    <div class="ar">→</div>
+    <div><b>③ 약속</b>"공명이 번 돈의 일부도 다시 전통과 대구의 로컬 색을 잇는 데 씁니다."</div>
+  </div>
+  <div class="tell">
+    <div><b>클래스 상세 · 결제 완료 화면</b>"끊기려는 맥을 함께 이어 주셔서 고맙습니다. 참가비의 92%는 장인의 수업과 전승에 쓰이고, 장인께 17,420원이 전해집니다."</div>
+    <div><b>굿즈 상세 · 결제 완료 화면</b>"이 굿즈 하나로 장인께 7,210원이 전해집니다. 제작비를 뺀 수익의 86%가 장인과 보존회에 돌아갑니다."</div>
+    <div><b>홈 첫 화면 · 마이페이지</b>홈: "맥이 끊기면, 역사 하나가 사라집니다." / 마이페이지: "내가 이은 맥: 지금까지 장인께 전한 금액 ○○원"</div>
+    <div><b>사실대로 말하기</b>장인 한 사람의 몫은 결제 금액의 절반이 안 됩니다(클래스 43.55%, 굿즈 36.05%). 그래서 "장인에게 대부분"이 아니라 <strong>"장인과 문화 전승에"</strong>라고 쓰고, 장인 몫은 원 단위로 따로 보여 줍니다.</div>
+  </div>
+
+  <h3 class="sec">정한 원칙</h3>
+  <ul class="rule">
+    <li><b>장인 몫은 비율로</b>, 실비를 뺀 금액을 기준으로 합니다. 재료비가 큰 종목(하향주, 단청장 등)에서 보존회 몫이 마이너스가 되지 않게 하려는 것입니다.</li>
+    <li><b>굿즈는 장인 몫을 더 크게</b> 둡니다. 굿즈의 가치는 장인의 문양·도구·결과물(모티프)에서 나오고, 보존회가 맡는 일은 클래스보다 적기 때문입니다.</li>
+    <li><b>이중 배분은 하지 않습니다.</b> 강사료를 먼저 빼고 남은 이익을 다시 나누는 구조(기존 손익분기 식)는 쓰지 않습니다.</li>
+    <li><b>결제는 사용자 웹에서 PG로</b> 받습니다. 시연은 PG 테스트 모드로 실제 돈 없이 보여 줍니다.</li>
+    <li><b>하향주(주류)는 웹 안에서 성인인증</b>을 합니다. 주문 전 본인인증으로 만 19세 이상인지 확인하고, 배송할 때 받는 사람의 성인 여부를 확인합니다. 카카오페이·토스 같은 결제 수단은 나이를 걸러 주지 않습니다.</li>
+  </ul>
+
+  <h3 class="sec">확산: 대구 전통에서 대구 로컬로</h3>
+  <div class="spread">
+    <div><b>손 7개</b>MVP · 공방 클래스, 굿즈</div>
+    <div class="ar">→</div>
+    <div><b>몸 · 목소리 12개</b>장단·춤, 한 소절 배우기</div>
+    <div class="ar">→</div>
+    <div><b>새 클래스 개설</b>대구 전통 원데이 클래스 확대</div>
+    <div class="ar">→</div>
+    <div><b>대구 로컬 클래스</b>체험·기술·크리에이터</div>
+  </div>
+  <p class="note">클래스가 늘수록 거래 수수료가 늘고, "클래스 개설 수 · 2030 참가자 수"는 다음 대구시·국가 지원사업을 따는 근거가 됩니다. 방문자가 늘면 광고 단가도 올라갑니다.</p>
+
+  <h3 class="sec">확인할 것</h3>
+  <div class="todo">
+    <div><b>지원사업</b>대구시·국가 사업 목록과 규모</div>
+    <div><b>광고</b>지원사업 예산으로 만든 사이트에서 광고 수익을 내도 되는지, 단가·첫 광고주</div>
+    <div><b>장인 비율 X</b>종목별 기본값 (사례 조사)</div>
+    <div><b>PG·통신판매업</b>PG 수수료율, 신고 주체 (공명 / 보존회)</div>
+    <div><b>하향주</b>전통주 통신판매 해당 여부 (국세청 고시 원문)</div>
+    <div><b>재투자 · 로컬 클래스</b>재투자 비율과 쓰는 곳, 로컬 클래스 수수료율과 입점 기준</div>
+  </div>
+</section>
+
+</body>
+</html>

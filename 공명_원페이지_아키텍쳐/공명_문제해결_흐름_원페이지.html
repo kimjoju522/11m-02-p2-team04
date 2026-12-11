@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공명 · 문제 → 해결 흐름 원페이지</title>
+<meta name="claude:search" content="대구 무형유산과 2030의 접촉 문제를 문제, 원인, 타깃, 해결, 근거 순서로 한 장에 정리한 기획 원페이지입니다. 해결책마다 담당 AI 에이전트를 짝지어 보여 주고, 기존 기획안과 달라지는 점과 주의할 점을 표로 정리했습니다. 따뜻한 한지색 배경에 붉은 강조색을 쓴 A4 한 장 문서 형태입니다.">
+<style>
+:root{--paper:#f6f1e9;--ink:#231d18;--muted:#7a6f64;--line:#e2d8ca;--red:#b8332a;--red-soft:#f6e1dd;--gold:#c9962e;--gold-soft:#fbf1d8;--green:#3e8e63;--green-soft:#e1f0e7;--blue:#3b6fb6;--blue-soft:#e1eaf7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d9d2c7;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);line-height:1.5;padding:24px 12px}
+.page{max-width:820px;margin:0 auto;background:var(--paper);padding:34px 38px 30px;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.kicker{color:var(--red);font-weight:700;font-size:12px;letter-spacing:.06em}
+h1{font-size:25px;font-weight:800;letter-spacing:-.02em;margin:4px 0 6px}
+.sub{color:var(--muted);font-size:13.5px}
+.key{margin:16px 0 14px;background:var(--ink);color:var(--paper);border-radius:12px;padding:13px 16px;font-size:14px}
+.key b{color:#ffb4a8}
+.key .row{display:flex;gap:10px;align-items:flex-start;padding:3px 0}
+.key .x{color:#ff8a7a;font-weight:800;min-width:18px}.key .o{color:#9fd8b4;font-weight:800;min-width:18px}
+h2{font-size:15.5px;font-weight:800;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+h2 .n{background:var(--red);color:#fff;font-size:11.5px;border-radius:99px;padding:2px 9px}
+.flow{display:grid;gap:8px}
+.blk{border-radius:12px;padding:11px 14px;border:1.5px solid var(--c);background:var(--s);font-size:13px}
+.blk>b{display:block;font-size:14px;margin-bottom:4px}
+.prob{--c:var(--red);--s:var(--red-soft)}
+.cause{--c:var(--gold);--s:var(--gold-soft)}
+.tgt{--c:var(--green);--s:var(--green-soft)}
+.sol{--c:var(--blue);--s:var(--blue-soft)}
+.ref{--c:#8a7d70;--s:#efe8df}
+.arrow{text-align:center;color:var(--red);font-weight:800;font-size:13px;line-height:1}
+.causes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.causes div{background:#fff;border-radius:9px;padding:8px 10px;font-size:12.5px;border:1px solid #ecdcb4}
+.causes div b{display:block;font-size:13px;margin-bottom:2px}
+.causes .hl{border:2px solid var(--gold)}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--gold);color:#fff;margin-left:4px;vertical-align:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.two div{background:#fff;border-radius:9px;padding:8px 10px;font-size:12.5px;border:1px solid #c9e3d3}
+.sols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.sols div{background:#fff;border-radius:9px;padding:8px 10px;font-size:12.3px;border:1px solid #c4d5ee}
+.sols div b{display:block;font-size:13px}
+.ag{display:inline-block;margin-top:5px;font-size:11px;font-weight:800;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:1px 6px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:12.5px}
+th{background:var(--ink);color:var(--paper);text-align:left;padding:7px 10px;font-size:12px}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;white-space:nowrap}
+.warn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.warn div{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.3px}
+.warn div b{display:block;color:var(--red);font-size:13px;margin-bottom:3px}
+.foot{margin-top:14px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:700px){.causes,.sols,.warn,.two{grid-template-columns:1fr}.page{padding:22px 18px}}
+@media print{body{background:none;padding:0}.page{box-shadow:none;max-width:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">AX 크리에이티브 트랙 · 팀 공명 · 기획 방향 정리</div>
+  <h1>2030과 대구 무형유산을 어떻게 연결할 것인가</h1>
+  <p class="sub">문제 → 원인 → 타깃 → 해결 → 근거 순서로 정리한 한 장 요약</p>
+
+  <div class="key">
+    <div class="row"><span class="x">✕</span><span>"홍보가 안 된다"는 <b>문제가 아니라 해결책</b>이다. 그렇게 쓰면 "광고하면 되잖아"로 끝난다.</span></div>
+    <div class="row"><span class="o">○</span><span>문제는 <b>2030이 대구 무형유산과 접촉할 거리(콘텐츠·상품)가 없다</b>는 것이고, 해결은 <b>2030 기준으로 바꾸는 컨설팅 + 홍보</b>다.</span></div>
+  </div>
+
+  <div class="flow">
+    <div class="blk prob"><b>문제 · 2030과 대구 무형유산의 접촉이 없다</b>대구는 무형유산이 가장 많은 도시(19개)지만, 2030이 보고, 가고, 살 거리가 없다.</div>
+    <div class="arrow">▼ 왜?</div>
+    <div class="blk cause"><b>원인</b>
+      <div class="causes">
+        <div><b>① 접촉할 콘텐츠가 없다</b>온라인에서는 안 보이고 (인스타 990명, 대부분 계정 없음), 오프라인에는 갈 곳이 없다 (상설 무대 0)</div>
+        <div class="hl"><b>② 있는 것도 2030에게 안 맞다 <span class="tag">핵심</span></b>· 수업은 "배워야 하는 것" 같아 거부감이 든다<br>· 상품은 패키징과 브랜딩이 안 돼 사고 싶지 않다</div>
+        <div><b>③ 바꿀 사람이 없다</b>보존회는 기획 역량과 시간이 부족하고, 담당 기관도 갈등하고 있다 (2026.7 보도)</div>
+      </div>
+    </div>
+    <div class="arrow">▼ 누구를 위해?</div>
+    <div class="blk tgt"><b>타깃 · 두 부류</b>
+      <div class="two">
+        <div><b>콘텐츠를 제공하는 사람</b><br>운영관리자(보존회), 전승자 → 매니저 웹에서 기획과 홍보를 받는다</div>
+        <div><b>콘텐츠를 즐기는 2030</b><br>온라인: 전국 2030 / 오프라인: 대구·근교 2030 → 사용자 웹에서 체험하고 구매한다</div>
+      </div>
+    </div>
+    <div class="arrow">▼ 어떻게?</div>
+    <div class="blk sol"><b>해결 · 2030 기준으로 바꾸는 컨설팅 + 홍보</b>
+      <div class="sols">
+        <div><b>① 클래스</b>"수업"을 체험형 원데이 클래스로 다시 기획한다 (거부감 해소)<br><span class="ag">에이전트 3</span></div>
+        <div><b>② 상품</b>2030이 사고 싶게 리브랜딩·리패키징하고, 새 굿즈도 기획한다<br><span class="ag">에이전트 2</span></div>
+        <div><b>③ 홍보</b>2030 채널에 맞춘 인스타, 홈 무형유산 소개, 가벼운 테스트<br><span class="ag">에이전트 4 · 5 · 6</span></div>
+        <div><b>④ 사실 확인</b>날짜, 금액, 설명을 대조하고 전승자에게 확인받는다<br><span class="ag">에이전트 7</span></div>
+      </div>
+    </div>
+    <div class="arrow">▼ 근거는?</div>
+    <div class="blk ref"><b>근거 · 콘텐츠화를 잘한 레퍼런스</b>온라인 콘텐츠화 사례 2~3개 + 오프라인 콘텐츠화 사례 2~3개. "무엇을 바꿔서 → 2030이 얼마나 늘었나"가 숫자로 나온 것만 고른다. 확보한 것: 국립박물관 굿즈 '뮷즈'의 2030 구매 비중 약 54% (2024), 연 매출 413억 원 (2025)</div>
+  </div>
+
+  <h2><span class="n">변경</span>지금 기획안과 달라지는 점</h2>
+  <table>
+    <tr><th>항목</th><th>지금 기획안</th><th>바꿀 방향</th></tr>
+    <tr><td>문제의 중심</td><td>통로가 없다 (①②③)</td><td><b>접촉이 없다</b>. 원인은 "없음 + 안 맞음 + 바꿀 사람 없음"</td></tr>
+    <tr><td>클래스</td><td>클래스 개설 기획</td><td><b>수업을 체험형으로 바꾸는 기획</b> (거부감 해소)</td></tr>
+    <tr><td>굿즈</td><td>새 굿즈 후보 기획</td><td><b>기존 상품 리브랜딩·리패키징</b> + 새 굿즈</td></tr>
+    <tr><td>매거진</td><td>목표에 조회수가 남아 있음</td><td>이 흐름에는 없으므로 <b>뺀다</b></td></tr>
+    <tr><td>레퍼런스</td><td>D 참고 지식 (펀딩·인스타 사례)</td><td>온라인·오프라인 콘텐츠화 사례로 다시 정리 → 근거이자 에이전트 참고 자료</td></tr>
+  </table>
+
+  <h2><span class="n">주의</span>확인이 필요한 것</h2>
+  <div class="warn">
+    <div><b>1. "수업은 거부감이 든다"의 근거</b>흐름의 핵심 주장이다. 설문에 "전통 수업과 체험에 대한 관심 차이" 문항을 넣고, 체험형으로 바꿔 2030을 모은 사례도 찾는다.</div>
+    <div><b>2. 리브랜딩은 원래 상품이 있어야 가능</b>대구 무형유산 굿즈가 실제로 있으면 리브랜딩, 없으면 새로 기획한다. 그래서 굿즈 실재 조사가 ★★★이다.</div>
+    <div><b>3. 레퍼런스는 숫자가 있는 것만</b>온라인과 오프라인 각 2~3개면 충분하다. 성과가 숫자로 나온 사례만 고른다.</div>
+  </div>
+
+  <div class="foot"><span>팀 공명 · 오민주 · 김승희 · 원현희 · 양유현 · 이예진 · 신민지</span><span>2026.12 기획 방향 정리 · 수치 출처는 원문 재확인 예정</span></div>
+</div>
+</body>
+</html>

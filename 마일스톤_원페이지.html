@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공명 프로젝트 마일스톤 (12/8 ~ 12/18)</title>
+<meta name="claude:search" content="팀 프로젝트의 최종 피칭까지 마일스톤을 2주짜리 가로 달력으로 정리한 원페이지 일정표. 월요일부터 일요일까지 7칸씩 두 줄로 날짜별 할 일과 마감·발표일이 색으로 표시된다. 프로젝트 캘린더, 2주 달력, 마일스톤 로드맵.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2433;--sub:#5b6475;--line:#e3e6ec;--bg:#f6f7f9;--card:#fff;--red:#d9363e;--redbg:#fdecec;--amb:#b7791f;--ambbg:#fdf4e3;--blu:#2b6cb0;--blubg:#e8f0fa;--off:#eef0f3}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+h1{margin:0;font-size:26px;font-weight:900;letter-spacing:-.5px}
+header p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.dday{background:var(--ink);color:#fff;border-radius:999px;padding:5px 14px;font-size:14px;font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:14px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:6px;min-width:1080px}
+.dow{font-size:12px;font-weight:700;color:var(--sub);text-align:center;padding:4px 0}
+.dow.sat{color:var(--blu)}.dow.sun{color:var(--red)}
+.wk{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.06em;margin-top:8px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:170px;display:flex;flex-direction:column}
+.cell.off{background:var(--off);border-style:dashed}
+.cell.red{border-top:5px solid var(--red)}
+.cell.amb{border-top:5px solid var(--amb)}
+.cell.today{box-shadow:0 0 0 2px var(--blu)}
+.num{font-size:20px;font-weight:900}
+.num small{font-size:12px;font-weight:500;color:var(--sub);margin-left:6px}
+.ttl{font-size:12px;font-weight:700;color:var(--sub);margin:2px 0 6px}
+.cell.red .ttl{color:var(--red)}.cell.amb .ttl{color:var(--amb)}
+ul{margin:0;padding:0;list-style:none}
+li{font-size:13px;padding:4px 6px;border-radius:6px;margin-bottom:4px;background:var(--blubg)}
+li.due{background:var(--redbg)}
+li.pitch{background:var(--ambbg);font-weight:700}
+li.cont{border-left:3px solid var(--blu)}
+.note{font-size:12px;color:var(--sub)}
+footer{margin-top:16px;font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>「공명」 최종 피칭까지 2주 달력</h1>
+    <p>2026.12.08 (화) ~ 12.18 (금) · PM 오민주</p>
+  </div>
+  <span class="dday" id="dday">최종 피칭까지 D-10</span>
+</header>
+
+<div class="legend">
+  <span><i style="background:var(--red)"></i>마감·발표일</span>
+  <span><i style="background:var(--amb)"></i>전환점</span>
+  <span><i style="background:var(--redbg)"></i>마감 항목</span>
+  <span><i style="background:var(--blubg)"></i>진행 작업</span>
+  <span><i style="background:var(--ambbg)"></i>발표·연습</span>
+  <span>파란 테두리: 오늘</span>
+</div>
+
+<div class="scroll">
+<div class="cal">
+  <div class="dow">월</div><div class="dow">화</div><div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow sat">토</div><div class="dow sun">일</div>
+
+  <div class="wk">1주차 · 1차 피칭 준비와 피드백 반영</div>
+  <div class="cell off"><div class="num">7</div></div>
+  <div class="cell red" data-d="8">
+    <div class="num">8<small>화</small></div><div class="ttl">기반 확정</div>
+    <ul>
+      <li class="due">1차 DB 완료</li>
+      <li class="due">초기 기획·계획안 완료</li>
+      <li class="due">오케스트레이션 구조 완료</li>
+      <li class="due">기능 확정</li>
+    </ul>
+  </div>
+  <div class="cell red" data-d="9">
+    <div class="num">9<small>수</small></div><div class="ttl">데이터·에이전트</div>
+    <ul>
+      <li>DB 보완</li>
+      <li class="due">데이터 검증 완료</li>
+      <li class="due">수파베이스 업로드 완료</li>
+      <li class="due">팀 에이전트 전부 완성</li>
+    </ul>
+  </div>
+  <div class="cell red" data-d="10">
+    <div class="num">10<small>목</small></div><div class="ttl">1차 결과물 마감</div>
+    <ul>
+      <li class="due">카드뉴스 생성 체크</li>
+      <li class="due">1차 웹 초안 (Vercel + 로컬)</li>
+      <li class="due">1차 피칭 PPT 제작</li>
+    </ul>
+  </div>
+  <div class="cell red" data-d="11">
+    <div class="num">11<small>금</small></div><div class="ttl">1차 피칭</div>
+    <ul>
+      <li class="pitch">1차 피칭 진행</li>
+      <li>피드백 기록</li>
+    </ul>
+  </div>
+  <div class="cell" data-d="12">
+    <div class="num">12<small>토</small></div><div class="ttl">피드백 보충</div>
+    <ul><li class="cont">피드백 바탕으로 부족한 내용 보충</li></ul>
+  </div>
+  <div class="cell" data-d="13">
+    <div class="num">13<small>일</small></div><div class="ttl">피드백 보충</div>
+    <ul><li class="cont">보충 계속</li></ul>
+  </div>
+
+  <div class="wk">2주차 · 최종 자료와 연습</div>
+  <div class="cell amb" data-d="14">
+    <div class="num">14<small>월</small></div><div class="ttl">자료 초안 시작</div>
+    <ul><li>최종 피칭 자료 초안 제작</li></ul>
+  </div>
+  <div class="cell" data-d="15">
+    <div class="num">15<small>화</small></div><div class="ttl">초안 작업</div>
+    <ul><li class="cont">자료 초안 계속</li></ul>
+    <div class="note">따로 정한 일정 없음</div>
+  </div>
+  <div class="cell amb" data-d="16">
+    <div class="num">16<small>수</small></div><div class="ttl">연습 시작</div>
+    <ul>
+      <li class="pitch">피칭 연습 시작</li>
+      <li>PPT 자료 보완</li>
+      <li class="pitch">시연 연결 연습</li>
+    </ul>
+  </div>
+  <div class="cell" data-d="17">
+    <div class="num">17<small>목</small></div><div class="ttl">마무리</div>
+    <ul><li>최종 보충·디테일 업그레이드</li></ul>
+  </div>
+  <div class="cell red" data-d="18">
+    <div class="num">18<small>금</small></div><div class="ttl">D-Day</div>
+    <ul><li class="pitch">최종 피칭</li></ul>
+  </div>
+  <div class="cell off"><div class="num">19</div></div>
+  <div class="cell off"><div class="num">20</div></div>
+</div>
+</div>
+
+<footer>화면이 좁으면 달력을 가로로 스크롤해서 볼 수 있습니다.</footer>
+</div>
+<script>
+(function(){
+  var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  var d=Math.round((new Date(2026,11,18)-t)/864e5);
+  document.getElementById('dday').textContent=d>0?'최종 피칭까지 D-'+d:(d===0?'오늘 최종 피칭':'최종 피칭 종료');
+  if(t.getFullYear()===2026&&t.getMonth()===11){
+    var el=document.querySelector('.cell[data-d="'+t.getDate()+'"]');
+    if(el)el.classList.add('today');
+  }
+})();
+</script>
+</body>
+</html>

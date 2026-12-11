@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>공명 데일리 산출물</title><style>@page{size:A4;margin:13mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:'Apple SD Gothic Neo','Pretendard',sans-serif;color:#1d2a24;font-size:9.6pt;line-height:1.5;margin:0;word-break:keep-all}
+@media screen{body{max-width:800px;margin:0 auto;padding:24px}}
+.cover{background:#173d2c;color:#fff;border-radius:12px;padding:18px 22px}.cover h1{margin:0 0 4px;font-size:19pt}.cover p{margin:0;opacity:.9}
+.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}.sum div{border:1px solid #cfe0d6;border-radius:10px;padding:8px 10px;background:#f4f9f6}.sum b{display:block;color:#1c6b45}
+h2{font-size:13.5pt;color:#173d2c;border-bottom:2.5px solid #2f8f5b;padding-bottom:3px;margin:18px 0 8px;break-after:avoid}
+h3{font-size:10.5pt;margin:12px 0 4px;break-after:avoid}
+table{width:100%;border-collapse:collapse;margin:4px 0 10px;font-size:8.5pt}th,td{border:1px solid #cdd8d2;padding:4px 6px;vertical-align:top;overflow-wrap:anywhere}th{background:#e6f1eb;text-align:left}tr{break-inside:avoid}
+table.d th:nth-child(1){width:44%}table.d th:nth-child(2){width:27%}a{color:#1c5fa8;text-decoration:none}
+.row{display:grid;grid-template-columns:62% 1fr;gap:10px;align-items:center;break-inside:avoid}
+.node{border-radius:9px;padding:5px 10px;border:1.6px solid;font-size:8.8pt}.node b{font-size:9.8pt;margin-left:6px}
+.who{display:inline-block;font-size:7.8pt;font-weight:700;color:#fff;border-radius:20px;padding:0 8px}
+.h{background:#f6f6f6;border-color:#555}.h .who{background:#555}.m{background:#eaf4ee;border-color:#2f8f5b}.m .who{background:#2f8f5b}
+.a{background:#fff8da;border-color:#c29d00}.a .who{background:#9a7c00}.u{background:#fff1e0;border-color:#df861c}.u .who{background:#c9730d}
+.br{font-size:8pt;color:#8a3b12;background:#fdf0ea;border:1px dashed #d98a63;border-radius:8px;padding:4px 8px}
+.down{width:62%;text-align:center;color:#2f8f5b;font-size:8pt;line-height:1.15}
+.st{display:grid;grid-template-columns:1fr 52px 130px 52px 1fr;break-inside:avoid}.blk{border-radius:10px;border:2px solid;padding:7px 9px}
+.blk h4{margin:0 0 4px;font-size:10pt}.blk small{font-weight:400;font-size:7.8pt}.blk ul{margin:0;padding:0;list-style:none}.blk li{background:#fff;border:1px solid #d5dcd8;border-radius:5px;padding:2px 6px;margin-bottom:3px;font-size:8.4pt}
+.db{background:#eef0fb;border-color:#5560c4}.ai{background:#fff8da;border:1px dashed #c29d00;border-radius:6px;padding:4px;text-align:center;font-size:8pt}
+.ar{display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:7.6pt;color:#456}.ar b{font-size:15pt;color:#2f8f5b}
+.ext{margin-top:6px;font-size:8.3pt;background:#f4f4f4;border:1px solid #ccc;border-radius:8px;padding:4px 10px}
+.chain{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px;break-inside:avoid}.chain span{flex:1;text-align:center;border:1.6px solid;border-radius:9px;padding:6px 2px;font-size:8.6pt;font-weight:700}.chain i{font-style:normal;color:#2f8f5b;padding:0 3px}
+.note{background:#f4f8f5;border-left:4px solid #2f8f5b;padding:5px 10px;margin:6px 0}</style></head><body>
+<div class="cover"><h1>공명 · 데이터 자료 목록과 이용 흐름</h1><p>AX 크리에이티브 트랙 · 실전 프로젝트 · 팀 공명 · 데일리 산출물</p></div>
+<div class="sum"><div><b>누구의 문제</b>대구 무형유산의 체험·판매는 있지만 2030에게 닿지 않음</div><div><b>무엇을 하나</b>매니저가 입력하면 AI가 클래스·굿즈 홍보물과 장인 보고를 만들고, 사람이 확인해 게시</div><div><b>대상 종목 7개</b>조각장·소목장·창호장·단청장·대고장·모필장·하향주</div></div>
+<div class="note">장인 = 무형문화유산 전승자(화면 사용 안 함) · 매니저 = 종목 보존회 직원 · 2030 = 사용자 웹 이용자</div>
+<h2>0. 서비스 전체 구조</h2><div class="st">
+<div class="blk m"><h4>운영 매니저 웹 <small>로그인 · AI 있음</small></h4><ul><li>① 원데이 클래스 2030 마케팅</li><li>② 굿즈샵 (등록·홍보)</li><li>확인·게시</li><li>신청·주문</li><li>MBTI 홍보·통계</li><li>홈 · 일정·할 일 · 7종목 관리</li></ul><div class="ai">AI 에이전트<br>메인 기획 · 마케팅 · 장인 결과 보고<br>(사실 값 대조는 규칙)</div></div>
+<div class="ar">저장·게시<br><b>⇄</b></div>
+<div class="blk db"><h4>Supabase<br><small>두 웹이 함께 쓰는 DB</small></h4><ul><li>7종목 정보</li><li>요청·문답</li><li>클래스 · 굿즈</li><li>기획안·카드뉴스</li><li>신청 · 주문</li><li>MBTI 테스트</li></ul></div>
+<div class="ar">게시된 것만<br><b>⇄</b></div>
+<div class="blk u"><h4>사용자 웹 <small>가입 없음 · AI 없음</small></h4><ul><li>홈 (7종목)</li><li>01 원데이 클래스</li><li>02 굿즈샵</li><li>03 MBTI 테스트·미니게임</li><li>7종목 상세</li><li>마이페이지</li></ul></div></div>
+<div class="ext">외부 연결: 카드뉴스 인스타 업로드 도구(기존 제작) · 토스 체험 결제 · 확인 메일·문자(도구 미정)</div>
+<h2>1. 데이터·자료 목록</h2><p>출처 없는 숫자는 쓰지 않았습니다. "팀조사"는 <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/tree/main/research">팀 research 폴더</a> 문서입니다.</p><h3>A. 서비스가 쓰는 데이터 (Supabase, 두 웹이 함께 사용)</h3>
+<table class="d">
+<thead>
+<tr>
+<th>자료명</th>
+<th>출처</th>
+<th>어디에 쓰는지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7종목 정보·사진 (조각장·소목장·창호장·단청장·대고장·모필장·하향주)</td>
+<td>국가유산청 국가유산포털, 대구시 무형유산 자료, <a href="https://dgmh.co.kr">대구무형유산전수교육관</a></td>
+<td>매니저 웹 기획 재료·사실 값 대조 기준, 사용자 웹 7종목 카드, MBTI 테스트 결과 유형</td>
+</tr>
+<tr>
+<td>장인 이야기·사진·공개 동의</td>
+<td>각 종목 장인·보존회 (매니저가 전화·만남으로 수집)</td>
+<td>클래스 상세의 장인 이야기, 홍보물 사진</td>
+</tr>
+<tr>
+<td>요청·문답 (요청 종류, 기존 체험 정보, 굿즈 모티프·희망 가격대)</td>
+<td>매니저가 운영 매니저 웹 질문지에 입력</td>
+<td>AI 기획의 입력값, 사실 값 대조(규칙) 기준</td>
+</tr>
+<tr>
+<td>클래스 정보 (날짜·장소·정원)</td>
+<td>전수교육관 등 이미 운영 중인 체험</td>
+<td>사용자 웹 01 원데이 클래스</td>
+</tr>
+<tr>
+<td>굿즈 상품 정보 (상품명·가격·구성·재고)</td>
+<td>팀이 직접 만든 시안·상품 상세 (고증·장인 사용 동의 후)</td>
+<td>사용자 웹 02 굿즈샵</td>
+</tr>
+<tr>
+<td>기획안·카드뉴스 (초안 → 확인 → 게시)</td>
+<td>AI 에이전트 생성 + 매니저 확인</td>
+<td>게시 관리, 사용자 웹 홈의 인스타 게시물</td>
+</tr>
+<tr>
+<td>클래스 신청·굿즈 주문</td>
+<td>2030이 사용자 웹에서 입력</td>
+<td>매니저 웹 신청·주문 처리, 장인 결과 종이</td>
+</tr>
+<tr>
+<td>MBTI 테스트 문항·결과 유형·결과 기록</td>
+<td>팀이 7종목 정보로 제작, 결과는 사용자 웹에서 자동 기록(이름 없음)</td>
+<td>사용자 웹 03 MBTI 테스트·미니게임, 통계</td>
+</tr>
+</tbody>
+</table>
+<h3>B. 왜 이 서비스가 필요한가 (문제 근거)</h3>
+<table class="d">
+<thead>
+<tr>
+<th>자료명</th>
+<th>출처</th>
+<th>어디에 쓰는지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>전통예술 공연 관람률: 20대 0.5%, 30대 1.1% (전체 2.9%, 2025)</td>
+<td>KOSIS, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/2030_%EC%A0%84%ED%86%B5%EB%AC%B8%ED%99%94%EC%98%88%EC%88%A0_%EC%88%98%EC%9A%94%EC%A1%B0%EC%82%AC.md">팀조사 · 2030 전통문화예술 수요조사</a></td>
+<td>문제 정의: 2030은 문화예술은 많이 보지만 전통예술은 안 봄</td>
+</tr>
+<tr>
+<td>대구 전통예술 공연 관람률 1.4% (전국 2.9%)</td>
+<td>KOSIS, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/%EB%8C%80%EA%B5%AC_%EB%AC%B4%ED%98%95%EC%9C%A0%EC%82%B0_%EC%84%A0%ED%98%B8%EB%8F%84%EC%A1%B0%EC%82%AC.md">팀조사 · 대구 무형유산 선호도조사</a></td>
+<td>문제 정의 (대구는 더 낮음)</td>
+</tr>
+<tr>
+<td>2030의 정보 경로: 포털 44~45%, SNS 29~39%</td>
+<td><a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/2030_%EC%A0%84%ED%86%B5%EC%98%88%EC%88%A0_%EA%B4%80%EC%8B%AC%EA%B3%BC_%EC%A0%91%EC%A0%90_%EC%A1%B0%EC%82%AC.md">팀조사 · 2030 전통예술 관심과 접점 조사</a></td>
+<td>홍보 채널을 인스타로 정한 근거</td>
+</tr>
+<tr>
+<td>전국 "무형유산" 검색 최근 1년 27% 감소 (추정치)</td>
+<td><a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/%EC%A0%84%EA%B5%AD_%EB%AC%B4%ED%98%95%EC%9C%A0%EC%82%B0_%EC%88%98%EC%9A%94%EC%A1%B0%EC%82%AC.md">팀조사 · 전국 무형유산 수요조사</a></td>
+<td>문제 정의 (관심이 줄고 있음)</td>
+</tr>
+<tr>
+<td>전수교육관 주말 무료 체험 1년 6회, 정원 22명, 공지는 행사 약 2주 전</td>
+<td><a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/%EB%8C%80%EA%B5%AC_%EC%9E%A5%EC%9D%B8_%EC%B2%B4%ED%97%98%ED%8C%90%EB%A7%A4_%ED%98%84%ED%99%A9.md">팀조사 · 대구 장인 체험판매 현황</a></td>
+<td>문제 정의: 체험은 있지만 2030에게 안 닿음 → 클래스 마케팅</td>
+</tr>
+<tr>
+<td>대구 무형유산 운영 주체 분열 (보존회 회원 20여 명 탈퇴, 공개 시연회 따로 개최)</td>
+<td>대구일보 (2026.7.9)</td>
+<td>문제 정의: 연결·기획할 주체가 없음</td>
+</tr>
+<tr>
+<td>전수교육관 인스타 990명, 고창농악 인스타 2,211명</td>
+<td>각 계정 직접 조회 (2026.12.7)</td>
+<td>문제 정의 (온라인 노출 부족), 목표 기준선</td>
+</tr>
+</tbody>
+</table>
+<h3>C. 2030에게 맞는 형태는 무엇인가 (수요 근거)</h3>
+<table class="d">
+<thead>
+<tr>
+<th>자료명</th>
+<th>출처</th>
+<th>어디에 쓰는지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>생활공예 참여율: 20대 3.4%, 30대 3.3% (70세 이상 1.1%, 2025)</td>
+<td>KOSIS, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/2030_%EA%B3%B5%EB%B0%A9%EC%B2%B4%ED%97%98_%EC%88%98%EC%9A%94%EC%A1%B0%EC%82%AC.md">팀조사 · 2030 공방체험 수요조사</a></td>
+<td>손으로 만드는 7종목을 고른 근거</td>
+</tr>
+<tr>
+<td>전통 공예 직접 경험: 20대 11.9%, 30대 10.7% (2024)</td>
+<td>KOSIS, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/2030_%EA%B3%B5%EB%B0%A9%EC%B2%B4%ED%97%98_%EC%88%98%EC%9A%94%EC%A1%B0%EC%82%AC.md">팀조사 · 2030 공방체험 수요조사</a></td>
+<td>클래스를 "만들기 체험"으로 설계하는 근거</td>
+</tr>
+<tr>
+<td>백화점 문화센터 원데이 클래스 수강생 중 2030 50~80% (근거 B)</td>
+<td><a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/2030_%EC%9B%90%EB%8D%B0%EC%9D%B4%ED%81%B4%EB%9E%98%EC%8A%A4_%EC%84%A0%ED%98%B8%EB%8F%84%EC%A1%B0%EC%82%AC.md">팀조사 · 2030 원데이클래스 선호도조사</a></td>
+<td>원데이 클래스 마케팅 근거</td>
+</tr>
+<tr>
+<td>원데이 클래스 검색자 중 2030 72.8%</td>
+<td>블랙키위 (쿠키뉴스 2025.3 보도)</td>
+<td>원데이 클래스 마케팅 근거</td>
+</tr>
+<tr>
+<td>휴일에 전통예술 배우기 희망 20대 1.8%, 30대 2.0% (2023)</td>
+<td>KOSIS, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/2030_%EC%9B%90%EB%8D%B0%EC%9D%B4%ED%81%B4%EB%9E%98%EC%8A%A4_%EC%84%A0%ED%98%B8%EB%8F%84%EC%A1%B0%EC%82%AC.md">팀조사 · 2030 원데이클래스 선호도조사</a></td>
+<td>클래스 이름에 '배우기'를 쓰지 않는 근거</td>
+</tr>
+<tr>
+<td>뮷즈 구매자 중 2030: 2023 61.4% → 2024 54.0% → 2025 47.9%</td>
+<td>국립박물관문화재단, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/2030_%EC%A0%84%ED%86%B5%EC%98%88%EC%88%A0_%EA%B4%80%EC%8B%AC%EA%B3%BC_%EC%A0%91%EC%A0%90_%EC%A1%B0%EC%82%AC.md">팀조사 · 2030 전통예술 관심과 접점 조사</a>, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/2030_%EC%A0%84%ED%86%B5%EA%B5%BF%EC%A6%88_%EC%88%98%EC%9A%94%EC%A1%B0%EC%82%AC.md">팀조사 · 2030 전통굿즈 수요조사</a></td>
+<td>굿즈샵 근거 (비중이 줄고 있다는 점도 함께 표시)</td>
+</tr>
+<tr>
+<td>뮷즈 매출 2020 37.6억 → 2025 413.4억 원</td>
+<td>국립박물관문화재단, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/2030_%EC%A0%84%ED%86%B5%EA%B5%BF%EC%A6%88_%EC%88%98%EC%9A%94%EC%A1%B0%EC%82%AC.md">팀조사 · 2030 전통굿즈 수요조사</a></td>
+<td>전통 굿즈 시장 성장 근거</td>
+</tr>
+<tr>
+<td>텀블벅 후원자 중 2030 70.6% (플랫폼 전체, 2023~2025)</td>
+<td>텀블벅, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/2030_%EC%A0%84%ED%86%B5%EA%B5%BF%EC%A6%88_%EC%88%98%EC%9A%94%EC%A1%B0%EC%82%AC.md">팀조사 · 2030 전통굿즈 수요조사</a></td>
+<td>굿즈 펀딩 수요 참고 (전통 카테고리만의 값은 아님)</td>
+</tr>
+<tr>
+<td>힙트래디션 호감 76.8%, 재해석 전통 상품·콘텐츠 증가 희망 72.7% (전 연령)</td>
+<td><a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/2030_%EC%A0%84%ED%86%B5%EB%AC%B8%ED%99%94%EC%98%88%EC%88%A0_%EC%88%98%EC%9A%94%EC%A1%B0%EC%82%AC.md">팀조사 · 2030 전통문화예술 수요조사</a></td>
+<td>굿즈·콘텐츠를 재해석 형태로 만드는 근거</td>
+</tr>
+<tr>
+<td>MBTI형 테스트 결과 SNS 공유율 27.6% (업체 발표, 근거 B)</td>
+<td>커리트 (푸망 플랫폼)</td>
+<td>MBTI 테스트를 유입 콘텐츠로 쓰는 근거</td>
+</tr>
+</tbody>
+</table>
+<h3>D. 어떻게 만들 것인가 (레퍼런스)</h3>
+<table class="d">
+<thead>
+<tr>
+<th>자료명</th>
+<th>출처</th>
+<th>어디에 쓰는지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>부산 '고와예': 누적 매출 1억 200만 원(2022~2025.11), 2025년 3,200만 원(+63%), 몰 상품 31개, 인스타 72명 → "제한적 성과"</td>
+<td><a href="https://www.kukinews.com/article/view/kuk202512020104">쿠키뉴스 2025.12.02</a>, <a href="https://gohwaye.imweb.me/shop">고와예 몰</a>, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/%EB%B6%80%EC%82%B0%ED%86%B5%EC%98%81_%EC%84%B1%EA%B3%B5%EC%8B%A4%ED%8C%A8_%ED%8C%90%EC%A0%95.md">팀조사 · 부산통영 성공실패 판정</a></td>
+<td>굿즈 제작 참고 (상품 구성·가격대 6,000~78,000원). 성공 사례가 아니라 한계까지 함께 설명</td>
+</tr>
+<tr>
+<td>고와예·통영의 한계 원인: 상품 부족이 아니라 알리고 팔 체계 부족</td>
+<td><a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/%EB%B6%80%EC%82%B0%ED%86%B5%EC%98%81_%EC%9B%90%EC%9D%B8%EB%B6%84%EC%84%9D.md">팀조사 · 부산통영 원인분석</a></td>
+<td>에이전트가 맡는 일(지속적 홍보)의 근거</td>
+</tr>
+<tr>
+<td>통영 12크래프트: 통영메이드 26종(2025.12), 광장시장 팝업(2026.11), 매출 공개 자료 없음</td>
+<td><a href="https://tycc.or.kr/ty-12-crafts/">통영문화도시센터</a>, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/%EB%B6%80%EC%82%B0%ED%86%B5%EC%98%81_%EC%84%B1%EA%B3%B5%EC%8B%A4%ED%8C%A8_%ED%8C%90%EC%A0%95.md">팀조사 · 부산통영 성공실패 판정</a></td>
+<td>장인 + 디자이너 협업, 팝업 판매 방식 참고</td>
+</tr>
+<tr>
+<td>삼우당필방 (모필장 이인훈 온라인 쇼핑몰): 붓 13,000~200,000원</td>
+<td><a href="https://www.samwoodang.com/info">samwoodang.com</a>, <a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/%EB%8C%80%EA%B5%AC_%EC%9E%A5%EC%9D%B8_%EC%B2%B4%ED%97%98%ED%8C%90%EB%A7%A4_%ED%98%84%ED%99%A9.md">팀조사 · 대구 장인 체험판매 현황</a></td>
+<td>대구 장인이 이미 하는 판매의 실제 사례, 굿즈 제작 출발 자료</td>
+</tr>
+<tr>
+<td>무형유산 콘텐츠화 국내외 사례 37건·반복 패턴 9개 (연희판판 1만 원 2~3일 매진, 서울공예박물관 정원 20명 48초 마감 등)</td>
+<td><a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/%EB%AC%B4%ED%98%95%EC%9C%A0%EC%82%B0_%EC%BD%98%ED%85%90%EC%B8%A0%ED%99%94_%EB%A0%88%ED%8D%BC%EB%9F%B0%EC%8A%A4.md">팀조사 · 무형유산 콘텐츠화 레퍼런스</a></td>
+<td>클래스를 짧고 싸고 소정원으로 설계, 중간자(기획·판로 대행) 역할의 근거</td>
+</tr>
+<tr>
+<td>전수교육관 체험후기 (2023.11 '함께하는 무형문화재')</td>
+<td><a href="https://dgmh.co.kr/~work03/view?p=1&amp;article_id=821">dgmh.co.kr</a></td>
+<td>이미 있는 체험의 형태 파악</td>
+</tr>
+</tbody>
+</table>
+<h3>E. 아직 없는 자료 (수집 예정)</h3>
+<table class="d">
+<thead>
+<tr>
+<th>자료명</th>
+<th>출처(확보 방법)</th>
+<th>어디에 쓰는지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>대구 2030의 7종목 인지도·굿즈 구매 의향</td>
+<td>팀 자체 설문 (2030 30명)</td>
+<td>문제 검증, 알리기 효과의 기준선 (조사 문서에 대구 2030 값 없음)</td>
+</tr>
+<tr>
+<td>체험 참가자 연령·판매량·유료 체험 의향</td>
+<td>보존회 인터뷰 1~2곳, 전수교육관 문의</td>
+<td>클래스·굿즈 가격과 구성 설계</td>
+</tr>
+<tr>
+<td>창호장·단청장·대고장의 판매 채널</td>
+<td>인터뷰, 전수교육관 문의</td>
+<td>종목별 굿즈 제작 가능 여부</td>
+</tr>
+<tr>
+<td>하향주의 체험·굿즈 가능 여부 (생산 중단 상태)</td>
+<td><a href="https://github.com/skyapple11-ui/11m-02-p2-team04/blob/main/research/%EB%8C%80%EA%B5%AC_%EB%AC%B4%ED%98%95%EC%9C%A0%EC%82%B0_%EC%84%A0%ED%98%B8%EB%8F%84%EC%A1%B0%EC%82%AC.md">팀조사 · 대구 무형유산 선호도조사</a>, 인터뷰</td>
+<td>7종목에 계속 포함할지 결정</td>
+</tr>
+<tr>
+<td>무형유산 종목 수 (대구 19 / 기사 20)</td>
+<td>국가유산청 국가유산포털 재집계</td>
+<td>문제 정의 수치 확정</td>
+</tr>
+</tbody>
+</table>
+<h2 style="break-before:page">2. 이용 흐름: 입력 → 처리 → 결과</h2><div class="row"><div class="node h"><span class="who">장인</span><b>① 말로 요청</b><div>"우리 체험을 젊은 사람들한테 알리고 싶다" / "우리 것으로 기념품을 만들고 싶다" (전화·만남)</div></div><div></div></div><div class="down">▼</div><div class="row"><div class="node m"><span class="who">매니저</span><b>② 입력</b><div>장인·종목 선택 → 요청 종류(클래스/굿즈) → 질문지(한 화면 한 문항) → 사진·공개 동의</div></div><div class="br">◆ 정보가 빠지면 AI가 되묻기. 매니저도 모르면 '할 일'에 넣고 보류</div></div><div class="down">▼</div><div class="row"><div class="node a"><span class="who">AI</span><b>③ 기획·홍보물 생성</b><div>메인 기획 → 마케팅(클래스 소개·굿즈 홍보 + 인스타 홍보물)</div></div><div></div></div><div class="down">▼</div><div class="row"><div class="node a"><span class="who">규칙 (AI 아님)</span><b>④ 사실 값 대조</b><div>날짜·금액·장소·정원·가격을 입력·DB와 대조</div></div><div class="br">◆ '입력과 다름' → 매니저가 고침 → 해당 부분만 다시 생성 → 재확인</div></div><div class="down">▼</div><div class="row"><div class="node m"><span class="who">매니저</span><b>⑤ 확인</b><div>미리 보기 → 직접 고치기 → 체크리스트 4항목</div></div><div></div></div><div class="down">▼</div><div class="row"><div class="node h"><span class="who">장인</span><b>⑥ 확인 종이</b><div>에이전트가 만든 확인 종이를 매니저가 읽어 드림 → 확인 문자 자동 발송</div></div><div class="br">◆ '아니다' → 해당 부분 수정 후 재확인 / 3일 무응답 → 전화 재확인, 그래도 없으면 게시 보류</div></div><div class="down">▼</div><div class="row"><div class="node m"><span class="who">매니저</span><b>⑦ 게시 승인</b><div>Supabase 저장 → 사용자 웹 공개 + 카드뉴스 인스타 자동 업로드</div></div><div class="br">◆ 승인 전에는 아무것도 공개·업로드하지 않음</div></div><div class="down">▼</div><div class="row"><div class="node u"><span class="who">2030</span><b>⑧ 결과: 접하고 행동</b><div>인스타·MBTI 공유로 유입 → 클래스 신청 / 굿즈 주문·결제(토스 체험)</div></div><div class="br">◆ 정원·재고가 없으면 '마감' + '열리면 알림 받기'</div></div><div class="down">▼</div><div class="row"><div class="node m"><span class="who">자동 · 매니저</span><b>⑨ 되돌아오기</b><div>확인 메일·문자 발송, 매니저 알림 → 장인에게 결과 종이 전달 → 다음 기획에 반영</div></div><div></div></div><h3>요청별 정리</h3><table class=""><tr><th>요청</th><th>입력</th><th>처리 (AI)</th><th>결과</th></tr><tr><td>① 원데이 클래스 마케팅</td><td>종목, 이미 운영 중인 체험 정보(일정·장소·정원·가격·결과물), 사진·동의</td><td>메인 기획 → 마케팅 → 규칙 대조 → 결과 보고</td><td>2030용 클래스 소개·상세 페이지, 카드뉴스, 검수 표시</td></tr><tr><td>② 굿즈 홍보</td><td>팀이 등록한 굿즈(시안·가격·구성), 사진·동의</td><td>메인 기획 → 마케팅 → 규칙 대조 → 결과 보고</td><td>굿즈 홍보물, 확인 종이, 대조 표시</td></tr><tr><td>③ MBTI 테스트<br>(팀이 미리 한 번)</td><td>7종목 정보</td><td>문항·유형은 팀 제작, 홍보물은 마케팅 → 규칙 대조</td><td>테스트, 결과 공유 카드, 홍보 카드뉴스</td></tr></table>
+<h2>3. AI가 할 일과 사람이 확인할 부분</h2><div class="chain"><span class="m">매니저<br>입력</span><i>→</i><span class="a">AI<br>기획·생성</span><i>→</i><span class="a">규칙<br>값 대조</span><i>→</i><span class="m">매니저<br>확인</span><i>→</i><span class="h">장인<br>종이 확인</span><i>→</i><span class="m">매니저<br>게시 승인</span></div><h3>AI가 할 일 (매니저 웹에서만)</h3><table class=""><tr><th>AI 에이전트</th><th>하는 일</th><th>산출물</th></tr><tr><td>메인 기획 (지휘)</td><td>요청 판단, 빠진 정보 되묻기, 공통 기획안, 답장 초안</td><td>공통 기획안, 답장 초안</td></tr><tr><td>마케팅</td><td>기존 체험을 2030용 소개로 정리, 클래스·굿즈·MBTI 홍보물</td><td>소개·상세 페이지, 카드뉴스, 본문, 해시태그</td></tr><tr><td>장인 결과 보고</td><td>게시 전 확인 종이, 게시 후 결과 종이</td><td>확인 종이, 결과 종이, 확인 문자</td></tr></table><h3>사람이 확인할 부분</h3><table class=""><tr><th>시점</th><th>누가</th><th>확인할 것</th><th>못 통과하면</th></tr><tr><td>입력</td><td>매니저</td><td>질문지대로 묻기, 사진·이야기·무늬 사용 동의</td><td>동의 없는 자료는 쓰지 않고 보류</td></tr><tr><td>생성 후</td><td>매니저</td><td>① 날짜·금액·장소 일치 ② 종목 설명·무늬 고증 ③ 공개 동의 ④ 용어·말투</td><td>틀린 항목만 수정·재생성 후 대조 재통과</td></tr><tr><td>게시 전</td><td>매니저 → 장인</td><td>확인 종이 읽어 드리고 확인 문자</td><td>해당 부분 수정 / 3일 무응답 시 전화 재확인, 없으면 보류</td></tr><tr><td>게시</td><td>매니저</td><td>게시 승인 (승인한 것만 공개·업로드)</td><td>업로드하지 않음</td></tr><tr><td>신청·주문 후</td><td>매니저</td><td>목록 확인, 답장 검토, 장인에게 전달</td><td>—</td></tr></table>
+<div class="note">AI는 기획하고 초안을 만들며, 사실 여부와 공개 여부는 사람이 결정합니다.</div>
+<h2>4. 지금까지 바꾼 것과 남은 것</h2><h3>바꾼 것과 이유</h3><table class=""><tr><th>처음 안</th><th>바꾼 안</th><th>바꾼 이유</th></tr><tr><td>고산농악 1종목</td><td>손으로 만드는 7종목</td><td>2030은 전통 공연 관람은 적지만 손으로 만드는 활동은 많이 함. 체험·굿즈로 만들기 쉬움</td></tr><tr><td>새 원데이 클래스 기획</td><td>이미 있는 체험을 2030에게 마케팅</td><td>전수교육관이 이미 주말 무료 체험을 운영함. 문제는 2030에게 안 닿는 것</td></tr><tr><td>굿즈는 쇼룸(관심 버튼)까지</td><td>굿즈샵에서 주문·테스트 결제</td><td>팀 결정. 실제 결제 없이 토스 체험 버전으로 시연</td></tr><tr><td>삼우당 = 외부 레퍼런스</td><td>대구 모필장의 판매몰(대구 현황)</td><td>팀 조사에서 모필장 이인훈의 온라인 쇼핑몰로 확인</td></tr><tr><td>"뮷즈 2030 약 54%"</td><td>연도별 추세로 표기</td><td>2023 61.4% → 2024 54.0% → 2025 47.9%로 감소</td></tr></table><h3>아직 안 된 것</h3><table class=""><tr><th>아직 안 된 것</th><th>다음 할 일</th></tr><tr><td>대구 2030의 인지도·구매 의향 자료 없음</td><td>2030 30명 설문</td></tr><tr><td>체험 참가자 연령·유료 의향, 일부 종목 판매 채널 모름</td><td>보존회 인터뷰, 전수교육관 문의</td></tr><tr><td>하향주는 생산 중단 상태</td><td>7종목 유지 여부 결정</td></tr><tr><td>확인 메일·문자 도구, MBTI 결과 유형 이름 미정</td><td>팀 결정</td></tr></table>
+</body></html>

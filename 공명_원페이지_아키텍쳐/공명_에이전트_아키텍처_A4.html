@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>공명 에이전트 아키텍처 (A4)</title>
+<style>
+@page{size:A4 portrait;margin:0}
+:root{
+  --paper:#fbf8f3; --ink:#231d18; --muted:#7a6f64; --line:#e2d8ca; --red:#b8332a;
+  --hold:#d9a63a; --hold-s:#fbf1d8;
+  --op:#3e8e63;   --op-s:#e3f1e8;
+  --ai:#3b6fb6;   --ai-s:#e4ecf8;
+  --db:#6b5b4b;   --db-s:#f0e9e0;
+  --cu:#c2577f;   --cu-s:#f8e4ec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#d8d2c9}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;margin:10mm auto;background:var(--paper);padding:10mm 12mm 8mm;display:flex;flex-direction:column;gap:1.3mm;box-shadow:0 4px 24px rgba(0,0,0,.15);overflow:hidden}
+@media print{html{background:none}.page{margin:0;box-shadow:none}}
+
+/* header */
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid var(--ink);padding-bottom:2.5mm}
+.kicker{font-size:8pt;font-weight:700;color:var(--red);letter-spacing:.06em}
+h1{font-size:17pt;font-weight:800;letter-spacing:-.02em;margin-top:1mm}
+h1 span{color:var(--red)}
+.sub{font-size:8.5pt;color:var(--muted);margin-top:1mm}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:1mm 4mm;font-size:7pt;color:var(--muted);text-align:left}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+
+/* generic */
+.lbl{font-size:7.5pt;font-weight:800;letter-spacing:.05em;color:var(--muted);margin-bottom:.8mm}
+.box{border:1.3px solid var(--c);background:var(--s);border-radius:2.5mm;padding:1.5mm 2.4mm;font-size:7.8pt}
+.box b{font-size:8.6pt;display:block;margin-bottom:.4mm}
+.box p{color:#4a4038}
+.hold{--c:var(--hold);--s:var(--hold-s)}
+.op{--c:var(--op);--s:var(--op-s)}
+.ai{--c:var(--ai);--s:var(--ai-s)}
+.db{--c:var(--db);--s:var(--db-s)}
+.cu{--c:var(--cu);--s:var(--cu-s)}
+.no{display:inline-block;width:4.2mm;height:4.2mm;line-height:4.2mm;border-radius:50%;background:var(--ai);color:#fff;text-align:center;font-size:7pt;font-weight:800;margin-right:1.2mm;vertical-align:.2mm}
+.down{text-align:center;font-size:7pt;color:var(--muted);font-weight:700;line-height:1.2}
+.down::before{content:"▼ ";color:var(--red)}
+
+/* row 1: supply */
+.supply{display:grid;grid-template-columns:1fr 5mm 1.25fr 5mm 1.35fr;align-items:center}
+.supply .x{text-align:center;color:var(--red);font-weight:800;font-size:11pt}
+.reqs{display:grid;grid-template-columns:1fr 1fr;gap:.6mm 2mm;margin-top:.6mm}
+
+/* engine */
+.engine{border:2px solid var(--ai);border-radius:3.5mm;padding:2.2mm;background:#fff;display:flex;flex-direction:column;gap:1.3mm}
+.engine .t{display:flex;justify-content:space-between;align-items:center}
+.engine .t b{font-size:10pt;color:var(--ai)}
+.engine .t small{font-size:7pt;color:var(--muted)}
+.subs{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6mm}
+.subs .box{font-size:7.2pt;padding:1.6mm 1.8mm}
+.subs .box b{font-size:7.9pt}
+.subs .out{border-top:1px dashed var(--ai);margin-top:1mm;padding-top:.8mm;color:var(--muted);font-size:6.8pt}
+.dbs{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6mm}
+.dbs .box{font-size:6.9pt;padding:1.4mm 1.8mm}
+.dbs .box b{font-size:7.8pt}
+
+/* demand */
+.demand{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:2mm}
+.demand ul{list-style:none;margin-top:.6mm}
+.demand li{border-top:1px dashed #e3b8c8;padding:.3mm 0}
+.demand li em{font-style:normal;font-weight:800;color:var(--cu)}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:7.2pt;background:#fff}
+th{background:var(--ink);color:var(--paper);font-weight:700;padding:1mm 1.8mm;text-align:left}
+td{padding:.6mm 1.8mm;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700}
+td:last-child{color:var(--cu);font-weight:700}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6mm}
+.rule{background:#fff;border:1px solid var(--line);border-radius:2mm;padding:1mm 2mm;font-size:6.9pt;color:#4a4038}
+.rule b{display:block;color:var(--red);font-size:7.6pt}
+.loop{background:var(--ink);color:var(--paper);border-radius:2.5mm;padding:2mm 3mm;font-size:8pt;text-align:center}
+.loop b{color:#ffb4a8}
+.ft{display:flex;justify-content:space-between;font-size:6.5pt;color:var(--muted);margin-top:auto}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <div>
+      <div class="kicker">AX 크리에이티브 트랙 · 실전 프로젝트 · 에이전트 아키텍처 v3</div>
+      <h1>공명 — 전승자의 말이 <span>원데이 클래스·굿즈 펀딩</span>이 되어 20~50대에게</h1>
+      <div class="sub">매니저 웹 2개(클래스·굿즈 펀딩 기획·마케팅)와 사용자 웹 2개(산출물 공개·테스트와 미니게임)가 하나의 DB로 이어집니다.</div>
+    </div>
+    <div class="legend">
+      <span><i style="--c:var(--hold)"></i>전승자 (원천)</span>
+      <span><i style="--c:var(--op)"></i>운영관리자</span>
+      <span><i style="--c:var(--ai)"></i>AI 에이전트</span>
+      <span><i style="--c:var(--db)"></i>데이터</span>
+      <span><i style="--c:var(--cu)"></i>20~50대 고객</span>
+    </div>
+  </div>
+
+  <!-- 1. 제작 쪽 -->
+  <div>
+    <div class="lbl">① 매니저 웹 — 운영관리자 · 기획·마케팅</div>
+    <div class="supply">
+      <div class="box hold"><b>전승자</b><p>고령 · 화면 사용 없음<br>전화·만남으로 하고 싶은 일을 말함</p></div>
+      <div class="x">→</div>
+      <div class="box op"><b>운영관리자</b><p>보존회 소속 · 1명당 전승자 5명 [제안]<br>질문지대로 묻고 입력 → 확인 → 게시</p></div>
+      <div class="x">→</div>
+      <div class="box op"><b>요청 2종</b>
+        <div class="reqs"><span>① 원데이 클래스 개설</span><span>② 굿즈 펀딩</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="down">요청 · 문답 · 사진</div>
+
+  <!-- 2. 엔진 -->
+  <div class="engine">
+    <div class="t"><b>공명 제작 엔진</b><small>운영관리자 화면 뒤에서 동작</small></div>
+    <div class="box ai"><span class="no">1</span><b style="display:inline">메인 기획 에이전트 (지휘)</b>
+      <p>요청 판단(클래스 / 굿즈 펀딩) → 질문지 생성 → 빠진 정보 되묻기 → <b style="display:inline">공통 기획안</b>(타깃 축 · 한 줄 메시지 · 말투 · 필수 정보) → 보조 호출</p></div>
+    <div class="down">같은 기획안을 동시에 전달</div>
+    <div class="subs">
+      <div class="box ai"><span class="no">2</span><b style="display:inline">굿즈 펀딩 기획</b><p>굿즈 후보 3개 · 가격대 · 리워드 · 목표 금액</p><div class="out">굿즈 펀딩 기획안</div></div>
+      <div class="box ai"><span class="no">3</span><b style="display:inline">클래스 개설 기획</b><p>일정·장소·정원·가격·진행 순서</p><div class="out">클래스 개설 기획안</div></div>
+      <div class="box ai"><span class="no">4</span><b style="display:inline">인스타 마케팅</b><p>클래스·펀딩 홍보</p><div class="out">캐러셀 5~7장 · 포스트 · 글</div></div>
+      <div class="box ai" style="opacity:.45"><span class="no">5</span><b style="display:inline">매거진 에디터</b><p>이번 범위 제외</p><div class="out">후속 확장</div></div>
+      <div class="box ai" style="opacity:.45"><span class="no">6</span><b style="display:inline">연결</b><p>이번 범위 제외</p><div class="out">후속 확장</div></div>
+    </div>
+    <div class="box ai"><span class="no">7</span><b style="display:inline">사실 확인 (별도 호출)</b>
+      <p>날짜·금액·장소·종목 설명을 입력·DB와 대조 → '전승자 확인 필요' 표시 → 운영관리자 확인 → 전승자 확인 → 게시</p></div>
+    <div class="dbs">
+      <div class="box db"><b>A 종목</b>유래·특징·의상·체험 요소</div>
+      <div class="box db"><b>B 전승자</b>이야기·사진·공개 동의</div>
+      <div class="box db"><b>C 요청·문답</b>일정·장소·정원·금액·목표 금액</div>
+      <div class="box db"><b>D 참고 지식</b>굿즈 펀딩·클래스·인스타 사례</div>
+      <div class="box db"><b>E 산출물</b>기획안·캐러셀·포스트·신청·후원</div>
+    </div>
+  </div>
+  <div class="down">게시된 콘텐츠만 소비 쪽으로</div>
+
+  <!-- 3. 소비 쪽 -->
+  <div>
+    <div class="lbl">② 사용자 웹 — 20~50대 · 공개·유입</div>
+    <div class="demand">
+      <div class="box ai"><span class="no">8</span><b style="display:inline">큐레이션 에이전트</b>
+        <p>테스트·미니게임 결과 → 결과 유형 카드(공유용) → 게시된 E 안에서만 클래스·굿즈 펀딩 추천</p></div>
+      <div class="box cu"><b>② 유입 콘텐츠</b>
+        <ul><li><b style="display:inline">'내가 무형문화유산이 된다면?'</b> 테스트 → <em>결과 카드 공유</em> (P1)</li><li><b style="display:inline">'무형문화유산 제작'</b> 미니게임 (가제) → <em>세부 미정</em> (P2)</li></ul></div>
+      <div class="box cu"><b>① 산출물 공개</b>
+        <ul><li>원데이 클래스 상세 → <em>신청</em></li><li>굿즈 펀딩 소개 → <em>펀딩 참여</em></li></ul></div>
+    </div>
+  </div>
+
+  <!-- 4. 표 -->
+  <div>
+    <div class="lbl">③ 요청 → 고객 행동 = 전승자와의 접점</div>
+    <table>
+      <tr><th>전승자의 말</th><th>담당</th><th>만드는 것</th><th>고객 축</th><th>고객 행동</th></tr>
+      <tr><td>"하루 수업을 열고 싶다"</td><td>1 · 3 · 4 · 7</td><td>클래스 개설 기획안 + 캐러셀·포스트</td><td>축 1 → 축 2 입구</td><td>신청 · 직접 만남</td></tr>
+      <tr><td>"우리 걸로 굿즈를 만들어 팔고 싶다"</td><td>1 · 2 · 4 · 7</td><td>굿즈 펀딩 기획안 + 캐러셀·포스트</td><td>축 1</td><td>펀딩 참여</td></tr>
+      <tr><td colspan="5">공연 · 매거진 · 계승자 모집은 후속 확장</td></tr>
+    </table>
+  </div>
+
+  <!-- 5. 규칙 -->
+  <div>
+    <div class="lbl">④ 에이전트 운영 규칙</div>
+    <div class="rules">
+      <div class="rule"><b>지휘는 하나</b>메인 기획만 보조를 호출</div>
+      <div class="rule"><b>같은 기획안</b>기획안·캐러셀·포스트의 메시지·말투 일치</div>
+      <div class="rule"><b>확인은 따로</b>사실 확인은 별도 호출</div>
+      <div class="rule"><b>부분 재실행</b>"캐러셀만 짧게" → 해당 보조만</div>
+      <div class="rule"><b>소비 쪽은 게시된 것만</b>큐레이션은 새 사실을 만들지 않음</div>
+      <div class="rule"><b>실제 사진 사용</b>사진 + 틀 + 문구, 의상 왜곡 방지</div>
+      <div class="rule"><b>확정 정보 재사용</b>A·B는 한 번 확인하면 다시 묻지 않음</div>
+      <div class="rule"><b>모델 나누기</b>①⑦ 상위 · 나머지 경량, 건당 비용 기록</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="lbl">⑤ 성공 지표</div>
+    <div class="rules">
+      <div class="rule"><b>클래스</b>개설 수 · 신청 인원</div>
+      <div class="rule"><b>굿즈 펀딩</b>참여 수 · 모금액</div>
+      <div class="rule"><b>인스타</b>도달 · 저장 수</div>
+      <div class="rule"><b>유입</b>테스트 완료·공유율 · 신청 전환</div>
+    </div>
+  </div>
+  <div class="loop"><b>선순환</b> · 전승자의 말 → 원데이 클래스·굿즈 펀딩 → 20~50대의 신청·후원 → 운영관리자 → 전승자 → 다음 요청</div>
+
+  <div class="ft"><span>공명 · 사라지기 전에, 알려지게</span><span>2026.12 · 초안</span></div>
+</div>
+</body>
+</html>
