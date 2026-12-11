@@ -256,104 +256,6 @@
     } catch (e) { box.innerHTML = '<p class="empty">문의를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'; return; }
     box.innerHTML = rows.length ? rows.map((q) => `<div class="rec"><span class="k">${esc(String(q.created_at).slice(0, 10))}</span><span class="st${q.answer ? ' on' : ' off'}">${q.answer ? '답변 완료' : '답변 대기'}</span><h4>${esc(ASK[q.category] || q.category)}</h4><p class="pre">${esc(q.body)}</p>${q.answer ? `<p class="pre answer">${esc(q.answer)}</p>` : ''}</div>`).join('') : '<p class="empty">아직 남긴 문의가 없어요.</p>';
   }
-  /* ── 성인 인증 ── 술(하향주)은 휴대폰 본인인증으로 19세 이상임을 확인한 회원만 산다.
-     cfg.portone(상점 아이디·채널 키)이 있으면 PortOne 본인인증 창을 열고, 결과는 api/adult 가 PortOne 에 직접 물어 확인·저장한다.
-     키가 아직 없으면 화면을 보여 주는 시연용(생년월일 입력)만 된다. 인증은 1년 동안 유지한다. */
-  const ADULT_MS = 365 * 864e5;
-  let adultAt = null;   /* 서버에 적힌 인증 시각(ms) */
-  const demoKey = () => 'adult_demo_' + ((session.get() || {}).id || '');
-  async function loadAdult() {
-    adultAt = null;
-    if (!cfg.url || !session.get()) return;
-    try {
-      const rows = await api('/rest/v1/adult_verifications?select=verified_at&user_id=eq.' + encodeURIComponent(session.get().id), { auth: true });
-      if (rows && rows[0]) adultAt = Date.parse(rows[0].verified_at);
-    } catch (e) { /* 표가 아직 없거나 못 읽으면 인증 전으로 본다 */ }
-  }
-  G.adultOk = () => {
-    if (!session.get()) return false;
-    if (adultAt && Date.now() - adultAt < ADULT_MS) return true;
-    if (cfg.portone) return false;   /* 진짜 인증이 켜지면 시연용 기록은 쓰지 않는다 */
-    const d = store.get(demoKey(), null);
-    return !!d && Date.now() - d.at < ADULT_MS;
-  };
-  const backTo = (ref) => (ref ? '#/goods/' + ref : '#/goods');
-
-  G.pages.adult = (ref) => {
-    ref = ref && /^[a-z0-9-]+$/.test(ref) ? ref : '';
-    if (!session.get()) {
-      store.set('after', '#/adult/' + ref);
-      return `<div class="svc narrow">${G.head('성인 인증', '술은 성인 인증을 마친 회원만 살 수 있어요. 먼저 로그인해 주세요.')}<div class="stack"><a class="cta" href="#/login">로그인</a><a class="cta line" href="#/signup">회원가입</a></div></div>`;
-    }
-    if (G.adultOk()) return `<div class="svc narrow">${G.head('성인 인증을 마쳤어요', '1년 동안 다시 인증하지 않아도 돼요.')}<div class="stack"><a class="cta" href="${backTo(ref)}">상품으로 돌아가기</a></div></div>`;
-    const real = !!cfg.portone;
-    return `<div class="svc narrow">${back(backTo(ref), '상품')}${G.head('성인 인증', '하향주는 술이라 19세 이상만 살 수 있어요. 한 번 인증하면 1년 동안 유지돼요.')}
-    <div class="panel"><p class="gd-adult small"><span class="gd-19" aria-label="19세 이상">19</span>19세 미만 미성년자에게 판매할 수 없습니다.</p>
-      <div class="btns"><button class="cta" data-act="adultPass" data-ref="${esc(ref)}" ${real ? '' : 'disabled'}>휴대폰 본인인증${real ? '하기' : ' · 연결 준비 중'}</button></div>
-      ${real ? '<p class="fine">통신사 본인확인(PASS·문자)으로 생년월일만 확인해요. 이름·전화번호·생년월일은 저장하지 않고, 인증한 날짜만 남겨요.</p>' : `
-      <p class="or"><span>시연용 확인</span></p>
-      <form id="adultForm" class="form" data-ref="${esc(ref)}">
-        <label>생년월일<input name="birth" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0, 10)}" required></label>
-        <label class="check"><input type="checkbox" required> 본인의 생년월일이 맞아요</label>
-        <button class="cta">시연용으로 확인하기</button>
-      </form>
-      <p class="fine">휴대폰 본인인증을 연결하기 전이라 생년월일로만 확인하는 시연 화면이에요. 생년월일은 저장하지 않아요.</p>`}</div></div>`;
-  };
-
-  /* 시연용: 생년월일(청소년보호법 연 나이 기준) */
-  document.addEventListener('submit', (e) => {
-    const f = e.target;
-    if (f.id !== 'adultForm' || cfg.portone) return;
-    e.preventDefault();
-    const y = Number(String(new FormData(f).get('birth')).slice(0, 4));
-    if (!(y > 1900 && new Date().getFullYear() - y >= 19)) { toast('19세 미만은 살 수 없어요'); return; }
-    store.set(demoKey(), { at: Date.now() });
-    toast('성인 인증을 마쳤어요 (시연용)');
-    location.hash = backTo(f.dataset.ref);
-  });
-
-  /* 진짜: PortOne 창을 열고, 끝나면 인증 번호만 api/adult 로 보낸다 */
-  let sdk;
-  const loadSdk = () => sdk || (sdk = new Promise((ok, no) => {
-    const s = document.createElement('script');
-    s.src = 'https://cdn.portone.io/v2/browser-sdk.js';
-    s.onload = () => ok(window.PortOne);
-    s.onerror = () => { sdk = null; no(new Error('본인인증 창을 불러오지 못했어요')); };
-    document.head.appendChild(s);
-  }));
-  async function finishAdult(id) {
-    await api('/auth/v1/user', { auth: true });   /* 로그인 토큰이 낡았으면 여기서 새로 받는다 */
-    const res = await fetch('api/adult', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.get().access }, body: JSON.stringify({ id }) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || '성인 인증을 마치지 못했어요');
-    await loadAdult();
-    toast('성인 인증을 마쳤어요');
-  }
-  G.actions.adultPass = async (el) => {
-    const ref = el.dataset.ref || '';
-    el.disabled = true;
-    try {
-      const PortOne = await loadSdk();
-      const id = 'iv-' + crypto.randomUUID();
-      store.set('adult_back', ref);
-      /* 휴대폰에서는 창 대신 페이지가 넘어갔다가 redirectUrl 로 돌아온다(start 에서 마무리) */
-      const r = await PortOne.requestIdentityVerification({ storeId: cfg.portone.storeId, channelKey: cfg.portone.channelKey, identityVerificationId: id, redirectUrl: here() });
-      if (!r || r.code) throw new Error((r && r.message) || '본인인증을 마치지 않았어요');
-      await finishAdult(id);
-      location.hash = backTo(ref);
-    } catch (e) { toast(e.message); el.disabled = false; }
-  };
-  /* 휴대폰 본인인증에서 페이지째 돌아온 경우 */
-  async function fromAdultRedirect() {
-    const q = new URLSearchParams(location.search);
-    const id = q.get('identityVerificationId');
-    if (!id) return;
-    history.replaceState(null, '', location.pathname + location.hash);
-    const ref = store.get('adult_back', '');
-    if (q.get('code')) { toast(q.get('message') || '본인인증을 마치지 않았어요'); location.hash = '#/adult/' + ref; return; }
-    try { await finishAdult(id); location.hash = backTo(ref); } catch (e) { toast(e.message); location.hash = '#/adult/' + ref; }
-  }
-
   G.after.push((name) => { if (name === 'ask') fillAsks(); });
 
   async function loadProducts() {
@@ -522,7 +424,6 @@
     const next = myProfile === null ? '#/welcome' : store.get('after', '#/orders');
     if (myProfile !== null) store.set('after', '#/orders');
     loadMine();
-    await loadAdult();
     if (location.hash === next) G.render(false); else location.hash = next;
   }
 
@@ -541,7 +442,7 @@
     oauth(el) {
       location.href = cfg.url + '/auth/v1/authorize?provider=' + encodeURIComponent(el.dataset.provider) + '&redirect_to=' + encodeURIComponent(here());
     },
-    logout() { session.set(null); myOrders = null; myApps = null; myReviews = []; myProfile = undefined; adultAt = null; header(); location.hash = '#/'; },
+    logout() { session.set(null); myOrders = null; myApps = null; myReviews = []; myProfile = undefined; header(); location.hash = '#/'; },
     async findAddr(el) {
       const f = el.closest('form');
       try { await postcode(); } catch (e) { toast(e.message); return; }
@@ -603,6 +504,12 @@
         if (button.value === 'signup') {
           if (fd.get('password') !== fd.get('again')) { toast('두 비밀번호가 달라요'); button.disabled = false; return; }
           const data = await api('/auth/v1/signup?redirect_to=' + encodeURIComponent(here()), { method: 'POST', body });
+          /* 이미 가입된 메일이면 Supabase 는 메일을 보내지 않고 빈 identities 를 돌려준다 */
+          if (!data.access_token && Array.isArray(data.identities) && !data.identities.length) {
+            toast('이미 가입된 메일이에요. 로그인하거나 비밀번호 찾기를 해 주세요');
+            button.disabled = false;
+            return;
+          }
           if (!data.access_token) {
             f.outerHTML = `<p class="plain"><b>${esc(body.email)}</b> 로 인증 메일을 보냈어요.<br>메일의 <b>[이메일 인증하기]</b> 버튼을 누르면 가입을 마무리하는 화면으로 넘어가요.<br><small>메일이 안 보이면 스팸함도 확인해 주세요.</small></p>`;
             return;
@@ -723,8 +630,6 @@
         if (myProfile === null && !['#/welcome', '#/reset'].includes(location.hash)) location.hash = '#/welcome';
       }
       loadMine();   /* 오른쪽 위 숫자 */
-      await loadAdult();
-      if (session.get()) await fromAdultRedirect();
     }
     G.render(false);
   }
