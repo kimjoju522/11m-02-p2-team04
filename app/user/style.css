@@ -116,3 +116,7 @@ footer a{text-underline-offset:3px}
 }
 @media(max-width:980px){.room-body .cls a:has(.seat:empty)>.dt,.dt-wrap .cls a:has(.seat:empty)>.dt{grid-column:1}.room-body .cls a:has(.seat:empty) .go,.dt-wrap .cls a:has(.seat:empty) .go{grid-row:1;align-self:center}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* 우편번호 칸 + 주소 찾기 버튼 */
+.zip{display:flex;gap:8px}
+.zip input{flex:1;min-width:0}
+.zip .cta{width:auto;flex:none;padding:0 16px}

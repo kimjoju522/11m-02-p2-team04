@@ -182,6 +182,8 @@
     signup() { return pages.login(); },
     forgot() { return pages.login(); },
     reset() { return pages.login(); },
+    welcome() { return pages.login(); },
+    profile() { return pages.login(); },
 
     missing() {
       return `<div class="svc narrow">${head('없는 화면이에요')}<div class="stack"><a class="cta line" href="#/">처음으로</a></div></div>`;
@@ -303,7 +305,7 @@
   };
 
   /* 상단 '처음으로 / …' 줄에 쓰는 이름. 둘째 값은 상세 화면 이름 */
-  const CRUMB = { classes: ['원데이 클래스', '클래스 상세'], goods: ['굿즈샵', '상품 상세'], test: ['MBTI 테스트', '진행 중'], items: ['일곱 종목'], order: ['주문하기'], orders: ['마이'], login: ['로그인'], signup: ['회원가입'], forgot: ['비밀번호 찾기'], reset: ['새 비밀번호'], ask: ['문의하기'], news: ['인스타 모아 보기'], apply: ['클래스 신청'] };
+  const CRUMB = { classes: ['원데이 클래스', '클래스 상세'], goods: ['굿즈샵', '상품 상세'], test: ['MBTI 테스트', '진행 중'], items: ['일곱 종목'], order: ['주문하기'], orders: ['마이'], login: ['로그인'], signup: ['회원가입'], forgot: ['비밀번호 찾기'], reset: ['새 비밀번호'], welcome: ['가입 마무리'], profile: ['내 정보'], ask: ['문의하기'], news: ['인스타 모아 보기'], apply: ['클래스 신청'] };
   function render(moved) {
     const [page = '', a, b] = location.hash.replace(/^#\/?/, '').split('/');
     const name = page || 'home';

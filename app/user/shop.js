@@ -6,7 +6,7 @@
   const $ = (s) => document.querySelector(s);
   const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
   const STATUS = { ordered: '주문 접수', paid: '결제 확인', preparing: '배송 준비', shipped: '발송', delivered: '배송 완료', canceled: '취소', refunded: '환불' };
-  let cfg = { url: '', key: '', ai: false }, external = {}, products = [], myOrders = null, myApps = null, myReviews = [];
+  let cfg = { url: '', key: '', ai: false }, external = {}, products = [], myOrders = null, myApps = null, myReviews = [], myProfile;   /* myProfile: undefined=아직 안 읽음, null=가입 마무리 전 */
   const APPLY = { applied: '신청 접수', contacted: '연락드림', confirmed: '확정', attended: '참여 완료', canceled: '취소' };
   const ACTIVE_APP = ['applied', 'contacted', 'confirmed'];          // 아직 다녀오지 않은 신청
   const ACTIVE_ORDER = ['ordered', 'paid', 'preparing', 'shipped'];  // 아직 받지 않은 주문
@@ -99,13 +99,13 @@
       store.set('after', '#/order/' + id);
       return `<div class="svc narrow">${G.head('로그인하면 주문할 수 있어요')}<div class="stack"><a class="cta" href="#/login">로그인 · 회원가입</a></div></div>`;
     }
+    const pf = myProfile || {};
     return `<div class="svc narrow">${back('#/goods/' + esc(id), '상품')}${G.head('주문하기', `${esc(p.title)} · ${won(p.price)}`)}
     <div class="panel"><form id="orderForm" class="form" data-id="${esc(p.id)}">
       <label>수량<input name="qty" type="number" min="1" max="10" value="1" required></label>
       <label>받는 분<input name="receiver" maxlength="40" autocomplete="name" required></label>
-      <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" required></label>
-      <label>우편번호<input name="zipcode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" required></label>
-      <label>주소<input name="address" minlength="5" maxlength="200" autocomplete="street-address" required></label>
+      <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" value="${esc(pf.phone || '')}" required></label>
+      ${addrFields(pf, true)}
       <label>메모 (선택)<input name="memo" maxlength="200"></label>
       <p class="sub">주문 처리와 배송을 위해 이름·연락처·주소를 저장하고, 담당 직원만 봐요. 결제는 아직 연결 전이라 주문을 접수한 뒤 따로 안내해요.</p>
       <label class="check"><input type="checkbox" required> 위 내용에 동의해요</label>
@@ -139,6 +139,7 @@
     <form id="loginForm" class="form">
       <label>이메일<input name="email" type="email" autocomplete="${join ? 'email' : 'username'}" required></label>
       <label>비밀번호 (8자 이상)<input name="password" type="password" minlength="8" autocomplete="${join ? 'new-password' : 'current-password'}" required></label>
+      ${join ? '<label>비밀번호 확인<input name="again" type="password" minlength="8" autocomplete="new-password" required></label>' : ''}
       ${join ? '<button class="cta" name="mode" value="signup">이메일로 가입하기</button>' : '<button class="cta" name="mode" value="login">로그인</button>'}
     </form>
     <p class="fine">${join ? '이미 가입했다면 <a href="#/login">로그인</a>' : '처음이라면 <a href="#/signup">회원가입</a> · <a href="#/forgot">비밀번호를 잊었어요</a>'}</p></div></div>`;
@@ -165,6 +166,50 @@
   };
   G.pages.login = () => authPage(false);
   G.pages.signup = () => authPage(true);
+
+  /* ── 가입 마무리 · 내 정보 ── 처음 로그인하면(이메일 인증 버튼, 간편 로그인) 닉네임과 연락처·주소를 받는다.
+     연락처·주소는 고르기: 적어 두면 주문서와 클래스 신청서에 미리 채워진다. 우편번호는 다음(카카오) 우편번호 검색. */
+  function addrFields(pf, need) {
+    const r = need ? ' required' : '', opt = need ? '' : ' (선택)';
+    return `<label>우편번호${opt}<span class="zip"><input name="zipcode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" value="${esc(pf.zipcode || '')}"${r}><button type="button" class="cta line" data-act="findAddr">주소 찾기</button></span></label>
+      <label>주소${opt}<input name="address" minlength="5" maxlength="200" autocomplete="address-line1" value="${esc(pf.address || '')}"${r}></label>
+      <label>상세 주소${opt}<input name="address_detail" maxlength="100" autocomplete="address-line2" value="${esc(pf.address_detail || '')}"></label>`;
+  }
+  const profilePage = (first) => {
+    if (!cfg.url) return base.login();
+    if (!session.get()) return G.pages.login();
+    if (myProfile === undefined) { loadProfile().then(() => G.render(false)); return '<div class="svc narrow"><p class="plain">불러오는 중이에요…</p></div>'; }
+    const pf = myProfile || {};
+    return `<div class="svc narrow">${first ? '' : back('#/', '처음')}${G.head(first ? '가입을 마무리해요' : '내 정보', first ? '이메일 인증이 끝났어요. 공명에서 쓸 닉네임을 정해 주세요.' : esc(session.get().email || ''))}
+    <div class="panel"><form id="profileForm" class="form" data-first="${first ? 1 : ''}">
+      <label>닉네임 (1~20자)<input name="nickname" maxlength="20" autocomplete="nickname" value="${esc(myProfile ? pf.nickname : '')}" required></label>
+      <p class="sub">아래는 적지 않아도 돼요. 적어 두면 굿즈 주문서와 클래스 신청서에 미리 채워져요.</p>
+      <label>연락처 (선택)<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" value="${esc(pf.phone || '')}"></label>
+      ${addrFields(pf, false)}
+      <p class="sub">연락처·주소는 주문서·신청서를 미리 채우는 데만 쓰고, 나만 볼 수 있어요. '내 정보'에서 언제든 고치거나 지울 수 있어요.</p>
+      <label class="check"><input type="checkbox" name="agree" ${pf.agreed_at ? 'checked' : ''}> 연락처·주소 저장에 동의해요 (적을 때만 필요해요)</label>
+      <button class="cta">${first ? '가입 마치기' : '저장하기'}</button>
+    </form></div></div>`;
+  };
+  G.pages.welcome = () => profilePage(true);
+  G.pages.profile = () => profilePage(false);
+  async function loadProfile() {
+    if (!session.get()) { myProfile = undefined; return; }
+    try {
+      const rows = await api('/rest/v1/profiles?select=*&user_id=eq.' + encodeURIComponent(session.get().id), { auth: true });
+      myProfile = rows[0] || null;
+    } catch (e) { myProfile = undefined; }
+  }
+  /* 다음 우편번호 검색: 쓸 때만 불러온다 */
+  function postcode() {
+    if (window.daum && daum.Postcode) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+      s.onload = ok; s.onerror = () => no(new Error('주소 검색을 불러오지 못했어요. 직접 적어 주세요'));
+      document.head.appendChild(s);
+    });
+  }
 
   /* ── 문의 ── 답변은 직원이 inquiries.answer 에 적으면 '내 문의'에 보인다 */
   const ASK = { product: '상품', shipping: '배송', refund: '환불·취소', class: '원데이 클래스', etc: '기타' };
@@ -260,7 +305,7 @@
     <form id="applyForm" class="form" data-id="${esc(c.id)}">
       <label>인원<input name="people" type="number" min="1" max="${Math.min(10, c.left == null ? 10 : c.left)}" value="1" required></label>
       <label>이름<input name="name" maxlength="40" autocomplete="name" required></label>
-      <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" required></label>
+      <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" value="${esc((myProfile && myProfile.phone) || '')}" required></label>
       <label>남길 말 (선택)<input name="message" maxlength="500"></label>
       <p class="sub">클래스 안내와 연락을 위해 이름·연락처를 저장하고, 담당 직원만 봐요. 담당자가 연락해서 확정해요. 결제는 아직 받지 않아요.</p>
       <label class="check"><input type="checkbox" required> 위 내용에 동의해요</label>
@@ -299,7 +344,7 @@
     const c = { upcoming: apps.filter((a) => ACTIVE_APP.includes(a.status)).length, attended: apps.filter((a) => a.status === 'attended').length, order: orders.filter((o) => !['canceled', 'refunded'].includes(o.status)).length };
     Object.keys(c).forEach((k) => { $('#c-' + k).textContent = c[k]; });
     d.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === mpTab)));
-    $('#mp-who').textContent = ((session.get() || {}).email || '') + '로 로그인했어요';
+    $('#mp-who').textContent = (myProfile && myProfile.nickname ? myProfile.nickname + ' · ' : '') + ((session.get() || {}).email || '');
     if (!myApps || !myOrders) { $('#mp-list').innerHTML = '<div class="mp-empty">불러오는 중이에요…</div>'; return; }
     const list = mpTab === 'order' ? orders.map(orderRec) : apps.filter((a) => (mpTab === 'attended') === (a.status === 'attended')).map(appRec);
     $('#mp-list').innerHTML = list.length ? list.join('') : `<div class="mp-empty">${EMPTY[mpTab]}</div>`;
@@ -321,6 +366,7 @@
       api('/rest/v1/reviews?select=application_id,body&' + mine, { auth: true }).catch(() => [])
     ]);
     myApps = apps; myOrders = orders; myReviews = reviews;
+    if (myProfile === undefined) await loadProfile();
     header();
     paintMy();
   }
@@ -371,9 +417,12 @@
     });
   }
 
-  function enter() {
-    const next = store.get('after', '#/orders');
-    store.set('after', '#/orders');
+  async function enter() {
+    myProfile = undefined;
+    await loadProfile();
+    /* 처음 로그인(가입 마무리 전)이면 가던 곳은 남겨 두고 먼저 '가입 마무리'로 */
+    const next = myProfile === null ? '#/welcome' : store.get('after', '#/orders');
+    if (myProfile !== null) store.set('after', '#/orders');
     loadMine();
     if (location.hash === next) G.render(false); else location.hash = next;
   }
@@ -393,7 +442,18 @@
     oauth(el) {
       location.href = cfg.url + '/auth/v1/authorize?provider=' + encodeURIComponent(el.dataset.provider) + '&redirect_to=' + encodeURIComponent(here());
     },
-    logout() { session.set(null); myOrders = null; myApps = null; myReviews = []; header(); location.hash = '#/'; },
+    logout() { session.set(null); myOrders = null; myApps = null; myReviews = []; myProfile = undefined; header(); location.hash = '#/'; },
+    async findAddr(el) {
+      const f = el.closest('form');
+      try { await postcode(); } catch (e) { toast(e.message); return; }
+      new daum.Postcode({
+        oncomplete(d) {
+          f.zipcode.value = d.zonecode;
+          f.address.value = d.roadAddress || d.jibunAddress;
+          f.address_detail.focus();
+        }
+      }).open();
+    },
     async cancelOrder(el) {
       try { await api('/rest/v1/rpc/cancel_order', { method: 'POST', auth: true, body: { p_id: el.dataset.id } }); toast('주문을 취소했어요'); }
       catch (e) { toast(e.message); }
@@ -433,7 +493,7 @@
 
   document.addEventListener('submit', async (e) => {
     const f = e.target;
-    if (!['orderForm', 'loginForm', 'askForm', 'applyForm', 'forgotForm', 'resetForm'].includes(f.id)) return;
+    if (!['orderForm', 'loginForm', 'askForm', 'applyForm', 'forgotForm', 'resetForm', 'profileForm'].includes(f.id)) return;
     e.preventDefault();
     const fd = new FormData(f);
     const button = e.submitter || f.querySelector('button');
@@ -442,13 +502,40 @@
       if (f.id === 'loginForm') {
         const body = { email: String(fd.get('email')).trim(), password: String(fd.get('password')) };
         if (button.value === 'signup') {
+          if (fd.get('password') !== fd.get('again')) { toast('두 비밀번호가 달라요'); button.disabled = false; return; }
           const data = await api('/auth/v1/signup?redirect_to=' + encodeURIComponent(here()), { method: 'POST', body });
-          if (!data.access_token) { toast('메일함의 확인 링크를 눌러 주세요'); button.disabled = false; return; }
+          if (!data.access_token) {
+            f.outerHTML = `<p class="plain"><b>${esc(body.email)}</b> 로 인증 메일을 보냈어요.<br>메일의 <b>[이메일 인증하기]</b> 버튼을 누르면 가입을 마무리하는 화면으로 넘어가요.<br><small>메일이 안 보이면 스팸함도 확인해 주세요.</small></p>`;
+            return;
+          }
           keep(data);
         } else {
           await token('password', body);
         }
         enter();
+      } else if (f.id === 'profileForm') {
+        const v = (k) => String(fd.get(k) || '').trim() || null;
+        const row = { nickname: v('nickname'), phone: v('phone'), zipcode: v('zipcode'), address: v('address'), address_detail: v('address_detail') };
+        const personal = row.phone || row.zipcode || row.address || row.address_detail;
+        if (!row.nickname) { toast('닉네임을 적어 주세요'); button.disabled = false; return; }
+        if (personal && !fd.get('agree')) { toast('연락처·주소를 저장하려면 동의에 체크해 주세요'); button.disabled = false; return; }
+        if ((row.zipcode || row.address) && !(row.zipcode && row.address)) { toast('우편번호와 주소를 같이 적어 주세요'); button.disabled = false; return; }
+        row.agreed_at = personal ? (myProfile && myProfile.agreed_at) || new Date().toISOString() : null;
+        row.updated_at = new Date().toISOString();
+        const mine = 'user_id=eq.' + encodeURIComponent(session.get().id);
+        const saved = myProfile
+          ? await api('/rest/v1/profiles?' + mine, { method: 'PATCH', auth: true, headers: { Prefer: 'return=representation' }, body: row })
+          : await api('/rest/v1/profiles', { method: 'POST', auth: true, headers: { Prefer: 'return=representation' }, body: { user_id: session.get().id, ...row } });
+        myProfile = saved[0];
+        if (f.dataset.first) {
+          toast('가입을 마쳤어요. 반가워요, ' + myProfile.nickname + '님');
+          const next = store.get('after', '#/orders');
+          store.set('after', '#/orders');
+          location.hash = next === '#/orders' ? '#/' : next;
+        } else {
+          toast('내 정보를 저장했어요');
+          button.disabled = false;
+        }
       } else if (f.id === 'forgotForm') {
         await api('/auth/v1/recover?redirect_to=' + encodeURIComponent(here()), { method: 'POST', body: { email: String(fd.get('email')).trim() } });
         f.outerHTML = '<p class="plain"><b>메일을 보냈어요.</b><br>메일함의 링크를 누르면 새 비밀번호를 정할 수 있어요.</p>';
@@ -486,7 +573,7 @@
           body: {
             user_id: session.get().id, product_id: f.dataset.id, qty: Number(fd.get('qty')),
             receiver: String(fd.get('receiver')).trim(), phone: String(fd.get('phone')).trim(), zipcode: String(fd.get('zipcode')).trim(),
-            address: String(fd.get('address')).trim(), memo: String(fd.get('memo')).trim() || null
+            address: [fd.get('address'), fd.get('address_detail')].map((x) => String(x || '').trim()).filter(Boolean).join(' '), memo: String(fd.get('memo')).trim() || null
           }
         });
         toast('주문이 접수됐어요');
@@ -532,6 +619,10 @@
       await Promise.all([loadProducts(), loadClasses(), loadPosts()]);
       header();
       if (back_) return enter();
+      if (session.get()) {
+        await loadProfile();
+        if (myProfile === null && !['#/welcome', '#/reset'].includes(location.hash)) location.hash = '#/welcome';
+      }
       loadMine();   /* 오른쪽 위 숫자 */
     }
     G.render(false);
