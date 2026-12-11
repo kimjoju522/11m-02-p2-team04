@@ -9,6 +9,7 @@
 - 토큰·앱 비밀값·서명 주소는 화면·기록·오류 문구에 남기지 않는다. Meta 가 보낸 오류 문구도 옮기지 않고 번호만 보여 준다.
 - 토큰은 Supabase 표 sns_account 에 암호화해 둔다(비밀 키로만 읽음, RLS 정책 없음).
 """
+import sys
 import base64
 import hashlib
 import hmac
@@ -340,8 +341,13 @@ class IG:
             return IGError(TEMPORARY, 503)
         err = r.json().get('error') if isinstance(r.json().get('error'), dict) else {}
         code, sub = err.get('code'), err.get('error_subcode')
+        num = '%s%s' % (code, '-%s' % sub if sub else '')
+        # 서버 기록(Vercel 로그)에만 번호와 Meta 제목을 남긴다. 토큰·게시 글은 남기지 않는다.
+        sys.stderr.write('[ig] Meta 거절 %s %s %s\n' % (r.status, num, str(err.get('error_user_title') or err.get('type') or '')[:80]))
+        if sub == 2207051:
+            return IGError('인스타가 이 계정의 게시를 잠시 막았어요(새 계정·자동 게시 보호). 인스타 앱에서 알림을 확인하고, 몇 시간 뒤 다시 해 주세요. (오류 %s)' % num)
         if r.status == 429 or code in QUOTA or sub == 2207042:
-            return IGError('인스타 게시 한도에 걸렸어요. 시간이 지난 뒤 다시 해 주세요. (오류 %s)' % code)
+            return IGError('인스타 게시 한도에 걸렸어요. 시간이 지난 뒤 다시 해 주세요. (오류 %s)' % num)
         if r.status == 401 or code == 190:
             return IGError(RECONNECT, 409)
         return IGError('인스타그램이 요청을 받지 않았어요. (오류 %s%s)' % (code, '-%s' % sub if sub else ''))
