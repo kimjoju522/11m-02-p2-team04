@@ -647,6 +647,12 @@ class Handler(BaseHTTPRequestHandler):
         path = self.route()
         if not HOSTED and path in ('/', '/index.html'):   # 이 파일 말고는 내주지 않는다 (.env, 소스)
             return self.reply(200, (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
+        if not HOSTED and path.startswith('/photos/'):   # 캐러셀 사진: photos/goods·photos/class 의 jpg 만 내준다
+            m = re.fullmatch(r'/photos/(goods|class)/([a-z0-9_]+\.jpg)', path)
+            f = HERE / 'photos' / m.group(1) / m.group(2) if m else None
+            if not f or not f.is_file():
+                return self.reply(404, {'error': '없는 사진이에요.'})
+            return self.reply(200, f.read_bytes(), 'image/jpeg')
         if not HOSTED and path == '/api/pwreset':   # 비밀번호 다시 정하기: 터미널에 붙여 넣을 명령
             return self.reply(200, {'cmd': 'python3 "%s" reset-code' % (HERE / 'server.py')})
         if path == '/api/supabase':        # 로그인 전에 필요한 공개 값(anon 키)
