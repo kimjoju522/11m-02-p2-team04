@@ -153,6 +153,24 @@
     .work-photo { margin: 28px auto 0; max-width: 750px; }
     .work-photo img { display: block; width: 750px; max-width: 100%; height: auto; margin: 0 auto; border-radius: 4px; }
     .work-photo figcaption { margin-top: 8px; color: var(--muted); text-align: center; font-size: 12px; }
+    .work-photo { padding: 12px; background: #fcfaf6; border: 1px solid var(--line); }
+    .archive-label { margin: 0 0 8px; color: var(--red); font-size: 11px; font-weight: 700; letter-spacing: .15em; }
+    .quirks { max-width: 600px; margin: 28px auto 0; }
+    .quirks h3 { margin: 0 0 6px; font-size: 17px; }
+    .quirks > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .quirk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .quirk-grid figure { margin: 0; }
+    .quirk-grid figcaption { margin-top: 8px; font-size: 13px; line-height: 1.5; }
+    .quirk-grid figcaption span { color: var(--muted); font-size: 12px; }
+    .quirk-img { position: relative; aspect-ratio: 1/1; border-radius: 4px; background: url(daegojang_speaker_front.webp) no-repeat; background-size: 400% auto; }
+    .purchase-info { background: #efe7da; border-top: 3px solid var(--red); }
+    .purchase-info > p.buy-label { margin: 0 0 12px; color: var(--red); text-align: left; font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+    .heritage-card { max-width: 520px; margin: 0 auto; padding: 20px 24px; background: #fcfaf6; border: 1px solid var(--line); border-left: 4px solid var(--red); }
+    .heritage-card h2 { margin: 0 0 4px; color: var(--red); font-size: 11px; letter-spacing: .15em; }
+    .heritage-card .name { margin: 0; font-size: 20px; font-weight: 800; }
+    .heritage-card table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; }
+    .heritage-card td { padding: 4px 0; } .heritage-card td:first-child { width: 30%; color: var(--muted); }
+    .heritage-card a { display: inline-block; margin-top: 12px; color: var(--red); font-size: 13px; font-weight: 700; }
     .limited {
       max-width: 620px;
       margin: 28px auto 0;
@@ -230,11 +248,11 @@
       </div>
       <div class="story-body">
         <h3>나무와 가죽이 북이 되기까지</h3>
-        <ol>
-          <li><b>북통 세우기</b> 말린 나무 조각을 맞춰 북통을 세우고, 다시 말린 뒤 대패질하고 칠합니다.</li>
-          <li><b>가죽 불리기</b> 소금에 두었던 쇠가죽을 약 40시간 물에 담갔다가 털을 뺍니다.</li>
-          <li><b>두께 맞추기</b> 대패로 가죽 두께를 고르게 다듬습니다.</li>
-          <li><b>가죽 메우기</b> 불린 가죽을 북통에 얹고 조여 팽팽하게 합니다.</li>
+        <ol style="list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+          <li style="border:1px solid var(--line);border-radius:8px;padding:14px 10px;text-align:center;"><span aria-hidden="true" style="display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;font-weight:700;">1</span><b style="display:block;margin:8px 0 4px;font-size:15px;">북통 세우기</b> <span style="font-size:13px;line-height:1.6;">말린 나무 조각을 맞춰 북통을 세우고, 다시 말린 뒤 대패질하고 칠합니다.</span></li>
+          <li style="border:1px solid var(--line);border-radius:8px;padding:14px 10px;text-align:center;"><span aria-hidden="true" style="display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;font-weight:700;">2</span><b style="display:block;margin:8px 0 4px;font-size:15px;">가죽 불리기</b> <span style="font-size:13px;line-height:1.6;">소금에 두었던 쇠가죽을 약 40시간 물에 담갔다가 털을 뺍니다.</span></li>
+          <li style="border:1px solid var(--line);border-radius:8px;padding:14px 10px;text-align:center;"><span aria-hidden="true" style="display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;font-weight:700;">3</span><b style="display:block;margin:8px 0 4px;font-size:15px;">두께 맞추기</b> <span style="font-size:13px;line-height:1.6;">대패로 가죽 두께를 고르게 다듬습니다.</span></li>
+          <li style="border:1px solid var(--line);border-radius:8px;padding:14px 10px;text-align:center;"><span aria-hidden="true" style="display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;font-weight:700;">4</span><b style="display:block;margin:8px 0 4px;font-size:15px;">가죽 메우기</b> <span style="font-size:13px;line-height:1.6;">불린 가죽을 북통에 얹고 조여 팽팽하게 합니다.</span></li>
         </ol>
       </div>
     </section>
@@ -251,6 +269,7 @@
       </table>
       <!-- 공공누리 제4유형: 비상업·변경 금지. 국가유산포털 원본 파일을 그대로 저장해 넣었다. 파일을 자르거나 보정하지 않는다 -->
       <figure class="work-photo">
+        <p class="archive-label" aria-hidden="true">기록 사진 · ARCHIVE</p>
         <img src="daegojang_artisan.jpg" alt="큰북을 만들고 있는 대고장 김종문 보유자">
         <figcaption>큰북을 만드는 대고장 김종문 보유자 · 출처: 국가유산청 국가유산포털, 공공누리 제4유형</figcaption>
       </figure>
@@ -312,8 +331,22 @@
     <section aria-label="한정판 안내">
       <aside class="limited">
         <strong>한정판 핸드메이킹 · 99,000원</strong>
-        한정 수량으로 제작하는 둥 스피커입니다. 북통의 문양과 색을 손으로 마감해 제품마다 표현에 차이가 있을 수 있습니다. 제작 기간은 주문 후 약 7~14일입니다.
+        한정 수량으로 제작하는 둥 스피커입니다. 북통의 문양과 색을 손으로 마감해 제품마다 표현에 차이가 있을 수 있습니다. 제작 기간은 주문 후 약 14~21일입니다.
       </aside>
+      <div class="quirks">
+        <h3>손작업이라 생기는 차이 (하자가 아닙니다)</h3>
+        <p>사진 속 모습은 제품마다 조금씩 다르게 나타납니다.</p>
+        <div class="quirk-grid">
+          <figure>
+            <div class="quirk-img" style="background-position:33% 22%;" role="img" aria-label="북통 문양은 손으로 마감해 선이 조금씩 다릅니다."></div>
+            <figcaption>북통 문양은 손으로 마감해 선이 조금씩 다릅니다.<br><span>Hand-finished patterns vary line by line.</span></figcaption>
+          </figure>
+          <figure>
+            <div class="quirk-img" style="background-position:35% 59%;" role="img" aria-label="한 점씩 칠해 색의 농도가 제품마다 조금씩 다릅니다."></div>
+            <figcaption>한 점씩 칠해 색의 농도가 제품마다 조금씩 다릅니다.<br><span>Hand-painted colors vary from piece to piece.</span></figcaption>
+          </figure>
+        </div>
+      </div>
     </section>
 
     <section class="motifs" aria-labelledby="use-title">
@@ -360,6 +393,7 @@
     </section>
 
     <section class="purchase-info" id="purchase-info" aria-labelledby="purchase-title">
+      <p class="buy-label" aria-hidden="true">구매 안내 · BEFORE YOU BUY</p>
       <h2 class="section-title" id="purchase-title">상품 정보</h2>
       <table class="disclosure-table">
         <tbody>
@@ -367,18 +401,33 @@
           <tr><th scope="row">KC 인증정보</th><td>전파법 적합등록 R-R-DOO-DG-01</td></tr>
           <tr><th scope="row">정격전압·소비전력</th><td>DC 5V / 1A (충전 시)</td></tr>
           <tr><th scope="row">기획·디자인</th><td>공명</td></tr>
-          <tr><th scope="row">제작 기간</th><td>주문 후 약 7~14일 (북통 문양을 손으로 마감합니다)</td></tr>
+          <tr><th scope="row">제작 기간</th><td>주문 후 약 14~21일 (북통 문양을 손으로 마감합니다)</td></tr>
           <tr><th scope="row">품질보증기준</th><td>구입일로부터 1년</td></tr>
           <tr><th scope="row">판매가</th><td>99,000원</td></tr>
         </tbody>
       </table>
       <h3>배송·교환·반품</h3>
       <ul>
-        <li>주문 제작 제품이라 출고까지 주문 후 7~14일이 걸립니다.</li>
+        <li>주문 제작 제품이라 출고까지 주문 후 14~21일이 걸립니다.</li>
         <li>상품을 받으신 날로부터 7일 이내에 교환·반품을 신청하실 수 있습니다.<br>(단순 변심으로 인한 반품 시 왕복 배송비 6,000원 고객 부담)</li>
         <li>주문 제작 제품이라 단순 변심으로 인한 반품이 어렵습니다.</li>
         <li>제품에 하자가 있는 경우, 판매자가 배송비를 부담합니다.</li>
       </ul>
+    </section>
+
+    <!-- 원본 문화유산 카드(템플릿 v10): 국가유산포털 종목 정보, 2026-12-11 확인. 입력 주체는 보존회 -->
+    <section aria-labelledby="heritage-title">
+      <div class="heritage-card">
+        <h2 id="heritage-title">원본 문화유산 · 이 스피커의 바탕</h2>
+        <p class="name">대고장 <span style="font-weight:400;font-size:15px;">大鼓匠</span></p>
+        <table>
+          <tr><td>지정 구분</td><td>대구광역시 무형유산</td></tr>
+          <tr><td>지정일</td><td>1996년 5월 27일</td></tr>
+          <tr><td>보유자</td><td>김종문</td></tr>
+          <tr><td>출처</td><td>국가유산청 국가유산포털</td></tr>
+        </table>
+        <a href="https://www.heritage.go.kr/heri/cul/culSelectDetail.do?pageNo=1_1_1_1&amp;ccbaCpno=2222200120000">국가유산포털에서 보기 →</a>
+      </div>
     </section>
   </main>
   <footer class="footer">
