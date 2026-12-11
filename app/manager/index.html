@@ -186,6 +186,8 @@ body.hasdock .side{padding-bottom:78px}
 .helppop .chat{max-height:40vh;min-height:110px}.helppop .quick{margin:2px 0}
 #view{padding-bottom:84px}
 @media(max-width:900px){#helpbot{bottom:76px}}
+#newver{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--paper);padding:9px 10px 9px 18px;border-radius:99px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}
+#newver:empty{display:none}
 @media(max-width:900px){#dock{bottom:76px}body.hasdock .side{padding-bottom:22px}body.hasdock{padding-bottom:132px}}
 .whobar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .whobar button{border:1.5px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
@@ -284,6 +286,7 @@ body.hasdock .side{padding-bottom:78px}
 <div class="modal" id="modal"></div>
 <div id="dock"></div>
 <div id="helpbot"></div>
+<div id="newver" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -2085,6 +2088,18 @@ loadProviders();
 loadConn();
 loadShop();
 window.addEventListener('focus',()=>{if(sess&&shareOn())syncShared(true)});
+/* 새 버전 알림: 김승희가 새로 올리면 (이 컴퓨터는 자동 업데이트, Vercel 은 다시 배포)
+   이 화면 파일이 바뀐다. 5분마다 파일을 다시 받아 처음과 다르면 '새로고침'을 권한다.
+   쓰던 글이 지워지지 않게 저절로 새로고침하지는 않는다. */
+const pageSig=t=>{let x=0;for(let i=0;i<t.length;i++)x=(x*31+t.charCodeAt(i))|0;return t.length+':'+x};
+let PAGE_SIG='';
+async function checkNewVer(){
+ if(ui.newVer)return;
+ try{const r=await fetch('/',{cache:'no-store'});if(!r.ok)return;const s=pageSig(await r.text());
+  if(!PAGE_SIG)PAGE_SIG=s;else if(s!==PAGE_SIG){ui.newVer=true;$('#newver').innerHTML=`새 버전이 나왔어요. 쓰던 글을 저장한 뒤 눌러 주세요 ${B('새로고침','reload',{},'sm ok')}`}}catch(e){}
+}
+ACT.reload=()=>location.reload();
+checkNewVer();setInterval(checkNewVer,300000);
 setInterval(()=>{if(sess&&SB&&SBS){loadOnline(true);if(ui.route==='monitor')loadAudit()}},30000);
 })();
 </script>
