@@ -218,7 +218,7 @@ body.hasdock .side{padding-bottom:78px}
 .stat i,.legend i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
 .stat b{display:block;font-size:30px;line-height:1.2;margin-top:4px}
 .stat small{color:var(--muted);font-size:12px}
-.dash{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .col .nextcard{margin:0}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
@@ -278,6 +278,58 @@ body.hasdock .side{padding-bottom:78px}
 .bub{background:var(--gray-s)}
 .bar i,.bars .bb i{background:var(--blue)}
 @media(max-width:900px){.side{border-right:0;border-bottom:1px solid var(--line)}}
+/* ───── 구성 (2026-12-11 참고 이미지): 아이콘 메뉴 · 요약 진행 카드 · 오른쪽 칸 ───── */
+.nav .ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#8a8a94}
+.nav.on .ic{color:var(--mark)}
+.nav .n{background:var(--accent)}
+.ptitle{font-size:16px;font-weight:800;margin-right:8px;white-space:nowrap}
+.sech{display:flex;align-items:center;gap:8px;margin:2px 0 -4px;font-size:16px;font-weight:800}
+.sech .si{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--accent-s);color:var(--mark)}
+.sech .si svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sech .sp{flex:1}
+.sech .fold{border:0;background:none;color:var(--muted);font-size:12.5px;min-height:36px;padding:0 4px;cursor:pointer}
+.infob{display:flex;align-items:center;gap:10px;background:var(--blue-s);border-radius:10px;padding:8px 10px 8px 16px;font-size:14px}
+.infob .ii{width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.infob>span:nth-child(2){flex:1}
+.infob .btn{background:none;border:0;color:var(--blue);font-weight:800;min-height:40px}
+.infob .btn:hover{text-decoration:underline;background:none}
+.ckwrap{container-type:inline-size}
+.ckgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@container (max-width:680px){.ckgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:420px){.ckgrid{grid-template-columns:1fr}}
+.ckcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ckcard.hot{border:2px solid var(--blue);padding:15px}
+.ckhd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.ckt{border:0;background:none;padding:0;font-weight:800;font-size:15px;color:var(--ink);text-align:left;min-height:32px;cursor:pointer}
+.ckt:hover{text-decoration:underline}
+.cktag{font-size:11px;font-weight:800;color:var(--blue);background:var(--blue-s);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.ckbar{height:4px;background:var(--gray-s);border-radius:99px;overflow:hidden;margin-top:2px}.ckbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.ckl{display:flex;flex-direction:column;margin-top:4px}
+.ckr{display:flex;align-items:flex-start;gap:8px;border:0;background:none;padding:5px 0;text-align:left;font-size:13.5px;line-height:1.4;color:var(--ink2);min-height:32px;cursor:pointer;width:100%}
+.ckr>span:last-child{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+button.ckr:hover>span:last-child{text-decoration:underline}
+.ckr.more{color:var(--blue);font-weight:700;padding-left:26px}
+.ckd,.ckr input{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;border:1.5px dashed #b4b4be;flex:none;margin:0;background:#fff;cursor:pointer}
+.ckr.ok .ckd,.ckr input:checked{border:0;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat}
+.ckr.ok>span:last-child{color:var(--muted)}
+.nextcard{border:1px solid var(--line)}
+.nbadge{display:inline-grid;place-items:center;min-width:24px;height:20px;padding:0 7px;border-radius:99px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;margin-left:8px;vertical-align:2px}
+.cnts{display:flex;flex-wrap:wrap;gap:0 18px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.cnt{border:0;background:none;padding:0;font-size:13.5px;color:var(--ink2);min-height:36px;cursor:pointer}
+.cnt:hover{text-decoration:underline}
+.cnt em{font-style:normal;color:var(--red);font-weight:700;margin-left:5px}.cnt em.z{color:var(--muted);font-weight:500}
+.prof .av{width:44px;height:44px;border-radius:50%;background:var(--gray-s);display:grid;place-items:center;font-weight:800;color:var(--muted);font-size:17px;flex:none}
+.prof dl{display:grid;grid-template-columns:76px 1fr;gap:9px 10px;font-size:13.5px;margin:14px 0}
+.prof dt{color:var(--muted)}.prof dd{margin:0;min-width:0}
+.prof .btn.wide{width:100%;background:var(--blue-s);border-color:var(--blue-s);color:var(--blue);font-weight:800}
+.prof .btn.wide:hover{background:#dbe6fb}
+.promo{background:var(--accent);color:#fff;border-radius:12px;padding:16px 16px 16px 18px;display:flex;align-items:center;gap:12px}
+.promo b{display:block;font-size:14.5px;line-height:1.35}.promo small{display:block;color:#c9c9d1;font-size:12px;margin-top:3px}
+.promo button{margin-left:auto;background:#ffd84d;color:#1d1d21;border:0;border-radius:10px;font-weight:800;min-height:44px;padding:0 12px;white-space:nowrap;cursor:pointer}
+.memo{background:#fff9dc;border-color:#f0e2a0}
+.memo textarea{width:100%;min-height:88px;border:0;background:transparent;resize:vertical;font:inherit;font-size:13.5px;padding:4px 0;margin-bottom:6px}
+.memo textarea:focus{outline:2px solid #e3c95c;outline-offset:2px;border-radius:6px}
+@media(max-width:900px){.ptitle{display:none}}
 </style>
 </head>
 <body>
@@ -633,17 +685,31 @@ const newCount=()=>S.applications.filter(a=>a.status==='new').length+S.orders.fi
 const openCount=()=>S.contents.filter(b=>b.status!=='pub').length;
 
 /* ───────── 화면 틀 ───────── */
+/* 메뉴 아이콘 (선 그림, 글자색을 따라간다) */
+const ICO={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ tasks:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+ bot:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+ manage:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ class:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',
+ goods:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+ quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
+ review:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
+ inbox:'<path d="M3 13h5l1.5 3h5l1.5-3h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
+ monitor:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+ api:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ sum:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+ chart:'<path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 16V5"/>'};
+const ico=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]||''}</svg>`;
 function renderSide(){
- const DOT={tasks:'var(--red)',bot:'var(--blue)',class:'var(--blue)',goods:'var(--gold)',quiz:'var(--vio)',review:'var(--green)',inbox:'var(--red)'};
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div></div>`+
  NAV.filter(g=>g.g!=='관리자 설정'||isAdmin()).map(g=>`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`+g.items.map(([k,l])=>{
   const n=k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:k==='tasks'?S.tasks.filter(x=>!x.done&&x.due<=today()).length:0;
-  return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}"><span class="dot" style="${DOT[k]?'background:'+DOT[k]:''}"></span>${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('')+
+  return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('')+
  `<div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
 }
 function renderTop(){
  const hi=S.costLog.reduce((n,c)=>n+c.high,0),li=S.costLog.reduce((n,c)=>n+c.light,0);
- $('#top').innerHTML=`${WHOROUTES.includes(ui.route)||ui.route==='api'||ui.route==='monitor'?'':`<label>담당 공명인 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
+ $('#top').innerHTML=`<b class="ptitle">${esc(ROUTE_NAME[ui.route]||'')}</b>${WHOROUTES.includes(ui.route)||ui.route==='api'||ui.route==='monitor'?'':`<label>담당 공명인 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
  <span class="sp"></span>
  ${shareBadge()}
  <button class="badge" data-act="cost" title="AI에 글을 맡긴 횟수예요. 누르면 자세히 봐요.">AI 사용 ${hi+li}회</button>
@@ -1124,11 +1190,28 @@ function vHome(){
  open.filter(x=>x.due===t&&!waitIds.has(x.bid)).forEach(x=>acts.push({c:'blue',tag:'오늘',...tline(x)}));
  ing.filter(b=>nextOf(b).who==='me'&&!shownB.has(b.id)).forEach(b=>{const n=nextOf(b);acts.push({c:'gold',tag:'홍보',t:`${tt(b)} — ${esc(n.step)}`,b:B(n.btn,'openb',{id:b.id},'sm ok')})});
 
+ /* 요약 카드: 제목 · 굵은 진행 막대 · 'n/m개 완료' · 체크 목록 (참고: 아임웹 관리자 대시보드 구성) */
+ const ckRow=(r)=>r.id?`<label class="ckr ${r.ok?'ok':''}"><input type="checkbox" data-change="task" data-id="${r.id}" ${r.ok?'checked':''} aria-label="${esc(r.raw)} 끝냈어요"><span>${r.t}</span></label>`:`<button class="ckr ${r.ok?'ok':''}" data-act="${r.act}" ${da(r.d||{})}><span class="ckd" aria-hidden="true"></span><span>${r.t}</span></button>`;
+ const ckCard=(o,hot)=>{const pct=o.total?Math.round(o.done/o.total*100):0,more=o.rows.length-6;return `<div class="ckcard${hot?' hot':''}"><div class="ckhd"><button class="ckt" data-act="nav" data-to="${o.to}">${o.title}</button>${hot?'<span class="cktag">지금 할 차례</span>':''}</div><div class="ckbar" role="img" aria-label="${o.done}/${o.total}개 완료"><i style="width:${pct}%"></i></div><div class="small muted">${o.done}/${o.total}개 완료</div><div class="ckl">${o.rows.length?o.rows.slice(0,6).map(ckRow).join('')+(more>0?`<button class="ckr more" data-act="nav" data-to="${o.to}"><span>${more}개 더 보기</span></button>`:''):`<div class="small muted mt2">${o.empty}</div>`}</div></div>`};
+ const tdList=S.tasks.filter(x=>mine(taskHid(x))&&x.due<=t&&(!x.done||x.due===t)).sort((a,b)=>a.done-b.done||a.due.localeCompare(b.due));
+ const allNews=[...S.applications.filter(a=>mine(appHid(a))).map(a=>({ok:a.status!=='new',t:`${esc(cls(a.classId)?.name||'클래스')} · ${esc(a.name)} ${a.people}명`})),...S.orders.filter(o=>mine(ordHid(o))).map(o=>({ok:o.status!=='new',t:`${esc(prd(o.productId)?.name||'굿즈')} · ${esc(o.name)} ${o.qty}개`})),...onlineNew().filter(onlineMine).map(o=>({ok:false,t:`온라인 · ${esc(o.products?.title||'')} ${o.qty}개`}))].sort((a,b)=>a.ok-b.ok);
+ const pubH=hid=>S.contents.some(b=>b.hid===hid&&b.status==='pub');
+ const cards=[
+  {title:'오늘 할 일',to:'tasks',done:tdList.filter(x=>x.done).length,total:tdList.length,empty:'오늘 할 일이 없어요.',rows:tdList.map(x=>({id:x.id,ok:x.done,raw:x.text,t:esc(x.text)}))},
+  {title:'홍보 확인·게시',to:'review',done:mineC.length-ing.length,total:mineC.length,empty:'아직 만든 홍보물이 없어요.',rows:[...mineC].sort((a,b)=>(a.status==='pub')-(b.status==='pub')).map(b=>({ok:b.status==='pub',act:'openb',d:{id:b.id},t:esc(b.title)}))},
+  {title:'신청·주문 답하기',to:'inbox',done:allNews.filter(x=>x.ok).length,total:allNews.length,empty:'들어온 신청·주문이 없어요.',rows:allNews.map(x=>({...x,act:'nav',d:{to:'inbox'}}))},
+  {title:'7종목 알리기',to:'review',done:S.heritage.filter(x=>pubH(x.id)).length,total:S.heritage.length,empty:'',rows:[...S.heritage].sort((a,b)=>pubH(a.id)-pubH(b.id)).map(x=>({ok:pubH(x.id),act:'who',d:{h:x.id},t:esc(x.name)+(pubH(x.id)?' · 게시함':'')}))}];
+ const hotI=cards.findIndex(c=>c.total&&c.done<c.total);
+ const tip=nn?{t:`새 신청·주문 ${nn}건이 들어왔어요. 먼저 답장해 주세요.`,l:'확인하기',to:'inbox'}:late?{t:`밀린 할 일이 ${late}개 있어요. 오늘 안에 끝내 볼까요?`,l:'할 일 보기',to:'tasks'}:waits.length?{t:`공명인 답을 기다리는 홍보가 ${waits.length}개 있어요. 연락해 볼까요?`,l:'홍보 보기',to:'review'}:{t:'새 홍보를 만들어 볼까요? 클래스·굿즈·MBTI 중에서 골라요.',l:'시작하기',to:'class'};
+ const summary=`<div class="sech"><span class="si">${ico('sum')}</span>요약<span class="sp"></span><button class="fold" data-act="sumfold" aria-expanded="${!ui.sumFold}">${ui.sumFold?'펼치기 ▾':'접어두기 ▴'}</button></div>`+
+  (ui.sumFold?'':`<div class="infob"><span class="ii" aria-hidden="true">i</span><span>${tip.t}</span>${B(tip.l,'nav',{to:tip.to})}</div><div class="ckwrap"><div class="ckgrid">${cards.map((c,i)=>ckCard(c,i===hotI)).join('')}</div></div>`);
  const stat=(c,s,label,n,note,to)=>`<button class="stat" data-act="nav" data-to="${to}" style="--c:${c};--s:${s}"><span><i></i>${label}</span><b>${n}</b><small>${note}</small></button>`;
  const nPub=mineC.length-ing.length;
  const stats=`<div class="stats">${stat('var(--red)','var(--red-s)','오늘 할 일',todo.length,late?`밀린 일 ${late}개`:'밀린 일 없음','tasks')}${stat('var(--blue)','var(--blue-s)','확인할 홍보',ing.length,'게시 전 홍보물','review')}${stat('var(--gold)','var(--gold-s)','새 신청·주문',nn,nn?'답장이 필요해요':'새 소식 없음','inbox')}${stat('var(--green)','var(--green-s)','게시 완료',nPub,`전체 ${mineC.length}건 중`,'review')}</div>`;
 
- const nextCard=`<div class="card nextcard"><h3>지금 해야 할 일 ${chip(acts.length+'개',acts.length?'red':'green')}</h3><p class="small muted" style="margin:-4px 0 8px">급한 것부터예요. 위에서부터 하나씩 하면 돼요.</p>${acts.length?acts.slice(0,6).map(a=>`<div class="li" style="align-items:center"><span class="chip ${a.c}" style="min-width:78px;text-align:center">${a.tag}</span><div class="tt"><b>${a.t}</b></div>${a.b||''}</div>`).join('')+(acts.length>6?`<div class="mt2">${B(`${acts.length-6}개 더 보기`,'nav',{to:'tasks'},'sm ghost')}</div>`:''):'<div class="empty">지금 할 일이 없어요. 새 홍보를 시작하거나 쉬어도 돼요.</div>'}${waits.length?`<h3 class="mt" style="font-size:15px">기다리는 중 ${chip(waits.length+'개','gold')}</h3><p class="small muted" style="margin:-4px 0 6px">내가 할 일은 아니에요. 답이 오면 열어서 ‘공명인이 확인했어요’를 눌러요.</p>${waits.map(b=>`<div class="li" style="align-items:center"><span class="chip gold" style="min-width:78px;text-align:center">공명인 답</span><div class="tt"><b>${tt(b)}</b><span class="small muted">${esc(waitTxt(b))}${waitDays(b)>=3?' · 답이 늦어요. 한 번 더 여쭤봐요':''}</span></div>${waitDays(b)>=3?B('다시 여쭤보기','elderm',{id:b.id},'sm ok'):B('열기','openb',{id:b.id},'sm ghost')}</div>`).join('')}`:''}</div>`;
+ const cnt=(l,n,to)=>`<button class="cnt" data-act="nav" data-to="${to}">${l}<em class="${n?'':'z'}">${n}</em></button>`;
+ const nMe=ing.filter(b=>nextOf(b).who==='me').length;
+ const nextCard=`<div class="card nextcard"><h3><span>지금 해야 할 일<span class="nbadge">${acts.length}</span></span></h3><div class="cnts">${cnt('밀린 일',late,'tasks')}${cnt('오늘 할 일',todo.length-late,'tasks')}${cnt('신청·주문',nn,'inbox')}${cnt('문의',asksOpen().length,'inbox')}${cnt('홍보 고치기',nMe,'review')}${cnt('공명인 답 기다림',waits.length,'review')}</div><p class="small muted" style="margin:0 0 6px">급한 것부터예요. 위에서부터 하나씩 하면 돼요.</p>${acts.length?acts.slice(0,6).map(a=>`<div class="li" style="align-items:center"><span class="chip ${a.c}" style="min-width:78px;text-align:center">${a.tag}</span><div class="tt"><b>${a.t}</b></div>${a.b||''}</div>`).join('')+(acts.length>6?`<div class="mt2">${B(`${acts.length-6}개 더 보기`,'nav',{to:'tasks'},'sm ghost')}</div>`:''):'<div class="empty">지금 할 일이 없어요. 새 홍보를 시작하거나 쉬어도 돼요.</div>'}${waits.length?`<h3 class="mt" style="font-size:15px">기다리는 중 ${chip(waits.length+'개','gold')}</h3><p class="small muted" style="margin:-4px 0 6px">내가 할 일은 아니에요. 답이 오면 열어서 ‘공명인이 확인했어요’를 눌러요.</p>${waits.map(b=>`<div class="li" style="align-items:center"><span class="chip gold" style="min-width:78px;text-align:center">공명인 답</span><div class="tt"><b>${tt(b)}</b><span class="small muted">${esc(waitTxt(b))}${waitDays(b)>=3?' · 답이 늦어요. 한 번 더 여쭤봐요':''}</span></div>${waitDays(b)>=3?B('다시 여쭤보기','elderm',{id:b.id},'sm ok'):B('열기','openb',{id:b.id},'sm ghost')}</div>`).join('')}`:''}</div>`;
 
  const projects=`<div class="card"><h3>진행 중인 홍보 ${B('모두 보기','nav',{to:'review'},'sm ghost')}</h3>${ing.length?`<div class="pgrid">${ing.slice(0,6).map(b=>{const i=STAGES.findIndex(s=>s[0]===b.status),pct=(i+1)*25;return `<div class="pcard"><span class="chip ${kc(b.kind)}">${KIND[b.kind]}</span><b>${esc(b.title)}</b><span class="small">${nextChip(b)} ${esc(nextOf(b).step)}</span><div class="bar" role="img" aria-label="${pct}% 진행"><i style="width:${pct}%"></i></div>${B('이어서 하기','openb',{id:b.id},'sm')}</div>`}).join('')}</div>`:'<div class="empty">진행 중인 홍보가 없어요. 위의 버튼으로 새로 시작해요.</div>'}</div>`;
 
@@ -1144,8 +1227,12 @@ function vHome(){
 
  const people=who()?`<div class="card"><h3>담당 공명인</h3><b style="font-size:18px">${esc(e.name)}</b><div class="muted small">${esc(h.name)} · ${esc(h.level)}</div><p class="mt2 small">${esc(jo(h.name,'은','는'))} ${esc(h.easy)}이에요.</p><div class="mt2 small">클래스 ${S.classes.filter(c=>c.hid===h.id).length}개 · 굿즈 ${S.products.filter(p=>p.hid===h.id).length}개</div></div>`:`<div class="card"><h3>사람별 남은 일</h3>${S.heritage.map(x=>`<div class="li" style="align-items:center"><div class="tt"><b>${esc(x.name)}</b><span class="small muted">할 일 ${nTasks(x.id)} · 새 신청·주문 ${nNews(x.id)}</span></div>${B('보기','who',{h:x.id},'sm ghost')}</div>`).join('')}</div>`;
 
+ const nAi=S.costLog.reduce((n,c)=>n+c.high+c.light,0),shared=(()=>{try{return shareOn()&&ONLINE.loaded}catch(e){return false}})();
+ const prof=`<div class="card prof"><div class="row" style="gap:12px;align-items:center;flex-wrap:nowrap"><div class="av" aria-hidden="true">${esc((S.user||'?').slice(0,1))}</div><div style="min-width:0"><b>${esc(S.user||'')}</b><div class="small muted">${ROLEL[sess.role]||'운영 매니저'}</div></div></div><dl><dt>오늘</dt><dd>${mdk(t)}</dd><dt>저장</dt><dd>${shared?chip('팀과 함께','green'):chip('이 브라우저만','')}</dd><dt>AI 사용</dt><dd>${nAi}회</dd><dt>보는 사람</dt><dd>${who()?esc(heri(who()).name):'7종목 전체'}</dd></dl>${isAdmin()?B('AI·인스타 연결 보기','nav',{to:'api'},'wide'):B('확인·게시 보기','nav',{to:'review'},'wide')}</div>`;
+ const promo=`<div class="promo"><div><b>헷갈리면 도움 봇에게 물어보세요</b><small>화면과 버튼 쓰는 법을 바로 알려 줘요</small></div><button data-act="helptoggle">물어보기</button></div>`;
+ const memo=`<div class="card memo"><h3>내 메모</h3><textarea id="memo" aria-label="내 메모" maxlength="2000" placeholder="잊지 말 일이나 다음 사람에게 전할 말을 적어 두세요">${esc(ui.memoDraft??S.memo??'')}</textarea><div class="row" style="justify-content:space-between;align-items:center"><span class="small muted">이 브라우저에만 저장돼요</span>${B('저장','memosave',{},'sm ghost')}</div></div>`;
  return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 오늘 할 일과 홍보 진행 상황이에요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ MBTI 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+
- stats+`<div class="dash"><div class="col">${nextCard}${projects}${tasks}</div><div class="col">${donut}${upcoming}${people}</div></div>`;
+ `<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`;
 }
 /* ───────── API 연결 (총괄 관리자) ───────── */
 let CONN=[];const CONNMSG={};
@@ -1992,6 +2079,8 @@ const ACT={
  wback(d){ui.wiz[d.t].run=null;render()},
  aitoggle(){ui.aiOpen=!ui.aiOpen;renderDock()},
  htab(d){ui.htab=d.k;render()},
+ sumfold(){ui.sumFold=!ui.sumFold;render()},
+ memosave(){S.memo=($('#memo')?.value||'').slice(0,2000);ui.memoDraft=undefined;save();toast('메모를 저장했어요');render()},
  async sharenow(){if(!shareOn())return toast('온라인 로그인 뒤에 팀과 함께 저장해요');SHARE_ST.ok=null;await syncShared(false);if(SHARE_ST.ok)toast('팀과 맞췄어요')},
  async apicheck(d){CONNMSG[d.id]=null;toast('확인하고 있어요');try{const j=await localApi('/api/check',{id:d.id});CONNMSG[d.id]={ok:true,t:j.message}}catch(e){CONNMSG[d.id]={ok:false,t:e.message}}await Promise.all([loadConn(),loadProviders()])},
  async aiimg(d){const b=bk(d.id);if(!b||ui.imgBusy)return;ui.imgBusy=true;toast(imgAi()==='gpt'?'GPT가 그림을 그리고 있어요… 1분쯤 걸려요':'그림을 만들고 있어요');try{const j=await localApi('/api/image',{hid:b.hid,ai:imgAi()});if(!/^data:image\/jpeg;base64,/.test(j.image))throw new Error('그림을 받지 못했어요.');modal('AI 시안 그림',`<img src="${esc(j.image)}" alt="AI가 만든 시안 그림" style="width:100%;border-radius:10px"><p class="small muted mt2">AI가 만든 <b>시안</b>이에요. 실제 작품이나 현장 사진처럼 쓰지 마세요.</p>`,`<a class="btn ok" href="${esc(j.image)}" download="gongmyeong_ai_draft.jpg" style="text-decoration:none">저장</a>`)}catch(e){toast(e.message)}ui.imgBusy=false},
@@ -2076,6 +2165,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('input',e=>{
  const el=e.target;
  if(el.name==='msg'&&el.closest('[data-form=bot]'))ui.botDraft=el.value;
+ if(el.id==='memo')ui.memoDraft=el.value;
  if(el.dataset.w!==undefined&&el.type!=='checkbox'&&el.type!=='radio'){const W=ui.wiz[ui.route];if(W)setp(W.d,el.dataset.w,el.value)}
 });
 document.addEventListener('change',e=>{
