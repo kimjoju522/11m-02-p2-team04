@@ -115,6 +115,8 @@ td input,td select,td textarea{width:100%;min-width:70px;border:1px solid var(--
 .ag>div.ar{flex:0;min-width:0;border:0;background:none;padding:0;align-self:center;color:var(--red);font-weight:800}
 .sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .slw{display:flex;flex-direction:column;gap:6px}
+.tplimg{width:100%;aspect-ratio:4/5;display:block;border:1px solid var(--line);border-radius:6px;background:#ecebe8;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+.tplerr{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;padding:16px;border:1px dashed var(--red);border-radius:6px;color:var(--red);font-size:13px;text-align:center}
 .slide{container-type:inline-size;aspect-ratio:4/5;background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--red);border-radius:6px;padding:9cqw 9cqw 7cqw;display:flex;flex-direction:column;box-shadow:0 1px 5px rgba(0,0,0,.08)}
 .slide h4{font-size:8.2cqw;line-height:1.25;letter-spacing:-.02em;font-weight:800;margin-bottom:5cqw}
 .slide p{font-size:5.3cqw;line-height:1.55;white-space:pre-line;color:var(--ink2)}
@@ -588,33 +590,41 @@ function genClass(inp,h,pv=0,sv=0){
  if(inp.ready)pts.push('준비물 '+inp.ready);
  const info=[['일정',`${mdk(inp.date)} ${inp.time}`],['장소',inp.place],['정원',`${inp.cap}명`],['가격',won(inp.price)],['소요 시간',inp.duration]];
  const page={name,intro,points:pts,info};
+ const ampm=String(inp.time||'14:00')<'12'?'오전':'오후',ph=phList(h.id,'class'),steps=String(inp.steps||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4),one=/\d/.test(out)?out:out+' 하나';
  const slides=[
-  {h:name,t:pick([`${h.name} · 원데이 클래스\n대구 무형유산을 손으로 만나요`,`${h.name} 선생님과 하루\n내 손으로 만드는 대구 무형유산`],sv)},
-  {h:'이런 체험이에요',t:introOf(sv)},
-  {h:'이렇게 진행해요',t:pts.join('\n')},
-  {h:`${h.name} 선생님 이야기`,t:`“${clean(inp.story)}”`},
-  {h:'일정·장소·가격',t:info.map(r=>r[0]+' '+r[1]).join('\n')},
-  {h:'신청하기',t:'사용자 웹 ‘01 원데이 클래스’에서 신청해요\n신청하면 이틀 안에 연락드려요'}];
+  {lay:'cover',h:pick([`${CLASS_COVER[h.id]||'손으로 만나는'} ${ampm}`,`${out}, 내 손으로`],sv),t:`${h.name} 원데이 클래스 · ${out}`,ph:[nth(ph,0)]},
+  {lay:'hook',h:'주말에 뭘 할지\n고민될 때.\n\n손에 남는 취미가\n필요할 때.',t:`${h.name} 선생님 곁에 당신 자리를 비워 두었습니다.`},
+  {lay:'story',h:'한 사람의 손에서,\n다음 사람의 손으로.',t:clean(inp.story)?`“${clean(inp.story)}”\n— ${h.name} 선생님`:`${jo(h.name,'은','는')} ${h.easy}입니다. 그 법은 책에 다 적을 수 없어, 손에서 손으로 건너왔습니다.`,badge:'공명인 확인 필요'},
+  {lay:'steps',h:out,t:clean(inp.msg)+'.',list:steps.length?steps:['진행 순서는 공명인과 정한 뒤 채워요']},
+  {lay:'table',h:`${inp.duration},\n${one}.`,t:'',rows:[['소요 시간',inp.duration],['난이도',inp.level||'확인 필요'],['정원',`${inp.cap}명`],['준비물',inp.ready||'없음'],['결과물',out]]},
+  {lay:'photos',h:`수업의 ${jo(ampm,'은','는')}\n이렇게 흘러갑니다.`,t:'',ph:[nth(ph,1),nth(ph,2)]},
+  {lay:'line',h:'그 줄 끝에,\n한 칸을 더.',h2:'수업을 마치면\n공명자가 됩니다.',t:`울림을 이어 갈 사람이라는 뜻입니다. ${h.name} 순번이 적힌 증서를 드립니다.`},
+  {lay:'cta',h:'줄 끝에 당신 자리를\n비워 두었습니다.',t:'함께해 주세요.',rows:[['일시',`${mdk(inp.date)} ${inp.time}`],['장소',inp.place],['참가비',won(inp.price)],['신청','프로필 링크에서 신청']]}];
  const post=`${name}\n\n${intro}\n\n일정 ${mdk(inp.date)} ${inp.time}\n장소 ${inp.place}\n정원 ${inp.cap}명\n가격 ${won(inp.price)}\n\n신청은 프로필 링크의 ‘원데이 클래스’에서 받아요.`;
- const tags=['#공명','#대구무형유산','#'+h.name,'#원데이클래스','#대구체험',h.id==='h7'?'#전통주':'#전통공예'];
+ const tags=['#공명','#대구무형유산','#'+h.name,'#원데이클래스',h.id==='h7'?'#전통주':'#전통공예'];   /* 인스타는 5개까지 */
  const facts=[['일정',inp.date+' '+inp.time],['장소',inp.place],['정원',String(inp.cap)],['가격',String(inp.price)],['소요 시간',inp.duration],['준비물',inp.ready||'']].filter(f=>f[1]);
  const flags=[{id:'story',type:'elder',text:`‘${h.name} 선생님 이야기’ 문구는 공명인이 직접 하신 말씀을 옮긴 것이에요. 공명인 확인이 필요해요`,resolved:false}];
  if(h.id==='h7')flags.push({id:'age',type:'elder',text:'하향주는 술이라 연령 제한·시음 안내 문구를 확인해야 해요 (세부지침안에서 정함)',resolved:false});
  flags.push({id:'her',type:'note',text:`종목 설명(“${h.easy}”)은 예시예요. 국가유산포털 확인 전이에요`,resolved:false});
+ if(!steps.length)flags.push({id:'steps',type:'note',text:'진행 순서가 비어 있어요. 체험 정보에서 채우면 4번째 장에 들어가요',resolved:false});
+ flags.push({id:'cert',type:'note',text:'‘공명자 증서’는 아직 사용자 웹에 없는 약속이에요. 드릴 준비가 안 됐으면 7번째 장 글을 고쳐 주세요',resolved:false});
  return{page,slides,post,tags,facts,flags};
 }
 function genGoods(inp,h,p,pv=0,sv=0){
+ const nm=p.name.replace(/\s*\(시안\)\s*$/,''),gp=PHOTOS.filter(x=>x.h===h.id&&x.k==='goods').map(x=>x.f),cp=phList(h.id,'class'),own=gp.length>0;   /* 굿즈 사진이 없는 종목은 작업 사진을 겹치지 않게 쓴다 */
  const slides=[
-  {h:p.name,t:pick([`대구 무형유산 굿즈\n${h.name}에서 가져왔어요`,`${h.name}의 손길을\n내 곁에 두는 방법`],sv)},
-  {h:'이런 장면에서 만나요',t:clean(inp.msg)},
-  {h:`${h.name}에서 가져온 모티프`,t:`${p.motif}\n“${clean(inp.story)}”`},
-  {h:'구성·가격',t:`구성 ${p.comp}\n가격 ${won(p.price)}`},
-  {h:'만나러 가기',t:'사용자 웹 ‘02 굿즈샵’에서 만나 보세요\n마음에 들면 주문할 수 있어요'}];
+  {lay:'cover',h:nm,t:pick([`${h.name}의 ${p.motif}에서 가져온 굿즈`,`${jo(p.motif,'을','를')} 담은 ${h.name} 굿즈`],sv),ph:[own?nth(gp,0):nth(cp,0)]},
+  {lay:'quote',h:'기술은\n사람 안에만\n삽니다.',t:clean(inp.story)?`“${clean(inp.story)}”\n— ${h.name} 선생님`:`${jo(h.name,'은','는')} ${h.easy}입니다. 그 손길은 책에도, 물건에도 다 담기지 않습니다.`,ph:[nth(cp,own?0:1)]},
+  {lay:'big',h:`${jo(p.motif,'을','를')}\n그대로 가져왔습니다.`,t:'',ph:[own?nth(gp,1):nth(cp,2)]},
+  {lay:'grid',h:'이런 장면에서\n만나요.',t:clean(inp.msg)+'.',badge:'공명인 확인 필요'},
+  {lay:'line',h:'줄 끝에,\n당신의 자리.',t:'',rows:[['구성',p.comp],['가격',won(p.price)],['판매','공명 굿즈샵'],['공명자 증서',`${h.name} 순번이 적힌 증서 1장`]]},
+  {lay:'cta',h:'공명자가 늘어나는 만큼\n알려지고, 알려진 만큼\n사라지지 않습니다.',t:'공명은 함께 울린다는 뜻입니다.\n함께해 주세요.',foot:'프로필 링크의 굿즈샵에서 만날 수 있습니다.'}];
  const post=`${p.name}\n\n${clean(inp.msg)}.\n${h.name}의 ${p.motif}에서 가져온 굿즈예요.\n\n구성 ${p.comp}\n가격 ${won(p.price)}\n\n굿즈샵은 프로필 링크에서 만나 보세요.`;
- const tags=['#공명','#대구무형유산','#'+h.name,'#전통굿즈','#뮷즈',h.id==='h7'?'#전통주':'#공예굿즈'];
+ const tags=['#공명','#대구무형유산','#'+h.name,'#전통굿즈',h.id==='h7'?'#전통주':'#공예굿즈'];   /* 인스타는 5개까지 */
  const facts=[['가격',String(p.price)],['구성',p.comp],['재고',String(p.stock)]];
  const flags=[{id:'motif',type:'elder',text:`모티프 설명(“${p.motif}”)이 ${h.name}의 실제 모습과 맞는지 공명인 확인이 필요해요`,resolved:false}];
  if(h.id==='h7')flags.push({id:'age',type:'elder',text:'하향주는 술이라 연령 제한 안내 문구를 확인해야 해요 (세부지침안에서 정함)',resolved:false});
+ flags.push({id:'cert',type:'note',text:'‘공명자 증서’는 아직 사용자 웹에 없는 약속이에요. 드릴 준비가 안 됐으면 5번째 장 글을 고쳐 주세요',resolved:false});
  return{slides,post,tags,facts,flags};
 }
 function genQuiz(inp,H,pv=0,sv=0){
@@ -776,20 +786,20 @@ async function callAgent(ai,n,data){
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.result)throw new Error(j.error||'AI 호출에 실패했어요.');return j.result
 }
 const FIXED_NOTES=['신청은 사용자 웹 01 원데이 클래스(프로필 링크)에서 받고, 신청하면 이틀 안에 연락한다','굿즈는 사용자 웹 02 굿즈샵(프로필 링크)에서 주문한다','input.story 는 담당 공명인이 직접 한 말이고, 공명인을 선생님이라고 부른다'];
-const EDITABLE={class:i=>i<2,goods:i=>i<2,quiz:i=>i!==2&&i!==3};
+const EDITABLE={class:(i,b)=>isTpl(b)?i===1||i===3:i<2,goods:(i,b)=>isTpl(b)?i===3:i<2,quiz:i=>i!==2&&i!==3};
 function agentData(n,b,h,p){
  const base={kind:KIND[b.kind],종목:b.kind==='quiz'?S.heritage.map(x=>x.name):{name:h.name,설명:h.easy},input:b.input,product:p?{name:p.name,motif:p.motif,comp:p.comp,price:p.price}:undefined};
  if(n===4)return{kind:base.kind,facts:b.facts,source:{종목:base.종목,input:b.input,product:base.product,고정_안내:FIXED_NOTES},content:{page:b.page,slides:b.slides,body:b.post}};
- return{...base,plan:b.plan,page:b.page?{name:b.page.name,intro:b.page.intro,points:b.page.points}:undefined,slides:n===3?b.slides.map((x,i)=>({i,h:x.h,t:x.t,editable:EDITABLE[b.kind](i)})):undefined};
+ return{...base,plan:b.plan,page:b.page?{name:b.page.name,intro:b.page.intro,points:b.page.points}:undefined,slides:n===3?b.slides.map((x,i)=>({i,h:x.h,t:x.t,editable:EDITABLE[b.kind](i,b)})):undefined};
 }
 function applyAgent(n,b,o){
  if(n===1){b.plan=o;return}
  if(n===2){
   const old=b.page.name,name=o.name.trim()||old;
   b.page.name=name;b.page.intro=o.intro||b.page.intro;if(o.points.length)b.page.points=o.points;b.title=name;
-  b.slides[0].h=name;b.slides[2].t=b.page.points.join('\n');b.post=b.post.replace(old,name);return}
+  if(!isTpl(b)){b.slides[0].h=name;b.slides[2].t=b.page.points.join('\n')}b.post=b.post.replace(old,name);return}
  if(n===3){
-  o.slides.forEach(x=>{if(b.slides[x.i]&&EDITABLE[b.kind](x.i)&&x.t.trim())b.slides[x.i].t=x.t});
+  o.slides.forEach(x=>{if(b.slides[x.i]&&EDITABLE[b.kind](x.i,b)&&x.t.trim())b.slides[x.i].t=x.t});
   const body=o.body.trim();
   if(body){
    if(b.kind==='quiz')b.post=body+'\n\n'+(b.input.link||'[참여 링크 입력 필요]');
@@ -1095,6 +1105,7 @@ function render(){
  renderSide();renderTop();
  const V={home:vHome,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
  $('#view').innerHTML=(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
+ paintTpl();
 }
 const go=r=>{ui.route=r;ui.navOpen=false;render();window.scrollTo(0,0);if(r==='monitor')loadAudit()};
 
@@ -1452,7 +1463,7 @@ const WIZ={
  quiz:{title:'전생 테스트 홍보',sub:'‘내가 무형문화유산이 된다면?’ 테스트를 알리는 인스타 여러 장 게시물과 결과 유형별 공유 카드를 만들어요.',steps:[['pick','홍보 고르기'],['q','질문에 답하기'],['run','만들기']]}
 };
 function newWiz(){
- return{step:0,qi:0,err:'',files:[],run:null,d:{say:'',date:day(14),time:'14:00',place:'',cap:'',price:'',duration:'',output:'',ready:'',consent:false,pid:'',np:{name:'',price:'',stock:'',comp:'',motif:''},kinds:{intro:true,types:true},types:S.heritage.map(h=>h.id),ans:{who:[]}}};
+ return{step:0,qi:0,err:'',files:[],run:null,d:{say:'',date:day(14),time:'14:00',place:'',cap:'',price:'',duration:'',output:'',ready:'',level:'',steps:'',consent:false,pid:'',np:{name:'',price:'',stock:'',comp:'',motif:''},kinds:{intro:true,types:true},types:S.heritage.map(h=>h.id),ans:{who:[]}}};
 }
 const getp=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
 const setp=(o,p,v)=>{const ks=p.split('.');const l=ks.pop();ks.reduce((a,k)=>a[k],o)[l]=v};
@@ -1487,7 +1498,8 @@ function sInfo(W){
  const f=(p,l,o)=>wf(W,p,l,o);
  return `<div class="card" style="max-width:820px"><div class="ct"><span>이미 하고 있는 체험 정보를 적어 주세요</span>${B('예시로 채우기','fillex',{},'sm ghost')}</div>
  <div class="fg">${f('date','날짜',{type:'date',req:1})}${f('time','시간',{type:'time',req:1})}${f('place','장소',{req:1,ph:'예: 전수교육관'})}${f('duration','걸리는 시간',{req:1,ph:'예: 2시간'})}${f('cap','정원 (명)',{type:'number',req:1,min:1})}${f('price','가격 (원)',{type:'number',req:1,min:0})}</div>
- ${f('output','결과물',{req:1,ph:'예: 나무 소품, 작은 함'})}${f('ready','준비물',{hint:'없으면 비워 두세요',ph:'예: 편한 옷'})}
+ ${f('output','결과물',{req:1,ph:'예: 나무 소품, 작은 함'})}<div class="fg">${f('ready','준비물',{hint:'없으면 비워 두세요',ph:'예: 편한 옷'})}${f('level','난이도',{ph:'예: 입문'})}</div>
+ ${f('steps','진행 순서',{type:'area',hint:'한 줄에 하나 · 4개까지 · 카드뉴스 4번째 장에 들어가요',ph:'예: 살대를 순서대로 끼워 맞추기'})}
  <div class="f"><label>사진·자료 올리기 <small>(이 시안에서는 저장하지 않고 이름만 보여요)</small></label><input type="file" multiple accept="image/*,.pdf" data-file="1"></div>
  ${W.files.length?`<div class="row">${W.files.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:''}
  <div class="f mt2"><div class="opts"><label><input type="checkbox" data-w="consent" ${W.d.consent?'checked':''}> 공명인이 사진·이야기 공개에 동의했어요 <span class="req">*</span></label></div></div></div>${W.err?`<div class="err" style="max-width:820px"><b>메인 기획이 되물어요</b><br>${W.err}</div>`:''}${nav2(W,'다음: 질문에 답하기')}`;
@@ -1594,10 +1606,10 @@ const pickedLine=b=>b.alts?`<p class="small"><b>${b.alts.map(x=>AINAME[x.ai]).jo
 function buildBundle(t,W,e,h){
  const d=W.d,id=uid('b'),base={id,kind:t,elderId:e.id,hid:h.id,status:'draft',pv:0,sv:0,at:today(),log:[]};
  if(t==='class'){
-  const inp={...d.ans,who:d.ans.who||[],avoid:d.ans.avoid||'',date:d.date,time:d.time,place:d.place.trim(),cap:Number(d.cap),price:Number(d.price),duration:d.duration.trim(),output:d.output.trim(),ready:d.ready.trim(),say:d.say};
+  const inp={...d.ans,who:d.ans.who||[],avoid:d.ans.avoid||'',date:d.date,time:d.time,place:d.place.trim(),cap:Number(d.cap),price:Number(d.price),duration:d.duration.trim(),output:d.output.trim(),ready:d.ready.trim(),level:(d.level||'').trim(),steps:(d.steps||'').trim(),say:d.say};
   const g=genClass(inp,h,0,0);
   const cid=uid('c'),b={...base,refId:cid,title:g.page.name,page:g.page,slides:g.slides,post:g.post,tags:g.tags,facts:g.facts,flags:g.flags,input:inp};
-  return{b,add:()=>S.classes.push({id:cid,hid:h.id,name:b.page.name,date:inp.date,time:inp.time,place:inp.place,cap:inp.cap,price:inp.price,duration:inp.duration,output:inp.output,ready:inp.ready,published:false})};
+  return{b,add:()=>S.classes.push({id:cid,hid:h.id,name:b.page.name,date:inp.date,time:inp.time,place:inp.place,cap:inp.cap,price:inp.price,duration:inp.duration,output:inp.output,ready:inp.ready,level:inp.level,steps:inp.steps,published:false})};
  }
  if(t==='goods'){
   let p;if(d.pid==='new'){const n=d.np;p={id:uid('p'),hid:h.id,name:n.name.trim(),price:Number(n.price),stock:Number(n.stock),comp:n.comp.trim(),motif:n.motif.trim(),published:false}}else p=prd(d.pid);
@@ -1687,15 +1699,154 @@ function vDetail(b){
    장마다 역할이 있다: 표지 · 왜 봐야 하나 · 핵심 · 요약 · 행동 요청. 4:5(1080×1350), 오른쪽 위 n / N, 왼쪽 아래 계정 이름.
    표지·행동 요청은 검은 바탕, 나머지는 밝은 바탕에 위쪽 검은 띠. 글이 너무 길면 이미지를 만들지 않는다. */
 const PAPER_CSS_TXT=".paper{background:#fff;max-width:210mm;margin:0 auto;padding:16mm;color:#111;font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:13px;line-height:1.55;word-break:keep-all;box-shadow:0 2px 14px rgba(0,0,0,.10)}.paper *{box-sizing:border-box}.paper h1{font-size:22px;margin:0 0 4px;letter-spacing:-.02em}.paper .sub{font-size:15px;font-weight:600;margin:0 0 18px;padding-bottom:12px;border-bottom:2px solid #111}.paper h2{font-size:14px;margin:20px 0 8px;padding:4px 8px;background:#f1f1ef;border-left:3px solid #111}.paper h3{font-size:12.5px;margin:10px 0 4px;color:#333}.paper p{margin:4px 0}.paper ul{margin:4px 0;padding-left:18px}.paper table{width:100%;border-collapse:collapse;margin:4px 0}.paper th,.paper td{border:1px solid #bbb;padding:5px 8px;text-align:left;vertical-align:top}.paper thead th{background:#f7f7f5;font-weight:600}.paper table.pairs th{width:26%;background:#f7f7f5;font-weight:600}.paper section{break-inside:avoid}.paper .notice{margin:0 0 14px;padding:8px 10px;border:1px dashed #b45309;background:#fff8eb;font-size:12px}.paper .tmp{display:inline-block;padding:0 6px;border:1px dashed #b45309;border-radius:3px;background:#fff8eb;color:#92400e;font-size:11px;font-weight:600;white-space:nowrap}.paper .need{color:#8F4929;background:#FFF0E6;font-weight:600;padding:0 5px;border-radius:3px}.paper footer{margin-top:20px;padding-top:8px;border-top:1px solid #bbb;font-size:11px;color:#555}";
+const PHOTOS=[{"f":"goods/jogakjang_cardcase.jpg","h":"h1","k":"goods","c":"명함케이스","s":"공명 팀 굿즈 시안","ok":1},{"f":"goods/jogakjang_cardcase_hand.jpg","h":"h1","k":"goods","c":"명함케이스 (손에 든 모습)","s":"공명 팀 굿즈 시안","ok":1},{"f":"goods/changhojang_lamp.jpg","h":"h3","k":"goods","c":"창살 무드등","s":"공명 팀 굿즈 시안","ok":1},{"f":"goods/changhojang_lamp_room.jpg","h":"h3","k":"goods","c":"창살 무드등 (방 안)","s":"공명 팀 굿즈 시안","ok":1},{"f":"goods/changhojang_lamp_wall.jpg","h":"h3","k":"goods","c":"창살 무드등 (벽 그림자)","s":"공명 팀 굿즈 시안","ok":1},{"f":"goods/daegojang_speaker.jpg","h":"h5","k":"goods","c":"북 스피커","s":"공명 팀 굿즈 시안","ok":1},{"f":"goods/daegojang_speaker_front.jpg","h":"h5","k":"goods","c":"북 스피커 (앞)","s":"공명 팀 굿즈 시안","ok":1},{"f":"goods/daegojang_speaker_angles.jpg","h":"h5","k":"goods","c":"북 스피커 (여러 각도)","s":"공명 팀 굿즈 시안","ok":1},{"f":"goods/hahyangju_gift_box.jpg","h":"h7","k":"goods","c":"하향주 선물 상자","s":"공명 팀 굿즈 시안","ok":1},{"f":"goods/hahyangju_set.jpg","h":"h7","k":"goods","c":"하향주 세트","s":"공명 팀 굿즈 시안","ok":1},{"f":"class/jogakjang_artisan.jpg","h":"h1","k":"class","c":"촛정으로 무늬를 새기는 조각장의 손","s":"국가유산청 국가유산포털 · 공공누리 제1유형","ok":1},{"f":"class/jogakjang_01.jpg","h":"h1","k":"class","c":"밑그림 그리기","s":"국가유산청 · D/F · 사용 허락 확인 필요","ok":0},{"f":"class/jogakjang_02.jpg","h":"h1","k":"class","c":"선상감 하기","s":"국가유산청 · D/F · 사용 허락 확인 필요","ok":0},{"f":"class/jogakjang_03.jpg","h":"h1","k":"class","c":"정과소도리를이용한조이질","s":"국가유산청 · D/F · 사용 허락 확인 필요","ok":0},{"f":"class/jogakjang_04.jpg","h":"h1","k":"class","c":"입사된표면을줄질하기","s":"국가유산청 · A/F · 사용 허락 확인 필요","ok":0},{"f":"class/somokjang_01.jpg","h":"h2","k":"class","c":"문살다듬기","s":"국가유산청 · D/F · 사용 허락 확인 필요","ok":0},{"f":"class/somokjang_02.jpg","h":"h2","k":"class","c":"둥글게 두루마리 대패질 하기","s":"국가유산청 · D/F · 사용 허락 확인 필요","ok":0},{"f":"class/somokjang_03.jpg","h":"h2","k":"class","c":"연귀 맞추기","s":"국가유산청 · D/F · 사용 허락 확인 필요","ok":0},{"f":"class/somokjang_04.jpg","h":"h2","k":"class","c":"화장판목켜기","s":"국가유산청 · D/F · 사용 허락 확인 필요","ok":0},{"f":"class/somokjang_05.jpg","h":"h2","k":"class","c":"고 송추만이 사용하던 연장","s":"국가유산청 · D/F · 사용 허락 확인 필요","ok":0},{"f":"class/changhojang_01.jpg","h":"h3","k":"class","c":"영주 성혈사 나한전 꽃살문: 소슬빗 꽃살(보물)","s":"국가유산청 · A/F · 사용 허락 확인 필요","ok":0},{"f":"class/changhojang_02.jpg","h":"h3","k":"class","c":"창호장 이종한","s":"국가유산청 · D/F · 사용 허락 확인 필요","ok":0},{"f":"class/dancheongjang_01.jpg","h":"h4","k":"class","c":"춘천 청평사 회전문 단청 채색 작업 (국립문화유산연구원)","s":"국가유산청 · 제1유형","ok":1},{"f":"class/dancheongjang_02.jpg","h":"h4","k":"class","c":"춘천 청평사 회전문 단청 채색 작업 손과 붓","s":"국가유산청 · 제1유형","ok":1},{"f":"class/dancheongjang_03.jpg","h":"h4","k":"class","c":"명주사 극락전 단청 원시문양 (문화포털 82022)","s":"제1유형","ok":1},{"f":"class/dancheongjang_04.jpg","h":"h4","k":"class","c":"국가유산청 산청 율곡사 대웅전 처마(2015)","s":"제1유형 · 출처표시","ok":1},{"f":"class/daegojang_01.jpg","h":"h5","k":"class","c":"대고장 작업실: 가죽을 씌우기 전의 북통 확인","s":"공공데이터포털 이용허락범위 제한 없음","ok":1},{"f":"class/daegojang_02.jpg","h":"h5","k":"class","c":"국가유산청 영주 부석사 범종각 법고(2025)","s":"제1유형 · 출처 표시","ok":1},{"f":"class/mopiljang_01.jpg","h":"h6","k":"class","c":"모필장 (종목 사진)","s":"국가유산청 · D/F · 사용 허락 확인 필요","ok":0},{"f":"class/hahyangju_01.jpg","h":"h7","k":"class","c":"하향주 (종목 사진)","s":"국가유산청 · D/F · 사용 허락 확인 필요","ok":0}];
+/* HYUNHEE 브랜치 원데이 클래스 기획 입력(seeds)의 결과물·난이도·실습 순서. ‘예시로 채우기’에 쓴다 */
+const CLASS_PLAN={"h1":{"out":"은반지 1개","level":"입문","steps":["평평한 상태에서 각인, 반지봉에 대고 성형","줄·사포 다듬기와 광내기"]},"h2":{"out":"나무 도마 1개","level":"입문","steps":["밑그림을 그리고 톱으로 형태 따기, 끌로 모서리와 손잡이 다듬기","거친 사포에서 고운 사포 순으로 면 다듬기","오일 바르고 닦아 내기"]},"h3":{"out":"창살 냄비받침 1개","level":"입문","steps":["미리 가공한 살대를 순서대로 끼워 맞춰 조립","이음 부분 접착과 사포 마감"]},"h4":{"out":"단청 문양 컵받침 1개","level":"입문","steps":["연한 색부터 문양 채색, 두세 번 덧칠","테두리 먹선·흰 선 긋기"]},"h5":{"out":"미니 장구 1개","level":"입문","steps":["통에 가죽을 대고 줄을 꿰어 연결","줄을 당겨 조이고 매듭 짓기(마지막 조이기는 강사가 확인)","채 잡는 법을 배우고 기본 장단 쳐 보기"]},"h6":{"out":"붓 1자루","level":"입문","steps":["미리 준비된 털을 정렬하고 쇠빗으로 빗기","실로 묶고 붓대에 결합한 뒤 풀 먹이기"]},"h7":{"out":"직접 빚은 술(집에서 익힘)","level":"입문","steps":["미리 쪄서 식힌 고두밥에 누룩과 물을 넣어 버무리기","용기에 담고 이름표 붙이기"]}};
+/* ───────── 공명 캐러셀 양식 (굿즈 6장 · 원데이 클래스 8장) ─────────
+   팀 시안 '굿즈 상품 캐러셀'·'원데이 클래스 캐러셀'의 틀을 그대로 쓰고, 사진과 글만 종목·상품마다 바뀐다.
+   흰 바탕에 아래 띠(왼쪽 共鳴, 오른쪽 종목 이름과 한자), 마지막 장만 검은 바탕. 4:5(1080×1350).
+   사진은 photos/goods(굿즈 사진, 팀 시안)와 photos/class(작업·종목 사진, 국가유산청 등)에서 고른다. */
+const HANJA={h1:'彫刻匠',h2:'小木匠',h3:'窓戶匠',h4:'丹靑匠',h5:'大鼓匠',h6:'毛筆匠',h7:'荷香酒'};
+const LAY_NAME={cover:'표지',hook:'공감',story:'이야기',steps:'진행 순서',table:'수업 정보',photos:'사진',line:'공명자',cta:'신청',quote:'이야기',big:'사진',grid:'쓰는 장면'};
+const LAY_LIM={cover:[24,40],hook:[50,60],story:[40,110],steps:[24,60],table:[30,10],photos:[30,10],line:[30,80],cta:[40,60],quote:[30,110],big:[40,10],grid:[40,90]};
+const CLASS_COVER={h1:'손끝으로 새기는',h2:'못 없이 짜는',h3:'손으로 짜는',h4:'색을 입히는',h5:'소리를 묶는',h6:'붓을 매는',h7:'술을 빚는'};
+const photoOf=f=>PHOTOS.find(p=>p.f===f);
+/* 이 종목 사진: 고르는 종류(굿즈/클래스)를 앞에, 그 안에서 사용 허락이 확인된 사진을 앞에 둔다 */
+const photosFor=(hid,kind)=>{const a=PHOTOS.filter(p=>p.h===hid),o=p=>(p.k===kind?0:2)+(p.ok?0:1);return [...a].sort((x,y)=>o(x)-o(y))};
+const phList=(hid,kind)=>{const a=photosFor(hid,kind).filter(p=>p.k===kind),r=photosFor(hid,kind);return (a.length?a:r).map(p=>p.f)};
+const nth=(a,i)=>a.length?a[i%a.length]:'';
+const isTpl=b=>!!b?.slides?.[0]?.lay;
+const IMGD=new Map(),IMGP=new Map();
+function loadPh(f){if(!f)return Promise.resolve(null);if(!IMGP.has(f))IMGP.set(f,new Promise(ok=>{const im=new Image();im.onload=()=>{IMGD.set(f,im);ok(im)};im.onerror=()=>ok(null);im.src='photos/'+f}));return IMGP.get(f)}
+const preloadB=b=>Promise.all((b?.slides||[]).flatMap(s=>(s.ph||[]).map(loadPh)));
+function drawTpl(s,i,n,b){
+ const W=1080,H=1350,M=96,FT=H-132,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const SANS='Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif',SERIF='"Noto Serif KR","Nanum Myeongjo",AppleMyungjo,Batang,serif';
+ const L=s.lay,dark=L==='cta',INK=dark?'#ffffff':'#1a1a1a',SUB=dark?'#b3b3b3':'#707070',LINE=dark?'#3f3f3f':'#dcdcdc';
+ const hid=b?.hid||'',hj=HANJA[hid]||'',hn=heri(hid).name||'';
+ x.textBaseline='top';
+ const wrap=(txt,max)=>{const out=[];for(const para of String(txt).split('\n')){let line='';for(const tok of para.split(/(?<=\s)/)){if(x.measureText(line+tok).width<=max){line+=tok;continue}if(line.trim()){out.push(line.trimEnd());line=''}for(const ch of tok){if(x.measureText(line+ch).width>max){out.push(line);line=ch}else line+=ch}}out.push(line.trimEnd())}return out};
+ const fit=(txt,w,z0,min,maxW,maxH,lh,ff=SANS)=>{for(let z=z0;z>=min;z-=2){x.font=`${w} ${z}px ${ff}`;const T=wrap(txt,maxW);if(T.length*z*lh<=maxH)return{L:T,z,lh,w,ff}}throw new Error(`${i+1}번째 장(${LAY_NAME[L]||''}): 글이 칸보다 길어요. 줄을 줄여 주세요.`)};
+ const hgt=f=>f.L.length*f.z*f.lh;
+ const put=(f,X,Y,col,al='left')=>{x.font=`${f.w} ${f.z}px ${f.ff}`;x.fillStyle=col;x.textAlign=al;f.L.forEach((l,k)=>x.fillText(l,X,Y+k*f.z*f.lh));return Y+hgt(f)};
+ const img=(f,X,Y,w,h)=>{const im=f&&IMGD.get(f);if(!im){x.fillStyle=dark?'#242424':'#ecebe8';x.fillRect(X,Y,w,h);x.fillStyle='#9a9a9a';x.font=`500 30px ${SANS}`;x.textAlign='center';x.fillText('사진을 골라 주세요',X+w/2,Y+h/2-15);return}
+  const k=Math.max(w/im.width,h/im.height),sw=w/k,sh=h/k;x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,X,Y,w,h)};
+ const vert=(t,X,Y,z,col,gap=1.2)=>{x.font=`400 ${z}px ${SERIF}`;x.fillStyle=col;x.textAlign='center';[...t].forEach((ch,k)=>x.fillText(ch,X,Y+k*z*gap))};
+ const bar=(Y,col,w=2)=>{x.fillStyle=col;x.fillRect(M,Y,W-2*M,w)};
+ const rows=(R,Y,lw=230,rh=96)=>{R.forEach(([k,v],j)=>{const y=Y+j*rh;x.textAlign='left';x.font=`400 26px ${SANS}`;x.fillStyle=SUB;x.fillText(k,M,y+(rh-26)/2);const f=fit(String(v||'확인 필요'),400,36,24,W-2*M-lw,rh-16,1.3);put(f,M+lw,y+(rh-hgt(f))/2,INK);x.fillStyle=LINE;x.fillRect(M,y+rh,W-2*M,1)});return Y+R.length*rh};
+ const badge=(t,X,Y)=>{x.font=`500 24px ${SANS}`;const w=x.measureText(t).width+32;x.strokeStyle=INK;x.lineWidth=2;x.strokeRect(X,Y,w,50);x.fillStyle=INK;x.textAlign='left';x.fillText(t,X+16,Y+13)};
+ const showBadge=s.badge&&(!b||b.status!=='pub');
+ x.fillStyle=dark?'#0e0e0e':'#ffffff';x.fillRect(0,0,W,H);
+ if(L==='cover'){
+  img(s.ph?.[0],0,0,W,FT);
+  const g=x.createLinearGradient(0,FT*.42,0,FT);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.64)');x.fillStyle=g;x.fillRect(0,0,W,FT);
+  vert(hj,W-M+6,84,44,'rgba(255,255,255,.92)');
+  const T=fit(s.h,500,92,60,W-2*M,300,1.22),S2=fit(s.t,400,32,24,W-2*M,110,1.45);
+  let y=FT-74-hgt(S2);put(S2,M,y,'rgba(255,255,255,.9)');put(T,M,y-26-hgt(T),'#ffffff');
+ }
+ if(L==='hook'){
+  vert(hj,W-M+6,84,40,'#8c8c8c');
+  put(fit(s.h,400,74,50,W-2*M-90,FT-420,1.36),M,150,INK);
+  const T=fit(s.t,400,30,24,W-2*M,120,1.55);put(T,M,FT-96-hgt(T),SUB);
+ }
+ if(L==='story'){
+  let y=put(fit(s.h,400,74,50,W-2*M,360,1.36),M,380,INK)+50;
+  y=put(fit(s.t,400,30,24,W-2*M,260,1.65),M,y,SUB)+40;
+  if(showBadge)badge(s.badge,M,y);
+ }
+ if(L==='steps'){
+  let y=put(fit(s.h,400,66,46,W-2*M,200,1.3),M,150,INK)+24;
+  y=put(fit(s.t,400,28,22,W-2*M,100,1.5),M,y,SUB);
+  y=Math.max(y+70,400);bar(y,'#9b9b9b',3);
+  (s.list||[]).forEach((t,k)=>{const yy=y+3+k*118;x.textAlign='left';x.font=`400 28px ${SANS}`;x.fillStyle=SUB;x.fillText(String(k+1),M,yy+44);const f=fit(t,400,36,24,W-2*M-90,100,1.3);put(f,M+90,yy+(118-hgt(f))/2,INK);x.fillStyle=LINE;x.fillRect(M,yy+118,W-2*M,1)});
+ }
+ if(L==='table'){
+  put(fit(s.h,400,72,48,W-2*M,380,1.32),M,150,INK);
+  bar(600,'#8e8e8e',3);rows(s.rows||[],606,230,100);
+ }
+ if(L==='photos'){
+  img(s.ph?.[0],M,130,560,640);img(s.ph?.[1],M+600,430,W-2*M-600,330);
+  const T=fit(s.h,400,64,44,W-2*M,240,1.36);put(T,M,FT-90-hgt(T),INK);
+ }
+ if(L==='line'){
+  let y=put(fit(s.h,400,72,48,W-2*M,260,1.32),M,150,INK);
+  const Ty=Math.max(y+110,s.rows?460:500),X1=W-M-22,sp=(X1-M)/4,LB=['보유자','전승교육사','이수자','전수생'];
+  x.fillStyle=INK;x.fillRect(M,Ty-1,X1-M-22,2);
+  LB.forEach((l,k)=>{const cx=M+k*sp;x.beginPath();x.arc(cx,Ty,8,0,Math.PI*2);x.fill();x.font=`400 22px ${SANS}`;x.fillStyle=SUB;x.textAlign=k?'center':'left';x.fillText(l,k?cx:M-6,Ty+34);x.fillStyle=INK});
+  x.strokeStyle=INK;x.lineWidth=2;x.strokeRect(X1-22,Ty-22,44,44);
+  x.textAlign='center';x.font=`700 24px ${SANS}`;x.fillStyle=INK;x.fillText('공명자',X1,Ty+40);x.font=`400 20px ${SERIF}`;x.fillStyle=SUB;x.fillText('共鳴者',X1,Ty+74);
+  bar(Ty+130,INK,2);
+  if(s.rows)rows(s.rows,Ty+150,230,96);
+  else{let yy=put(fit(s.h2||'',400,60,44,W-2*M,200,1.36),M,Ty+210,INK)+34;put(fit(s.t,400,28,22,W-2*M,FT-yy-40,1.6),M,yy,SUB)}
+ }
+ if(L==='cta'){
+  if(s.rows){
+   let y=put(fit(s.h,400,66,46,W-2*M,260,1.34),M,150,INK)+70;bar(y,'#555555',1);y=rows(s.rows,y+6,230,96);
+   const T=fit(s.t,400,70,48,W-2*M,FT-y-120,1.3);put(T,M,FT-100-hgt(T),INK);
+  }else{
+   vert('共鳴',W-M-34,104,132,'#ffffff',1.12);
+   let y=put(fit(s.h,400,56,40,W-2*M,300,1.45),M,560,INK)+40;
+   put(fit(s.t,400,28,22,W-2*M,140,1.65),M,y,SUB);
+   const F=fit(s.foot||'',700,26,20,W-2*M,80,1.4);put(F,M,FT-80-hgt(F),INK);
+  }
+ }
+ if(L==='quote'){
+  let y=put(fit(s.h,400,74,50,W-2*M,360,1.34),M,150,INK)+44;
+  put(fit(s.t,400,28,22,W-2*M,200,1.65),M,y,SUB);
+  img(s.ph?.[0],W-M-440,FT-70-500,440,500);
+ }
+ if(L==='big'){
+  vert(hj,M+24,90,40,'#8c8c8c');
+  img(s.ph?.[0],M+170,110,W-2*M-170,720);
+  const T=fit(s.h,400,64,44,W-2*M,260,1.36);put(T,M,FT-96-hgt(T),INK);
+ }
+ if(L==='grid'){
+  const G=300,gx=W-M-G,gy=130,cw=G/3;x.strokeStyle=INK;x.lineWidth=2;
+  for(let r=0;r<3;r++)for(let q=0;q<3;q++){if(r===2&&q===2){x.setLineDash([8,8]);x.strokeStyle='#9a9a9a'}else{x.setLineDash([]);x.strokeStyle=INK}x.strokeRect(gx+q*cw,gy+r*cw,cw,cw)}
+  x.setLineDash([]);
+  let y=put(fit(s.h,400,72,48,W-2*M,330,1.36),M,600,INK)+36;
+  y=put(fit(s.t,400,28,22,W-2*M,170,1.65),M,y,SUB)+34;
+  if(showBadge)badge(s.badge,M,y);
+ }
+ /* 아래 띠: 왼쪽 共鳴, 오른쪽 종목 이름 + 한자 */
+ x.fillStyle=dark?'#0e0e0e':'#ffffff';x.fillRect(0,FT,W,H-FT);x.fillStyle=dark?'#3a3a3a':'#1a1a1a';x.fillRect(0,FT,W,2);
+ x.textAlign='left';x.font=`700 34px ${SERIF}`;x.fillStyle=INK;x.fillText('共鳴',M-24,FT+48);
+ x.textAlign='right';x.font=`400 24px ${SERIF}`;x.fillStyle=INK;x.fillText(hj,W-M+24,FT+54);const hw=x.measureText(hj).width;
+ x.font=`400 24px ${SANS}`;x.fillText(hn,W-M+24-hw-12,FT+54);
+ return c;
+}
+const TPLC=new Map();
+/* 미리 보기: 화면을 그린 뒤 빈 자리(img.tplimg)에 실제 이미지와 똑같이 그려 넣는다 */
+async function paintTpl(){
+ const els=[...document.querySelectorAll('img.tplimg:not([src])')];if(!els.length)return;
+ for(const el of els){
+  const b=bk(el.dataset.bid),i=+el.dataset.i,s=b?.slides?.[i];if(!s)continue;
+  await preloadB(b);if(!el.isConnected)continue;
+  const key=JSON.stringify([s,i,b.slides.length,b.hid,b.status]);let u=TPLC.get(key);
+  if(!u){try{u=drawSlide(s,i,b.slides.length,b).toDataURL('image/jpeg',.82);TPLC.set(key,u)}catch(e){const d=document.createElement('div');d.className='tplerr';d.textContent=e.message;el.replaceWith(d);continue}}
+  el.src=u;
+ }
+}
+function phPicker(b){
+ if(!isTpl(b))return '';
+ const opts=photosFor(b.hid,b.kind),used=[];
+ const sel=b.slides.map((s,i)=>(s.ph||[]).map((f,k)=>{used.push(f);return `<div class="f"><label>${i+1}번째 장 · ${LAY_NAME[s.lay]}${s.ph.length>1?` (${k+1})`:''}</label><select data-change="tplph" data-id="${b.id}" data-i="${i}" data-k="${k}"><option value="">사진 없음</option>${opts.map(p=>`<option value="${p.f}" ${p.f===f?'selected':''}>${p.k==='goods'?'굿즈':'클래스'} · ${esc(p.c)}${p.ok?'':' (허락 확인 필요)'}</option>`).join('')}</select></div>`}).join('')).join('');
+ const ps=[...new Set(used)].map(photoOf).filter(Boolean),bad=ps.filter(p=>!p.ok);
+ return `<div class="banner" style="background:#fff;border-color:var(--line)"><b>사진 고르기</b> <span class="small muted">굿즈는 굿즈 사진(photos/goods), 클래스는 작업·종목 사진(photos/class)을 먼저 보여 줘요</span>
+ <div class="fg mt2">${sel}</div>
+ ${bad.length?`<p class="small" style="color:var(--red);margin:6px 0 0"><b>사용 허락 확인 필요 ${bad.length}장</b> · 국가유산청 사진이에요. 인스타에 올리기 전에 허락을 확인하거나 다른 사진으로 바꿔 주세요.</p>`:''}
+ <p class="small muted" style="margin:6px 0 0">사진 출처: ${[...new Set(ps.map(p=>p.s.replace(' · 사용 허락 확인 필요','')))].map(esc).join(' / ')||'없음'} — 게시 글 끝에 출처를 적어 주세요.</p></div>`;
+}
 const CAR_ROLE={cover:'표지',stake:'왜 봐야 하나',idea:'핵심',recap:'요약',cta:'행동 요청'};
 const carRole=(i,n)=>i===0?'cover':i===n-1&&n>2?'cta':i===n-2&&n>=5?'recap':i===1?'stake':'idea';
 const CAR_LIM={cover:[30,40],stake:[22,90],idea:[22,90],recap:[22,160],cta:[22,70]};
 const handle=()=>String(S.handle||'').replace(/^@/,'');
 function carProblems(b){
  const n=b.slides.length,out=[];
- b.slides.forEach((s,i)=>{const r=carRole(i,n),[hl,tl]=CAR_LIM[r];
-  if(s.h.length>hl)out.push(`${i+1}번째 장(${CAR_ROLE[r]}) 제목이 ${s.h.length}자예요. ${hl}자 안으로 줄여 주세요`);
-  if(s.t.length>tl)out.push(`${i+1}번째 장(${CAR_ROLE[r]}) 글이 ${s.t.length}자예요. ${tl}자 안으로 줄여 주세요`);
+ b.slides.forEach((s,i)=>{const r=carRole(i,n),[hl,tl]=s.lay?LAY_LIM[s.lay]||[60,160]:CAR_LIM[r],nm=s.lay?LAY_NAME[s.lay]:CAR_ROLE[r];
+  if(s.h.length>hl)out.push(`${i+1}번째 장(${nm}) 제목이 ${s.h.length}자예요. ${hl}자 안으로 줄여 주세요`);
+  if(s.t.length>tl)out.push(`${i+1}번째 장(${nm}) 글이 ${s.t.length}자예요. ${tl}자 안으로 줄여 주세요`);
+  (s.ph||[]).forEach(f=>{if(!f)out.push(`${i+1}번째 장(${nm})에 사진을 골라 주세요`)});
   if(/○|\{\{|\}\}|\[\s*\]|OO|입력 필요\]/.test(s.h+s.t))out.push(`${i+1}번째 장에 채우지 않은 빈칸이 있어요`)});
  if((b.tags||[]).length>5)out.push(`해시태그가 ${b.tags.length}개예요. 인스타는 5개까지 붙일 수 있어요`);
  if((b.post||'').length>2200)out.push('게시 글이 2,200자를 넘어요');
@@ -1703,8 +1854,9 @@ function carProblems(b){
  return out;
 }
 const carAlt=b=>(`${b.title} 카드뉴스 ${b.slides.length}장. `+b.slides.map((s,i)=>`${i+1}장 ${s.h}`).join(', ')).slice(0,150);
-const slideH=(s,i,n)=>{const r=carRole(i,n),hd=handle();return `<div class="slide ${r==='cover'||r==='cta'?'full':''}"><span class="sn">${i+1} / ${n}</span><h4>${esc(s.h)}</h4><i class="rule"></i><p>${esc(s.t)}</p><footer>${hd?'@'+esc(hd):'공명'}</footer></div>`};
-function drawSlide(s,i,n){
+const slideH=(s,i,n,b)=>{if(s.lay&&b)return `<img class="tplimg" data-bid="${b.id}" data-i="${i}" alt="${esc(s.h)}">`;const r=carRole(i,n),hd=handle();return `<div class="slide ${r==='cover'||r==='cta'?'full':''}"><span class="sn">${i+1} / ${n}</span><h4>${esc(s.h)}</h4><i class="rule"></i><p>${esc(s.t)}</p><footer>${hd?'@'+esc(hd):'공명'}</footer></div>`};
+function drawSlide(s,i,n,b){
+ if(s.lay)return drawTpl(s,i,n,b);
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const FF='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif',r=carRole(i,n),full=r==='cover'||r==='cta',hd=handle(),INK='#151515';
  x.textBaseline='top';
@@ -1728,11 +1880,11 @@ function drawSlide(s,i,n){
 const pngOut=(c,name)=>new Promise(res=>c.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);res()},'image/png'));
 async function savePNG(s,i,n,b){
  if(b&&carProblems(b).length){toast('위의 ‘고쳐 주세요’를 먼저 고쳐 주세요');return}
- try{await pngOut(drawSlide(s,i,n),`gongmyeong_card_${String(i+1).padStart(2,'0')}.png`);toast('이미지를 저장했어요')}catch(e){toast(e.message)}
+ try{await preloadB(b);await pngOut(drawSlide(s,i,n,b),`gongmyeong_card_${String(i+1).padStart(2,'0')}.png`);toast('이미지를 저장했어요')}catch(e){toast(e.message)}
 }
 async function saveAllPNG(b){
  if(carProblems(b).length){toast('위의 ‘고쳐 주세요’를 먼저 고쳐 주세요');return}
- try{const cs=b.slides.map((s,i)=>drawSlide(s,i,b.slides.length));for(let i=0;i<cs.length;i++){await pngOut(cs[i],`gongmyeong_card_${String(i+1).padStart(2,'0')}.png`);await new Promise(r=>setTimeout(r,400))}toast(`${cs.length}장을 저장했어요`)}catch(e){toast(e.message)}
+ try{await preloadB(b);const cs=b.slides.map((s,i)=>drawSlide(s,i,b.slides.length,b));for(let i=0;i<cs.length;i++){await pngOut(cs[i],`gongmyeong_card_${String(i+1).padStart(2,'0')}.png`);await new Promise(r=>setTimeout(r,400))}toast(`${cs.length}장을 저장했어요`)}catch(e){toast(e.message)}
 }
 /* ───────── 인스타에 올리기 (대사투 웹의 업로드 방식) ─────────
    총괄 관리자가 Vercel 사이트에서 한 번 ‘계정 연결’을 하면, 총괄 관리자·운영 매니저가 게시 승인된 카드뉴스를 바로 올린다.
@@ -1766,7 +1918,7 @@ async function igPost(b){
  modal('인스타에 올리는 중',`<p id="igprog" class="big-read">준비하고 있어요</p><p class="small muted mt2">이 화면을 닫지 마세요. 인스타가 이미지를 처리하는 데 1~5분 걸려요.</p>`,'');
  try{
   const ids=[];
-  for(let i=0;i<n;i++){step(`이미지 ${i+1}/${n}장 올리는 중`);const img=drawSlide(b.slides[i],i,n).toDataURL('image/jpeg',0.9);const r=await localApi('/api/igitem',n===1?{image:img,caption:cap}:{image:img});ids.push(r.id);names.push(r.name)}
+  for(let i=0;i<n;i++){step(`이미지 ${i+1}/${n}장 올리는 중`);if(!i)await preloadB(b);const img=drawSlide(b.slides[i],i,n,b).toDataURL('image/jpeg',0.9);const r=await localApi('/api/igitem',n===1?{image:img,caption:cap}:{image:img});ids.push(r.id);names.push(r.name)}
   const waitAll=async(list,label)=>{for(let k=0;k<60;k++){step(`${label} · ${k*5}초`);const r=await localApi('/api/igwait',{ids:list});if(list.every(id=>r.status[id]==='FINISHED'))return;await sleep(5000)}throw new Error('인스타 처리 시간이 5분을 넘었어요. 인스타 앱에서 올라갔는지 보고, 없으면 다시 올려 주세요.')};
   await waitAll(ids,'인스타가 이미지를 처리하는 중');
   let cid=ids[0];
@@ -1781,9 +1933,10 @@ async function igPost(b){
 function vCards(b){
  const n=b.slides.length,pr=carProblems(b);
  return `${b.alts?`<div class="row" style="margin-bottom:10px"><span class="small"><b>AI별 안</b></span>${b.alts.map((x,i)=>B(AINAME[x.ai]+(i===b.pick?' ✓':''),'usealt',{id:b.id,i},'sm '+(i===b.pick?'ok':'ghost'))).join('')}</div>${pickedLine(b)}`:''}
- <div class="f" style="max-width:360px"><label>계정 이름 <small>이미지 왼쪽 아래에 표시 · 비워도 돼요</small></label><input data-change="handle" value="${esc(handle())}" maxlength="30" placeholder="예: gongmyeong_official"></div>
+ ${isTpl(b)?'':`<div class="f" style="max-width:360px"><label>계정 이름 <small>이미지 왼쪽 아래에 표시 · 비워도 돼요</small></label><input data-change="handle" value="${esc(handle())}" maxlength="30" placeholder="예: gongmyeong_official"></div>`}
  ${pr.length?`<div class="carwarn"><b>이미지를 만들기 전에 고쳐 주세요</b><ul>${pr.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${B('직접 고치기','editb',{id:b.id},'sm')}</div>`:''}
- <div class="sl">${b.slides.map((s,i)=>`<div class="slw"><span class="small muted">${i+1} / ${n} · ${CAR_ROLE[carRole(i,n)]}</span>${slideH(s,i,n)}${B('내려받기','savepng',{id:b.id,i},'sm ghost')}</div>`).join('')}</div>
+${phPicker(b)}
+ <div class="sl">${b.slides.map((s,i)=>`<div class="slw"><span class="small muted">${i+1} / ${n} · ${s.lay?LAY_NAME[s.lay]:CAR_ROLE[carRole(i,n)]}</span>${slideH(s,i,n,b)}${B('내려받기','savepng',{id:b.id,i},'sm ghost')}</div>`).join('')}</div>
  <div class="row mt2">${B('전부 내려받기','saveall',{id:b.id},'sm ok')}${B('게시 글 복사','copypost',{id:b.id},'sm')}${B('대체 글 복사','copyalt',{id:b.id},'sm')}${b.hid&&CONN.some(c=>c.id==='cloudflare'&&c.ready)?B('AI 시안 그림 만들기','aiimg',{id:b.id},'sm ai'):''}</div>
  <p class="small muted mt2">인스타 4:5(1080×1350) PNG로 한 장씩 내려받아요. 대체 글은 화면을 읽어 주는 도구용이라 인스타 ‘고급 설정 → 대체 텍스트’에 붙여 넣어요. 직접 올릴 때는 ‘AI 정보’ 표시를 켜 주세요.</p>${igPanel(b)}`;
 }
@@ -1951,7 +2104,7 @@ async function runPlanAgent(b){
 function vPrev(b){
  if(b.kind==='class'){const p=b.page;return `<div class="pg"><div class="hd"><span>사용자 웹 · 01 원데이 클래스</span><span>미리 보기</span></div><div class="bd"><h2>${esc(p.name)}</h2><p>${esc(p.intro)}</p><ul>${p.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><dl>${p.info.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><button class="btn pri cta" disabled>신청하기</button></div></div>`}
  if(b.kind==='goods'){const p=prd(b.refId);if(!p)return '<div class="empty">상품 정보가 없어요.</div>';return `<div class="pg"><div class="hd"><span>사용자 웹 · 02 굿즈샵</span><span>팀이 등록한 상품 상세</span></div><div class="bd"><h2>${esc(p.name)}</h2><dl><dt>가격</dt><dd>${won(p.price)}</dd><dt>구성</dt><dd>${esc(p.comp)}</dd><dt>모티프</dt><dd>${esc(p.motif)}</dd></dl><button class="btn pri cta" disabled>주문하기</button></div></div><p class="small muted mt2">굿즈 시안·상품 상세는 AI가 아니라 팀이 등록한 내용이에요. AI는 홍보물(카드뉴스·본문)만 만들어요.</p>`}
- return `<div class="sl">${b.slides.slice(0,2).map((s,i)=>`<div class="slw">${slideH(s,i,b.slides.length)}</div>`).join('')}</div><p class="small muted mt2">전생 테스트 홍보물은 사용자 웹 화면이 아니라 인스타에 올려요. ‘카드뉴스’ 탭에서 전체를 봐요.</p>`;
+ return `<div class="sl">${b.slides.slice(0,2).map((s,i)=>`<div class="slw">${slideH(s,i,b.slides.length,b)}</div>`).join('')}</div><p class="small muted mt2">전생 테스트 홍보물은 사용자 웹 화면이 아니라 인스타에 올려요. ‘카드뉴스’ 탭에서 전체를 봐요.</p>`;
 }
 function vFact(b){
  const kinds={diff:['입력과 다름','red'],elder:['공명인 확인 필요','gold'],note:['메모','']};
@@ -1995,7 +2148,7 @@ function editModal(b){
 }
 function elderModal(b){
  const e=S.elders.find(x=>x.id===b.elderId),h=heri(b.hid),p=b.page,pr=prd(b.refId)||{};
- const lines=b.kind==='class'?[`체험 이름: ${p.name}`,p.info.map(r=>r[0]+' '+r[1]).join(' / '),`소개 한 줄: ${p.intro}`]:[`굿즈 이름: ${pr.name||''}`,`가격 ${won(pr.price||0)} / 구성 ${pr.comp||''}`,`홍보 한 줄: ${b.slides[1]?.t||''}`];
+ const lines=b.kind==='class'?[`체험 이름: ${p.name}`,p.info.map(r=>r[0]+' '+r[1]).join(' / '),`소개 한 줄: ${p.intro}`]:[`굿즈 이름: ${pr.name||''}`,`가격 ${won(pr.price||0)} / 구성 ${pr.comp||''}`,`홍보 한 줄: ${(b.slides.find(x=>x.lay==='grid')||b.slides[1])?.t||''}`];
  const need=b.flags.filter(f=>f.type==='elder');
  tmp.speak=`${e.name}, 안녕하세요. 공명입니다. 이번에 올릴 내용을 읽어 드릴게요. ${lines.join('. ')}. 확인해 주실 것은 ${need.length?need.map(f=>f.text).join('. '):'없어요'}. 괜찮으시면 확인한다고 말씀해 주세요.`;
  tmp.smsBid=b.id;
@@ -2099,7 +2252,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
    if(W.qi<QS[t].length-1){W.qi++;render();window.scrollTo(0,0);return}}
   else{W.err=wizValidate(t,W);if(W.err){render();return}}
   W.step++;render();window.scrollTo(0,0)},
- fillex(){const W=ui.wiz.class;Object.assign(W.d,{date:day(14),time:'14:00',place:'전수교육관 (예시)',duration:'2시간',cap:8,price:40000,output:'나무 소품',ready:'편한 옷',consent:true});render()},
+ fillex(){const W=ui.wiz.class,pl=CLASS_PLAN[heri(elder().hid).id]||{};Object.assign(W.d,{date:day(14),time:'14:00',place:'전수교육관 (예시)',duration:'2시간',cap:8,price:40000,output:pl.out||'나무 소품',ready:'편한 옷',level:pl.level||'입문',steps:(pl.steps||[]).join('\n'),consent:true});render()},
  wrun(d){wizRun(d.t)},
  wrunnone(d){wizRun(d.t,'none')},
  wback(d){ui.wiz[d.t].run=null;render()},
@@ -2134,7 +2287,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
   const none=Object.values(ai).every(v=>v==='none'),via=aiNames(Object.values(ai));
   if(none){
    if(d.p==='page'){b.pv++;const g=genClass(b.input,h,b.pv,b.sv);b.page=g.page;b.title=g.page.name;b.flags=b.flags.filter(f=>!f.ai)}
-   else if(d.p!=='check'){b.sv++;const g=b.kind==='class'?genClass(b.input,h,b.pv,b.sv):b.kind==='goods'?genGoods(b.input,h,prd(b.refId),b.pv,b.sv):genQuiz(b.input,S.heritage,b.pv,b.sv);b.slides=g.slides;b.post=g.post;b.tags=g.tags;b.flags=b.flags.filter(f=>!f.ai)}
+   else if(d.p!=='check'){b.sv++;const g=b.kind==='class'?genClass(b.input,h,b.pv,b.sv):b.kind==='goods'?genGoods(b.input,h,prd(b.refId),b.pv,b.sv):genQuiz(b.input,S.heritage,b.pv,b.sv);g.slides.forEach((x,i)=>{const o=b.slides[i];if(o&&o.lay===x.lay&&o.ph)x.ph=o.ph});b.slides=g.slides;b.post=g.post;b.tags=g.tags;b.flags=b.flags.filter(f=>!f.ai)}
   }else{
    const before=JSON.stringify(b),copy_=JSON.parse(before);busyRegen=true;toast(via+'로 다시 만드는 중이에요… 1~2분 걸릴 수 있어요');
    try{for(const n of agents)if(ai[n]!=='none')await runAgent(ai[n],n,copy_,h,b.kind==='goods'?prd(b.refId):undefined)}
@@ -2201,6 +2354,7 @@ document.addEventListener('change',e=>{
  if(D.wm){let a=getp(W.d,D.wm)||[];a=el.checked?[...new Set([...a,el.value])]:a.filter(x=>x!==el.value);setp(W.d,D.wm,a);return}
  if(D.file){W.files=[...el.files].map(f=>f.name);render();return}
  if(D.change==='ostat'){patchOrder(D.id,{status:el.value},D.v);return}
+ if(D.change==='tplph'){const b=bk(D.id),x=b?.slides?.[+D.i];if(x&&x.ph){x.ph[+D.k]=el.value;save();render()}return}
  if(D.change==='handle'){S.handle=el.value.trim().replace(/^@/,'').slice(0,30);save();render();return}
  if(D.change==='appst'){patchOrder(D.id,{status:el.value},D.v,'applications');return}
  if(D.change==='ocourier'){patchOrder(D.id,{courier:el.value.trim()||null},D.v);return}
