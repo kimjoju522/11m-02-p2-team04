@@ -418,11 +418,22 @@ function nextOf(b){
 const WHOCHIP={me:['내 차례','red'],wait:['기다리는 중','gold'],done:['끝','green']};
 const nextChip=b=>{const [l,c]=WHOCHIP[nextOf(b).who];return `<span class="chip ${c}">${l}</span>`};
 /* 할 일 문구: 누구에게 · 무엇을 · 어떻게 되면 끝 */
-const teacherOf=(s,hid)=>{const n=((s.heritage||[]).find(h=>h.id===hid)||{}).name;return n?n+' 선생님께':'공명인께'};
+const teacherOf=(s,hid)=>{const n=((s.heritage||[]).find(h=>h.id===hid)||{}).name,e=((s.elders||[]).find(x=>x.hid===hid)||{}).name||'';return n?n+' '+(/선생님$/.test(e)?e:'선생님')+'께':'공명인께'};
 const taskTextFor=(kind,b,s=S)=>kind==='quiz'?`‘${b.title.slice(0,24)}’ 홍보물을 확인하고 인스타에 올리기`:`${teacherOf(s,b.hid)} ‘${b.title.slice(0,24)}’ 홍보 내용을 읽어 드리고, 올려도 되는지 확인받기`;
 const OLDTASK={'조각장 선생님께 요약 읽어 드리기':'조각장 선생님께 ‘조각장과 보내는 하루’ 홍보 내용을 읽어 드리고 확인받기','단청 파우치 시안 사진 확인':'단청 파우치 디자인 사진 확인'};
+/* 7종목 보유자 이름 (2026-12-11 김승희: A~G 로 쓰지 말고 실제 이름으로).
+   출처: 사용자 웹 굿즈 상세(김용운·이종한·김종문·박환희), 한국민족문화대백과(소목장 엄태조),
+   대구시 뉴스룸·대구역사문화대전(단청장 전연호, 2020 인정), 매일신문 2004·2008(모필장 이인훈) */
+const ELDER_NAME={h1:'김용운',h2:'엄태조',h3:'이종한',h4:'전연호',h5:'김종문',h6:'이인훈',h7:'박환희'};
+const OLD_ELDER=/(^|[^A-Za-z])([A-G]) 선생님( \(예시\))?/g;
+const elderFix=t=>t.replace(OLD_ELDER,(m,a,L)=>a+ELDER_NAME['h'+('ABCDEFG'.indexOf(L)+1)]+' 선생님');
 function fixOldTasks(s){
  let n=0;
+ /* 예전에 만든 데이터의 'A 선생님 (예시)' 를 실제 이름으로 바꾼다 (선생님 목록, 할 일·홍보 초안·클래스·굿즈 안의 글) */
+ for(const e of (s&&s.elders)||[])if(e&&/^[A-G] 선생님( \(예시\))?$/.test(e.name||'')&&ELDER_NAME[e.hid]){e.name=ELDER_NAME[e.hid]+' 선생님';n++}
+ for(const key of ['tasks','contents','classes','products']){const a=s&&s[key];if(!Array.isArray(a))continue;
+  for(let i=0;i<a.length;i++){if(!a[i])continue;const j=JSON.stringify(a[i]);OLD_ELDER.lastIndex=0;if(!OLD_ELDER.test(j))continue;
+   try{a[i]=JSON.parse(elderFix(j));n++}catch(e){}}}
  for(const t of (s&&s.tasks)||[]){
   if(!t||typeof t.text!=='string')continue;
   let v=OLDTASK[t.text];
@@ -431,6 +442,9 @@ function fixOldTasks(s){
   if(v&&v!==t.text){t.text=v;n++}
   /* 예시 할 일은 조각장 클래스 홍보물(b1)과 이어 둔다: [열기]가 생기고, 기다리는 중이면 '기다리는 중'으로 간다 */
   if(t.text===OLDTASK['조각장 선생님께 요약 읽어 드리기']&&!t.bid&&(s.contents||[]).some(x=>x.id==='b1')){t.bid='b1';n++}
+  /* '조각장 선생님께' 처럼 종목만 쓴 할 일에 선생님 이름을 넣는다 */
+  const named=t.text.replace(/(조각장|소목장|창호장|단청장|대고장|모필장|하향주) 선생님/g,(m,k)=>{const hh=(s.heritage||[]).find(x=>x.name===k),e=hh&&((s.elders||[]).find(x=>x.hid===hh.id)||{}).name;return e&&/선생님$/.test(e)?k+' '+e:m});
+  if(named!==t.text){t.text=named;n++}
  }
  return n;
 }
@@ -469,7 +483,7 @@ function seed(){
   ['h6','모필장','대구시','동물의 털로 붓을 만드는 사람','붓과 붓대'],
   ['h7','하향주','대구시','연꽃 향을 담아 빚는 전통 술','연꽃 향']
  ].map(a=>({id:a[0],name:a[1],level:a[2],easy:a[3],motif:a[4]}));
- const elders=H.map((h,i)=>({id:'e'+(i+1),hid:h.id,name:'ABCDEFG'[i]+' 선생님 (예시)'}));
+ const elders=H.map((h,i)=>({id:'e'+(i+1),hid:h.id,name:ELDER_NAME[h.id]+' 선생님'}));
  const classes=[
   {id:'c1',hid:'h1',name:'조각장과 보내는 하루 — 나무 소품 만들기',date:day(12),time:'14:00',place:'전수교육관 (예시)',cap:8,price:40000,duration:'2시간',output:'나무 소품',ready:'',published:true},
   {id:'c2',hid:'h2',name:'소목장 원데이 클래스 · 내 손으로 만드는 작은 함',date:day(20),time:'11:00',place:'전수교육관 (예시)',cap:6,price:50000,duration:'3시간',output:'작은 함',ready:'',published:false}];
@@ -481,7 +495,7 @@ function seed(){
   {id:'a2',classId:'c1',name:'신청자 2 (예시)',phone:'010-****-0002',people:1,at:day(-2),status:'seen'}];
  const orders=[{id:'o1',productId:'p2',name:'주문자 1 (예시)',phone:'010-****-0101',qty:2,at:day(-1),status:'new'}];
  const tasks=[
-  {id:'t1',text:'조각장 선생님께 ‘조각장과 보내는 하루’ 홍보 내용을 읽어 드리고 확인받기',due:day(0),done:false,bid:'b1',ref:'조각장 원데이 클래스',hid:'h1',time:''},
+  {id:'t1',text:'조각장 김용운 선생님께 ‘조각장과 보내는 하루’ 홍보 내용을 읽어 드리고 확인받기',due:day(0),done:false,bid:'b1',ref:'조각장 원데이 클래스',hid:'h1',time:''},
   {id:'t2',text:'단청 파우치 디자인 사진 확인',due:day(2),done:false,ref:'굿즈샵',hid:'h4',time:''},
   {id:'t3',text:'이번 주 인스타 업로드',due:day(1),done:false,ref:''}];
  const s={v:1,user:'',elderId:'e1',heritage:H,elders,classes,products,applications,orders,tasks,contents:[],costLog:[],chat:[],who:'all',
@@ -1463,7 +1477,7 @@ function vBot(){
  const o=openTasks();
  return ph('보기·관리 · AI 사용','일정 정리 봇','할 일을 말하듯 적으면 날짜·시간·담당을 정리해 드려요. 확인하고 ‘할 일에 넣기’를 눌러야 저장돼요.')+briefCard()+
  `<div class="grid botgrid">
- <div class="card"><div class="chat">${S.chat.length?S.chat.map((m,i)=>`<div class="msg ${m.role}"><div class="bub">${esc(m.text)}</div>${m.role==='bot'?propHtml(m,i):''}${m.retry?B('AI 없이 날짜만 읽어 정리','botlocal',{i},'sm ghost'):''}${m.via?`<span class="small muted">${esc(m.via)}</span>`:''}</div>`).join(''):'<div class="empty">예: “내일 3시에 조각장 선생님께 전화, 금요일까지 단청 파우치 사진 올리기”</div>'}${ui.botBusy?'<div class="msg bot"><div class="bub muted">정리하고 있어요…</div></div>':''}</div>
+ <div class="card"><div class="chat">${S.chat.length?S.chat.map((m,i)=>`<div class="msg ${m.role}"><div class="bub">${esc(m.text)}</div>${m.role==='bot'?propHtml(m,i):''}${m.retry?B('AI 없이 날짜만 읽어 정리','botlocal',{i},'sm ghost'):''}${m.via?`<span class="small muted">${esc(m.via)}</span>`:''}</div>`).join(''):'<div class="empty">예: “내일 3시에 조각장 김용운 선생님께 전화, 금요일까지 단청 파우치 사진 올리기”</div>'}${ui.botBusy?'<div class="msg bot"><div class="bub muted">정리하고 있어요…</div></div>':''}</div>
   <div class="row quick">${['오늘 뭐부터 해야 해?','밀린 일 알려 줘','내일 할 일 알려 줘','겹치는 일정 찾아 줘'].map(q=>B(q,'botq',{q},'sm ghost')).join('')}${S.chat.length?B('대화 지우기','botclear',{},'sm ghost'):''}</div>
   <form data-form="bot" class="botform"><textarea name="msg" rows="2" placeholder="할 일을 적어 주세요 (Enter 보내기, Shift+Enter 줄바꿈)" aria-label="봇에게 보낼 말">${esc(ui.botDraft||'')}</textarea><button class="btn ai" ${ui.botBusy?'disabled':''}>보내기</button></form>
   <p class="small muted">AI를 쓰면 적은 말과 할 일 목록이 AI로 전달돼요. 전화번호·이메일은 가려서 보내요.</p></div>
