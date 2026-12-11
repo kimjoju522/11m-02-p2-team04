@@ -953,8 +953,8 @@ async function localApi(url,body){
 function vApi(){
  const card=c=>{const m=CONNMSG[c.id];return `<div class="card"><h3>${esc(c.name)} ${m?chip(m.ok?'연결 확인됨':'연결 실패',m.ok?'green':'red'):chip(c.ready?'키 있음':'키 없음',c.ready?'blue':'')}</h3><p class="small"><b>${esc(c.group)}</b> · ${esc(c.use)}</p><p class="small muted mt2">${esc(c.note)}</p><p class="small mt2">${c.keys.map(k=>`<code>${k}</code>`).join(' ')} · ${esc(c.cost)}</p>${m?`<p class="small mt2" style="color:${m.ok?'var(--green)':'var(--red)'}">${esc(m.t)}</p>`:''}<div class="row mt2">${B('연결 확인','apicheck',{id:c.id},'sm ok')}${c.id==='instagram'&&isAdmin()?igAdminBtns():''}<a class="btn sm ghost" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">키 받으러 가기 ↗</a></div></div>`};
  const cli=PROV.filter(p=>p.id==='claude'||p.id==='gpt');
- return ph('설정','API 연결','키는 '+(HOSTED?'Vercel 프로젝트의 <code>Environment Variables</code>':'<code>app/manager/.env</code> 파일')+'에 직접 넣어요. 화면에는 키 값이 보이지 않고, 대사투 축제 웹의 키와 따로 씁니다.')+
- `<div class="banner">키를 넣고 저장한 뒤 <b>연결 확인</b>을 눌러 주세요. ${HOSTED?'Vercel 은 다시 배포해야 반영돼요.':'서버를 다시 켤 필요는 없어요.'} 대사투 웹에 쓰는 키를 그대로 붙여 넣지 마세요.</div>`+
+ return ph('설정','API 연결','키는 '+(HOSTED?'Vercel 프로젝트의 <code>Environment Variables</code>':'<code>app/manager/.env</code> 파일')+'에 직접 넣어요. 화면에는 키 값이 보이지 않아요. AI 키는 대사투 축제 웹과 따로 쓰고, 인스타는 같은 계정에 올리려고 대사투 Meta 앱 키(IG_APP_ID·IG_APP_SECRET·IG_CONFIG_ID)를 같이 써요.')+
+ `<div class="banner">키를 넣고 저장한 뒤 <b>연결 확인</b>을 눌러 주세요. ${HOSTED?'Vercel 은 다시 배포해야 반영돼요.':'서버를 다시 켤 필요는 없어요.'} AI 키는 대사투 웹에 쓰는 것을 그대로 붙여 넣지 마세요.</div>`+
  (CONN.length?`<div class="conn">${CONN.map(card).join('')}</div>`:'<div class="card"><div class="empty">서버에서 목록을 받지 못했어요.</div></div>')+
  `<div class="card mt"><h3>키가 필요 없는 것</h3>${cli.map(p=>`<div class="li"><div class="tt"><b>${esc(p.label)}</b><span class="small muted">이 컴퓨터에 로그인한 구독 사용 · 총괄 관리자만</span></div>${chip(p.ready?'사용 가능':'로그인 필요',p.ready?'green':'')}</div>`).join('')}${HOSTED?'':`<div class="li"><div class="tt"><b>맥 알림</b><span class="small muted">할 일 시간 알림</span></div>${chip('사용 가능','green')}</div>`}<div class="li"><div class="tt"><b>카카오 상담톡</b><span class="small muted">카톡 문의 받기 · 유료 계약이 필요해 아직 연결하지 않아요</span></div>${chip('다음 단계','')}</div></div>`;
 }
@@ -1797,7 +1797,7 @@ const ACT={
  savepng(d){const b=bk(d.id);savePNG(b.slides[+d.i],+d.i,b.slides.length,b)},
  saveall(d){saveAllPNG(bk(d.id))},copyalt(d){copy(carAlt(bk(d.id)))},
  igask(d){igAsk(bk(d.id))},iggo(d){closeModal();igPost(bk(d.id))},igrefresh(){IGST=null;render()},
- async igconnect(){try{const j=await localApi('/api/igconnect',{who:S.user||''});const w=window.open(j.url,'_blank');if(w)w.opener=null;else location.href=j.url;toast('연결 창에서 허용한 뒤, 이 화면에서 ‘연결 다시 확인’을 눌러요')}catch(e){toast(e.message)}},
+ async igconnect(){const w=window.open('','_blank');/* 누른 순간 빈 창을 먼저 연다: 기다린 뒤 열면 막혀서 이 화면이 넘어가 버린다 */try{const j=await localApi('/api/igconnect',{});if(w){w.opener=null;w.location.href=j.url}else location.href=j.url;toast('연결 창에서 허용한 뒤, 이 화면에서 ‘연결 다시 확인’을 눌러요')}catch(e){if(w)w.close();toast(e.message)}},
  async igdisc(){if(!confirm('인스타 계정 연결을 해제할까요? 다시 연결하기 전까지는 올릴 수 없어요.'))return;try{await localApi('/api/igdisconnect',{});IGST=null;render();toast('연결을 해제했어요')}catch(e){toast(e.message)}},
  planedit(d){planEditModal(bk(d.id))},planai(d){runPlanAgent(bk(d.id))},plancopy(d){copy(planText(bk(d.id)))},
  planprint(d){const b=bk(d.id),w=window.open('','_blank');if(!w)return toast('새 창이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요');
