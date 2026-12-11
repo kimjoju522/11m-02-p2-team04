@@ -75,6 +75,19 @@ function goods(file, name) {
   return `insert into public.products (${k.join(', ')})\nvalues (\n  ${k.map((x) => c[x]).join(',\n  ')}\n)\non conflict (id) do update set\n  ${k.filter((x) => x !== 'id').map((x) => `${x} = excluded.${x}`).join(',\n  ')};\n`;
 }
 
+// 종목 기본 정보 — baseline heritage_items의 기본 칸. 값은 research/손_7종목_상세_조사.md 1장 종목 표(원문 확인),
+// 순서는 승희님 app/user/data.js. 소재가 '대구'로만 확인된 조각장·소목장은 district를 비운다.
+const BASE = {
+  jogakjang:     { name: '조각장', level: 'national', national_no: 35, daegu_no: null, designated_year: 1970, district: null,     sort_order: 1 },
+  somokjang:     { name: '소목장', level: 'national', national_no: 55, daegu_no: null, designated_year: 1975, district: null,     sort_order: 2 },
+  changhojang:   { name: '창호장', level: 'daegu', national_no: null, daegu_no: 17, designated_year: 2012, district: '동구',   sort_order: 3 },
+  dancheongjang: { name: '단청장', level: 'daegu', national_no: null, daegu_no: 14, designated_year: 1999, district: '중구',   sort_order: 4 },
+  daegojang:     { name: '대고장', level: 'daegu', national_no: null, daegu_no: 12, designated_year: 1996, district: '북구',   sort_order: 5 },
+  mopiljang:     { name: '모필장', level: 'daegu', national_no: null, daegu_no: 15, designated_year: 2004, district: '달서구', sort_order: 6 },
+  hahyangju:     { name: '하향주', level: 'daegu', national_no: null, daegu_no: 11, designated_year: 1996, district: '달성군', sort_order: 7 },
+};
+const sqNum = (x) => (x == null ? 'null' : String(x));
+
 function hand7(file) {
   const L = readLines(file);
   const id = L.join('\n').match(/종목 ID `([a-z]+)`/)[1];
@@ -85,8 +98,8 @@ function hand7(file) {
     if (!/^\|/.test(l)) continue;
     const c = cells(l); if (!c.length || /^-+$/.test(c[0])) continue;
     if (sec === '만드는 과정' && /^\d+$/.test(c[0]) && c.length === 4) {
-      const [e, t] = splitN(c[1], ' · ', 2); const [alt, p] = mdLink(c[3]);
-      steps[c[0]] = { easy_title: e, term: t, body: c[2], image_path: `data/hand7/${p}`, image_alt: alt }; continue;
+      const [e, t] = splitN(c[1], ' · ', 2); const hasImg = /\]\(/.test(c[3]); const [alt, p] = hasImg ? mdLink(c[3]) : [];
+      steps[c[0]] = { easy_title: e, term: t, body: c[2], image_path: p ? `data/hand7/${p}` : undefined, image_alt: p ? alt : undefined }; continue;
     }
     if (sec === '장인과 작업' && /^\d+$/.test(c[0])) { src.push({ name: c[1], url: c[2] }); continue; }
     const loc = c.find((x) => /`heritage_/.test(x));
@@ -101,7 +114,10 @@ function hand7(file) {
     for (let n = a; n <= b; n++) (steps[n] ??= {})[col] = value(col, val);
   }
   const k = Object.keys(v).sort();
-  let out = `update public.heritage_items set\n  ${[...k.map((x) => `${x} = ${sq(v[x])}`), `source_links = ${sq(jarr(src))}::jsonb`].join(',\n  ')}\nwhere id = ${sq(id)};\n\n`;
+  const b = BASE[id]; if (!b) throw new Error(`BASE에 없는 종목 id: ${id}`);
+  const cols = ['id', 'name', 'level', 'national_no', 'daegu_no', 'designated_year', 'district', 'sort_order', ...k, 'source_links'];
+  const vals = [sq(id), sq(b.name), sq(b.level), sqNum(b.national_no), sqNum(b.daegu_no), sqNum(b.designated_year), sq(b.district ?? undefined), sqNum(b.sort_order), ...k.map((x) => sq(v[x])), `${sq(jarr(src))}::jsonb`];
+  let out = `insert into public.heritage_items (${cols.join(', ')})\nvalues (\n  ${vals.join(',\n  ')}\n)\non conflict (id) do update set\n  ${cols.slice(1).map((x) => `${x} = excluded.${x}`).join(',\n  ')};\n\n`;
   const sc = ['easy_title', 'term', 'body', 'image_path', 'image_alt', 'image_credit', 'image_source_url', 'image_license', 'video_url', 'video_label'];
   for (const n of Object.keys(steps).map(Number).sort((x, y) => x - y)) {
     const s = steps[n];
@@ -121,7 +137,7 @@ const HEAD = {
   hand7: [
     '-- 손 7종목 상세 seed 초안 (Minji, 2026-12-11) — *_공개데이터.md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',
     '-- 다시 만들기: gongmyeong/에서 node data/tools/gen-seed.mjs',
-    '-- 먼저 baseline heritage_items(7종목 행) + 이 폴더 schema.sql이 적용돼 있어야 한다. 종목 행은 update만 한다.',
+    '-- 먼저 baseline(heritage_items 테이블) + 이 폴더 schema.sql이 적용돼 있어야 한다. 7종목 행은 없으면 새로 넣고 있으면 덮어쓴다(on conflict).',
     "-- '내부 MVP 시연용' 사진은 외부 공개 전 재사용 허락 확인. 이미지 경로는 지금 저장소 경로.",
     '-- 아직 supabase/migrations·seed에 넣지 않음.',
   ],
