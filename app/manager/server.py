@@ -167,13 +167,16 @@ def ask_gpt(system, user, schema, tier):
     return out
 
 
-def ask_free(system, user, schema, tier):
-    env = load_env()
-    key = env.get('GEMINI_API_KEY')
-    model = env.get('GEMINI_MODEL') or 'gemini-flash-latest'
-    body = {'systemInstruction': {'parts': [{'text': system + '\n\n[답 형식 JSON Schema]\n' + json.dumps(schema, ensure_ascii=False)}]},
-            'contents': [{'role': 'user', 'parts': [{'text': user}]}],
-            'generationConfig': {'responseMimeType': 'application/json'}}
+GEMINI_SPARE = 'gemini-flash-lite-latest'   # 기본 모델이 붐빌 때(503) 대신 쓰는 가벼운 모델
+
+
+class _GeminiBusy(Exception):
+    def __init__(self, limit=False):
+        super().__init__()
+        self.limit = limit   # True 면 한도(429), False 면 붐빔(503 등)
+
+
+def _gemini_once(model, key, body):
     req = urllib.request.Request(
         'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent' % model,
         data=json.dumps(body).encode('utf-8'),
@@ -185,14 +188,44 @@ def ask_free(system, user, schema, tier):
         return json.loads(text)
     except urllib.error.HTTPError as e:
         sys.stderr.write('[ai] gemini http %d\n' % e.code)
+        if e.code in (500, 502, 503, 504):
+            raise _GeminiBusy()
+        if e.code == 404 and model == GEMINI_SPARE:
+            raise _GeminiBusy()
         if e.code == 429:
-            raise AIError('무료 API 의 사용 한도를 넘었어요. 잠시 뒤에 다시 해 주세요.')
+            raise _GeminiBusy(limit=True)   # 한도는 모델마다 따로라 가벼운 모델로 넘어간다
         raise AIError('무료 API 가 요청을 거절했어요 (%d). .env 의 키와 모델 이름을 확인해 주세요.' % e.code)
     except (urllib.error.URLError, OSError):
         raise AIError('무료 API 에 연결하지 못했어요. 인터넷을 확인해 주세요.')
     except (ValueError, KeyError, IndexError, TypeError):
         raise AIError('무료 API 의 답을 읽지 못했어요. 다시 해 주세요.')
 
+
+def ask_free(system, user, schema, tier):
+    """Gemini. 구글 쪽이 붐비면(503) 1초 뒤 한 번 더, 그래도 안 되면 가벼운 모델로 두 번까지 해 본다."""
+    env = load_env()
+    key = env.get('GEMINI_API_KEY')
+    model = env.get('GEMINI_MODEL') or 'gemini-flash-latest'
+    body = {'systemInstruction': {'parts': [{'text': system + '\n\n[답 형식 JSON Schema]\n' + json.dumps(schema, ensure_ascii=False)}]},
+            'contents': [{'role': 'user', 'parts': [{'text': user}]}],
+            'generationConfig': {'responseMimeType': 'application/json'}}
+    tries = [(model, 0), (model, 1)] + ([(GEMINI_SPARE, 0), (GEMINI_SPARE, 1)] if model != GEMINI_SPARE else [])
+    limit, skip = False, set()
+    for m, wait in tries:
+        if m in skip:
+            continue
+        if wait:
+            time.sleep(wait)
+        try:
+            return _gemini_once(m, key, body)
+        except _GeminiBusy as e:
+            if e.limit:          # 한도는 기다려도 바로 풀리지 않으니 이 모델은 건너뛴다
+                limit = True
+                skip.add(m)
+            continue
+    if limit:
+        raise AIError('무료 API 의 사용 한도를 넘었어요. 1분쯤 뒤에 다시 해 주세요.')
+    raise AIError('Gemini 가 지금 붐벼서 답하지 못했어요. 잠시 뒤에 다시 해 주세요.')
 
 def fetch_json(url, headers, body=None, timeout=30, method=None):
     """바깥 API 한 번 부르기. 주소에 토큰이 들어갈 수 있어 주소는 기록하지 않는다."""
