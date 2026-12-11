@@ -155,17 +155,6 @@ td input,td select,td textarea{width:100%;min-width:70px;border:1px solid var(--
 .gate{position:fixed;inset:0;background:var(--paper);display:none;place-items:center;z-index:80;padding:16px}
 .gate.on{display:grid}
 .gbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;max-width:420px;width:100%}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.tgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
-@media(max-width:900px){.tgrid{grid-template-columns:minmax(0,1fr)}}
-.cal .dw{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0}
-.cal button{min-height:68px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 5px;text-align:left;font-size:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
-.cal button.o{background:var(--gray-s);color:var(--muted)}
-.cal button.td{border-color:var(--red);border-width:2px}
-.cal button.sel{background:var(--red-s)}
-.cal button b{font-size:13px}
-.cal i{font-style:normal;font-size:10.5px;border-radius:4px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal i.c{background:var(--blue-s);color:var(--blue)}.cal i.t{background:var(--gold-s);color:#8a6410}
 .bars .br{display:grid;grid-template-columns:90px 1fr 46px;gap:8px;align-items:center;margin:6px 0;font-size:13.5px}
 .bars .bb{height:18px;background:var(--gray-s);border-radius:6px;overflow:hidden}.bars .bb i{display:block;height:100%;background:var(--red)}
 .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -221,10 +210,6 @@ body.hasdock .side{padding-bottom:78px}
 .whobar button{border:1.5px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .whobar button.on{background:#17453c;border-color:#17453c;color:#fff}
 .whobar em{font-style:normal;font-size:11px;background:var(--red);color:#fff;border-radius:99px;padding:0 6px;line-height:17px}
-.remcard{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.remcard .tt{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px}
-.botgrid{grid-template-columns:1.4fr 1fr;align-items:start}
-.botgrid .card+.card{margin-top:14px}
 .chat{display:flex;flex-direction:column;gap:12px;max-height:52vh;min-height:180px;overflow:auto;padding:2px}
 .msg{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .msg.me{align-items:flex-end}
@@ -234,9 +219,6 @@ body.hasdock .side{padding-bottom:78px}
 .prow{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
 .prow span span{display:block}
 .quick{margin:12px 0 8px;gap:6px;flex-wrap:wrap}
-.botform{display:flex;gap:8px;align-items:stretch;margin-bottom:6px}
-.botform textarea{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical}
-@media(max-width:900px){.botgrid{grid-template-columns:1fr}}
 .dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .dhead .sub{margin:0}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
@@ -376,7 +358,6 @@ button.ckr:hover>span:last-child{text-decoration:underline}
 .chip.k-class{background:var(--k-class-s);color:var(--k-class-t)}.chip.k-goods{background:var(--k-goods-s);color:var(--k-goods-t)}.chip.k-quiz{background:var(--k-quiz-s);color:var(--k-quiz-t)}
 .badge.ai{background:var(--gold-s);border-color:var(--gold);color:var(--gold-t)}
 .pill.mgr{background:var(--blue-s);color:var(--blue)}.pill.elder{background:var(--gold-s);color:var(--gold-t)}.pill.pub,.stg div.ok{background:var(--green-s);color:var(--green-t)}
-.cal i.c{background:var(--k-class-s);color:var(--k-class-t)}.cal i.t{background:var(--gold-s);color:var(--gold-t)}
 .btn{border-color:#d6d3cf}.btn.ok:hover{background:#2f6b41}.btn.ai{background:var(--accent);border-color:var(--accent)}.btn.ai:hover{background:var(--accent-h)}
 .nav.on,.nav.on:hover{background:var(--accent-s)}.nav.on .dot,.nav.on .ic{background:none;color:var(--ink)}.nav.on .dot{background:var(--ink)}
 .sech .si{background:var(--gray-s);color:var(--ink)}
@@ -398,7 +379,6 @@ button.ckr:hover>span:last-child{text-decoration:underline}
 .opts label:has(input:checked){border-color:var(--ink);background:var(--gray-s)}.opts input,.li input[type=checkbox]{accent-color:var(--ink)}
 .nextbar{border-color:var(--wc,var(--ink));background:var(--ws,var(--gray-s))}.nextcard{border-color:var(--ink)}
 .steps div.on{border-color:var(--wc,var(--ink));background:var(--ws,var(--gray-s))}.steps div.on i{background:var(--wc,var(--ink))}
-.cal button.td{border-color:var(--ink)}.cal button.sel{background:var(--gray-s)}
 .flow .ar,.ag>div.ar{color:var(--muted)}.qcard .qn{color:var(--ink2)}
 
 /* ───── 반응형 (2026-12-11): 화면 폭에 맞춰 안의 크기가 맞춰지게 ─────
@@ -524,7 +504,6 @@ function fixOldTasks(s){
   const m=!v&&/^(공명인 확인 받기|홍보물 확인 후 올리기) — (.+)$/.exec(t.text);
   if(m){const b=t.bid&&(s.contents||[]).find(x=>x.id===t.bid);v=m[1]==='홍보물 확인 후 올리기'?`‘${m[2]}’ 홍보물을 확인하고 인스타에 올리기`:`${teacherOf(s,b?b.hid:t.hid)} ‘${m[2]}’ 홍보 내용을 읽어 드리고, 올려도 되는지 확인받기`}
   if(v&&v!==t.text){t.text=v;n++}
-  if(t.ref==='일정 정리 봇'){t.ref='말로 할 일 넣기';n++}   // 화면 이름을 바꿈 (2026-12-11)
   /* 예시 할 일은 조각장 클래스 홍보물(b1)과 이어 둔다: [열기]가 생기고, 기다리는 중이면 '기다리는 중'으로 간다 */
   if(t.text===OLDTASK['조각장 선생님께 요약 읽어 드리기']&&!t.bid&&(s.contents||[]).some(x=>x.id==='b1')){t.bid='b1';n++}
   /* '조각장 선생님께' 처럼 종목만 쓴 할 일에 선생님 이름을 넣는다 */
@@ -534,7 +513,7 @@ function fixOldTasks(s){
  return n;
 }
 const NAV=[
- {g:'매일 보기',s:'',items:[['home','홈'],['tasks','일정·할 일'],['bot','말로 할 일 넣기'],['manage','7종목·클래스·굿즈 관리']]},
+ {g:'매일 보기',s:'',items:[['home','홈']]},
  {g:'홍보 만들기',s:'',items:[['class','클래스 알리기'],['goods','굿즈 알리기'],['quiz','MBTI 테스트 알리기']]},
  {g:'확인하고 답하기',s:'',items:[['review','확인·게시'],['inbox','신청·주문·문의']]},
  {g:'관리자 설정',s:'',items:[['monitor','활동 모니터링'],['api','AI·인스타 연결']]}
@@ -583,7 +562,7 @@ function seed(){
   {id:'t1',text:'조각장 김용운 선생님께 ‘조각장과 보내는 하루’ 홍보 내용을 읽어 드리고 확인받기',due:day(0),done:false,bid:'b1',ref:'조각장 원데이 클래스',hid:'h1',time:''},
   {id:'t2',text:'단청 파우치 디자인 사진 확인',due:day(2),done:false,ref:'굿즈샵',hid:'h4',time:''},
   {id:'t3',text:'이번 주 인스타 업로드',due:day(1),done:false,ref:''}];
- const s={v:1,user:'',elderId:'e1',heritage:H,elders,classes,products,applications,orders,tasks,contents:[],costLog:[],chat:[],who:'all',
+ const s={v:1,user:'',elderId:'e1',heritage:H,elders,classes,products,applications,orders,tasks,contents:[],costLog:[],who:'all',
   quiz:{participants:150,shares:41,dist:{h1:34,h2:21,h3:18,h4:27,h5:15,h6:12,h7:23}}};
  const inp={msg:'손끝으로 나무에 나만의 무늬를 새겨 보는 하루',who:['처음 해 보는 분','친구·연인과'],story:'나무는 새기는 만큼 마음이 담깁니다.',avoid:'',date:classes[0].date,time:'14:00',place:classes[0].place,cap:8,price:40000,duration:'2시간',output:'나무 소품',ready:''};
  const g=genClass(inp,H[0],0,0);
@@ -670,18 +649,18 @@ async function loadProviders(){try{const r=await api('/api/providers');if(r.ok)P
 const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free'||p.id==='groq');
 /* 하는 일마다 AI 하나. 정보 글은 Claude, 창의적인 글·그림은 GPT (2026-12-11 김승희 결정).
    Vercel 에서는 Claude·GPT 가 돌지 않아 무료 API 를 쓴다. */
-const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분',[7]],['todo','말로 할 일 넣기',[5]],['help','도움 봇',[8]]];
+const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분',[7]],['help','도움 봇',[8]]];
 const ROLE_DEF={page:'claude',write:'gpt',check:'claude',plan:'claude',todo:'claude',help:'claude'};
 const HOSTED_DEF={page:'free',write:'free',check:'free',plan:'free',todo:'groq',help:'free'};
 const imgAi=()=>aiPref().image!=='cf'&&!HOSTED&&aiReady('gpt')?'gpt':'cf';
-const AIROUTES=['class','goods','quiz','review','bot'];
+const AIROUTES=['class','goods','quiz','review'];
 const aiPref=()=>{try{const v=JSON.parse(localStorage.getItem(AIKEY+':'+(sess&&sess.id)));return v&&typeof v==='object'?v:{}}catch(e){return{}}};
 const setAiPref=v=>{try{localStorage.setItem(AIKEY+':'+sess.id,JSON.stringify(v))}catch(e){}};
 const aiReady=id=>aiChoices().some(p=>p.id===id&&p.ready);
 function aiPick(role,pref=aiPref()){if(aiReady(pref[role]))return pref[role];const d=(HOSTED?HOSTED_DEF:ROLE_DEF)[role];if(aiReady(d))return d;const p=aiChoices().find(x=>x.ready);return p?p.id:'none'}
-function aiFor(n){const pref=aiPref();return (n===5?pref.botoff:pref.off)?'none':aiPick(ROLES.find(r=>r[2].includes(n))[0],pref)}
+function aiFor(n){const pref=aiPref();return pref.off?'none':aiPick(ROLES.find(r=>r[2].includes(n))[0],pref)}
 const aiNames=ids=>[...new Set(ids)].map(i=>AINAME[i]).join(' + ');
-function aiLabel(){const bot=ui.route==='bot',ids=(bot?[5]:[2,3,4]).map(aiFor);if(ids.every(i=>i==='none'))return bot?'AI 안 씀 (날짜만 읽기)':'AI 안 씀 (예시 문구)';const mine=ids.some(i=>i==='claude'||i==='gpt');return aiNames(ids)+(mine?' (내 계정)':'')}
+function aiLabel(){const ids=[2,3,4].map(aiFor);if(ids.every(i=>i==='none'))return 'AI 안 씀 (예시 문구)';const mine=ids.some(i=>i==='claude'||i==='gpt');return aiNames(ids)+(mine?' (내 계정)':'')}
 /* ── 도움 봇 (오른쪽 아래) ──
    매니저가 일하다 헷갈릴 때 묻는다. 지금 화면과 '지금 해야 할 일'을 같이 보내서 그에 맞게 답한다.
    이 컴퓨터는 Claude 빠른 모델, Vercel 은 Gemini. AI가 없거나 실패하면 정해 둔 안내로 바로 답한다. */
@@ -689,9 +668,6 @@ const HELPQ=['지금 뭐부터 해야 해?','이 화면은 뭐 하는 곳이야?
 const ROUTE_NAME=Object.fromEntries(NAV.flatMap(g=>g.items));
 const SCREEN_HELP={
  home:'‘지금 해야 할 일’을 급한 것부터 보여 줘요. 위에서부터 하나씩 하면 돼요.\n끝낸 할 일은 앞의 네모 칸을 눌러요.',
- tasks:'모든 할 일과 날짜를 봐요. 끝낸 일은 네모 칸을 눌러요.',
- bot:'할 일을 말하듯 적으면 날짜·시간·담당을 정리해 줘요.\n‘할 일에 넣기’를 눌러야 저장돼요.',
- manage:'종목 설명, 클래스 일정·가격, 굿즈 정보를 고치는 곳이에요.',
  class:'4단계예요.\n① 요청 기록: 공명인이 하신 말씀 적기\n② 체험 정보 넣기\n③ 질문에 답하기\n④ ‘만들기 시작’: AI가 30초 안팎에 소개 페이지와 카드뉴스를 만들어요. 다 되면 ‘확인·게시’로 가요.',
  goods:'팀이 만든 굿즈 시안과 상품 정보를 등록하고 홍보물을 만들어요.',
  quiz:'MBTI 테스트 홍보물을 만들고, ‘통계’에서 참여 수와 많이 나온 유형을 봐요.',
@@ -712,7 +688,7 @@ function helpLocal(q){
  if(has(/뭐부터|먼저|할 ?일|오늘|급한|밀린|뭐 해야|뭘 해야/)){const n=helpNext();return {answer:n.length?'지금 할 일이에요. 위에서부터 하나씩 하면 돼요.\n'+n.slice(0,4).map((x,i)=>`${i+1}. ${x}`).join('\n'):'지금 급한 일은 없어요.\n‘홈’에서 새 신청·주문이 있는지만 봐 주세요.',go:'home'}}
  if(has(/이 ?화면|여기|뭐 하는 ?곳|뭐하는 ?곳/))return {answer:`지금은 ‘${ROUTE_NAME[ui.route]||'홈'}’ 화면이에요.\n${SCREEN_HELP[ui.route]||SCREEN_HELP.home}`,go:''};
  if(has(/AI|에이아이|느려|느림|오래 걸/i))return {answer:'왼쪽 아래 ‘AI 선택’에서 하는 일마다 쓸 AI를 골라요.\n홍보물 하나는 보통 30초 안팎 걸려요. 시안 그림은 1분쯤 걸려요.',go:''};
- const R=[[/공명인|확인 ?받|문자|여쭤|승인|게시|인스타|올리/,'review'],[/클래스|원데이|체험/,'class'],[/굿즈|상품/,'goods'],[/MBTI|테스트|통계/i,'quiz'],[/신청|주문|문의|답장/,'inbox'],[/말로 ?할 ?일|일정 ?정리|일정 봇/,'bot'],[/종목|가격|정보/,'manage'],[/연결|모니터링|기록/,'api']];
+ const R=[[/공명인|확인 ?받|문자|여쭤|승인|게시|인스타|올리/,'review'],[/클래스|원데이|체험/,'class'],[/굿즈|상품/,'goods'],[/MBTI|테스트|통계/i,'quiz'],[/신청|주문|문의|답장/,'inbox'],[/연결|모니터링|기록/,'api']];
  const hit=R.find(([r])=>has(r));
  if(hit&&canGo(hit[1]))return {answer:`‘${ROUTE_NAME[hit[1]]}’에서 해요.\n${SCREEN_HELP[hit[1]]}`,go:hit[1]};
  return {answer:'잘 모르겠어요. 이렇게 물어봐 주세요.\n· 지금 뭐부터 해야 해?\n· 클래스 홍보는 어떻게 만들어?\n· 공명인 확인은 어떻게 받아?\n그래도 헷갈리면 총괄 관리자에게 물어보세요.',go:''};
@@ -748,7 +724,7 @@ function renderHelp(){
    마우스를 움직여도 닫히지 않아 말풍선을 누를 수 있고, 다른 곳을 누르거나 키를 치면 닫힌다. 누르면 그 질문을 적어 둔 채로 대화창이 열린다 */
 const HBTIPS=[
  {t:'저는 매니저 웹 쓰는 법을 도와드리는 울림이에요!',q:'이 웹은 어떻게 써?'},
- {t:'일정·할 일 정리하는 법은 제가 도와드릴게요!',q:'일정은 어떻게 정리해?'},
+ {t:'홈의 성과 숫자 읽는 법은 제가 알려 드릴게요!',q:'홈의 성과 숫자는 어떻게 봐?'},
  {t:'클래스 홍보 만드는 법은 제가 알려 드릴게요!',q:'클래스 홍보는 어떻게 만들어?'},
  {t:'굿즈 홍보 순서가 헷갈리면 제가 도와드릴게요!',q:'굿즈 홍보는 어떻게 만들어?'},
  {t:'MBTI 테스트 홍보도 제가 도와드릴게요!',q:'MBTI 테스트 홍보는 어떻게 해?'},
@@ -787,11 +763,11 @@ setInterval(()=>{
 function renderDock(){
  const d=$('#dock');if(!sess||!AIROUTES.includes(ui.route)){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
  document.body.classList.add('hasdock');
- const bot=ui.route==='bot',pref=aiPref(),off=!!(bot?pref.botoff:pref.off),choices=aiChoices(),SHORT={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq'};
+ const pref=aiPref(),off=!!pref.off,choices=aiChoices(),SHORT={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq'};
  const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['free','groq','claude','gpt'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
  d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">
- ${ROLES.filter(r=>r[0]!=='help'&&(r[0]==='todo')===bot).map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}${bot?'':`<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','GPT',!HOSTED&&aiReady('gpt')],['cf','Cloudflare',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>`}
- ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${!bot&&choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare===true?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기 (느려요)</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> ${bot?'AI 안 쓰고 날짜만 읽어서 정리':'AI 안 쓰고 예시 문구로 만들기'}</label>
+ ${ROLES.filter(r=>r[0]!=='help').map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','GPT',!HOSTED&&aiReady('gpt')],['cf','Cloudflare',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>
+ ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare===true?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기 (느려요)</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> AI 안 쓰고 예시 문구로 만들기</label>
  ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API(Gemini·Groq)만 써요. Claude·GPT 는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}">AI 선택: ${esc(aiLabel())} ${ui.aiOpen?'▲':'▼'}</button>`;
 }
@@ -837,10 +813,10 @@ function recheck(b){
 
 /* ───────── 상태 (이 브라우저의 localStorage. 포트를 바꾸면 데이터가 따로 저장돼요) ───────── */
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.chat=s.chat||[];fixOldTasks(s);return s}}catch(e){}return seed()}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){delete s.chat;fixOldTasks(s);return s}}catch(e){}return seed()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}audit();try{shareSoon()}catch(e){}}
 const tmp={};
-const ui={route:'home',wiz:{},calY:new Date().getFullYear(),calM:new Date().getMonth(),selDate:today(),sel:'',rtab:'prev',mtab:'her',itab:'apps',qtab:'make'};
+const ui={route:'home',wiz:{},sel:'',rtab:'prev',itab:'apps',qtab:'make'};
 const heri=id=>S.heritage.find(h=>h.id===id)||{};
 const elder=()=>S.elders.find(e=>e.id===S.elderId)||S.elders[0];
 const cls=id=>S.classes.find(c=>c.id===id);
@@ -854,9 +830,6 @@ const openCount=()=>S.contents.filter(b=>b.status!=='pub').length;
 /* ───────── 화면 틀 ───────── */
 /* 메뉴 아이콘 (선 그림, 글자색을 따라간다) */
 const ICO={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
- tasks:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
- bot:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
- manage:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  class:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',
  goods:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
  quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
@@ -871,7 +844,7 @@ function renderSide(){
  /* 좁은 화면(900px 이하)에서는 메뉴를 접어 두고 '메뉴' 버튼으로 연다 (2026-12-11: 반응형) */
  let tot=0;
  const navHtml=NAV.filter(g=>g.g!=='관리자 설정'||isAdmin()).map(g=>`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`+g.items.map(([k,l])=>{
-  const n=k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:k==='tasks'?S.tasks.filter(x=>!x.done&&x.due<=today()).length:0;tot+=n;
+  const n=k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
   return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<span class="n">${tot}</span>`:''}</button></div>`+navHtml+
@@ -1120,10 +1093,8 @@ function render(){
  if(!sess)return;
  if((ui.route==='api'||ui.route==='monitor')&&!isAdmin())ui.route='home';
  renderSide();renderTop();
- const V={home:vHome,tasks:vTasks,bot:vBot,manage:vManage,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
+ const V={home:vHome,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
  $('#view').innerHTML=(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
- const c=$('#view .chat');if(c)c.scrollTop=c.scrollHeight;
- syncRemind();
 }
 const go=r=>{ui.route=r;ui.navOpen=false;render();window.scrollTo(0,0);if(r==='monitor')loadAudit()};
 
@@ -1164,7 +1135,7 @@ async function loadOnline(quiet){
  }catch(e){ONLINE={...ONLINE,err:e.message,loaded:true}}
  if(shareOn())syncShared(quiet);
  /* 글을 적는 중이면 화면을 다시 그리지 않는다 */
- if(!quiet||(['home','inbox','manage'].includes(ui.route)&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('#modal').classList.contains('on')))render();
+ if(!quiet||(['home','inbox'].includes(ui.route)&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&!$('#modal').classList.contains('on')))render();
 }
 /* ───────── 팀이 함께 보는 할 일·홍보 초안·기획안 (Supabase manager_items) ─────────
    항목 하나를 한 줄로 올리고, 30초마다·이 창으로 돌아올 때 팀원이 바꾼 것을 받아 온다.
@@ -1348,6 +1319,8 @@ async function saveAnswer(fd,id,seen,button){
   logAct('conflict','문의에 답하는 사이에 다른 사람이 먼저 답함','inquiry:'+id);toast('다른 사람이 먼저 답했어요. 새 내용을 확인해 주세요');
  }catch(e){if(button)button.disabled=false;logAct('error','문의 답변 실패: '+e.message,'inquiry:'+id);toast(e.message)}
 }
+/* 팀이 등록한 굿즈를 사용자 웹 굿즈샵에 올리거나 내린다 (신청·주문·문의 > 판매 굿즈) */
+const shopTable=()=>{const ps=S.products.filter(p=>mine(p.hid));return `<p class="small muted">‘굿즈 알리기’에서 등록한 굿즈를 사용자 웹 굿즈샵에 올리거나 내려요.</p>`+(ps.length?`<div class="tw"><table><tr><th>상품명</th><th>종목</th><th>가격</th><th>재고</th><th>온라인 굿즈샵</th></tr>${ps.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(heri(p.hid).name||'')}</td><td>${(+p.price||0).toLocaleString()}원</td><td>${+p.stock||0}개</td><td>${shopCell(p)}</td></tr>`).join('')}</table></div>`:'<div class="empty">등록한 굿즈가 없어요. ‘굿즈 알리기’에서 먼저 등록해요.</div>')};
 const shopCell=p=>{const cur=ONLINE.products.find(x=>x.id==='gm-'+p.id);return !SB?'<span class="small muted">연결 전</span>':!SBS?B('온라인 연결','nav',{to:'inbox'},'sm ghost'):cur&&cur.status==='published'?chip('온라인 게시 중','green')+' '+B('고치기','shopm',{id:p.id},'sm ghost')+' '+B('온라인 내리기','shopoff',{id:p.id},'sm ghost'):B('온라인에 올리기','shopm',{id:p.id},'sm')};
 
 /* ───────── 홈 ───────── */
@@ -1373,33 +1346,33 @@ function vHome(){
  const allNews=[...S.applications.filter(a=>mine(appHid(a))).map(a=>({ok:a.status!=='new',t:`${esc(cls(a.classId)?.name||'클래스')} · ${esc(a.name)} ${a.people}명`})),...S.orders.filter(o=>mine(ordHid(o))).map(o=>({ok:o.status!=='new',t:`${esc(prd(o.productId)?.name||'굿즈')} · ${esc(o.name)} ${o.qty}개`})),...onlineNew().filter(onlineMine).map(o=>({ok:false,t:`온라인 · ${esc(o.products?.title||'')} ${o.qty}개`}))].sort((a,b)=>a.ok-b.ok);
  const pubH=hid=>S.contents.some(b=>b.hid===hid&&b.status==='pub');
  const cards=[
-  {title:'오늘 할 일',to:'tasks',done:tdList.filter(x=>x.done).length,total:tdList.length,empty:'오늘 할 일이 없어요.',rows:tdList.map(x=>({id:x.id,ok:x.done,raw:x.text,t:esc(x.text)}))},
+  {title:'오늘 할 일',to:'home',done:tdList.filter(x=>x.done).length,total:tdList.length,empty:'오늘 할 일이 없어요.',rows:tdList.map(x=>({id:x.id,ok:x.done,raw:x.text,t:esc(x.text)}))},
   {title:'홍보 확인·게시',to:'review',done:mineC.length-ing.length,total:mineC.length,empty:'아직 만든 홍보물이 없어요.',rows:[...mineC].sort((a,b)=>(a.status==='pub')-(b.status==='pub')).map(b=>({ok:b.status==='pub',act:'openb',d:{id:b.id},t:esc(b.title)}))},
   {title:'신청·주문 답하기',to:'inbox',done:allNews.filter(x=>x.ok).length,total:allNews.length,empty:'들어온 신청·주문이 없어요.',rows:allNews.map(x=>({...x,act:'nav',d:{to:'inbox'}}))},
   {title:'7종목 알리기',to:'review',done:S.heritage.filter(x=>pubH(x.id)).length,total:S.heritage.length,empty:'',rows:[...S.heritage].sort((a,b)=>pubH(a.id)-pubH(b.id)).map(x=>({ok:pubH(x.id),act:'who',d:{h:x.id},t:esc(x.name)+(pubH(x.id)?' · 게시함':'')}))}];
  const hotI=cards.findIndex(c=>c.total&&c.done<c.total);
- const tip=nn?{t:`새 신청·주문 ${nn}건이 들어왔어요. 먼저 답장해 주세요.`,l:'확인하기',to:'inbox'}:late?{t:`밀린 할 일이 ${late}개 있어요. 오늘 안에 끝내 볼까요?`,l:'할 일 보기',to:'tasks'}:waits.length?{t:`공명인 답을 기다리는 홍보가 ${waits.length}개 있어요. 연락해 볼까요?`,l:'홍보 보기',to:'review'}:{t:'새 홍보를 만들어 볼까요? 클래스·굿즈·MBTI 중에서 골라요.',l:'시작하기',to:'class'};
+ const tip=nn?{t:`새 신청·주문 ${nn}건이 들어왔어요. 먼저 답장해 주세요.`,l:'확인하기',to:'inbox'}:late?{t:`밀린 할 일이 ${late}개 있어요. 오늘 안에 끝내 볼까요?`,l:'',to:''}:waits.length?{t:`공명인 답을 기다리는 홍보가 ${waits.length}개 있어요. 연락해 볼까요?`,l:'홍보 보기',to:'review'}:{t:'새 홍보를 만들어 볼까요? 클래스·굿즈·MBTI 중에서 골라요.',l:'시작하기',to:'class'};
  const summary=`<div class="sech"><span class="si">${ico('sum')}</span>요약<span class="sp"></span><button class="fold" data-act="sumfold" aria-expanded="${!ui.sumFold}">${ui.sumFold?'펼치기 ▾':'접어두기 ▴'}</button></div>`+
-  (ui.sumFold?'':`<div class="infob"><span class="ii" aria-hidden="true">i</span><span>${tip.t}</span>${B(tip.l,'nav',{to:tip.to})}</div><div class="ckwrap"><div class="ckgrid">${cards.map((c,i)=>ckCard(c,i===hotI)).join('')}</div></div>`);
+  (ui.sumFold?'':`<div class="infob"><span class="ii" aria-hidden="true">i</span><span>${tip.t}</span>${tip.to?B(tip.l,'nav',{to:tip.to}):''}</div><div class="ckwrap"><div class="ckgrid">${cards.map((c,i)=>ckCard(c,i===hotI)).join('')}</div></div>`);
  const stat=(c,s,label,n,note,to)=>`<button class="stat" data-act="nav" data-to="${to}" style="--c:${c};--s:${s}"><span><i></i>${label}</span><b>${n}</b><small>${note}</small></button>`;
  const nPub=mineC.length-ing.length;
  const stats=`<div class="stats">${stat('var(--red)','var(--red-s)','오늘 할 일',todo.length,late?`밀린 일 ${late}개`:'밀린 일 없음','tasks')}${stat('var(--blue)','var(--blue-s)','확인할 홍보',ing.length,'게시 전 홍보물','review')}${stat('var(--gold)','var(--gold-s)','새 신청·주문',nn,nn?'답장이 필요해요':'새 소식 없음','inbox')}${stat('var(--green)','var(--green-s)','게시 완료',nPub,`전체 ${mineC.length}건 중`,'review')}</div>`;
 
- const cnt=(l,n,to)=>`<button class="cnt" data-act="nav" data-to="${to}">${l}<em class="${n?'':'z'}">${n}</em></button>`;
+ const cnt=(l,n,to)=>to?`<button class="cnt" data-act="nav" data-to="${to}">${l}<em class="${n?'':'z'}">${n}</em></button>`:`<span class="cnt">${l}<em class="${n?'':'z'}">${n}</em></span>`;
  const nMe=ing.filter(b=>nextOf(b).who==='me').length;
- const nextCard=`<div class="card nextcard"><h3><span>지금 해야 할 일<span class="nbadge">${acts.length}</span></span></h3><div class="cnts">${cnt('밀린 일',late,'tasks')}${cnt('오늘 할 일',todo.length-late,'tasks')}${cnt('신청·주문',nn,'inbox')}${cnt('문의',asksOpen().length,'inbox')}${cnt('홍보 고치기',nMe,'review')}${cnt('공명인 답 기다림',waits.length,'review')}</div><p class="small muted" style="margin:0 0 6px">급한 것부터예요. 위에서부터 하나씩 하면 돼요.</p>${acts.length?acts.slice(0,6).map(a=>`<div class="li" style="align-items:center"><span class="chip ${a.c}" style="min-width:78px;text-align:center">${a.tag}</span><div class="tt"><b>${a.t}</b></div>${a.b||''}</div>`).join('')+(acts.length>6?`<div class="mt2">${B(`${acts.length-6}개 더 보기`,'nav',{to:'tasks'},'sm ghost')}</div>`:''):'<div class="empty">지금 할 일이 없어요. 새 홍보를 시작하거나 쉬어도 돼요.</div>'}${waits.length?`<h3 class="mt" style="font-size:15px">기다리는 중 ${chip(waits.length+'개','gold')}</h3><p class="small muted" style="margin:-4px 0 6px">내가 할 일은 아니에요. 답이 오면 열어서 ‘공명인이 확인했어요’를 눌러요.</p>${waits.map(b=>`<div class="li" style="align-items:center"><span class="chip gold" style="min-width:78px;text-align:center">공명인 답</span><div class="tt"><b>${tt(b)}</b><span class="small muted">${esc(waitTxt(b))}${waitDays(b)>=3?' · 답이 늦어요. 한 번 더 여쭤봐요':''}</span></div>${waitDays(b)>=3?B('다시 여쭤보기','elderm',{id:b.id},'sm ok'):B('열기','openb',{id:b.id},'sm ghost')}</div>`).join('')}`:''}</div>`;
+ const nextCard=`<div class="card nextcard"><h3><span>지금 해야 할 일<span class="nbadge">${acts.length}</span></span></h3><div class="cnts">${cnt('밀린 일',late,'')}${cnt('오늘 할 일',todo.length-late,'')}${cnt('신청·주문',nn,'inbox')}${cnt('문의',asksOpen().length,'inbox')}${cnt('홍보 고치기',nMe,'review')}${cnt('공명인 답 기다림',waits.length,'review')}</div><p class="small muted" style="margin:0 0 6px">급한 것부터예요. 위에서부터 하나씩 하면 돼요.</p>${acts.length?acts.map(a=>`<div class="li" style="align-items:center"><span class="chip ${a.c}" style="min-width:78px;text-align:center">${a.tag}</span><div class="tt"><b>${a.t}</b></div>${a.b||''}</div>`).join(''):'<div class="empty">지금 할 일이 없어요. 새 홍보를 시작하거나 쉬어도 돼요.</div>'}${waits.length?`<h3 class="mt" style="font-size:15px">기다리는 중 ${chip(waits.length+'개','gold')}</h3><p class="small muted" style="margin:-4px 0 6px">내가 할 일은 아니에요. 답이 오면 열어서 ‘공명인이 확인했어요’를 눌러요.</p>${waits.map(b=>`<div class="li" style="align-items:center"><span class="chip gold" style="min-width:78px;text-align:center">공명인 답</span><div class="tt"><b>${tt(b)}</b><span class="small muted">${esc(waitTxt(b))}${waitDays(b)>=3?' · 답이 늦어요. 한 번 더 여쭤봐요':''}</span></div>${waitDays(b)>=3?B('다시 여쭤보기','elderm',{id:b.id},'sm ok'):B('열기','openb',{id:b.id},'sm ghost')}</div>`).join('')}`:''}</div>`;
 
  const projects=`<div class="card"><h3>진행 중인 홍보 ${B('모두 보기','nav',{to:'review'},'sm ghost')}</h3>${ing.length?`<div class="pgrid">${ing.slice(0,6).map(b=>{const i=STAGES.findIndex(s=>s[0]===b.status),pct=(i+1)*25;return `<div class="pcard"><span class="chip ${kc(b.kind)}">${KIND[b.kind]}</span><b>${esc(b.title)}</b><span class="small">${nextChip(b)} ${esc(nextOf(b).step)}</span><div class="bar" role="img" aria-label="${pct}% 진행"><i style="width:${pct}%"></i></div>${B('이어서 하기','openb',{id:b.id},'sm')}</div>`}).join('')}</div>`:'<div class="empty">진행 중인 홍보가 없어요. 위의 버튼으로 새로 시작해요.</div>'}</div>`;
 
  const tab=ui.htab||'today',list=tab==='today'?todo:tab==='week'?open.filter(x=>x.due<=day(7)):open;
- const tasks=`<div class="card"><h3>할 일 <span class="seg2">${[['today','오늘'],['week','7일'],['all','전체']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="htab" data-k="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</span></h3>${list.length?list.slice(0,8).map(x=>`<div class="li"><input type="checkbox" data-change="task" data-id="${x.id}" aria-label="완료"><div class="tt"><b>${esc(x.text)}</b><span class="small muted">${whoChip(taskHid(x),x.text)}${when(x)} ${x.ref?'· '+esc(x.ref):''}</span></div>${x.bid&&bk(x.bid)?B('열기','openb',{id:x.bid},'sm ok'):''}</div>`).join('')+(list.length>8?`<p class="small muted mt2">${list.length-8}개 더 있어요.</p>`:''):'<div class="empty">할 일을 모두 마쳤어요.</div>'}<div class="mt2">${B('+ 할 일 넣기','nav',{to:'tasks'},'sm ghost')} ${B('말로 할 일 넣기','nav',{to:'bot'},'sm ai')}</div></div>`;
+ const tasks=`<div class="card"><h3>할 일 <span class="seg2">${[['today','오늘'],['week','7일'],['all','전체']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="htab" data-k="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</span></h3>${list.length?list.slice(0,8).map(x=>`<div class="li"><input type="checkbox" data-change="task" data-id="${x.id}" aria-label="완료"><div class="tt"><b>${esc(x.text)}</b><span class="small muted">${whoChip(taskHid(x),x.text)}${when(x)} ${x.ref?'· '+esc(x.ref):''}</span></div>${x.bid&&bk(x.bid)?B('열기','openb',{id:x.bid},'sm ok'):''}</div>`).join('')+(list.length>8?`<p class="small muted mt2">${list.length-8}개 더 있어요.</p>`:''):'<div class="empty">할 일을 모두 마쳤어요.</div>'}</div>`;
 
  const COL=['#d7d8ec','#A7A9D4','#7d79a6','#4f4a6e'],counts=STAGES.map(s=>mineC.filter(b=>b.status===s[0]).length),total=mineC.length,C=2*Math.PI*46;
  let off=0;const arcs=counts.map((n,i)=>{if(!n)return'';const len=C*n/total,gap=n===total?0:2,out=`<circle cx="60" cy="60" r="46" fill="none" stroke="${COL[i]}" stroke-width="14" stroke-dasharray="${Math.max(len-gap,1)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${STAGES[i][1]} ${n}건</title></circle>`;off+=len;return out}).join('');
  const donut=`<div class="card"><h3>홍보 진행률</h3>${total?`<div class="donut"><svg width="128" height="128" viewBox="0 0 120 120" role="img" aria-label="${STAGES.map((s,i)=>s[1]+' '+counts[i]+'건').join(', ')}">${arcs}<text x="60" y="60" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${Math.round(nPub/total*100)}%</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--muted)">게시 완료</text></svg><div class="legend">${STAGES.map((s,i)=>`<div style="--c:${COL[i]}"><i></i>${s[1]}<em>${counts[i]}</em></div>`).join('')}</div></div>`:'<div class="empty">아직 만든 홍보물이 없어요.</div>'}</div>`;
 
  const soon=[...open.filter(x=>x.due>t&&x.due<=day(30)).map(x=>({d:x.due,t:x.text,k:'할 일'+(x.time?' · '+x.time:'')})),...S.classes.filter(c=>c.date>=t&&c.date<=day(30)&&mine(c.hid)).map(c=>({d:c.date,t:c.name,k:'클래스'+(c.time?' · '+c.time:'')}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5);
- const upcoming=`<div class="card"><h3>다가오는 일정 ${B('달력','nav',{to:'tasks'},'sm ghost')}</h3>${soon.length?soon.map(x=>{const [,m,d]=x.d.split('-').map(Number);return `<div class="li" style="align-items:center"><div class="date"><b>${d}</b><small>${m}월</small></div><div class="tt"><b>${esc(x.t)}</b><span class="small muted">${x.k}</span></div></div>`}).join(''):'<div class="empty">30일 안에 잡힌 일정이 없어요.</div>'}</div>`;
+ const upcoming=`<div class="card"><h3>다가오는 일정</h3>${soon.length?soon.map(x=>{const [,m,d]=x.d.split('-').map(Number);return `<div class="li" style="align-items:center"><div class="date"><b>${d}</b><small>${m}월</small></div><div class="tt"><b>${esc(x.t)}</b><span class="small muted">${x.k}</span></div></div>`}).join(''):'<div class="empty">30일 안에 잡힌 일정이 없어요.</div>'}</div>`;
 
  const people=who()?`<div class="card"><h3>담당 공명인</h3><b style="font-size:18px">${esc(e.name)}</b><div class="muted small">${esc(h.name)} · ${esc(h.level)}</div><p class="mt2 small">${esc(jo(h.name,'은','는'))} ${esc(h.easy)}이에요.</p><div class="mt2 small">클래스 ${S.classes.filter(c=>c.hid===h.id).length}개 · 굿즈 ${S.products.filter(p=>p.hid===h.id).length}개</div></div>`:`<div class="card"><h3>사람별 남은 일</h3>${S.heritage.map(x=>`<div class="li" style="align-items:center"><div class="tt"><b>${esc(x.name)}</b><span class="small muted">할 일 ${nTasks(x.id)} · 새 신청·주문 ${nNews(x.id)}</span></div>${B('보기','who',{h:x.id},'sm ghost')}</div>`).join('')}</div>`;
 
@@ -1439,7 +1412,7 @@ function vHome(){
   `<div class="card"><h3>테스트에서 많이 나온 유형</h3>${qWait?'<div class="empty">불러오는 중이에요…</div>':qN?qTop.slice(0,2).map(x=>prow(x.name,x.n+'명',pc(x.n,qMax),['var(--k-quiz)','var(--k-quiz-s)'])).join('')+prow(`나머지 ${qTop.length-2}종목`,qRest+'명',pc(qRest,qMax),['#c9c6c2','var(--gray-s)']):'<div class="empty">아직 기록이 없어요.</div>'}</div></div>`;
  const perfHead=`<div class="perfh"><div><h2 style="margin:0">성과</h2><div class="note">${live?'사용자 웹에 들어온 실제 기록이에요.':'예시 숫자예요. 직원 계정으로 온라인 연결하면 실제 기록이 보여요.'}</div></div><div class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</div></div>`;
  const wOpen=!!ui.workOpen;
- const workbar=`<div class="workbar"><b>지금 할 일</b><button class="cnt${nn?' hot':''}" data-act="nav" data-to="inbox">새 신청·주문 ${nn}</button><button class="cnt${late?' hot':''}" data-act="nav" data-to="tasks">오늘 할 일 ${todo.length}${late?` (밀린 일 ${late})`:''}</button><button class="cnt" data-act="nav" data-to="review">확인할 홍보 ${ing.length}</button><button class="fold" data-act="workfold" aria-expanded="${wOpen}">${wOpen?'접어두기 ▴':'할 일·일정 펼치기 ▾'}</button></div>`;
+ const workbar=`<div class="workbar"><b>지금 할 일</b><button class="cnt${nn?' hot':''}" data-act="nav" data-to="inbox">새 신청·주문 ${nn}</button><button class="cnt${late?' hot':''}" data-act="workopen">오늘 할 일 ${todo.length}${late?` (밀린 일 ${late})`:''}</button><button class="cnt" data-act="nav" data-to="review">확인할 홍보 ${ing.length}</button><button class="fold" data-act="workfold" aria-expanded="${wOpen}">${wOpen?'접어두기 ▴':'할 일·일정 펼치기 ▾'}</button></div>`;
  return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 원데이 클래스·굿즈·테스트 성과예요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ MBTI 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+
  perfHead+kpis+det+workbar+(wOpen?`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`:'');
 }
@@ -1458,27 +1431,6 @@ function vApi(){
  (CONN.length?`<div class="conn">${CONN.map(card).join('')}</div>`:'<div class="card"><div class="empty">서버에서 목록을 받지 못했어요.</div></div>')+
  `<div class="card mt"><h3>키가 필요 없는 것</h3>${cli.map(p=>`<div class="li"><div class="tt"><b>${esc(p.label)}</b><span class="small muted">이 컴퓨터에 로그인한 구독 사용 · 총괄 관리자만</span></div>${chip(p.ready?'사용 가능':'로그인 필요',p.ready?'green':'')}</div>`).join('')}${HOSTED?'':`<div class="li"><div class="tt"><b>맥 알림</b><span class="small muted">할 일 시간 알림</span></div>${chip('사용 가능','green')}</div>`}</div>`;
 }
-/* ───────── 일정·할 일 ───────── */
-function vTasks(){
- const y=ui.calY,m=ui.calM,first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),t=today();
- const ev={};S.classes.filter(c=>mine(c.hid)).forEach(c=>(ev[c.date]=ev[c.date]||[]).push({k:'c',t:c.name}));openTasks().forEach(x=>(ev[x.due]=ev[x.due]||[]).push({k:'t',t:x.text}));
- let cells='';for(let i=0;i<first;i++)cells+='<button class="o" disabled aria-hidden="true"></button>';
- for(let d=1;d<=dim;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),es=ev[k]||[];cells+=`<button class="${k===t?'td':''} ${k===ui.selDate?'sel':''}" data-act="seldate" data-d="${k}"><b>${d}</b>${es.slice(0,2).map(x=>`<i class="${x.k}">${esc(x.t)}</i>`).join('')}${es.length>2?`<i>+${es.length-2}</i>`:''}</button>`}
- const sel=ev[ui.selDate]||[];
- const open=openTasks(),done=S.tasks.filter(x=>x.done&&mine(taskHid(x))).slice(-10);
- const row=x=>`<div class="li"><input type="checkbox" data-change="task" data-id="${x.id}" ${x.done?'checked':''} aria-label="완료"><div class="tt"><b style="${x.done?'text-decoration:line-through;color:var(--muted)':''}">${whoChip(taskHid(x),x.text)}${esc(x.text)}</b><span class="small muted">${when(x)}${x.ref?' · '+esc(x.ref):''}</span></div>${x.bid&&bk(x.bid)?B('열기','openb',{id:x.bid},'sm ok'):''}<button class="btn sm ghost" data-act="deltask" data-id="${x.id}">지우기</button></div>`;
- return ph('보기·관리','일정·할 일','오늘 할 일을 보고, 끝낸 일은 체크해요. 클래스 날짜와 할 일을 한 달력에서 봐요. 클래스 날짜는 ‘7종목·클래스·굿즈 관리’에서 바뀌고, 할 일은 직접 더하거나 봇에게 말해서 넣고, 기획안을 만들 때도 저절로 생겨요.')+remindCard()+
- `<div class="grid tgrid">
- <div class="card"><div class="ct"><span>${y}년 ${m+1}월</span><span class="row">${B('이전 달','calmv',{d:-1},'sm ghost')}${B('이번 달','calmv',{d:0},'sm ghost')}${B('다음 달','calmv',{d:1},'sm ghost')}</span></div>
-  <div class="cal">${'일월화수목금토'.split('').map(x=>`<div class="dw">${x}</div>`).join('')}${cells}</div>
-  <p class="small muted mt2"><span class="chip k-class">보라</span> 클래스 날짜 · <span class="chip gold">카키</span> 할 일</p>
-  <div class="mt"><b>${mdk(ui.selDate)}</b>${sel.length?sel.map(x=>`<div class="small">${x.k==='c'?'클래스':'할 일'} · ${esc(x.t)}</div>`).join(''):'<div class="small muted">이 날은 일정이 없어요.</div>'}</div></div>
- <div class="card"><h3>할 일 ${chip(open.length+'개','red')}</h3>
-  <form data-form="addtask" class="row" style="gap:8px;margin-bottom:10px"><input name="text" required placeholder="할 일을 적어요" style="flex:1;min-width:150px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px"><input type="date" name="due" value="${ui.selDate}" aria-label="날짜" style="min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px"><input type="time" name="time" aria-label="시간 (선택)" style="min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px"><select name="hid" aria-label="누구 일" style="min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px"><option value="">공통</option>${S.heritage.map(h=>`<option value="${h.id}" ${h.id===who()?'selected':''}>${esc(h.name)}</option>`).join('')}</select><button class="btn pri">더하기</button></form>
-  ${open.length?open.map(row).join(''):'<div class="empty">남은 할 일이 없어요.</div>'}
-  ${done.length?`<h3 class="mt">끝낸 일</h3>${done.map(row).join('')}`:''}</div></div>`;
-}
-
 /* ───────── 사람 필터 (7종목 공명인) ───────── */
 const who=()=>S.who&&S.who!=='all'?S.who:'';
 const mine=hid=>!who()||hid===who();
@@ -1488,135 +1440,10 @@ const ordHid=o=>prd(o.productId)?.hid||'';
 const openTasks=()=>S.tasks.filter(x=>!x.done&&mine(taskHid(x))).sort((a,b)=>a.due.localeCompare(b.due)||(a.time||'99').localeCompare(b.time||'99'));
 const nTasks=h=>S.tasks.filter(x=>!x.done&&taskHid(x)===h).length;
 const nNews=h=>S.applications.filter(a=>a.status==='new'&&appHid(a)===h).length+S.orders.filter(o=>o.status==='new'&&ordHid(o)===h).length;
-const WHOROUTES=['home','tasks','bot','inbox','review'];
+const WHOROUTES=['home','inbox','review'];
 const whoBar=()=>`<div class="whobar" role="group" aria-label="사람 골라 보기"><button class="${who()?'':'on'}" data-act="who" data-h="all">전체</button>${S.heritage.map(h=>{const n=nTasks(h.id)+nNews(h.id);return `<button class="${who()===h.id?'on':''}" data-act="who" data-h="${h.id}" aria-pressed="${who()===h.id}">${esc(h.name)}${n?`<em title="남은 할 일 ${nTasks(h.id)} · 새 신청·주문 ${nNews(h.id)}">${n}</em>`:''}</button>`}).join('')}</div>`;
 const whoChip=(h,t='')=>h&&!t.includes(heri(h).name)?`<span class="chip">${esc(heri(h).name)}</span> `:'';
 const when=x=>(x.due<today()&&!x.done?'밀림 · ':'')+mdk(x.due)+(x.time?' '+x.time:'');
-
-/* ───────── 이 컴퓨터 알림 (server.py 가 맥 알림을 띄운다) ───────── */
-let remSig='';
-const remOn=()=>{try{return localStorage.getItem('gm_manager_remind')==='1'}catch(e){return false}};
-const postLocal=(url,body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
-function syncRemind(force){
- if(HOSTED||!sess||(!remOn()&&!force))return;
- const items=remOn()?S.tasks.filter(x=>!x.done).map(x=>({id:x.id,due:x.due,time:x.time||'',text:x.text,who:heri(taskHid(x)).name||''})):[];
- const sig=JSON.stringify(items);if(sig===remSig&&!force)return;remSig=sig;
- return postLocal('/api/reminders',{items}).catch(e=>{remSig='';if(force)toast('알림 서버에 연결하지 못했어요. server.py 를 확인해 주세요')});
-}
-const remindCard=()=>HOSTED?'':`<div class="card remcard"><div class="tt"><b>이 컴퓨터 알림 ${chip(remOn()?'켜짐':'꺼짐',remOn()?'green':'')}</b><span class="small muted">시간을 적은 일은 그 시각에, 아침 9시에는 오늘·밀린 일을 맥 알림으로 알려요. 웹을 닫아도 와요 (맥이 켜져 있을 때).</span></div>${remOn()?B('알림 시험','remtest',{},'sm ghost')+B('알림 끄기','remset',{on:'0'},'sm ghost'):B('알림 켜기','remset',{on:'1'},'sm ok')}</div>`;
-
-/* ───────── 말로 할 일 넣기 (예전 이름: 일정 정리 봇) ───────── */
-const DATE_RE=/^\d{4}-\d{2}-\d{2}$/,TIME_RE=/^([01]\d|2[0-3]):[0-5]\d$/;
-function botData(text){
- const t=today();
- return{today:t,요일:'일월화수목금토'[new Date().getDay()],
-  people:S.heritage.map(h=>({hid:h.id,종목:h.name,name:(S.elders.find(e=>e.hid===h.id)||{}).name})),
-  selected:who(),
-  tasks:S.tasks.filter(x=>!x.done).slice(0,60).map(x=>({id:x.id,text:x.text,due:x.due,time:x.time||'',hid:taskHid(x)})),
-  classes:S.classes.filter(c=>c.date>=t).map(c=>({name:c.name,date:c.date,time:c.time})),
-  history:S.chat.slice(-7,-1).map(m=>({role:m.role,text:m.text})),message:text};
-}
-function summary(){
- const t=today(),o=openTasks(),late=o.filter(x=>x.due<t),now=o.filter(x=>x.due===t),next=o.filter(x=>x.due>t).slice(0,3);
- const line=x=>`· ${x.text} (${mdk(x.due)}${x.time?' '+x.time:''})`;
- if(!o.length)return'남은 할 일이 없어요.';
- return[late.length?`먼저 밀린 일 ${late.length}개예요.\n${late.slice(0,5).map(line).join('\n')}`:'',now.length?`오늘 할 일 ${now.length}개예요.\n${now.map(line).join('\n')}`:'오늘까지인 일은 없어요.',next.length?`다음 일정이에요.\n${next.map(line).join('\n')}`:''].filter(Boolean).join('\n');
-}
-/* AI 없이: 날짜·시간·종목 이름만 읽는다 */
-function localParse(text){
- const add=[];let asked=false;
- for(let seg of text.split(/\n|,|;|\.\s|\.$|그리고/)){
-  seg=seg.trim();if(!seg)continue;
-  if(/\?$|(뭐|무엇).*(해|할|부터)|알려\s*줘/.test(seg)){asked=true;continue}
-  let due=today(),time='',m;const cut=re=>{const r=seg.match(re);if(r)seg=seg.replace(r[0],' ');return r};
-  if(cut(/모레(까지|에)?/))due=day(2);
-  else if(cut(/내일(까지|에)?/))due=day(1);
-  else if(cut(/오늘(까지|중에|안에|에)?/))due=today();
-  else if((m=cut(/(\d{1,2})\s*(?:월\s*|\/)(\d{1,2})\s*일?(까지|에)?/))){const y=new Date().getFullYear(),d=`${y}-${pad(+m[1])}-${pad(+m[2])}`;due=d<today()?`${y+1}${d.slice(4)}`:d}
-  else if((m=cut(/(이번\s*주\s*|다음\s*주\s*)?([일월화수목금토])요일(까지|에)?/))){const n=new Date().getDay(),w='일월화수목금토'.indexOf(m[2]);due=day(m[1]&&m[1].startsWith('다음')?((w+6)%7)-((n+6)%7)+7:(w-n+7)%7)}
-  if((m=cut(/(오전|오후|아침|저녁|밤)?\s*(\d{1,2})\s*(?:시(?:\s*(\d{1,2})\s*분|\s*(반))?|:(\d{2}))(까지|에|쯤)?/))){let h=+m[2];const ap=m[1]||'';if(/오후|저녁|밤/.test(ap)&&h<12)h+=12;else if(!ap&&h>=1&&h<=7)h+=12;const mm=m[4]?30:+(m[3]||m[5]||0);const v=pad(h)+':'+pad(mm);if(TIME_RE.test(v))time=v}
-  const h=S.heritage.find(h=>seg.includes(h.name));
-  const body=seg.replace(/\s+/g,' ').trim();if(body.length<2)continue;
-  add.push({text:body,due,time,hid:h?h.id:who()});
- }
- const reply=add.length?`날짜와 시간만 읽어서 ${add.length}개를 정리했어요. 맞는지 확인해 주세요.`+(asked?'\n\n'+summary():''):summary();
- return{reply,add,done:[],move:[]};
-}
-function cleanProp(o){
- const ids=new Set(S.tasks.filter(x=>!x.done).map(x=>x.id));
- const add=(o.add||[]).filter(a=>a.text&&a.text.trim()).slice(0,12).map(a=>({on:true,text:a.text.trim().slice(0,100),due:DATE_RE.test(a.due)?a.due:today(),time:TIME_RE.test(a.time)?a.time:'',hid:S.heritage.some(h=>h.id===a.hid)?a.hid:''}));
- const done=(o.done||[]).filter(id=>ids.has(id)).map(id=>({on:true,id}));
- const move=(o.move||[]).filter(m=>ids.has(m.id)&&DATE_RE.test(m.due)).map(m=>({on:true,id:m.id,due:m.due}));
- return add.length||done.length||move.length?{add,done,move,applied:false}:null;
-}
-async function botSend(text,forced){
- text=String(text).trim();if(!text||ui.botBusy)return;
- const ai=forced||aiFor(5);ui.botBusy=true;ui.botDraft='';
- if(!forced)S.chat.push({role:'me',text:text.slice(0,600)});
- if(!forced&&/겹치|충돌|중복/.test(text)&&text.length<30){
-  const c=clashes();S.chat.push({role:'bot',text:c.length?`겹치는 일정 ${c.length}개를 찾았어요.\n`+c.map(x=>`· ${mdk(x.due)} ${x.time} — ${x.b} / ${x.a}`).join('\n')+'\n한쪽을 옮기려면 “○○를 내일로 옮겨 줘”처럼 말해 주세요.':'겹치는 일정이 없어요. 시간이 적힌 할 일과 클래스 시간을 대조했어요.',via:'AI 없이 대조'});
-  ui.botBusy=false;save();render();return}
- save();render();
- try{
-  const o=ai==='none'?localParse(text):await callAgent(ai,5,botData(text));
-  S.chat.push({role:'bot',text:o.reply||'정리했어요.',prop:cleanProp(o),via:ai==='none'?'날짜만 읽기':AINAME[ai]});
- }catch(err){S.chat.push({role:'bot',text:err.message,retry:text})}
- S.chat=S.chat.slice(-40);ui.botBusy=false;save();if(sess)render();
-}
-function propHtml(m,i){
- const P=m.prop;if(!P)return'';const T=id=>S.tasks.find(x=>x.id===id)||{text:'(지워진 일)'};
- const row=(k,n,x,label,sub)=>`<label class="prow"><input type="checkbox" data-change="botpick" data-i="${i}" data-k="${k}" data-n="${n}" ${x.on?'checked':''} ${P.applied?'disabled':''}><span><b>${label}</b><span class="small muted">${sub}</span></span></label>`;
- return `<div class="prop">${P.add.map((x,n)=>row('add',n,x,whoChip(x.hid,x.text)+esc(x.text),'새 할 일 · '+mdk(x.due)+(x.time?' '+x.time:'')+((w=>w?` · ⚠ 1시간 안에 ‘${esc(w)}’ 있어요`:'')(P.applied?'':clashWith(x.due,x.time))))).join('')}${P.done.map((x,n)=>row('done',n,x,esc(T(x.id).text),'끝냄으로 표시')).join('')}${P.move.map((x,n)=>row('move',n,x,esc(T(x.id).text),'날짜를 '+mdk(x.due)+'(으)로 바꿈')).join('')}${P.applied?'<span class="chip green">할 일에 반영했어요</span>':B('할 일에 넣기','botapply',{i},'ok sm')}</div>`;
-}
-/* 피클 같은 AI 비서를 참고: 아침 브리핑(오늘 일정·밀린 일·결정할 일), 겹치는 일정 찾기, 바꾸기 전에 승인 */
-const minsOf=t=>{const[h,m]=String(t).split(':');return +h*60+(+m||0)};
-function clashWith(due,time,skip){
- if(!time)return'';
- const t=openTasks().find(x=>x.id!==skip&&x.due===due&&x.time&&Math.abs(minsOf(x.time)-minsOf(time))<60);
- if(t)return t.text;
- const c=S.classes.find(c=>c.date===due&&c.time&&minsOf(time)-minsOf(c.time)>-60&&minsOf(time)-minsOf(c.time)<120);
- return c?c.name+' (클래스)':'';
-}
-function clashes(){
- const out=[];openTasks().filter(x=>x.time&&x.due>=today()).forEach(x=>{const w=clashWith(x.due,x.time,x.id);if(w&&!out.some(o=>o.b===x.text&&o.a===w))out.push({a:x.text,b:w,due:x.due,time:x.time})});
- return out;
-}
-function briefCard(){
- const t=today(),o=openTasks(),late=o.filter(x=>x.due<t),now=o.filter(x=>x.due===t),tm=o.filter(x=>x.due===day(1));
- const rev=openCount(),inbox=newCount()+onlineNew().length+asksOpen().length+appsNew().length,cl=clashes();
- const up=S.classes.filter(c=>c.date&&c.date>=t&&c.date<=day(7)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
- const ls=(a,f)=>a.length?a.slice(0,3).map(x=>`<span class="small">· ${f(x)}</span>`).join('')+(a.length>3?`<span class="small muted">외 ${a.length-3}개</span>`:''):'<span class="small muted">없어요</span>';
- const tl=x=>esc(x.text)+(x.time?' '+x.time:'');
- return `<div class="card brief"><h3>오늘 브리핑 <span class="small muted">${mdk(t)} · 아침 9시에는 맥 알림으로도 와요</span></h3>
- <div class="bgrid"><div class="bcell"><b>오늘 할 일 ${now.length}개</b>${ls(now,tl)}</div>
- <div class="bcell"><b>밀린 일 ${late.length?`<span class="warnx">${late.length}개</span>`:'0개'}</b>${ls(late,x=>mdk(x.due)+' '+esc(x.text))}</div>
- <div class="bcell"><b>결정할 일</b><span class="small">· 확인·게시 기다리는 홍보물 ${rev}개</span><span class="small">· 새 신청·주문·문의 ${inbox}건</span><div class="row mt2" style="gap:6px">${rev?B('게시하러','nav',{to:'review'},'sm ghost'):''}${inbox?B('처리하러','nav',{to:'inbox'},'sm ghost'):''}</div></div>
- <div class="bcell"><b>내일 ${tm.length}개 · 이번 주 클래스 ${up.length}개</b>${ls(up,c=>mdk(c.date)+' '+(c.time||'')+' '+esc(c.name))}</div></div>
- ${cl.length?`<div class="clash"><b class="warnx">겹치는 일정 ${cl.length}개</b>${cl.map(x=>`<span class="small" style="display:block">· ${mdk(x.due)} ${x.time} — ${esc(x.b)} / ${esc(x.a)}</span>`).join('')}<span class="small muted">한쪽을 옮기려면 봇에게 “○○를 내일로 옮겨 줘”라고 말해요.</span></div>`:'<p class="small muted mt2">시간이 겹치는 일정은 없어요. (할 일 시간과 클래스 시간 대조)</p>'}</div>`;
-}
-function vBot(){
- const o=openTasks();
- return ph('보기·관리 · AI 사용','말로 할 일 넣기','할 일을 말하듯 적으면 날짜·시간·담당을 정리해 드려요. 확인하고 ‘할 일에 넣기’를 눌러야 저장돼요.')+briefCard()+
- `<div class="grid botgrid">
- <div class="card"><div class="chat">${S.chat.length?S.chat.map((m,i)=>`<div class="msg ${m.role}"><div class="bub">${esc(m.text)}</div>${m.role==='bot'?propHtml(m,i):''}${m.retry?B('AI 없이 날짜만 읽어 정리','botlocal',{i},'sm ghost'):''}${m.via?`<span class="small muted">${esc(m.via)}</span>`:''}</div>`).join(''):'<div class="empty">예: “내일 3시에 조각장 김용운 선생님께 전화, 금요일까지 단청 파우치 사진 올리기”</div>'}${ui.botBusy?'<div class="msg bot"><div class="bub muted">정리하고 있어요…</div></div>':''}</div>
-  <div class="row quick">${['오늘 뭐부터 해야 해?','밀린 일 알려 줘','내일 할 일 알려 줘','겹치는 일정 찾아 줘'].map(q=>B(q,'botq',{q},'sm ghost')).join('')}${S.chat.length?B('대화 지우기','botclear',{},'sm ghost'):''}</div>
-  <form data-form="bot" class="botform"><textarea name="msg" rows="2" placeholder="할 일을 적어 주세요 (Enter 보내기, Shift+Enter 줄바꿈)" aria-label="봇에게 보낼 말">${esc(ui.botDraft||'')}</textarea><button class="btn ai" ${ui.botBusy?'disabled':''}>보내기</button></form>
-  <p class="small muted">AI를 쓰면 적은 말과 할 일 목록이 AI로 전달돼요. 전화번호·이메일은 가려서 보내요.</p></div>
- <div><div class="card"><h3>남은 할 일 ${chip(o.length+'개',o.length?'red':'green')}</h3>${o.length?o.slice(0,10).map(x=>`<div class="li"><input type="checkbox" data-change="task" data-id="${x.id}" aria-label="완료"><div class="tt"><b>${whoChip(taskHid(x),x.text)}${esc(x.text)}</b><span class="small muted">${when(x)}</span></div>${x.bid&&bk(x.bid)?B('열기','openb',{id:x.bid},'sm ok'):''}</div>`).join(''):'<div class="empty">남은 할 일이 없어요.</div>'}<div class="mt2">${B('달력에서 보기','nav',{to:'tasks'},'sm ghost')}</div></div>${remindCard()}</div></div>`;
-}
-
-/* ───────── 7종목·클래스·굿즈 관리 ───────── */
-function vManage(){
- const tb=(k,l)=>`<button class="${ui.mtab===k?'on':''}" data-act="mtab" data-k="${k}">${l}</button>`;
- const inp=(t,id,f,v,type='text')=>`<input type="${type}" data-t="${t}" data-id="${id}" data-f="${f}" value="${esc(v)}">`;
- const hsel=(t,id,v)=>`<select data-t="${t}" data-id="${id}" data-f="hid">${S.heritage.map(h=>`<option value="${h.id}" ${h.id===v?'selected':''}>${h.name}</option>`).join('')}</select>`;
- let body='';
- if(ui.mtab==='her')body=`<div class="banner">종목 정보와 공명인 이름은 <b>예시 데이터</b>예요. 리서치 담당이 국가유산포털에서 확인한 뒤 바꿔요.</div><div class="tw"><table><tr><th>종목</th><th>지정</th><th>쉬운 소개 (2030이 읽는 말)</th><th>굿즈 모티프</th><th>공명인</th></tr>${S.heritage.map(h=>`<tr><td><b>${h.name}</b></td><td>${inp('heritage',h.id,'level',h.level)}</td><td>${inp('heritage',h.id,'easy',h.easy)}</td><td>${inp('heritage',h.id,'motif',h.motif)}</td><td>${S.elders.filter(e=>e.hid===h.id).map(e=>inp('elders',e.id,'name',e.name)).join('')}</td></tr>`).join('')}</table></div>`;
- if(ui.mtab==='cls')body=`<div class="tw"><table><tr><th>이름</th><th>종목</th><th>날짜</th><th>시간</th><th>장소</th><th>정원</th><th>신청</th><th>가격</th><th>사용자 웹</th></tr>${S.classes.map(c=>`<tr><td style="min-width:220px">${inp('classes',c.id,'name',c.name)}</td><td>${hsel('classes',c.id,c.hid)}</td><td>${inp('classes',c.id,'date',c.date,'date')}</td><td>${inp('classes',c.id,'time',c.time,'time')}</td><td>${inp('classes',c.id,'place',c.place)}</td><td style="width:80px">${inp('classes',c.id,'cap',c.cap,'number')}</td><td>${booked(c.id)}/${c.cap}명</td><td style="width:110px">${inp('classes',c.id,'price',c.price,'number')}</td><td>${c.published?`<span class="pill pub">공개 중</span> ${B('내리기','unpub',{t:'classes',id:c.id},'sm ghost')}`:'<span class="pill draft">비공개</span>'}</td></tr>`).join('')}</table></div><p class="small muted mt2">새 클래스는 ‘① 원데이 클래스 2030 마케팅’에서 체험 정보를 입력하면 생겨요. 공개는 ‘확인·게시’에서 승인해야 돼요.</p>`;
- if(ui.mtab==='prd')body=`<div class="tw"><table><tr><th>상품명</th><th>종목</th><th>가격</th><th>재고</th><th>구성</th><th>모티프</th><th>사용자 웹</th><th>온라인 굿즈샵</th></tr>${S.products.map(p=>`<tr><td style="min-width:200px">${inp('products',p.id,'name',p.name)}</td><td>${hsel('products',p.id,p.hid)}</td><td style="width:110px">${inp('products',p.id,'price',p.price,'number')}</td><td style="width:80px">${inp('products',p.id,'stock',p.stock,'number')}</td><td>${inp('products',p.id,'comp',p.comp)}</td><td>${inp('products',p.id,'motif',p.motif)}</td><td>${p.published?`<span class="pill pub">공개 중</span> ${B('내리기','unpub',{t:'products',id:p.id},'sm ghost')}`:'<span class="pill draft">비공개</span>'}</td><td style="min-width:170px">${shopCell(p)}</td></tr>`).join('')}</table></div><p class="small muted mt2">굿즈 시안·상품 상세는 팀이 만든 것을 등록해요(AI 아님). 새 상품은 ‘② 굿즈샵’의 ‘상품 등록·고르기’에서 더해요.</p>`;
- return ph('보기·관리 · AI 없음','7종목·클래스·굿즈 관리','클래스 날짜·장소·정원이나 굿즈 가격·재고가 바뀌면 여기서 고쳐요. 칸을 고치면 바로 저장되고, 공개 중인 것은 사용자 웹에 바로 보여요.')+
- `<div class="tabs">${tb('her','7종목')}${tb('cls','클래스')}${tb('prd','굿즈')}</div>${body}`;
-}
 
 /* ───────── 만들기 마법사 (클래스 · 굿즈 · MBTI 테스트) ───────── */
 const WIZ={
@@ -1654,7 +1481,7 @@ function sReq(t,W,h){
  <div class="f"><label>공명인의 말씀 <small>전화·만남에서 들은 말을 그대로 적어 두세요</small></label><textarea data-w="say" placeholder="${t==='class'?'예: 우리 체험을 젊은 사람들한테 알리고 싶다':'예: 우리 것으로 기념품을 만들고 싶다'}">${esc(W.d.say)}</textarea></div>
  <h3 class="mt">2. 종목 정보 (불러왔어요)</h3>
  <div class="pre"><b>${esc(h.name)}</b> · ${esc(h.level)}\n${esc(jo(h.name,'은','는'))} ${esc(h.easy)}이에요.\n굿즈 모티프: ${esc(h.motif)}</div>
- <p class="small muted mt2">종목 정보는 ‘7종목·클래스·굿즈 관리’에서 고칠 수 있어요. 한 번 확인한 정보는 다시 묻지 않아요.</p></div>${nav2(W,'다음: '+(t==='class'?'체험 정보':'상품 고르기'))}`;
+ <p class="small muted mt2">한 번 확인한 정보는 다시 묻지 않아요.</p></div>${nav2(W,'다음: '+(t==='class'?'체험 정보':'상품 고르기'))}`;
 }
 function sInfo(W){
  const f=(p,l,o)=>wf(W,p,l,o);
@@ -2145,10 +1972,11 @@ function vInbox(){
  let body='';
  if(ui.itab==='apps')body=vOnlineApps()+`<h3 class="mt">이 컴퓨터의 예시 신청</h3>`+(apps.length?`<div class="tw"><table><tr><th>상태</th><th>클래스</th><th>신청자</th><th>연락처</th><th>인원</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${apps.map(a=>`<tr><td style="min-width:140px">${sel('applications',a.id,a.status,L)}</td><td>${esc(cls(a.classId)?.name||'')}</td><td>${esc(a.name)}</td><td>${esc(a.phone)}</td><td>${a.people}명</td><td>${a.at}</td><td>${nb('applications',a)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'a',id:a.id},'sm')}${B('선생님께 알릴 신청 소식','brief',{k:'a',id:a.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">예시 신청이 없어요.</div></div>');
  else if(ui.itab==='asks')body=vAsks();
+ else if(ui.itab==='shop')body=shopTable();
  else body=vOnlineOrders()+`<h3 class="mt">이 컴퓨터의 예시 주문</h3>`+(ords.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>주문자</th><th>연락처</th><th>수량</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${ords.map(o=>`<tr><td style="min-width:140px">${sel('orders',o.id,o.status,O)}</td><td>${esc(prd(o.productId)?.name||'')}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${o.qty}개</td><td>${o.at}</td><td>${nb('orders',o)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'o',id:o.id},'sm')}${B('선생님께 알릴 신청 소식','brief',{k:'o',id:o.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">굿즈 주문이 아직 없어요.</div></div>');
  return ph('확인·처리 · AI 없음','신청·주문·문의','새로 들어온 신청·주문·문의에 답해요. 사용자 웹에서 들어온 것들이에요. 상담 없이 신청·주문이 이뤄지고, 여기서 답하고, 들어온 신청 소식을 공명인께 알려 드려요.')+
  `<div class="banner">사용자 웹의 클래스 신청과 굿즈 주문은 ‘온라인’ 칸에 들어와요. 결제 방식은 <b>아직 정하지 않았어요</b>. 답장 초안은 아직 정해 둔 예시 문구예요.</div>
- <div class="tabs">${tb('apps','클래스 신청',apps.filter(a=>a.status==='new').length+appsNew().filter(appMine).length)}${tb('orders','굿즈 주문',ords.filter(o=>o.status==='new').length+onlineNew().filter(onlineMine).length)}${tb('asks','문의',asksOpen().length)}</div>${body}`;
+ <div class="tabs">${tb('apps','클래스 신청',apps.filter(a=>a.status==='new').length+appsNew().filter(appMine).length)}${tb('orders','굿즈 주문',ords.filter(o=>o.status==='new').length+onlineNew().filter(onlineMine).length)}${tb('asks','문의',asksOpen().length)}${tb('shop','판매 굿즈')}</div>${body}`;
 }
 
 /* ───────── 모달 ───────── */
@@ -2254,26 +2082,13 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  reset(){if(confirm('예시 데이터로 처음부터 시작할까요? 지금까지 만든 것이 지워져요.')){const u=S.user;S=seed();S.user=u;ui.wiz={};ui.sel='';save();render();toast('예시 데이터로 돌아갔어요')}},
  close:closeModal,
  cost(){modal('AI 사용 기록',S.costLog.length?`<div class="tw"><table><tr><th>날짜</th><th>요청</th><th>꼼꼼한 AI</th><th>빠른 AI</th><th>AI</th></tr>${S.costLog.map(c=>`<tr><td>${c.at}</td><td>${esc(c.title)}</td><td>${c.high}회</td><td>${c.light}회</td><td class="muted">${esc(c.via||'예시 문구')}</td></tr>`).join('')}</table></div><p class="small muted mt2">어떤 모델을 몇 번 불렀는지만 기록해요. 내 계정은 구독 한도, 무료 API 는 무료 한도를 써서 금액은 따로 계산하지 않아요.</p>`:'<div class="empty">아직 만든 요청이 없어요.</div>')},
- seldate(d){ui.selDate=d.d;render()},
- calmv(d){const n=+d.d;if(!n){ui.calY=new Date().getFullYear();ui.calM=new Date().getMonth()}else{ui.calM+=n;if(ui.calM<0){ui.calM=11;ui.calY--}if(ui.calM>11){ui.calM=0;ui.calY++}}render()},
- deltask(d){S.tasks=S.tasks.filter(x=>x.id!==d.id);save();render()},
  who(d){S.who=d.h;if(d.h!=='all'){const e=S.elders.find(x=>x.hid===d.h);if(e)S.elderId=e.id}save();render()},
- botq(d){botSend(d.q)},
- botclear(){if(confirm('봇과 나눈 대화를 지울까요? 할 일은 그대로 남아요.')){S.chat=[];save();render()}},
- botlocal(d){const m=S.chat[+d.i];if(!m||!m.retry)return;const t=m.retry;delete m.retry;botSend(t,'none')},
- botapply(d){const m=S.chat[+d.i],P=m&&m.prop;if(!P||P.applied)return;let n=0;
-  P.add.filter(x=>x.on).forEach(x=>{S.tasks.push({id:uid('t'),text:x.text,due:x.due,time:x.time,hid:x.hid,done:false,ref:'말로 할 일 넣기'});n++});
-  P.done.filter(x=>x.on).forEach(x=>{const t=S.tasks.find(y=>y.id===x.id);if(t){t.done=true;n++}});
-  P.move.filter(x=>x.on).forEach(x=>{const t=S.tasks.find(y=>y.id===x.id);if(t){t.due=x.due;n++}});
-  if(!n){toast('반영할 항목을 골라 주세요');return}P.applied=true;save();render();toast(n+'개를 할 일에 반영했어요')},
- remset(d){try{localStorage.setItem('gm_manager_remind',d.on)}catch(e){}remSig='';render();Promise.resolve(syncRemind(true)).then(()=>toast(d.on==='1'?'알림을 켰어요':'알림을 껐어요'))},
- remtest(){postLocal('/api/remind-test',{}).then(()=>toast('시험 알림을 보냈어요. 화면 오른쪽 위를 확인해 주세요')).catch(()=>toast('알림을 보내지 못했어요. server.py 를 확인해 주세요'))},
- mtab(d){ui.mtab=d.k;render()},itab(d){ui.itab=d.k;render()},qtab(d){ui.qtab=d.k;render()},rtab(d){ui.rtab=d.k;render()},
+ itab(d){ui.itab=d.k;render()},qtab(d){ui.qtab=d.k;render()},rtab(d){ui.rtab=d.k;render()},
  sbload(){toast('새로 불러와요');loadOnline()},sbout(){setSbs(null);ONLINE={orders:[],products:[],role:'',err:'',loaded:false};render()},
  shopm(d){const p=prd(d.id);if(p&&SBS)shopModal(p)},
  asks(){ui.itab='asks';go('inbox')},apps(){ui.itab='apps';go('inbox')},askm(d){if(SBS)askModal(d.id)},
  async shopoff(d){try{await sb('/rest/v1/products?id=eq.'+encodeURIComponent('gm-'+d.id),{method:'PATCH',body:{status:'closed'},headers:{Prefer:'return=minimal'}});toast('온라인에서 내렸어요')}catch(e){toast(e.message)}await loadOnline()},
- unpub(d){const o=S[d.t].find(x=>x.id===d.id);o.published=false;save();render();toast('내렸어요');if(d.t==='classes')S.contents.filter(b=>b.kind==='class'&&b.refId===o.id).forEach(b=>syncWeb(b.id));if(d.t==='products')shopDown(o.id)},
+
  websync(d){syncWeb(d.id)},
  openb(d){if(!mine((bk(d.id)||{}).hid))S.who='all';ui.sel=d.id;ui.rtab='prev';go('review')},
  wprev(){const t=ui.route,W=ui.wiz[t],k=WIZ[t].steps[W.step][0];W.err='';if(k==='q'&&W.qi>0)W.qi--;else if(W.step>0)W.step--;render()},
@@ -2291,12 +2106,12 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  aitoggle(){ui.aiOpen=!ui.aiOpen;renderDock()},
  htab(d){ui.htab=d.k;render()},
  sumfold(){ui.sumFold=!ui.sumFold;render()},
- prange(d){ui.prange=d.k;render()},workfold(){ui.workOpen=!ui.workOpen;render()},quizstat(){ui.qtab='stat';go('quiz')},
+ prange(d){ui.prange=d.k;render()},workfold(){ui.workOpen=!ui.workOpen;render()},workopen(){ui.workOpen=true;render();$('.dash')?.scrollIntoView({behavior:'smooth'})},quizstat(){ui.qtab='stat';go('quiz')},
  memosave(){S.memo=($('#memo')?.value||'').slice(0,2000);ui.memoDraft=undefined;save();toast('메모를 저장했어요');render()},
  async sharenow(){if(!shareOn())return toast('온라인 로그인 뒤에 팀과 함께 저장해요');SHARE_ST.ok=null;await syncShared(false);if(SHARE_ST.ok)toast('팀과 맞췄어요')},
  async apicheck(d){CONNMSG[d.id]=null;toast('확인하고 있어요');try{const j=await localApi('/api/check',{id:d.id});CONNMSG[d.id]={ok:true,t:j.message}}catch(e){CONNMSG[d.id]={ok:false,t:e.message}}await Promise.all([loadConn(),loadProviders()])},
  async aiimg(d){const b=bk(d.id);if(!b||ui.imgBusy)return;ui.imgBusy=true;toast(imgAi()==='gpt'?'GPT가 그림을 그리고 있어요… 1분쯤 걸려요':'그림을 만들고 있어요');try{const j=await localApi('/api/image',{hid:b.hid,ai:imgAi()});if(!/^data:image\/jpeg;base64,/.test(j.image))throw new Error('그림을 받지 못했어요.');modal('AI 시안 그림',`<img src="${esc(j.image)}" alt="AI가 만든 시안 그림" style="width:100%;border-radius:10px"><p class="small muted mt2">AI가 만든 <b>시안</b>이에요. 실제 작품이나 현장 사진처럼 쓰지 마세요.</p>`,`<a class="btn ok" href="${esc(j.image)}" download="gongmyeong_ai_draft.jpg" style="text-decoration:none">저장</a>`)}catch(e){toast(e.message)}ui.imgBusy=false},
- aiset(d){setAiPref({...aiPref(),[d.role]:d.id,[d.role==='todo'?'botoff':'off']:false});render()},
+ aiset(d){setAiPref({...aiPref(),[d.role]:d.id,off:false});render()},
  wreset(d){ui.wiz[d.t]=newWiz();render()},
  stage(d){const b=bk(d.id);if(b.flags.some(f=>f.type==='diff'&&!f.resolved)){toast('‘입력과 다름’을 먼저 확인해 주세요');ui.rtab='fact';render();return}b.status=d.to;b.log.push({at:today(),t:'매니저 확인 완료'});save();render()},
  editb(d){editModal(bk(d.id))},
@@ -2376,7 +2191,6 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('input',e=>{
  const el=e.target;
- if(el.name==='msg'&&el.closest('[data-form=bot]'))ui.botDraft=el.value;
  if(el.id==='memo')ui.memoDraft=el.value;
  if(el.dataset.w!==undefined&&el.type!=='checkbox'&&el.type!=='radio'){const W=ui.wiz[ui.route];if(W)setp(W.d,el.dataset.w,el.value)}
 });
@@ -2392,9 +2206,8 @@ document.addEventListener('change',e=>{
  if(D.change==='ocourier'){patchOrder(D.id,{courier:el.value.trim()||null},D.v);return}
  if(D.change==='otrack'){patchOrder(D.id,{tracking_no:el.value.trim()||null},D.v);return}
  if(D.change==='aicompare'){setAiPref({...aiPref(),compare:el.checked});render();return}
- if(D.change==='aioff'){setAiPref({...aiPref(),[ui.route==='bot'?'botoff':'off']:el.checked});render();return}
+ if(D.change==='aioff'){setAiPref({...aiPref(),off:el.checked});render();return}
  if(D.change==='elder'){S.elderId=el.value;save();render();return}
- if(D.change==='botpick'){const P=S.chat[+D.i]?.prop;if(P){P[D.k][+D.n].on=el.checked;save()}return}
  if(D.change==='task'){const t=S.tasks.find(x=>x.id===D.id);t.done=el.checked;save();render();return}
  if(D.change==='flag'){const b=bk(D.id),f=b.flags.find(x=>x.id===D.fid);f.resolved=el.checked;save();render();return}
  if(D.t){const o=S[D.t].find(x=>x.id===D.id);let v=el.value;if(['cap','price','stock'].includes(D.f))v=Number(v);o[D.f]=v;save();if(D.t==='applications'||D.t==='orders'||D.f==='hid')render();else{renderSide();toast('저장했어요');if(D.t==='classes'&&o.published)S.contents.filter(b=>b.kind==='class'&&b.refId===o.id).forEach(b=>syncWeb(b.id))}}
@@ -2413,8 +2226,7 @@ document.addEventListener('submit',e=>{
  if(f.dataset.form==='planedit'){const b=bk(f.dataset.id);if(!b)return;readPlanForm(f,fd,b);b.log.push({at:today(),t:'기획안 고침'});save();closeModal();render();toast('기획안을 저장했어요');return}
  if(f.dataset.form==='staffpw'){setStaffPw(fd,f.dataset.id);return}
  if(f.dataset.form==='acctpw'){setAcctPw(fd,f.dataset.id);return}
- if(f.dataset.form==='addtask'){const text=String(fd.get('text')).trim();if(!text)return;S.tasks.push({id:uid('t'),text,due:fd.get('due')||today(),time:fd.get('time')||'',hid:fd.get('hid')||'',done:false,ref:''});save();render()}
- if(f.dataset.form==='bot')botSend(fd.get('msg'));
+
  if(f.dataset.form==='sblogin'){sbToken('password',{email:String(fd.get('email')).trim(),password:String(fd.get('pw'))}).then(()=>loadOnline(),e=>toast(e.message));return}
  if(f.dataset.form==='answer'){saveAnswer(fd,f.dataset.id,f.dataset.v||'',e.submitter);return}
  if(f.dataset.form==='shop'){saveShop(fd,f.dataset.id,f.dataset.v||'');return}
