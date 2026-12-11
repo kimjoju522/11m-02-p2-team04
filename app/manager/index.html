@@ -928,7 +928,7 @@ function renderGate(){
  if(g.classList.contains('on')&&g.dataset.mode===mode&&g.innerHTML)return;
  g.classList.add('on');g.dataset.mode=mode;
  g.innerHTML=`<div class="gbox"><div class="seal" style="margin-bottom:14px">공명</div><h1>운영 매니저 웹</h1>
- <p class="sub"><b>대구광역시무형문화재연합회 직원 전용</b>이에요. 총괄 관리자와 운영 매니저 계정으로만 들어올 수 있어요. 2030 사용자와 공명인은 쓸 수 없어요.</p>
+ <p class="sub"><b>대구광역시 무형유산 연합회 직원 전용</b>이에요. 총괄 관리자와 운영 매니저 계정으로만 들어올 수 있어요. 2030 사용자와 공명인은 쓸 수 없어요.</p>
  ${!canCrypto()?'<div class="err">보안 기능을 쓸 수 없는 주소예요. <b>http://localhost:5173</b> 으로 열어 주세요.</div>':''}
  ${gateMsg?`<div class="banner">${esc(gateMsg)}</div>`:''}
  ${mode==='setup'?`<div class="banner" style="background:var(--blue-s);border-color:var(--blue)">처음 한 번만 <b>총괄 관리자 계정</b>을 만들어요. 이 계정으로 운영 매니저 계정을 만들 수 있어요.</div>
