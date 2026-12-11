@@ -358,6 +358,47 @@ button.ckr:hover>span:last-child{text-decoration:underline}
 .memo textarea{width:100%;min-height:88px;border:0;background:transparent;resize:vertical;font:inherit;font-size:13.5px;padding:4px 0;margin-bottom:6px}
 .memo textarea:focus{outline:2px solid #e3c95c;outline-offset:2px;border-radius:6px}
 @media(max-width:900px){.ptitle{display:none}}
+
+/* ───── 단청 팔레트 (2026-12-11 김승희가 준 단청 함 사진의 색) ─────
+   기본은 검정·흰색·회색으로 깔끔하게. 구분이 필요한 곳에만 사진의 색을 쓴다.
+   · 상태: 급함·새로 들어옴=단청 빨강(#CA5764 계열) · 끝남=초록(#84C496 계열) · 기다림·주의=카키(#8F8F77) · AI·링크·정보=숯색(검정 계열)
+   · 종류: 클래스=보라(#68628A·#A7A9D4) · 굿즈=민트(#88D6BE) · MBTI=분홍(#EAB7B0)  — 늘 글자 이름과 함께 보여 색만으로 구분하지 않는다
+   · 그래프: 진행 단계 도넛은 보라 한 색의 밝기 차례, 결과 분포 막대는 한 색(막대마다 이름이 붙어 있다)
+   글자 색은 모두 바탕과 대비 4.5 이상. */
+:root{--paper:#f5f5f4;--card:#fff;--ink:#211913;--ink2:#3d3530;--muted:#6b6661;--line:#e7e5e2;--gray-s:#f0efed;
+ --accent:#211913;--accent-h:#3d3530;--accent-s:#ebe9e6;--mark:#211913;--kick:#6b6661;
+ --red:#b5495a;--red-s:#f7e4e6;--red-t:#a8404d;--green:#3c7a50;--green-s:#e4f2e8;--green-t:#2f6b41;
+ --gold:#8F8F77;--gold-s:#efefe9;--gold-t:#585843;--blue:#3d3530;--blue-s:#efedeb;--vio:#5a5480;--vio-s:#e5e5f2;
+ --k-class:#68628A;--k-class-s:#e5e5f2;--k-class-t:#5a5480;--k-goods:#2d6a58;--k-goods-s:#dbf3ec;--k-goods-t:#2d6a58;--k-quiz:#9b5d55;--k-quiz-s:#f7e2df;--k-quiz-t:#8e4a44}
+.chip.red{background:var(--red-s);color:var(--red-t)}.chip.green{background:var(--green-s);color:var(--green-t)}
+.chip.gold{background:var(--gold-s);color:var(--gold-t)}.chip.blue{background:var(--blue-s);color:var(--blue)}.chip.vio{background:var(--vio-s);color:var(--vio)}
+.chip.k-class{background:var(--k-class-s);color:var(--k-class-t)}.chip.k-goods{background:var(--k-goods-s);color:var(--k-goods-t)}.chip.k-quiz{background:var(--k-quiz-s);color:var(--k-quiz-t)}
+.badge.ai{background:var(--gold-s);border-color:var(--gold);color:var(--gold-t)}
+.pill.mgr{background:var(--blue-s);color:var(--blue)}.pill.elder{background:var(--gold-s);color:var(--gold-t)}.pill.pub,.stg div.ok{background:var(--green-s);color:var(--green-t)}
+.cal i.c{background:var(--k-class-s);color:var(--k-class-t)}.cal i.t{background:var(--gold-s);color:var(--gold-t)}
+.btn{border-color:#d6d3cf}.btn.ok:hover{background:#2f6b41}.btn.ai{background:var(--accent);border-color:var(--accent)}.btn.ai:hover{background:var(--accent-h)}
+.nav.on,.nav.on:hover{background:var(--accent-s)}.nav.on .dot,.nav.on .ic{background:none;color:var(--ink)}.nav.on .dot{background:var(--ink)}
+.sech .si{background:var(--gray-s);color:var(--ink)}
+.infob{background:var(--gray-s)}.infob .ii{background:var(--ink)}.infob .btn{color:var(--ink)}
+.ckcard.hot{border-color:var(--ink)}.cktag{color:var(--red-t);background:var(--red-s)}.ckr.more{color:var(--ink2)}
+.prof .btn.wide{background:var(--gray-s);border-color:var(--gray-s);color:var(--ink)}.prof .btn.wide:hover{background:#e6e4e1}
+.promo button{background:#EAB7B0;color:#211913}
+.memo{background:#fbf3f1;border-color:#efd3ce}.memo textarea:focus{outline-color:#d9a39b}
+.carwarn{border-color:#d3d3c6}.gap{background:var(--k-quiz-s);border-color:#efd3ce}.clash{border-color:#ecc3c8}
+.bub{background:var(--gray-s)}.msg.me .bub{background:var(--ink);color:#fff}
+.bar i{background:var(--green)}.bars .bb i{background:var(--k-class)}
+.helppill:focus-visible,:focus-visible{outline-color:var(--k-class)}
+.hbtip small{color:var(--k-quiz-t)}.hbtip:hover,.hbtip:hover::after{border-color:var(--k-quiz)}
+.hbav{background-image:var(--hb-a),radial-gradient(circle at 50% 38%,#fff 0,#fdf5f3 48%,#f7e2df 100%)}
+.hbav.sm{background-image:var(--hb-s),radial-gradient(circle at 50% 38%,#fff 0,#fdf5f3 48%,#f7e2df 100%)}
+@media (prefers-reduced-motion:reduce){.hbav{background-image:var(--hb-s),radial-gradient(circle at 50% 38%,#fff 0,#fdf5f3 48%,#f7e2df 100%)}}
+/* 고른 것·지금 차례·오늘은 검정·회색으로 (빨강은 급한 것에만) */
+.ri.on{border-color:var(--ink);background:var(--gray-s)}
+.opts label:has(input:checked){border-color:var(--ink);background:var(--gray-s)}.opts input,.li input[type=checkbox]{accent-color:var(--ink)}
+.nextbar{border-color:var(--wc,var(--ink));background:var(--ws,var(--gray-s))}.nextcard{border-color:var(--ink)}
+.steps div.on{border-color:var(--wc,var(--ink));background:var(--ws,var(--gray-s))}.steps div.on i{background:var(--wc,var(--ink))}
+.cal button.td{border-color:var(--ink)}.cal button.sel{background:var(--gray-s)}
+.flow .ar,.ag>div.ar{color:var(--muted)}.qcard .qn{color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -1306,7 +1347,7 @@ function vHome(){
  const tab=ui.htab||'today',list=tab==='today'?todo:tab==='week'?open.filter(x=>x.due<=day(7)):open;
  const tasks=`<div class="card"><h3>할 일 <span class="seg2">${[['today','오늘'],['week','7일'],['all','전체']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="htab" data-k="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</span></h3>${list.length?list.slice(0,8).map(x=>`<div class="li"><input type="checkbox" data-change="task" data-id="${x.id}" aria-label="완료"><div class="tt"><b>${esc(x.text)}</b><span class="small muted">${whoChip(taskHid(x),x.text)}${when(x)} ${x.ref?'· '+esc(x.ref):''}</span></div>${x.bid&&bk(x.bid)?B('열기','openb',{id:x.bid},'sm ok'):''}</div>`).join('')+(list.length>8?`<p class="small muted mt2">${list.length-8}개 더 있어요.</p>`:''):'<div class="empty">할 일을 모두 마쳤어요.</div>'}<div class="mt2">${B('+ 할 일 넣기','nav',{to:'tasks'},'sm ghost')} ${B('봇이랑 정리하기','nav',{to:'bot'},'sm ai')}</div></div>`;
 
- const COL=['#c9d8f6','#7fa5ee','#2a64d6','#3fb0aa'],counts=STAGES.map(s=>mineC.filter(b=>b.status===s[0]).length),total=mineC.length,C=2*Math.PI*46;
+ const COL=['#d7d8ec','#A7A9D4','#7d79a6','#4f4a6e'],counts=STAGES.map(s=>mineC.filter(b=>b.status===s[0]).length),total=mineC.length,C=2*Math.PI*46;
  let off=0;const arcs=counts.map((n,i)=>{if(!n)return'';const len=C*n/total,gap=n===total?0:2,out=`<circle cx="60" cy="60" r="46" fill="none" stroke="${COL[i]}" stroke-width="14" stroke-dasharray="${Math.max(len-gap,1)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${STAGES[i][1]} ${n}건</title></circle>`;off+=len;return out}).join('');
  const donut=`<div class="card"><h3>홍보 진행률</h3>${total?`<div class="donut"><svg width="128" height="128" viewBox="0 0 120 120" role="img" aria-label="${STAGES.map((s,i)=>s[1]+' '+counts[i]+'건').join(', ')}">${arcs}<text x="60" y="60" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${Math.round(nPub/total*100)}%</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--muted)">게시 완료</text></svg><div class="legend">${STAGES.map((s,i)=>`<div style="--c:${COL[i]}"><i></i>${s[1]}<em>${counts[i]}</em></div>`).join('')}</div></div>`:'<div class="empty">아직 만든 홍보물이 없어요.</div>'}</div>`;
 
@@ -1350,7 +1391,7 @@ function vTasks(){
  `<div class="grid tgrid">
  <div class="card"><div class="ct"><span>${y}년 ${m+1}월</span><span class="row">${B('이전 달','calmv',{d:-1},'sm ghost')}${B('이번 달','calmv',{d:0},'sm ghost')}${B('다음 달','calmv',{d:1},'sm ghost')}</span></div>
   <div class="cal">${'일월화수목금토'.split('').map(x=>`<div class="dw">${x}</div>`).join('')}${cells}</div>
-  <p class="small muted mt2"><span class="chip blue">파랑</span> 클래스 날짜 · <span class="chip gold">노랑</span> 할 일</p>
+  <p class="small muted mt2"><span class="chip k-class">보라</span> 클래스 날짜 · <span class="chip gold">카키</span> 할 일</p>
   <div class="mt"><b>${mdk(ui.selDate)}</b>${sel.length?sel.map(x=>`<div class="small">${x.k==='c'?'클래스':'할 일'} · ${esc(x.t)}</div>`).join(''):'<div class="small muted">이 날은 일정이 없어요.</div>'}</div></div>
  <div class="card"><h3>할 일 ${chip(open.length+'개','red')}</h3>
   <form data-form="addtask" class="row" style="gap:8px;margin-bottom:10px"><input name="text" required placeholder="할 일을 적어요" style="flex:1;min-width:150px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px"><input type="date" name="due" value="${ui.selDate}" aria-label="날짜" style="min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px"><input type="time" name="time" aria-label="시간 (선택)" style="min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px"><select name="hid" aria-label="누구 일" style="min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px"><option value="">공통</option>${S.heritage.map(h=>`<option value="${h.id}" ${h.id===who()?'selected':''}>${esc(h.name)}</option>`).join('')}</select><button class="btn pri">더하기</button></form>
@@ -1521,7 +1562,7 @@ function vWiz(t){
  if(key==='pick')body=sPick(W);
  if(key==='q')body=sQ(t,W);
  if(key==='run')body=sRun(t,W);
- const COL={class:['var(--blue)','var(--blue-s)'],goods:['var(--gold)','var(--gold-s)'],quiz:['var(--vio)','var(--vio-s)']}[t];
+ const COL={class:['var(--k-class)','var(--k-class-s)'],goods:['var(--k-goods)','var(--k-goods-s)'],quiz:['var(--k-quiz)','var(--k-quiz-s)']}[t];
  const tip={req:'공명인이 전화·만남에서 하신 말씀을 적어 주세요. 비워 두고 넘어가도 돼요.',info:'이미 하고 있는 체험 정보를 채워 주세요. 별표(*) 칸은 꼭 필요해요. 급하면 ‘예시로 채우기’를 눌러요.',prd:'홍보할 굿즈를 고르거나, 팀이 만든 새 상품을 등록해요.',pick:'이번에 만들 홍보물을 골라요.',q:'한 문항씩 답해 주세요. 공명인이 하신 말씀 그대로 적으면 돼요. 글을 쓰는 칸에서는 Enter로 다음으로 넘어가요.',run:'파란 ‘만들기 시작’을 누르면 AI가 차례로 만들어요. 끝나면 확인·게시로 가요.'}[key];
  return `<div style="--wc:${COL[0]};--ws:${COL[1]}">${head}<div class="nextbar"><b>지금 할 일</b> ${tip}</div>${who}${body}</div>`;
 }
@@ -1701,7 +1742,7 @@ function vQuiz(){
 }
 
 /* ───────── 확인·게시 ───────── */
-const kc=k=>k==='class'?'blue':k==='goods'?'gold':'vio';
+const kc=k=>k==='class'?'k-class':k==='goods'?'k-goods':'k-quiz';
 const openFlags=b=>b.flags.filter(f=>f.type!=='note'&&!f.resolved).length;
 function vReview(){
  const list=S.contents.filter(x=>mine(x.hid));
