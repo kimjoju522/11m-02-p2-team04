@@ -344,7 +344,7 @@ button.ckr:hover>span:last-child{text-decoration:underline}
 /* ───── 단청 팔레트 (2026-12-11 김승희가 준 단청 함 사진의 색) ─────
    기본은 검정·흰색·회색으로 깔끔하게. 구분이 필요한 곳에만 사진의 색을 쓴다.
    · 상태: 급함·새로 들어옴=단청 빨강(#CA5764 계열) · 끝남=초록(#84C496 계열) · 기다림·주의=카키(#8F8F77) · AI·링크·정보=숯색(검정 계열)
-   · 종류: 클래스=보라(#68628A·#A7A9D4) · 굿즈=민트(#88D6BE) · MBTI=분홍(#EAB7B0)  — 늘 글자 이름과 함께 보여 색만으로 구분하지 않는다
+   · 종류: 클래스=보라(#68628A·#A7A9D4) · 굿즈=민트(#88D6BE) · 전생 테스트=분홍(#EAB7B0)  — 늘 글자 이름과 함께 보여 색만으로 구분하지 않는다
    · 그래프: 진행 단계 도넛은 보라 한 색의 밝기 차례, 결과 분포 막대는 한 색(막대마다 이름이 붙어 있다)
    글자 색은 모두 바탕과 대비 4.5 이상.
    바탕은 옅은 푸른 회색(#e9ebee): 흰 울림이·흰 카드와 구분되고, 오래 봐도 눈부시지 않게 (2026-12-11 김승희). */
@@ -465,7 +465,7 @@ const AG={1:{n:'질문지·기획',m:'상위',d:'요청을 나누고 질문지�
 const MLABEL={'상위':'꼼꼼한 AI','경량':'빠른 AI','경량+이미지':'빠른 AI + 그림'};
 const agNames=seq=>seq.map(s=>s.map(n=>AG[n].n).join(' + ')).join(' → ');
 const SEQ={class:[2,3,4],goods:[3,4],quiz:[3,4]};   /* 1(질문지·기획)은 빼서 기다리는 단계를 줄인다 */
-const KIND={class:'클래스',goods:'굿즈',quiz:'MBTI 테스트'};
+const KIND={class:'클래스',goods:'굿즈',quiz:'전생 테스트'};
 const STAGES=[['draft','초안'],['mgr','매니저 확인'],['elder','공명인 확인'],['pub','게시']];
 /* 홍보물의 '다음 할 일'. 상태(draft·mgr·elder·pub)는 그대로 두고, 화면에 보일 말만 정한다.
    공명인께 확인 문자를 보낸 날은 b.askedAt 에 둔다 (팀 저장으로 함께 보인다). */
@@ -514,7 +514,7 @@ function fixOldTasks(s){
 }
 const NAV=[
  {g:'매일 보기',s:'',items:[['home','홈']]},
- {g:'홍보 만들기',s:'',items:[['class','클래스 알리기'],['goods','굿즈 알리기'],['quiz','MBTI 테스트 알리기']]},
+ {g:'홍보 만들기',s:'',items:[['class','클래스 알리기'],['goods','굿즈 알리기'],['quiz','전생 테스트 알리기']]},
  {g:'확인하고 답하기',s:'',items:[['review','확인·게시'],['inbox','신청·주문·문의']]},
  {g:'관리자 설정',s:'',items:[['monitor','활동 모니터링'],['api','AI·인스타 연결']]}
 ];
@@ -626,10 +626,10 @@ function genQuiz(inp,H,pv=0,sv=0){
   {h:'지금 해 보기',t:inp.link?`참여 링크\n${inp.link}`:'프로필 링크에서 참여해요'}];
  sel.forEach(h=>slides.push({h:`나는 ${h.name}형`,t:`${jo(h.name,'은','는')} ${h.easy}이에요.\n같은 종목 클래스·굿즈도 만나 보세요`}));
  const post=`${clean(inp.msg)}\n\n8문항, 3분이면 끝나요. 결과 카드는 스토리로 공유해 보세요.\n${inp.link||'[참여 링크 입력 필요]'}`;
- const tags=['#공명','#대구무형유산','#무형문화유산','#MBTI테스트','#나와닮은유산'];
+ const tags=['#공명','#대구무형유산','#무형문화유산','#전생테스트','#나와닮은유산'];
  const flags=[{id:'quiz',type:'note',text:'결과 유형의 수와 이름(7종목)은 아직 정하지 않았어요',resolved:false}];
  if(!inp.link)flags.push({id:'link',type:'note',text:'참여 링크가 비어 있어요. 올리기 전에 넣어 주세요',resolved:false});
- return{title:'MBTI 테스트 홍보 · '+(inp.channel||''),slides,post,tags,flags};
+ return{title:'전생 테스트 홍보 · '+(inp.channel||''),slides,post,tags,flags};
 }
 /* ───────── AI 연결 ─────────
    server.py 가 받아 Claude·GPT(내 계정) 또는 무료 API 를 부른다. 내 계정 선택은 총괄 관리자에게만 보인다.
@@ -670,7 +670,7 @@ const SCREEN_HELP={
  home:'‘지금 해야 할 일’을 급한 것부터 보여 줘요. 위에서부터 하나씩 하면 돼요.\n끝낸 할 일은 앞의 네모 칸을 눌러요.',
  class:'4단계예요.\n① 요청 기록: 공명인이 하신 말씀 적기\n② 체험 정보 넣기\n③ 질문에 답하기\n④ ‘만들기 시작’: AI가 30초 안팎에 소개 페이지와 카드뉴스를 만들어요. 다 되면 ‘확인·게시’로 가요.',
  goods:'팀이 만든 굿즈 시안과 상품 정보를 등록하고 홍보물을 만들어요.',
- quiz:'MBTI 테스트 홍보물을 만들고, ‘통계’에서 참여 수와 많이 나온 유형을 봐요.',
+ quiz:'전생 테스트 홍보물을 만들고, ‘통계’에서 참여 수와 많이 나온 유형을 봐요.',
  review:'만든 홍보물이 모이는 곳이에요.\n① 미리 보고 고친 뒤 ‘매니저 확인 완료’\n② ‘공명인 확인 받기’ → ‘확인 문자 문구 복사’로 읽어 드리거나 문자 보내기 → 괜찮다고 하시면 ‘공명인이 확인했어요’\n③ ‘게시 승인’을 누르면 사용자 웹에 보여요. 인스타에는 ‘인스타에 올리기’로 올려요.',
  inbox:'새 클래스 신청, 굿즈 주문, 문의를 보고 답해요. ‘문자 문구’로 답장 글을 복사해요.',
  monitor:'누가 언제 무엇을 했는지 보는 곳이에요. 총괄 관리자만 봐요.',
@@ -688,7 +688,7 @@ function helpLocal(q){
  if(has(/뭐부터|먼저|할 ?일|오늘|급한|밀린|뭐 해야|뭘 해야/)){const n=helpNext();return {answer:n.length?'지금 할 일이에요. 위에서부터 하나씩 하면 돼요.\n'+n.slice(0,4).map((x,i)=>`${i+1}. ${x}`).join('\n'):'지금 급한 일은 없어요.\n‘홈’에서 새 신청·주문이 있는지만 봐 주세요.',go:'home'}}
  if(has(/이 ?화면|여기|뭐 하는 ?곳|뭐하는 ?곳/))return {answer:`지금은 ‘${ROUTE_NAME[ui.route]||'홈'}’ 화면이에요.\n${SCREEN_HELP[ui.route]||SCREEN_HELP.home}`,go:''};
  if(has(/AI|에이아이|느려|느림|오래 걸/i))return {answer:'왼쪽 아래 ‘AI 선택’에서 하는 일마다 쓸 AI를 골라요.\n홍보물 하나는 보통 30초 안팎 걸려요. 시안 그림은 1분쯤 걸려요.',go:''};
- const R=[[/공명인|확인 ?받|문자|여쭤|승인|게시|인스타|올리/,'review'],[/클래스|원데이|체험/,'class'],[/굿즈|상품/,'goods'],[/MBTI|테스트|통계/i,'quiz'],[/신청|주문|문의|답장/,'inbox'],[/연결|모니터링|기록/,'api']];
+ const R=[[/공명인|확인 ?받|문자|여쭤|승인|게시|인스타|올리/,'review'],[/클래스|원데이|체험/,'class'],[/굿즈|상품/,'goods'],[/전생|MBTI|테스트|통계/i,'quiz'],[/신청|주문|문의|답장/,'inbox'],[/연결|모니터링|기록/,'api']];
  const hit=R.find(([r])=>has(r));
  if(hit&&canGo(hit[1]))return {answer:`‘${ROUTE_NAME[hit[1]]}’에서 해요.\n${SCREEN_HELP[hit[1]]}`,go:hit[1]};
  return {answer:'잘 모르겠어요. 이렇게 물어봐 주세요.\n· 지금 뭐부터 해야 해?\n· 클래스 홍보는 어떻게 만들어?\n· 공명인 확인은 어떻게 받아?\n그래도 헷갈리면 총괄 관리자에게 물어보세요.',go:''};
@@ -727,7 +727,7 @@ const HBTIPS=[
  {t:'홈의 성과 숫자 읽는 법은 제가 알려 드릴게요!',q:'홈의 성과 숫자는 어떻게 봐?'},
  {t:'클래스 홍보 만드는 법은 제가 알려 드릴게요!',q:'클래스 홍보는 어떻게 만들어?'},
  {t:'굿즈 홍보 순서가 헷갈리면 제가 도와드릴게요!',q:'굿즈 홍보는 어떻게 만들어?'},
- {t:'MBTI 테스트 홍보도 제가 도와드릴게요!',q:'MBTI 테스트 홍보는 어떻게 해?'},
+ {t:'전생 테스트 홍보도 제가 도와드릴게요!',q:'전생 테스트 홍보는 어떻게 해?'},
  {t:'공명인 확인 받는 법은 제가 알려 드릴게요!',q:'공명인 확인은 어떻게 받아?'},
  {t:'인스타에 올리는 순서는 제가 도와드릴게요!',q:'인스타에는 어떻게 올려?'},
  {t:'뭐부터 할지 모르겠으면 저한테 물어보세요!',q:'지금 뭐부터 해야 해?'}];
@@ -1351,7 +1351,7 @@ function vHome(){
   {title:'신청·주문 답하기',to:'inbox',done:allNews.filter(x=>x.ok).length,total:allNews.length,empty:'들어온 신청·주문이 없어요.',rows:allNews.map(x=>({...x,act:'nav',d:{to:'inbox'}}))},
   {title:'7종목 알리기',to:'review',done:S.heritage.filter(x=>pubH(x.id)).length,total:S.heritage.length,empty:'',rows:[...S.heritage].sort((a,b)=>pubH(a.id)-pubH(b.id)).map(x=>({ok:pubH(x.id),act:'who',d:{h:x.id},t:esc(x.name)+(pubH(x.id)?' · 게시함':'')}))}];
  const hotI=cards.findIndex(c=>c.total&&c.done<c.total);
- const tip=nn?{t:`새 신청·주문 ${nn}건이 들어왔어요. 먼저 답장해 주세요.`,l:'확인하기',to:'inbox'}:late?{t:`밀린 할 일이 ${late}개 있어요. 오늘 안에 끝내 볼까요?`,l:'',to:''}:waits.length?{t:`공명인 답을 기다리는 홍보가 ${waits.length}개 있어요. 연락해 볼까요?`,l:'홍보 보기',to:'review'}:{t:'새 홍보를 만들어 볼까요? 클래스·굿즈·MBTI 중에서 골라요.',l:'시작하기',to:'class'};
+ const tip=nn?{t:`새 신청·주문 ${nn}건이 들어왔어요. 먼저 답장해 주세요.`,l:'확인하기',to:'inbox'}:late?{t:`밀린 할 일이 ${late}개 있어요. 오늘 안에 끝내 볼까요?`,l:'',to:''}:waits.length?{t:`공명인 답을 기다리는 홍보가 ${waits.length}개 있어요. 연락해 볼까요?`,l:'홍보 보기',to:'review'}:{t:'새 홍보를 만들어 볼까요? 클래스·굿즈·전생 테스트 중에서 골라요.',l:'시작하기',to:'class'};
  const summary=`<div class="sech"><span class="si">${ico('sum')}</span>요약<span class="sp"></span><button class="fold" data-act="sumfold" aria-expanded="${!ui.sumFold}">${ui.sumFold?'펼치기 ▾':'접어두기 ▴'}</button></div>`+
   (ui.sumFold?'':`<div class="infob"><span class="ii" aria-hidden="true">i</span><span>${tip.t}</span>${tip.to?B(tip.l,'nav',{to:tip.to}):''}</div><div class="ckwrap"><div class="ckgrid">${cards.map((c,i)=>ckCard(c,i===hotI)).join('')}</div></div>`);
  const stat=(c,s,label,n,note,to)=>`<button class="stat" data-act="nav" data-to="${to}" style="--c:${c};--s:${s}"><span><i></i>${label}</span><b>${n}</b><small>${note}</small></button>`;
@@ -1413,7 +1413,7 @@ function vHome(){
  const perfHead=`<div class="perfh"><div><h2 style="margin:0">성과</h2><div class="note">${live?'사용자 웹에 들어온 실제 기록이에요.':'예시 숫자예요. 직원 계정으로 온라인 연결하면 실제 기록이 보여요.'}</div></div><div class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</div></div>`;
  const wOpen=!!ui.workOpen;
  const workbar=`<div class="workbar"><b>지금 할 일</b><button class="cnt${nn?' hot':''}" data-act="nav" data-to="inbox">새 신청·주문 ${nn}</button><button class="cnt${late?' hot':''}" data-act="workopen">오늘 할 일 ${todo.length}${late?` (밀린 일 ${late})`:''}</button><button class="cnt" data-act="nav" data-to="review">확인할 홍보 ${ing.length}</button><button class="fold" data-act="workfold" aria-expanded="${wOpen}">${wOpen?'접어두기 ▴':'할 일·일정 펼치기 ▾'}</button></div>`;
- return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 원데이 클래스·굿즈·테스트 성과예요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ MBTI 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+
+ return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 원데이 클래스·굿즈·테스트 성과예요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ 전생 테스트 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+
  perfHead+kpis+det+workbar+(wOpen?`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`:'');
 }
 /* ───────── API 연결 (총괄 관리자) ───────── */
@@ -1445,11 +1445,11 @@ const whoBar=()=>`<div class="whobar" role="group" aria-label="사람 골라 보
 const whoChip=(h,t='')=>h&&!t.includes(heri(h).name)?`<span class="chip">${esc(heri(h).name)}</span> `:'';
 const when=x=>(x.due<today()&&!x.done?'밀림 · ':'')+mdk(x.due)+(x.time?' '+x.time:'');
 
-/* ───────── 만들기 마법사 (클래스 · 굿즈 · MBTI 테스트) ───────── */
+/* ───────── 만들기 마법사 (클래스 · 굿즈 · 전생 테스트) ───────── */
 const WIZ={
  class:{title:'클래스 알리기',sub:'이미 있는 체험을 2030이 찾고 신청하게 알려요. 공명인 이야기를 적고, 체험 정보를 넣고, 질문에 답하면 AI가 소개·상세 페이지와 인스타 홍보물을 만들어요.',steps:[['req','요청 기록'],['info','체험 정보'],['q','질문에 답하기'],['run','만들기']]},
  goods:{title:'굿즈 알리기',sub:'팀이 만든 굿즈 시안·상품 상세를 등록하고, 홍보물을 만들어요. 시안과 상품 상세는 AI가 아니라 팀이 만든 것을 그대로 써요.',steps:[['req','요청 기록'],['prd','상품 등록·고르기'],['q','질문에 답하기'],['run','만들기']]},
- quiz:{title:'MBTI 테스트 홍보',sub:'‘내가 무형문화유산이 된다면?’ 테스트를 알리는 인스타 여러 장 게시물과 결과 유형별 공유 카드를 만들어요.',steps:[['pick','홍보 고르기'],['q','질문에 답하기'],['run','만들기']]}
+ quiz:{title:'전생 테스트 홍보',sub:'‘내가 무형문화유산이 된다면?’ 테스트를 알리는 인스타 여러 장 게시물과 결과 유형별 공유 카드를 만들어요.',steps:[['pick','홍보 고르기'],['q','질문에 답하기'],['run','만들기']]}
 };
 function newWiz(){
  return{step:0,qi:0,err:'',files:[],run:null,d:{say:'',date:day(14),time:'14:00',place:'',cap:'',price:'',duration:'',output:'',ready:'',consent:false,pid:'',np:{name:'',price:'',stock:'',comp:'',motif:''},kinds:{intro:true,types:true},types:S.heritage.map(h=>h.id),ans:{who:[]}}};
@@ -1610,7 +1610,7 @@ function buildBundle(t,W,e,h){
  return{b:{...base,hid:'',elderId:'',refId:'',title:g.title,page:null,slides:g.slides,post:g.post,tags:g.tags,facts:[],flags:g.flags,input:inp},add:()=>{}};
 }
 
-/* ───────── MBTI 테스트 통계 ─────────
+/* ───────── 전생 테스트 통계 ─────────
    사용자 웹이 quiz_logs 에 남긴 결과 종류를 센다(이름 없음). 직원 계정으로 연결해야 읽힌다(RLS). */
 let QSTAT={at:0,busy:false,rows:null,apps:[],orders:[],err:''};
 async function loadQuizStat(){
@@ -1640,7 +1640,7 @@ function vQuiz(){
  const cards=live?[card(wait?'…':QSTAT.rows.length,'테스트 완료'),card(count(QSTAT.apps),'클래스 신청 (온라인)'),card(count(QSTAT.orders),'굿즈 주문 (온라인)')]
   :[card(q.participants,'참여 (예시)'),card(q.shares,'결과 카드 공유 (예시)'),card(S.applications.length,'클래스 신청 (목록 기준)'),card(S.orders.length,'굿즈 주문 (목록 기준)')];
  const err=live&&(QSTAT.err||ONLINE.err);
- return ph('만들기 · AI 사용','MBTI 테스트 홍보·통계','홍보물이 유입이 되고 다시 다음 홍보에 반영되는 고리를 숫자로 봐요.')+
+ return ph('만들기 · AI 사용','전생 테스트 홍보·통계','홍보물이 유입이 되고 다시 다음 홍보에 반영되는 고리를 숫자로 봐요.')+
  `<div class="tabs">${tb('make','홍보 만들기')}${tb('stat','통계')}</div>
  <div class="banner">${live?`사용자 웹에서 테스트를 끝낸 <b>실제 기록</b>이에요. 이름 없이 결과 종류만 남고, 다시 하면 한 번 더 세요. 결과 카드 공유 수는 아직 기록하지 않아요. ${B('새로고침','qtab',{k:'stat'},'sm ghost')}`:'아래는 <b>예시 숫자</b>예요. 직원 계정으로 온라인 연결을 하면 실제 기록이 보여요.'}</div>
  ${err?`<div class="err">${esc(err)}</div>`:''}${live?'':vOnlineOrders()}
@@ -1951,7 +1951,7 @@ async function runPlanAgent(b){
 function vPrev(b){
  if(b.kind==='class'){const p=b.page;return `<div class="pg"><div class="hd"><span>사용자 웹 · 01 원데이 클래스</span><span>미리 보기</span></div><div class="bd"><h2>${esc(p.name)}</h2><p>${esc(p.intro)}</p><ul>${p.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><dl>${p.info.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><button class="btn pri cta" disabled>신청하기</button></div></div>`}
  if(b.kind==='goods'){const p=prd(b.refId);if(!p)return '<div class="empty">상품 정보가 없어요.</div>';return `<div class="pg"><div class="hd"><span>사용자 웹 · 02 굿즈샵</span><span>팀이 등록한 상품 상세</span></div><div class="bd"><h2>${esc(p.name)}</h2><dl><dt>가격</dt><dd>${won(p.price)}</dd><dt>구성</dt><dd>${esc(p.comp)}</dd><dt>모티프</dt><dd>${esc(p.motif)}</dd></dl><button class="btn pri cta" disabled>주문하기</button></div></div><p class="small muted mt2">굿즈 시안·상품 상세는 AI가 아니라 팀이 등록한 내용이에요. AI는 홍보물(카드뉴스·본문)만 만들어요.</p>`}
- return `<div class="sl">${b.slides.slice(0,2).map((s,i)=>`<div class="slw">${slideH(s,i,b.slides.length)}</div>`).join('')}</div><p class="small muted mt2">MBTI 테스트 홍보물은 사용자 웹 화면이 아니라 인스타에 올려요. ‘카드뉴스’ 탭에서 전체를 봐요.</p>`;
+ return `<div class="sl">${b.slides.slice(0,2).map((s,i)=>`<div class="slw">${slideH(s,i,b.slides.length)}</div>`).join('')}</div><p class="small muted mt2">전생 테스트 홍보물은 사용자 웹 화면이 아니라 인스타에 올려요. ‘카드뉴스’ 탭에서 전체를 봐요.</p>`;
 }
 function vFact(b){
  const kinds={diff:['입력과 다름','red'],elder:['공명인 확인 필요','gold'],note:['메모','']};

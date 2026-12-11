@@ -77,7 +77,7 @@
     ['#/items/changhojang', '살을 짜 맞춰 만드는 한 뼘 창살', '창호장 · 클래스 홍보', 'changhojang'],
     ['#/items/dancheongjang', '다섯 색 단청을 책상 위에', '단청장 · 굿즈 홍보', 'dancheongjang'],
     ['#/items/mopiljang', '털을 골라 매는 내 붓 한 자루', '모필장 · 클래스 홍보', 'mopiljang'],
-    ['#/test', '나와 닮은 무형유산은?', 'MBTI 테스트 홍보', 'jogakjang'],
+    ['#/test', '나와 닮은 무형유산은?', '전생 테스트 홍보', 'jogakjang'],
     ['#/items/daegojang', '북통에 가죽을 메우는 두 시간', '대고장 · 클래스 홍보', 'daegojang'],
     ['#/items/somokjang', '못 없이 짜 맞춘 펜꽂이', '소목장 · 굿즈 홍보', 'somokjang']
   ];
@@ -164,7 +164,7 @@
       const n = Math.min(Number(step) || 0, total + 1);
       if (!n) {
         const saved = store.get('result', null);
-        return `<div class="svc narrow">${head('MBTI 테스트', `2027년, 당신이 챙겨야 할 복은? 질문 ${total}개만 답하면 내 복이 나와요. 3분, 로그인 없이.<br>재미로 보는 이야기예요.`)}
+        return `<div class="svc narrow">${head('전생 테스트', `2027년, 당신이 챙겨야 할 복은? 질문 ${total}개만 답하면 내 복이 나와요. 3분, 로그인 없이.<br>재미로 보는 이야기예요.`)}
         <div class="stack"><button class="cta" data-act="start">내 복 알아보기</button>${saved && item(saved) ? `<a class="cta line" href="#/test/result/${saved}">지난번에 나온 내 복</a>` : ''}</div></div>`;
       }
       if (n > answers.length + 1) { location.replace('#/test'); return ''; }
@@ -341,7 +341,7 @@
   };
 
   /* 상단 '처음으로 / …' 줄에 쓰는 이름. 둘째 값은 상세 화면 이름 */
-  const CRUMB = { classes: ['원데이 클래스', '클래스 상세'], goods: ['굿즈샵', '상품 상세'], test: ['MBTI 테스트', '진행 중'], items: ['일곱 종목'], order: ['주문하기'], orders: ['마이'], login: ['로그인'], signup: ['회원가입'], forgot: ['비밀번호 찾기'], reset: ['새 비밀번호'], welcome: ['가입 마무리'], profile: ['내 정보'], ask: ['문의하기'], adult: ['성인 인증'], news: ['인스타 모아 보기'], apply: ['클래스 신청'] };
+  const CRUMB = { classes: ['원데이 클래스', '클래스 상세'], goods: ['굿즈샵', '상품 상세'], test: ['전생 테스트', '진행 중'], items: ['일곱 종목'], order: ['주문하기'], orders: ['마이'], login: ['로그인'], signup: ['회원가입'], forgot: ['비밀번호 찾기'], reset: ['새 비밀번호'], welcome: ['가입 마무리'], profile: ['내 정보'], ask: ['문의하기'], adult: ['성인 인증'], news: ['인스타 모아 보기'], apply: ['클래스 신청'] };
   function render(moved) {
     const [page = '', a, b] = location.hash.replace(/^#\/?/, '').split('/');
     const name = page || 'home';

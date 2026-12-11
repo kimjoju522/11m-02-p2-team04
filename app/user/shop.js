@@ -134,7 +134,7 @@
       const on = isOn(id);
       return `<button type="button" class="cta line sns sns-${id.replace('custom:', '')}" data-act="oauth" data-provider="${id}" ${on ? '' : 'disabled'}>${name}로 ${join ? '가입하기' : '로그인'}${on ? '' : ' (준비 중)'}</button>`;
     }).join('');
-    return `<div class="svc narrow">${G.head(join ? '회원가입' : '로그인', '둘러보기와 MBTI 테스트는 그냥 할 수 있어요. 로그인은 살 때와 문의할 때만 하면 돼요.')}
+    return `<div class="svc narrow">${G.head(join ? '회원가입' : '로그인', '둘러보기와 전생 테스트는 그냥 할 수 있어요. 로그인은 살 때와 문의할 때만 하면 돼요.')}
     <div class="panel"><div class="btns">${social}</div><p class="or"><span>또는 이메일로</span></p>
     <form id="loginForm" class="form">
       <label>이메일<input name="email" type="email" autocomplete="${join ? 'email' : 'username'}" required></label>

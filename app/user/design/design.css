@@ -727,7 +727,7 @@
   @media (prefers-reduced-motion: reduce) { .done .seal { animation: none; } }
   @media (max-width: 900px) { .dt-wrap { grid-template-columns: 1fr; } .panel { position: static; } }
 
-  /* 03 MBTI 테스트 — 아직 만들지 않음 */
+  /* 03 전생 테스트 — 아직 만들지 않음 */
   .mbti { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
   .mbti .flow { margin: 0; padding: 0; list-style: none; counter-reset: f; border-top: 1px solid var(--black); }
   .mbti .flow li { counter-increment: f; display: grid; grid-template-columns: 2.6em 1fr; gap: 0 6px; padding: 18px 0; border-bottom: 1px solid rgba(0,0,0,.16); }
