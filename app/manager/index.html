@@ -638,7 +638,8 @@ function renderHelp(){
  </div>`:'')+`<div class="hbwrap">${open?'':`<button class="hbtip ${ui.hbTipOn&&ui.hbTip?'on':''}" data-act="hbtip" aria-hidden="${!(ui.hbTipOn&&ui.hbTip)}" tabindex="${ui.hbTipOn&&ui.hbTip?0:-1}">${esc(ui.hbTip?.t||'')}<small>눌러서 물어보기</small></button>`}<button class="helppill" data-act="helptoggle" aria-expanded="${open}" aria-label="${open?'울림이 닫기':'도움 봇 울림이 열기'}" title="${open?'울림이 닫기':'울림이에게 물어보기'}"><span class="hbchar" aria-hidden="true"></span></button></div>`;
  const c=d.querySelector('.chat');if(c)c.scrollTop=c.scrollHeight;
 }
-/* 울림이 말풍선: 45초마다 7초 동안 도와줄 수 있는 일을 말한다. 누르면 그 질문을 적어 둔 채로 대화창이 열린다 */
+/* 울림이 말풍선: 마우스·키보드·스크롤·터치가 5초 넘게 없으면 도와줄 수 있는 일을 무작위로 7초 동안 말한다.
+   마우스를 움직여도 닫히지 않아 말풍선을 누를 수 있고, 다른 곳을 누르거나 키를 치면 닫힌다. 누르면 그 질문을 적어 둔 채로 대화창이 열린다 */
 const HBTIPS=[
  {t:'일정 관련은 제가 도와드릴게요!',q:'일정은 어떻게 정리해?'},
  {t:'뭐부터 할지 헷갈리면 저를 눌러 주세요',q:'지금 뭐부터 해야 해?'},
@@ -655,12 +656,23 @@ function hbTipShow(on){
  if(on&&ui.hbTip)b.innerHTML=`${esc(ui.hbTip.t)}<small>눌러서 물어보기</small>`;
  b.classList.toggle('on',on);b.setAttribute('aria-hidden',String(!on));b.tabIndex=on?0:-1;
 }
-function hbTipLoop(){
- const ok=!!(sess&&!ui.helpOpen&&!document.hidden&&$('#helpbot .hbtip'));   // 로그인 전·대화 중·다른 탭이면 잠깐 뒤 다시 본다
- if(ok){const L=hbTips();ui.hbTipI=((ui.hbTipI??-1)+1)%L.length;ui.hbTip=L[ui.hbTipI];hbTipShow(true);clearTimeout(ui.hbTipT);ui.hbTipT=setTimeout(()=>hbTipShow(false),7000)}
- setTimeout(hbTipLoop,ok?45000:6000);
+const HB_IDLE=5000,HB_SHOW=7000;   // ui 는 아래에서 만들어지므로 여기서는 이벤트·타이머 안에서만 쓴다
+['mousemove','mousedown','keydown','wheel','touchstart','input'].forEach(t=>document.addEventListener(t,e=>{
+ ui.lastAct=Date.now();
+ if(ui.hbTipOn&&(t==='mousedown'||t==='keydown'||t==='touchstart')&&!(e.target.closest&&e.target.closest('.hbtip'))){clearTimeout(ui.hbTipT);hbTipShow(false);ui.hbTipHid=Date.now()}
+},{passive:true,capture:true}));
+document.addEventListener('scroll',()=>{ui.lastAct=Date.now()},{passive:true,capture:true});
+function hbTipPick(){
+ const L=hbTips();if(L!==HBTIPS&&!ui.hbNewSaid){ui.hbNewSaid=true;return L[0]}   // 새 신청·주문이 있으면 처음 한 번은 그 말부터
+ let k;do{k=Math.floor(Math.random()*L.length)}while(L.length>1&&L[k].t===ui.hbTip?.t);return L[k];
 }
-setTimeout(hbTipLoop,5000);
+setInterval(()=>{
+ const now=Date.now();if(ui.lastAct==null)ui.lastAct=now;
+ if(!sess||ui.helpOpen||document.hidden||ui.hbTipOn||!$('#helpbot .hbtip'))return;
+ if(now-Math.max(ui.lastAct,ui.hbTipHid||0)<HB_IDLE)return;
+ ui.hbTip=hbTipPick();hbTipShow(true);
+ clearTimeout(ui.hbTipT);ui.hbTipT=setTimeout(()=>{hbTipShow(false);ui.hbTipHid=Date.now()},HB_SHOW);
+},1000);
 function renderDock(){
  const d=$('#dock');if(!sess||!AIROUTES.includes(ui.route)){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
  document.body.classList.add('hasdock');
@@ -2022,7 +2034,7 @@ function elderModal(b){
 /* ───────── 이벤트 ───────── */
 const ACT={
  nav:d=>go(d.to),
- hbtip(){const t=ui.hbTip;ui.hbTipOn=false;ui.helpOpen=true;if(t)ui.helpDraft=t.q;renderHelp();setTimeout(()=>{const a=$('#helpbot textarea');if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}},0)},
+ hbtip(){const t=ui.hbTip;clearTimeout(ui.hbTipT);ui.hbTipOn=false;ui.hbTipHid=Date.now();ui.helpOpen=true;if(t)ui.helpDraft=t.q;renderHelp();setTimeout(()=>{const a=$('#helpbot textarea');if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}},0)},
  helptoggle(){ui.hbTipOn=false;ui.helpOpen=!ui.helpOpen;renderHelp();if(ui.helpOpen)setTimeout(()=>$('#helpbot textarea')?.focus(),0)},
  helpq(d){helpAsk(d.q)},
  helpclear(){ui.help=[];renderHelp()},
