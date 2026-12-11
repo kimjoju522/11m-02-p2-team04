@@ -234,10 +234,10 @@ ASK = {'claude': ask_claude, 'gpt': ask_gpt, 'free': ask_free, 'groq': ask_groq}
 
 # ── API 연결: 어떤 기능에 어떤 키가 필요한지. 키 값은 화면으로 보내지 않는다 ──
 CONNECTIONS = [
-    {'id': 'gemini', 'group': '글·봇', 'name': 'Gemini', 'use': '소개 글 · 인스타 글 · 사실 확인 · 일정 봇',
+    {'id': 'gemini', 'group': '글·봇', 'name': 'Gemini', 'use': '소개 글 · 인스타 글 · 사실 확인 · 말로 할 일 넣기',
      'keys': ['GEMINI_API_KEY'], 'cost': '무료 한도', 'url': 'https://aistudio.google.com/apikey',
      'note': '새 프로젝트에서 키를 만드세요. 같은 프로젝트의 키는 한도를 함께 씁니다. 입력이 서비스 개선에 쓰일 수 있어요.'},
-    {'id': 'groq', 'group': '글·봇', 'name': 'Groq', 'use': '소개 글 · 인스타 글 · 사실 확인 · 일정 봇',
+    {'id': 'groq', 'group': '글·봇', 'name': 'Groq', 'use': '소개 글 · 인스타 글 · 사실 확인 · 말로 할 일 넣기',
      'keys': ['GROQ_API_KEY'], 'cost': '무료 요금제', 'url': 'https://console.groq.com/keys',
      'note': '한도는 계정(조직)마다 셉니다. Gemini 가 막힐 때 골라 쓰세요.'},
     {'id': 'cloudflare', 'group': '이미지', 'name': 'Cloudflare Workers AI', 'use': '카드뉴스 시안 그림',
