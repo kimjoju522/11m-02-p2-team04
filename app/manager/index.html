@@ -189,8 +189,11 @@ body.hasdock .side{padding-bottom:78px}
 .helppill:hover .hbchar{transform:translateY(-4px) scale(1.04)}
 .helppill[aria-expanded="true"] .hbchar{transform:scale(.9)}
 .helppill:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.hbtip{position:absolute;right:102px;bottom:80px;width:max-content;max-width:230px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:16px 16px 4px 16px;padding:10px 14px;font:inherit;font-size:13.5px;font-weight:700;line-height:1.45;text-align:left;box-shadow:0 10px 26px rgba(20,20,26,.16);cursor:pointer;opacity:0;transform:translateY(8px) scale(.96);transform-origin:100% 100%;transition:opacity .25s,transform .25s;pointer-events:none}
+.hbtip{position:absolute;right:0;bottom:calc(100% + 10px);width:max-content;max-width:230px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;font:inherit;font-size:13.5px;font-weight:700;line-height:1.45;text-align:left;box-shadow:0 10px 26px rgba(20,20,26,.16);cursor:pointer;opacity:0;transform:translateY(8px) scale(.96);transform-origin:85% 100%;transition:opacity .25s,transform .25s;pointer-events:none}
 .hbtip.on{opacity:1;transform:none;pointer-events:auto}
+/* 말풍선은 울림이 머리 위에 뜨고, 꼬리가 머리를 가리킨다 */
+.hbtip::after{content:'';position:absolute;right:50px;bottom:-7px;width:12px;height:12px;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg);border-bottom-right-radius:3px}
+.hbtip:hover::after{border-color:var(--blue)}
 .hbtip small{display:block;margin-top:3px;font-size:11.5px;font-weight:500;color:var(--blue)}
 .hbtip:hover{border-color:var(--blue)}
 /* 도움 봇 백호: 초록 배경을 뺀 투명 그림(2초 반복). 살구색 둥근 바탕에 앉혀 화면과 어울리게 한다 */
@@ -200,7 +203,7 @@ body.hasdock .side{padding-bottom:78px}
 .helphd .hbtx b{display:block;font-size:15px}.helphd .hbtx small{display:block;font-size:12px;color:var(--muted)}
 .msg.hb{flex-direction:row;align-items:flex-start;gap:8px}.msg.hb>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;flex:1}.msg.hb .bub{max-width:100%;border-top-left-radius:4px}
 @media (prefers-reduced-motion:reduce){.hbav{background-image:var(--hb-s),radial-gradient(circle at 50% 38%,#fff 0,#fff6f1 48%,var(--accent-s,#fde8dd) 100%)}.helppill{transition:none}}
-@media(max-width:600px){.helppill{width:90px;height:98px}.hbtip{right:82px;bottom:62px;max-width:190px;font-size:13px}}
+@media(max-width:600px){.helppill{width:90px;height:98px}.hbtip{max-width:200px;font-size:13px}.hbtip::after{right:39px}}
 @media (prefers-reduced-motion:reduce){.helppill .hbchar{background-image:var(--hb-s);transition:none}.hbtip{transition:none}}
 .helppop{width:370px;max-width:calc(100vw - 24px);max-height:calc(100vh - 90px);overflow:auto;display:flex;flex-direction:column;gap:8px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 10px 34px rgba(0,0,0,.22)}
 .helphd{display:flex;align-items:center;gap:10px}.helphd .btn{margin-left:auto}
@@ -641,15 +644,20 @@ function renderHelp(){
 /* 울림이 말풍선: 마우스·키보드·스크롤·터치가 5초 넘게 없으면 도와줄 수 있는 일을 무작위로 7초 동안 말한다.
    마우스를 움직여도 닫히지 않아 말풍선을 누를 수 있고, 다른 곳을 누르거나 키를 치면 닫힌다. 누르면 그 질문을 적어 둔 채로 대화창이 열린다 */
 const HBTIPS=[
- {t:'일정 관련은 제가 도와드릴게요!',q:'일정은 어떻게 정리해?'},
- {t:'뭐부터 할지 헷갈리면 저를 눌러 주세요',q:'지금 뭐부터 해야 해?'},
- {t:'홍보 글 만드는 법, 알려 드릴까요?',q:'클래스 홍보는 어떻게 만들어?'},
- {t:'공명인 확인 받는 법도 알려 드려요',q:'공명인 확인은 어떻게 받아?'},
- {t:'인스타에 올리는 순서가 궁금하면 물어보세요',q:'인스타에는 어떻게 올려?'},
- {t:'이 화면에서 뭘 하는지 알려 드릴까요?',q:'이 화면은 뭐 하는 곳이야?'}];
+ {t:'저는 매니저 웹 쓰는 법을 도와드리는 울림이에요!',q:'이 웹은 어떻게 써?'},
+ {t:'일정·할 일 정리하는 법은 제가 도와드릴게요!',q:'일정은 어떻게 정리해?'},
+ {t:'클래스 홍보 만드는 법은 제가 알려 드릴게요!',q:'클래스 홍보는 어떻게 만들어?'},
+ {t:'굿즈 홍보 순서가 헷갈리면 제가 도와드릴게요!',q:'굿즈 홍보는 어떻게 만들어?'},
+ {t:'MBTI 테스트 홍보도 제가 도와드릴게요!',q:'MBTI 테스트 홍보는 어떻게 해?'},
+ {t:'공명인 확인 받는 법은 제가 알려 드릴게요!',q:'공명인 확인은 어떻게 받아?'},
+ {t:'인스타에 올리는 순서는 제가 도와드릴게요!',q:'인스타에는 어떻게 올려?'},
+ {t:'뭐부터 할지 모르겠으면 저한테 물어보세요!',q:'지금 뭐부터 해야 해?'}];
 function hbTips(){
+ const L=[...HBTIPS],name=ROUTE_NAME[ui.route];
+ if(name)L.push({t:`지금 보는 ‘${name}’ 화면 쓰는 법은 제가 알려 드릴게요!`,q:'이 화면은 뭐 하는 곳이야?'});
  let n=0;try{n=newCount()+onlineNew().length+appsNew().length+asksOpen().length}catch(e){}
- return n?[{t:`새 신청·주문·문의가 ${n}건 있어요. 답하는 법 알려 드릴까요?`,q:'새 신청·주문은 어떻게 답해?'},...HBTIPS]:HBTIPS;
+ if(n)L.unshift({t:`새 신청·주문 ${n}건, 답하는 법은 제가 도와드릴게요!`,q:'새 신청·주문은 어떻게 답해?',news:1});
+ return L;
 }
 function hbTipShow(on){
  ui.hbTipOn=on;const b=$('#helpbot .hbtip');if(!b)return;
@@ -663,7 +671,7 @@ const HB_IDLE=5000,HB_SHOW=7000;   // ui 는 아래에서 만들어지므로 여
 },{passive:true,capture:true}));
 document.addEventListener('scroll',()=>{ui.lastAct=Date.now()},{passive:true,capture:true});
 function hbTipPick(){
- const L=hbTips();if(L!==HBTIPS&&!ui.hbNewSaid){ui.hbNewSaid=true;return L[0]}   // 새 신청·주문이 있으면 처음 한 번은 그 말부터
+ const L=hbTips();if(L[0].news&&!ui.hbNewSaid){ui.hbNewSaid=true;return L[0]}   // 새 신청·주문이 있으면 처음 한 번은 그 말부터
  let k;do{k=Math.floor(Math.random()*L.length)}while(L.length>1&&L[k].t===ui.hbTip?.t);return L[k];
 }
 setInterval(()=>{
