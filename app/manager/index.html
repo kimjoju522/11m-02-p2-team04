@@ -1066,7 +1066,7 @@ async function botSend(text,forced){
 function propHtml(m,i){
  const P=m.prop;if(!P)return'';const T=id=>S.tasks.find(x=>x.id===id)||{text:'(지워진 일)'};
  const row=(k,n,x,label,sub)=>`<label class="prow"><input type="checkbox" data-change="botpick" data-i="${i}" data-k="${k}" data-n="${n}" ${x.on?'checked':''} ${P.applied?'disabled':''}><span><b>${label}</b><span class="small muted">${sub}</span></span></label>`;
- return `<div class="prop">${P.add.map((x,n)=>row('add',n,x,whoChip(x.hid,x.text)+esc(x.text),'새 할 일 · '+mdk(x.due)+(x.time?' '+x.time:'')+((w=>w?` · ⚠ 같은 시간에 ‘${esc(w)}’ 있어요`:'')(clashWith(x.due,x.time))))).join('')}${P.done.map((x,n)=>row('done',n,x,esc(T(x.id).text),'끝냄으로 표시')).join('')}${P.move.map((x,n)=>row('move',n,x,esc(T(x.id).text),'날짜를 '+mdk(x.due)+'(으)로 바꿈')).join('')}${P.applied?'<span class="chip green">할 일에 반영했어요</span>':B('할 일에 넣기','botapply',{i},'ok sm')}</div>`;
+ return `<div class="prop">${P.add.map((x,n)=>row('add',n,x,whoChip(x.hid,x.text)+esc(x.text),'새 할 일 · '+mdk(x.due)+(x.time?' '+x.time:'')+((w=>w?` · ⚠ 1시간 안에 ‘${esc(w)}’ 있어요`:'')(P.applied?'':clashWith(x.due,x.time))))).join('')}${P.done.map((x,n)=>row('done',n,x,esc(T(x.id).text),'끝냄으로 표시')).join('')}${P.move.map((x,n)=>row('move',n,x,esc(T(x.id).text),'날짜를 '+mdk(x.due)+'(으)로 바꿈')).join('')}${P.applied?'<span class="chip green">할 일에 반영했어요</span>':B('할 일에 넣기','botapply',{i},'ok sm')}</div>`;
 }
 /* 피클 같은 AI 비서를 참고: 아침 브리핑(오늘 일정·밀린 일·결정할 일), 겹치는 일정 찾기, 바꾸기 전에 승인 */
 const minsOf=t=>{const[h,m]=String(t).split(':');return +h*60+(+m||0)};
