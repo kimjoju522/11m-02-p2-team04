@@ -110,7 +110,7 @@
         ${makeAndKeep(h)}
         ${past.length ? `<section class="dt-sec"><h3>2026년에 열린 체험</h3><p>${past.map((p) => `${day(p.date)} 대구무형유산전수교육관 토요 무료 체험 (2026년)`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section>` : ''}
       </article><aside class="room-class"><button class="room-go" type="button" data-act="go" data-to="#/test">나는 어떤 복을 챙겨야 할까?</button>
-        ${h.alcohol ? '<p class="fine">술이라서 이곳에서는 팔지 않아요. 이야기와 소품으로 만나요.</p>' : ''}</aside></div>`;
+        ${h.alcohol ? '<p class="fine">술이라서 휴대폰 본인인증으로 19세 이상임을 확인한 분만 살 수 있어요.</p>' : ''}</aside></div>`;
     },
 
     classes(id) {
@@ -138,6 +138,7 @@
       if (id) {
         const p = D.products.find((x) => x.id === id);
         if (!p) return pages.missing();
+        if (window.GOODS_DETAIL && window.GOODS_DETAIL[id]) return detailPage(p, window.GOODS_DETAIL[id]);
         const h = item(p.item), liked = store.get('likes', []).includes(p.id);
         const cls = D.classes.find((c) => c.item === h.id);
         return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈샵')}<div class="gallery">${p.images.map((src, i) => `<img src="${src}" alt="${esc(p.name)} 시안 ${i + 1}">`).join('')}</div></article>
@@ -189,6 +190,41 @@
       return `<div class="svc narrow">${head('없는 화면이에요')}<div class="stack"><a class="cta line" href="#/">처음으로</a></div></div>`;
     }
   };
+
+  /* ── 굿즈 판매 페이지 ── 예진님 JSON(goods/detail.js)을 위에서 아래로 그대로 그린다.
+     기획 예시 문구·보유자 사진 출처·19세 표시·과음 경고는 JSON에 있는 그대로 보인다(빼지 않는다). */
+  const br = (s) => esc(s).replace(/\n/g, '<br>');
+  function block(b) {
+    if (b.type === 'heading') return `<h${Math.min(6, b.level + 2)} class="gd-h">${br(b.text)}</h${Math.min(6, b.level + 2)}>`;
+    if (b.type === 'image') return `<figure class="gd-img"><img src="${esc(b.src)}" alt="${esc(b.alt)}" loading="lazy"></figure>`;
+    if (b.type === 'caption') return `<p class="gd-cap">${br(b.text)}</p>`;
+    if (b.type === 'spec') return `<div class="gd-spec"><span>${br(b.label)}</span><b>${br(b.value)}</b></div>`;
+    if (b.type === 'list') { const tag = b.ordered ? 'ol' : 'ul'; return `<${tag} class="gd-list">${b.items.map((i) => `<li>${br(i)}</li>`).join('')}</${tag}>`; }
+    if (b.type === 'table') return `<table class="gd-table"><tbody>${b.rows.map((r) => Array.isArray(r)
+      ? `<tr>${r.map((c) => `<td>${br(c)}</td>`).join('')}</tr>`
+      : `<tr><th scope="row">${br(r.label)}</th><td>${br(r.value)}</td></tr>`).join('')}</tbody></table>`;
+    const s = String(b.text || '');
+    if (/^19\n/.test(s)) return `<p class="gd-adult"><span class="gd-19" aria-label="19세 이상">19</span>${br(s.slice(3))}</p>`;
+    if (/^※ ?경고/.test(s)) return `<p class="gd-warn">${br(s)}</p>`;
+    if (/기획 예시/.test(s)) return `<p class="gd-note">${br(s)}</p>`;
+    return `<p>${br(s)}</p>`;
+  }
+  const blocks = (list) => (list || []).map(block).join('');
+  function detailPage(p, d) {
+    const h = item(p.item);
+    const cls = D.classes.find((c) => c.item === h.id);
+    const parts = Object.keys(d).filter((k) => !['id', 'page_title', 'product_name', 'source_html', 'header'].includes(k)).map((k) => {
+      const s = d[k];
+      if (Array.isArray(s)) return `<section class="gd-sec gd-foot">${blocks(s)}</section>`;
+      return `<section class="gd-sec"><h3 class="gd-t">${br(s.title || '')}</h3>${blocks(s.content || s.sections)}</section>`;
+    }).join('');
+    return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈샵')}
+      <div class="gd">${`<header class="gd-top">${blocks(d.header)}</header>`}${parts}</div></article>
+      <aside class="panel"><p class="dt-k">${esc(h.name)} · 굿즈</p><h2 class="pname">${esc(d.product_name)}</h2><p class="plain">${esc(p.hook)}</p>
+      ${p.adult ? `<p class="gd-adult small"><span class="gd-19" aria-label="19세 이상">19</span>${window.GM.adultOk && window.GM.adultOk() ? '성인 인증을 마쳤어요.' : '성인 인증 후 구매할 수 있어요. 19세 미만에게는 팔지 않아요.'}</p>` : ''}
+      <p class="plain boxed">이 페이지는 공명 프로젝트의 기획 예시이며, 실제 판매 상품이 아닙니다.</p>
+      <div class="btns">${p.adult && !(window.GM.adultOk && window.GM.adultOk()) ? `<a class="cta" href="#/adult/${esc(p.id)}">성인 인증하고 구매하기</a>` : '<button class="cta" disabled>구매 준비 중</button>'}${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div></aside></div></div>`;
+  }
 
   /* 복 하나에 만들 것(클래스)과 지닐 것(굿즈)을 붙인다 */
   function makeAndKeep(h) {
@@ -305,7 +341,7 @@
   };
 
   /* 상단 '처음으로 / …' 줄에 쓰는 이름. 둘째 값은 상세 화면 이름 */
-  const CRUMB = { classes: ['원데이 클래스', '클래스 상세'], goods: ['굿즈샵', '상품 상세'], test: ['MBTI 테스트', '진행 중'], items: ['일곱 종목'], order: ['주문하기'], orders: ['마이'], login: ['로그인'], signup: ['회원가입'], forgot: ['비밀번호 찾기'], reset: ['새 비밀번호'], welcome: ['가입 마무리'], profile: ['내 정보'], ask: ['문의하기'], news: ['인스타 모아 보기'], apply: ['클래스 신청'] };
+  const CRUMB = { classes: ['원데이 클래스', '클래스 상세'], goods: ['굿즈샵', '상품 상세'], test: ['MBTI 테스트', '진행 중'], items: ['일곱 종목'], order: ['주문하기'], orders: ['마이'], login: ['로그인'], signup: ['회원가입'], forgot: ['비밀번호 찾기'], reset: ['새 비밀번호'], welcome: ['가입 마무리'], profile: ['내 정보'], ask: ['문의하기'], adult: ['성인 인증'], news: ['인스타 모아 보기'], apply: ['클래스 신청'] };
   function render(moved) {
     const [page = '', a, b] = location.hash.replace(/^#\/?/, '').split('/');
     const name = page || 'home';

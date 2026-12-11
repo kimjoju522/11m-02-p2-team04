@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = __dirname;
-const NAMES = ['GEMINI_API_KEY', 'GEMINI_MODEL', 'GROQ_API_KEY', 'GROQ_MODEL', 'SUPABASE_URL', 'SUPABASE_ANON_KEY'];
+const NAMES = ['GEMINI_API_KEY', 'GEMINI_MODEL', 'GROQ_API_KEY', 'GROQ_MODEL', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'PORTONE_STORE_ID', 'PORTONE_CHANNEL_KEY', 'PORTONE_API_SECRET', 'SUPABASE_SERVICE_ROLE_KEY'];
 
 /* app/user/.env 를 먼저, 없는 값은 app/manager/.env 에서 위 이름만 가져온다 */
 for (const file of [path.join(ROOT, '.env'), path.join(ROOT, '..', 'manager', '.env')]) {
@@ -17,7 +17,7 @@ for (const file of [path.join(ROOT, '.env'), path.join(ROOT, '..', 'manager', '.
   } catch (e) { /* 파일이 없으면 지나간다 */ }
 }
 
-const API = { '/api/config': require('./api/config'), '/api/ai': require('./api/ai') };
+const API = { '/api/config': require('./api/config'), '/api/ai': require('./api/ai'), '/api/adult': require('./api/adult') };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 
 http.createServer((req, res) => {

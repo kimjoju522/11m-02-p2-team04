@@ -16,5 +16,8 @@ module.exports = (req, res) => {
   const key = process.env.SUPABASE_ANON_KEY || PUBLIC_KEY;
   const shop = /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) && key && !isSecret(key);
   res.setHeader('Cache-Control', 'no-store');
-  res.status(200).json({ ...(shop ? { url, key } : {}), ai: !!(process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY) });
+  /* 휴대폰 본인인증(PortOne): 상점 아이디와 채널 키는 공개 값. 서버 쪽 비밀 키까지 있어야 켠다 */
+  const store = (process.env.PORTONE_STORE_ID || '').trim(), channel = (process.env.PORTONE_CHANNEL_KEY || '').trim();
+  const portone = store && channel && process.env.PORTONE_API_SECRET && process.env.SUPABASE_SERVICE_ROLE_KEY ? { storeId: store, channelKey: channel } : null;
+  res.status(200).json({ ...(shop ? { url, key } : {}), ai: !!(process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY), ...(portone ? { portone } : {}) });
 };

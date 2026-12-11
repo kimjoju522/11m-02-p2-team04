@@ -75,12 +75,10 @@ window.DATA = {
 
   /* 모두 시안이다. 가격·재고·판매자가 정해지기 전에는 팔지 않는다. */
   products: [
-    { id: 'cardcase', item: 'jogakjang', name: '무늬 새김 명함 케이스', hook: '명함을 꺼낼 때마다 보이는 내 액막이.', desc: '은빛 케이스에 대나무와 꽃 무늬를 새긴 모습을 그린 시안이에요.',
-      images: ['images/jogakjang_cardcase_in_hands.jpg'] },
-    { id: 'window-lamp', item: 'changhojang', name: '문살 벽 조명', hook: '불을 켜면 빛이 드는 문 하나가 생겨요.', desc: '문살 사이로 빛이 새어 나오는 벽 조명 시안이에요.',
-      images: ['images/changhojang_window_lamp_closeup.jpg', 'images/changhojang_window_lamp_wall.jpg', 'images/changhojang_window_lamp_interior.jpg'] },
-    { id: 'drum-speaker', item: 'daegojang', name: '북 모양 휴대 스피커', hook: '하루를 여는 첫 소리를 손 위에서.', desc: '손에 올라가는 작은 북 모양의 스피커 시안이에요.',
-      images: ['images/daegojang_speaker_single.jpg', 'images/daegojang_speaker_on_hand.jpg', 'images/daegojang_speaker_two_views.jpg'] }
+    { id: 'cardcase', item: 'jogakjang', name: '새김 SAEGIM', hook: '국가무형유산 조각장의 대나무·매화 금속 명함케이스', desc: '', images: ['goods/jogakjang_cardcase.webp', 'goods/jogakjang_cardcase_hand.webp'] },
+    { id: 'window-lamp', item: 'changhojang', name: '살빛 SALBIT', hook: '대구 창호장이 손으로 짠 팔각 창살 벽 무드등', desc: '', images: ['goods/changhojang_lamp.webp', 'goods/changhojang_lamp_room.webp', 'goods/changhojang_lamp_wall.webp'] },
+    { id: 'drum-speaker', item: 'daegojang', name: '둥 DOONG', hook: '큰북의 울림을 손바닥 위에', desc: '', images: ['goods/daegojang_speaker.webp', 'goods/daegojang_speaker_front.webp', 'goods/daegojang_speaker_angles.webp'] },
+    { id: 'hahyang-set', item: 'hahyangju', name: '하향주 연꽃 선물세트', hook: '연꽃 향을 품은 대구의 전통 약주, 잔 두 개와 함께', desc: '', adult: true, images: ['goods/hahyangju_set.png', 'goods/hahyangju_gift_box.png'] }
   ],
 
   /* 선택지의 s: 점수를 받는 종목 (앞이 2점, 뒤가 1점) */
