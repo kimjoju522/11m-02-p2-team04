@@ -24,7 +24,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -267,10 +266,10 @@ ASK = {'claude': ask_claude, 'gpt': ask_gpt, 'free': ask_free, 'groq': ask_groq}
 
 # ── API 연결: 어떤 기능에 어떤 키가 필요한지. 키 값은 화면으로 보내지 않는다 ──
 CONNECTIONS = [
-    {'id': 'gemini', 'group': '글·봇', 'name': 'Gemini', 'use': '소개 글 · 인스타 글 · 사실 확인 · 말로 할 일 넣기',
+    {'id': 'gemini', 'group': '글·봇', 'name': 'Gemini', 'use': '소개 글 · 인스타 글 · 사실 확인 · 도움 봇 울림이',
      'keys': ['GEMINI_API_KEY'], 'cost': '무료 한도', 'url': 'https://aistudio.google.com/apikey',
      'note': '새 프로젝트에서 키를 만드세요. 같은 프로젝트의 키는 한도를 함께 씁니다. 입력이 서비스 개선에 쓰일 수 있어요.'},
-    {'id': 'groq', 'group': '글·봇', 'name': 'Groq', 'use': '소개 글 · 인스타 글 · 사실 확인 · 말로 할 일 넣기',
+    {'id': 'groq', 'group': '글·봇', 'name': 'Groq', 'use': '소개 글 · 인스타 글 · 사실 확인 · 도움 봇 울림이',
      'keys': ['GROQ_API_KEY'], 'cost': '무료 요금제', 'url': 'https://console.groq.com/keys',
      'note': '한도는 계정(조직)마다 셉니다. Gemini 가 막힐 때 골라 쓰세요.'},
     {'id': 'cloudflare', 'group': '이미지', 'name': 'Cloudflare Workers AI', 'use': '카드뉴스 시안 그림',
@@ -610,102 +609,6 @@ def call_agent(provider, agent, data):
         gate.release()
 
 
-# ── 이 컴퓨터 알림: 화면이 보낸 할 일을 저장해 두고, 때가 되면 맥 알림을 띄운다 ──
-STATE = Path(os.environ.get('GONGMYEONG_STATE') or Path.home() / 'Library/Application Support/gongmyeong')
-REMIND_FILE = STATE / 'reminders.json'   # 저장소 밖에 둔다 (할 일 글이 들어 있다)
-REMIND_LOCK = threading.Lock()
-DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
-CLOCK = re.compile(r'([01]\d|2[0-3]):[0-5]\d')
-DAILY = '09:00'
-
-
-def read_reminders():
-    try:
-        state = json.loads(REMIND_FILE.read_text(encoding='utf-8'))
-        return {'items': list(state['items']), 'sent': dict(state['sent'])}
-    except (OSError, ValueError, KeyError, TypeError):
-        return {'items': [], 'sent': {}}
-
-
-def write_reminders(state):
-    STATE.mkdir(parents=True, exist_ok=True)
-    tmp = REMIND_FILE.with_suffix('.tmp')
-    tmp.write_text(json.dumps(state, ensure_ascii=False), encoding='utf-8')
-    os.chmod(tmp, 0o600)
-    os.replace(tmp, REMIND_FILE)
-
-
-def clean_items(items):
-    if not isinstance(items, list):
-        raise ValueError
-    out = []
-    for it in items[:200]:
-        due, clock = str(it.get('due', '')), str(it.get('time', ''))
-        if DATE.fullmatch(due):
-            out.append({'id': str(it.get('id', ''))[:40], 'due': due, 'time': clock if CLOCK.fullmatch(clock) else '',
-                        'text': str(it.get('text', ''))[:100], 'who': str(it.get('who', ''))[:20]})
-    return out
-
-
-def due_notices(state, now):
-    """지금 알려야 할 (제목, 내용) 목록. 알린 것은 state['sent'] 에 적어 다시 알리지 않는다."""
-    today, clock = now.strftime('%Y-%m-%d'), now.strftime('%H:%M')
-    items, sent, out = state['items'], state['sent'], []
-
-    def line(it):
-        return ('[%s] %s' % (it['who'], it['text'])) if it['who'] else it['text']
-
-    for it in items:
-        key = '%s|%s|%s' % (it['id'], it['due'], it['time'])
-        if it['time'] and it['due'] == today and it['time'] <= clock and key not in sent:
-            sent[key] = today
-            out.append(('공명 · 지금 할 일 (%s)' % it['time'], line(it)))
-    if clock >= DAILY and sent.get('daily') != today:
-        now_items = [i for i in items if i['due'] == today]
-        late = [i for i in items if i['due'] < today]
-        if now_items or late:
-            sent['daily'] = today
-            out.append(('공명 · 오늘 %d개, 밀린 일 %d개' % (len(now_items), len(late)),
-                        ', '.join(line(i) for i in (late + now_items)[:3])))
-    for key in [k for k, day in sent.items() if k != 'daily' and day != today]:
-        del sent[key]
-    return out
-
-
-def notify(title, body):
-    if os.environ.get('GONGMYEONG_NO_NOTIFY') or sys.platform != 'darwin':
-        sys.stderr.write('[remind] %s | %s\n' % (title, body))
-        return True
-    # 글은 인자로만 넘긴다(스크립트에 끼워 넣지 않는다).
-    script = 'display notification (item 1 of argv) with title (item 2 of argv) sound name "Glass"'
-    try:
-        done = subprocess.run(['/usr/bin/osascript', '-e', 'on run argv', '-e', script, '-e', 'end run',
-                               body.lstrip('-') or ' ', title], capture_output=True, timeout=10)
-    except (OSError, subprocess.TimeoutExpired):
-        return False
-    return done.returncode == 0
-
-
-def check_reminders():
-    with REMIND_LOCK:
-        state = read_reminders()
-        before = dict(state['sent'])
-        notices = due_notices(state, datetime.now())
-        if state['sent'] != before:
-            write_reminders(state)
-    for title, body in notices:
-        notify(title, body)
-
-
-def remind_loop():
-    while True:
-        try:
-            check_reminders()
-        except Exception as e:   # 알림이 실패해도 서버는 계속 돈다
-            sys.stderr.write('[remind] %r\n' % e)
-        time.sleep(30)
-
-
 class Handler(BaseHTTPRequestHandler):
     server_version = 'gongmyeong'
 
@@ -775,8 +678,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {'error': '허용되지 않은 요청이에요.'})
         path = self.route()
         known = ('/api/agent', '/api/check', '/api/image') + IG_ROUTES
-        if not HOSTED:                     # 맥 알림은 이 컴퓨터에서만
-            known += ('/api/reminders', '/api/remind-test', '/api/pwreset')
+        if not HOSTED:                     # 비밀번호 다시 정하기는 이 컴퓨터에서만
+            known += ('/api/pwreset',)
         else:                              # 계정 관리는 Vercel 에서만 (컴퓨터에서는 화면 안 계정을 쓴다)
             known += ('/api/staff',)
         if path not in known:
@@ -804,15 +707,6 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200, manage_staff(self.headers.get('Authorization'), body))
                 except AIError as e:
                     return self.reply(502, {'error': str(e)})
-            if path == '/api/reminders':
-                items = clean_items(body['items'])
-                with REMIND_LOCK:
-                    write_reminders({'items': items, 'sent': read_reminders()['sent']})
-                check_reminders()
-                return self.reply(200, {'saved': len(items)})
-            if path == '/api/remind-test':
-                ok = notify('공명 · 알림 시험', '알림이 이렇게 와요.')
-                return self.reply(200 if ok else 502, {'ok': ok})
             if path == '/api/pwreset':
                 try:
                     return self.reply(200, {'ok': use_reset_code(body['code'])})
@@ -837,6 +731,7 @@ class Handler(BaseHTTPRequestHandler):
 # ── 총괄 관리자 비밀번호를 잊었을 때 (이 컴퓨터에서만) ──
 # 터미널에서 `python3 server.py reset-code` 로 6자리 코드를 받는다. 터미널을 쓸 수 있는 사람 = 이 맥 주인.
 # 화면은 이 코드를 확인받은 뒤에만 비밀번호를 다시 정하게 한다. 코드는 10분, 5번 틀리면 없어진다.
+STATE = Path(os.environ.get('GONGMYEONG_STATE') or Path.home() / 'Library/Application Support/gongmyeong')
 RESET_FILE = STATE / 'pw-reset.json'
 RESET_LOCK = threading.Lock()
 
@@ -878,7 +773,6 @@ def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
     server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
     print('http://localhost:%d' % port, flush=True)
-    threading.Thread(target=remind_loop, daemon=True).start()
     server.serve_forever()
 
 
