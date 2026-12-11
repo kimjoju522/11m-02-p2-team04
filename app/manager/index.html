@@ -302,10 +302,10 @@ const chip=(t,c='')=>`<span class="chip ${c}">${esc(t)}</span>`;
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)};
 async function copy(text){try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}toast('복사했어요')}
 
-const AG={1:{n:'질문지·기획',m:'상위',d:'요청을 나누고 질문지와 기본 기획을 만들어요'},2:{n:'소개 페이지 쓰기',m:'경량',d:'2030에게 보일 이름·소개·상세 페이지'},3:{n:'카드뉴스 쓰기',m:'경량+이미지',d:'인스타 여러 장 게시물·본문·해시태그'},4:{n:'사실 확인',m:'상위',d:'날짜·금액·인원이 입력한 값과 맞는지 대조'}};
+const AG={1:{n:'질문지·기획',m:'상위',d:'요청을 나누고 질문지와 기본 기획을 만들어요'},2:{n:'소개 페이지 쓰기',m:'경량',d:'2030에게 보일 이름·소개·상세 페이지'},3:{n:'카드뉴스 쓰기',m:'경량+이미지',d:'인스타 여러 장 게시물·본문·해시태그'},4:{n:'사실 확인',m:'경량',d:'날짜·금액·인원이 입력한 값과 맞는지 대조'}};
 const MLABEL={'상위':'꼼꼼한 AI','경량':'빠른 AI','경량+이미지':'빠른 AI + 그림'};
 const agNames=seq=>seq.map(s=>s.map(n=>AG[n].n).join(' + ')).join(' → ');
-const SEQ={class:[1,2,3,4],goods:[1,3,4],quiz:[3,4]};
+const SEQ={class:[2,3,4],goods:[3,4],quiz:[3,4]};   /* 1(질문지·기획)은 빼서 기다리는 단계를 줄인다 */
 const KIND={class:'클래스',goods:'굿즈',quiz:'MBTI 테스트'};
 const STAGES=[['draft','초안'],['mgr','매니저 확인'],['elder','공명인 확인'],['pub','게시']];
 /* 홍보물의 '다음 할 일'. 상태(draft·mgr·elder·pub)는 그대로 두고, 화면에 보일 말만 정한다.
@@ -461,7 +461,7 @@ function genQuiz(inp,H,pv=0,sv=0){
 /* ───────── AI 연결 ─────────
    server.py 가 받아 Claude·GPT(내 계정) 또는 무료 API 를 부른다. 내 계정 선택은 총괄 관리자에게만 보인다.
    AI 는 이야기 글만 쓰고, 일정·장소·가격·공명인 말씀은 코드가 입력값 그대로 붙인다. */
-const AIKEY='gm_manager_ai_v1';
+const AIKEY='gm_manager_ai_v2';   /* v2: 하는 일마다 AI를 새로 정해서 예전 선택은 쓰지 않는다 */
 let PROV=[],busyRegen=false;
 const AINAME={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq',none:'예시 문구'};
 /* Vercel 에 올린 화면(HOSTED)은 Supabase 직원 로그인 토큰을 함께 보낸다 */
@@ -474,24 +474,28 @@ async function api(url,opt={},retry=true){
 }
 async function loadProviders(){try{const r=await api('/api/providers');if(r.ok)PROV=(await r.json()).providers}catch(e){PROV=[]}render()}
 const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free'||p.id==='groq');
-const ROLES=[['plan','기획·소개 글',[1,2,7]],['write','인스타 홍보 글',[3]],['check','사실 확인',[4]],['todo','일정 정리 봇',[5]]];
-const ROLE_DEF={plan:'claude',write:'gpt',check:'claude',todo:'claude'};
+/* 하는 일마다 AI 하나. 정보 글은 Claude, 창의적인 글·그림은 GPT (2026-12-11 김승희 결정).
+   Vercel 에서는 Claude·GPT 가 돌지 않아 무료 API 를 쓴다. */
+const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분',[7]],['todo','일정 정리 봇',[5]]];
+const ROLE_DEF={page:'claude',write:'gpt',check:'claude',plan:'claude',todo:'claude'};
+const HOSTED_DEF={page:'free',write:'free',check:'free',plan:'free',todo:'groq'};
+const imgAi=()=>aiPref().image!=='cf'&&!HOSTED&&aiReady('gpt')?'gpt':'cf';
 const AIROUTES=['class','goods','quiz','review','bot'];
 const aiPref=()=>{try{const v=JSON.parse(localStorage.getItem(AIKEY+':'+(sess&&sess.id)));return v&&typeof v==='object'?v:{}}catch(e){return{}}};
 const setAiPref=v=>{try{localStorage.setItem(AIKEY+':'+sess.id,JSON.stringify(v))}catch(e){}};
 const aiReady=id=>aiChoices().some(p=>p.id===id&&p.ready);
-function aiPick(role,pref=aiPref()){if(aiReady(pref[role]))return pref[role];if(aiReady(ROLE_DEF[role]))return ROLE_DEF[role];const p=aiChoices().find(x=>x.ready);return p?p.id:'none'}
+function aiPick(role,pref=aiPref()){if(aiReady(pref[role]))return pref[role];const d=(HOSTED?HOSTED_DEF:ROLE_DEF)[role];if(aiReady(d))return d;const p=aiChoices().find(x=>x.ready);return p?p.id:'none'}
 function aiFor(n){const pref=aiPref();return (n===5?pref.botoff:pref.off)?'none':aiPick(ROLES.find(r=>r[2].includes(n))[0],pref)}
 const aiNames=ids=>[...new Set(ids)].map(i=>AINAME[i]).join(' + ');
-function aiLabel(){const bot=ui.route==='bot',ids=(bot?[5]:[1,3,4]).map(aiFor);if(ids.every(i=>i==='none'))return bot?'AI 안 씀 (날짜만 읽기)':'AI 안 씀 (예시 문구)';const mine=ids.some(i=>i==='claude'||i==='gpt');return aiNames(ids)+(mine?' (내 계정)':'')}
+function aiLabel(){const bot=ui.route==='bot',ids=(bot?[5]:[2,3,4]).map(aiFor);if(ids.every(i=>i==='none'))return bot?'AI 안 씀 (날짜만 읽기)':'AI 안 씀 (예시 문구)';const mine=ids.some(i=>i==='claude'||i==='gpt');return aiNames(ids)+(mine?' (내 계정)':'')}
 function renderDock(){
  const d=$('#dock');if(!sess||!AIROUTES.includes(ui.route)){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
  document.body.classList.add('hasdock');
  const bot=ui.route==='bot',pref=aiPref(),off=!!(bot?pref.botoff:pref.off),choices=aiChoices(),SHORT={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq'};
  const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['free','groq','claude','gpt'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
  d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">
- ${ROLES.filter(r=>(r[0]==='todo')===bot).map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}
- ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${!bot&&choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare!==false?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> ${bot?'AI 안 쓰고 날짜만 읽어서 정리':'AI 안 쓰고 예시 문구로 만들기'}</label>
+ ${ROLES.filter(r=>(r[0]==='todo')===bot).map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}${bot?'':`<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','GPT',!HOSTED&&aiReady('gpt')],['cf','Cloudflare',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>`}
+ ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${!bot&&choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare===true?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기 (느려요)</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> ${bot?'AI 안 쓰고 날짜만 읽어서 정리':'AI 안 쓰고 예시 문구로 만들기'}</label>
  ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API(Gemini·Groq)만 써요. Claude·GPT 는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}">AI 선택: ${esc(aiLabel())} ${ui.aiOpen?'▲':'▼'}</button>`;
 }
@@ -1218,8 +1222,8 @@ function vManage(){
 
 /* ───────── 만들기 마법사 (클래스 · 굿즈 · MBTI 테스트) ───────── */
 const WIZ={
- class:{title:'① 원데이 클래스 2030 마케팅',sub:'이미 있는 체험을 2030이 찾고 신청하게 알려요. 공명인 이야기를 적고, 체험 정보를 넣고, 질문에 답하면 AI가 소개·상세 페이지와 인스타 홍보물을 만들어요.',steps:[['req','요청 기록'],['info','체험 정보'],['q','질문에 답하기'],['run','만들기']]},
- goods:{title:'② 굿즈샵 (등록·홍보)',sub:'팀이 만든 굿즈 시안·상품 상세를 등록하고, 홍보물을 만들어요. 시안과 상품 상세는 AI가 아니라 팀이 만든 것을 그대로 써요.',steps:[['req','요청 기록'],['prd','상품 등록·고르기'],['q','질문에 답하기'],['run','만들기']]},
+ class:{title:'클래스 알리기',sub:'이미 있는 체험을 2030이 찾고 신청하게 알려요. 공명인 이야기를 적고, 체험 정보를 넣고, 질문에 답하면 AI가 소개·상세 페이지와 인스타 홍보물을 만들어요.',steps:[['req','요청 기록'],['info','체험 정보'],['q','질문에 답하기'],['run','만들기']]},
+ goods:{title:'굿즈 알리기',sub:'팀이 만든 굿즈 시안·상품 상세를 등록하고, 홍보물을 만들어요. 시안과 상품 상세는 AI가 아니라 팀이 만든 것을 그대로 써요.',steps:[['req','요청 기록'],['prd','상품 등록·고르기'],['q','질문에 답하기'],['run','만들기']]},
  quiz:{title:'MBTI 테스트 홍보',sub:'‘내가 무형문화유산이 된다면?’ 테스트를 알리는 인스타 여러 장 게시물과 결과 유형별 공유 카드를 만들어요.',steps:[['pick','홍보 고르기'],['q','질문에 답하기'],['run','만들기']]}
 };
 function newWiz(){
@@ -1289,11 +1293,11 @@ function sQ(t,W){
 }
 function sRun(t,W){
  const seq=SEQ[t],R=W.run;
- const chips=Object.keys(AG).map(Number).map(n=>{const use=seq.includes(n);const st=R?.state?.[n];const c=!use?'skip':st==='run'?'run':st==='done'?'done':'';return `<div class="${c}"><b>${n} · ${AG[n].n}</b>${AG[n].d}<br><span class="chip ${AG[n].m==='상위'?'red':'blue'}">${MLABEL[AG[n].m]||AG[n].m}</span> ${!use?'<span class="small muted">이번엔 안 써요</span>':st==='run'?'<b>만드는 중…</b>':st==='done'?'<b>끝났어요 ✓</b>':st==='fail'?'<b>실패</b>':''}</div>`}).join('<div class="ar">→</div>');
+ const chips=Object.keys(AG).map(Number).filter(n=>seq.includes(n)).map(n=>{const use=seq.includes(n);const st=R?.state?.[n];const c=!use?'skip':st==='run'?'run':st==='done'?'done':'';return `<div class="${c}"><b>${n} · ${AG[n].n}</b>${AG[n].d}<br><span class="chip ${AG[n].m==='상위'?'red':'blue'}">${MLABEL[AG[n].m]||AG[n].m}</span> ${!use?'<span class="small muted">이번엔 안 써요</span>':st==='run'?'<b>만드는 중…</b>':st==='done'?'<b>끝났어요 ✓</b>':st==='fail'?'<b>실패</b>':''}</div>`}).join('<div class="ar">→</div>');
  let after='';
  if(R?.done){const b=bk(R.bid);after=`<div class="card mt" style="max-width:900px;border-color:var(--green)"><h3>${chip('끝났어요','green')} ${esc(b.title)}</h3>${pickedLine(b)}${R.failed?.length?`<p class="small muted">답을 받지 못한 AI: ${R.failed.join(', ')}</p>`:''}<p class="small">초안이 만들어졌어요. 사실 확인에서 <b>${b.flags.filter(f=>f.type!=='note').length}개</b>를 표시했어요. 확인·게시에서 미리 보고, 고치고, 공명인 확인을 받아 게시해요.</p><div class="row mt2">${B('확인·게시에서 열기','openb',{id:b.id},'ok big')}${B('하나 더 만들기','wreset',{t},'ghost')}</div></div>`}
  return `<div class="card" style="max-width:900px"><h3>AI가 하는 순서 · ${agNames(STAGE[t])} (+ 는 동시에)</h3><div class="ag">${chips}</div>
- <p class="small muted mt2">${(()=>{const ids=seq.map(n=>R?R.ai[n]:aiFor(n));return ids.every(i=>i==='none')?'AI 없이, 입력한 값으로 예시 문구를 만들어요.':`<b>${aiNames(ids)}</b>로 만들어요. 1~2분 걸릴 수 있어요.${(()=>{const m=R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[];return m.length>1?` 인스타 글은 <b>${m.map(i=>AINAME[i]).join('·')}</b>가 동시에 쓰고 가장 좋은 안을 골라요.`:''})()} 일정·장소·가격·공명인 말씀은 입력한 그대로 붙여요.`})()} 날짜·금액·인원은 글과 입력값을 한 번 더 대조해요.</p>
+ <p class="small muted mt2">${(()=>{const ids=seq.map(n=>R?R.ai[n]:aiFor(n));return ids.every(i=>i==='none')?'AI 없이, 입력한 값으로 예시 문구를 만들어요.':`<b>${aiNames(ids)}</b>로 만들어요. 보통 30초 안팎 걸려요.${(()=>{const m=R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[];return m.length>1?` 인스타 글은 <b>${m.map(i=>AINAME[i]).join('·')}</b>가 동시에 쓰고 가장 좋은 안을 골라요.`:''})()} 일정·장소·가격·공명인 말씀은 입력한 그대로 붙여요.`})()} 날짜·금액·인원은 글과 입력값을 한 번 더 대조해요.</p>
  ${[...seq.map(n=>R?R.ai[n]:aiFor(n)),...(R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[])].includes('free')?'<p class="small">무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요. 질문 답에 이름·연락처를 적지 마세요 (전화번호·이메일은 자동으로 가려요).</p>':''}
  ${R&&R.err?`<div class="err mt">${esc(R.err)}</div><div class="row mt2">${B('다시 시도','wrun',{t},'ai big')}${B('AI 없이 예시 문구로 만들기','wrunnone',{t},'ghost')}${B('이전으로','wback',{t},'ghost')}</div>`:''}
  ${R?'':`<div class="mt">${B('만들기 시작','wrun',{t},'ai big')}</div>`}${R&&!R.done&&!R.err?'<p class="mt small"><b>잠시만 기다려 주세요…</b> 이 화면을 닫지 마세요.</p>':''}</div>${after}${R?'':`<div class="nav2">${B('이전','wprev',{},'ghost')}<span></span></div>`}`;
@@ -1308,8 +1312,8 @@ function wizValidate(t,W){
  return '';
 }
 /* 서로 기다릴 필요가 없는 에이전트는 같은 묶음에서 동시에 부른다 */
-const STAGE={class:[[1],[2,3],[4]],goods:[[1],[3],[4]],quiz:[[3],[4]]};
-const compareOn=()=>aiPref().compare!==false;
+const STAGE={class:[[2,3],[4]],goods:[[3],[4]],quiz:[[3],[4]]};
+const compareOn=()=>aiPref().compare===true;   /* 가장 느린 AI를 기다리게 돼서 기본은 끈다 */
 const readyAis=()=>aiChoices().filter(p=>p.ready).map(p=>p.id);
 /* 여러 AI 를 동시에 부른다. 첫 답이 온 뒤에는 grace 만 더 기다린다 */
 function gather(jobs,grace=45000){return new Promise(resolve=>{const out=[];let done=0,timer=null,closed=false;const finish=()=>{if(!closed){closed=true;clearTimeout(timer);resolve(out)}};
@@ -1328,19 +1332,29 @@ async function wizRun(t,forced){
  W.run={state:{},done:false,err:'',ai,many};ui.aiOpen=false;render();
  const e=elder(),h=heri(e.hid),{b,p,add}=buildBundle(t,W,e,h);
  let best=null;
- for(const stage of STAGE[t]){
-  stage.forEach(n=>W.run.state[n]='run');render();
-  const res=await Promise.all(stage.map(async n=>{
-   try{let o=null;
-    if(ai[n]==='none')await sleep(300);
-    else if(n===3&&many.length>1){best=await writeBest(many,b,h,p,ai[3],ai[4]!=='none'?ai[4]:ai[3]);o=best.o}
-    else o=await callAgent(ai[n],n,agentData(n,b,h,p));
-    W.run.state[n]='done';render();return{n,o}
-   }catch(err){W.run.state[n]='fail';render();return{n,err}}
-  }));
-  const bad=res.find(r=>r.err);if(bad){W.run.err=bad.err.message;render();return}
-  res.forEach(r=>{if(r.o)applyAgent(r.n,b,r.o)});
- }
+ /* 쓰기와 확인을 두 줄로 동시에 돌린다: 소개 페이지(2) → 바로 페이지 확인, 카드뉴스(3) → 바로 카드 확인.
+    다 끝나면 2 → 3 순서로 붙이고(전과 같은 순서), 두 확인 결과를 합쳐 붙인다. */
+ const st=(n,v)=>{W.run.state[n]=v;render()},chk=!!ai[4]&&ai[4]!=='none',checks=[];
+ const write=async n=>{
+  if(ai[n]==='none'){await sleep(300);return null}
+  if(n===3&&many.length>1){best=await writeBest(many,b,h,p,ai[3],chk?ai[4]:ai[3]);return best.o}
+  return callAgent(ai[n],n,agentData(n,b,h,p));
+ };
+ const lane=async n=>{
+  st(n,'run');let o;
+  try{o=await write(n)}catch(err){st(n,'fail');throw err}
+  st(n,'done');
+  if(chk){const c=structuredClone(b);if(o)applyAgent(n,c,o);if(W.run.state[4]!=='run')st(4,'run');
+   const q=callAgent(ai[4],4,{...agentData(4,c,h,p),content:n===2?{page:c.page}:{slides:c.slides,body:c.post}}).then(r=>r.flags);q.catch(()=>{});checks.push(q)}
+  return{n,o};
+ };
+ let outs;
+ try{outs=await Promise.all(seq.filter(n=>n!==4).map(lane))}catch(err){W.run.err=err.message;render();return}
+ let flags=[];
+ if(chk){try{flags=(await Promise.all(checks)).flat();st(4,'done')}catch(err){st(4,'fail');W.run.err=err.message;render();return}}
+ else{st(4,'run');await sleep(300);st(4,'done')}
+ outs.sort((x,y)=>x.n-y.n).forEach(r=>{if(r.o)applyAgent(r.n,b,r.o)});
+ if(chk)applyAgent(4,b,{flags});
  if(!sess)return;
  const used=seq.map(n=>ai[n]);if(best){used.push(...best.alts.map(x=>x.ai));if(best.alts.length>1){b.alts=best.alts;b.pick=best.pick;b.why=best.why}W.run.failed=best.failed}
  const via=aiNames(used);
@@ -1855,7 +1869,7 @@ const ACT={
  htab(d){ui.htab=d.k;render()},
  async sharenow(){if(!shareOn())return toast('온라인 로그인 뒤에 팀과 함께 저장해요');SHARE_ST.ok=null;await syncShared(false);if(SHARE_ST.ok)toast('팀과 맞췄어요')},
  async apicheck(d){CONNMSG[d.id]=null;toast('확인하고 있어요');try{const j=await localApi('/api/check',{id:d.id});CONNMSG[d.id]={ok:true,t:j.message}}catch(e){CONNMSG[d.id]={ok:false,t:e.message}}await Promise.all([loadConn(),loadProviders()])},
- async aiimg(d){const b=bk(d.id);if(!b||ui.imgBusy)return;ui.imgBusy=true;toast('그림을 만들고 있어요');try{const j=await localApi('/api/image',{hid:b.hid});if(!/^data:image\/jpeg;base64,/.test(j.image))throw new Error('그림을 받지 못했어요.');modal('AI 시안 그림',`<img src="${esc(j.image)}" alt="AI가 만든 시안 그림" style="width:100%;border-radius:10px"><p class="small muted mt2">AI가 만든 <b>시안</b>이에요. 실제 작품이나 현장 사진처럼 쓰지 마세요.</p>`,`<a class="btn ok" href="${esc(j.image)}" download="gongmyeong_ai_draft.jpg" style="text-decoration:none">저장</a>`)}catch(e){toast(e.message)}ui.imgBusy=false},
+ async aiimg(d){const b=bk(d.id);if(!b||ui.imgBusy)return;ui.imgBusy=true;toast(imgAi()==='gpt'?'GPT가 그림을 그리고 있어요… 1분쯤 걸려요':'그림을 만들고 있어요');try{const j=await localApi('/api/image',{hid:b.hid,ai:imgAi()});if(!/^data:image\/jpeg;base64,/.test(j.image))throw new Error('그림을 받지 못했어요.');modal('AI 시안 그림',`<img src="${esc(j.image)}" alt="AI가 만든 시안 그림" style="width:100%;border-radius:10px"><p class="small muted mt2">AI가 만든 <b>시안</b>이에요. 실제 작품이나 현장 사진처럼 쓰지 마세요.</p>`,`<a class="btn ok" href="${esc(j.image)}" download="gongmyeong_ai_draft.jpg" style="text-decoration:none">저장</a>`)}catch(e){toast(e.message)}ui.imgBusy=false},
  aiset(d){setAiPref({...aiPref(),[d.role]:d.id,[d.role==='todo'?'botoff':'off']:false});render()},
  wreset(d){ui.wiz[d.t]=newWiz();render()},
  stage(d){const b=bk(d.id);if(b.flags.some(f=>f.type==='diff'&&!f.resolved)){toast('‘입력과 다름’을 먼저 확인해 주세요');ui.rtab='fact';render();return}b.status=d.to;b.log.push({at:today(),t:'매니저 확인 완료'});save();render()},
