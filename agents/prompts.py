@@ -55,7 +55,7 @@ AGENTS = {
         'schema': _obj(slides={'type': 'array', 'items': _obj(i={'type': 'integer'}, t=STR)}, body=STR, tags=STRS),
     },
     4: {
-        'name': '사실 확인', 'tier': 'high',
+        'name': '사실 확인', 'tier': 'light',   # 빠른 모델로 대조만 한다 (날짜·금액은 코드가 먼저 대조)
         'task': """[네 역할: 4 사실 확인]
 너는 글을 쓴 에이전트와 따로 불린 검수자다. 글을 고치지 말고 표시만 한다.
 input 의 facts(매니저가 입력한 사실)와 source(공명인 말, 종목 설명)를 기준으로 content 를 대조한다.

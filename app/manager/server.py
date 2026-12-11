@@ -50,7 +50,7 @@ LABEL = {'claude': 'Claude (내 계정)', 'gpt': 'GPT (내 계정)', 'free': '�
          'groq': '무료 API (Groq)'}
 # AI 마다 동시에 부를 수 있는 수. 서로 다른 AI 와 서로 다른 일은 함께 돈다.
 GATES = {k: threading.BoundedSemaphore(n) for k, n in
-         (('claude', 3), ('gpt', 2), ('free', 4), ('groq', 4), ('image', 1))}
+         (('claude', 3), ('gpt', 2), ('free', 4), ('groq', 4), ('image', 1), ('gptimage', 1))}
 PHONE = re.compile(r'01[016789][-. ]?\d{3,4}[-. ]?\d{4}')
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+(\.[\w-]+)+')
 
@@ -151,7 +151,10 @@ def ask_gpt(system, user, schema, tier):
         schema_file, out_file = os.path.join(tmp, 'schema.json'), os.path.join(tmp, 'out.json')
         Path(schema_file).write_text(json.dumps(schema), encoding='utf-8')
         args = [command('codex'), 'exec', '--skip-git-repo-check', '--ephemeral', '--sandbox', 'read-only',
+                '--disable', 'image_generation',
                 '--output-schema', schema_file, '--output-last-message', out_file, '-']
+        if tier != 'high':   # 카드뉴스 글처럼 깊은 추론이 필요 없는 일은 덜 생각하게 해서 빨리 받는다
+            args[2:2] = ['-c', 'model_reasoning_effort="low"']
         run(args, system + '\n\n[입력]\n' + user, tmp)
         try:
             out = json.loads(Path(out_file).read_text(encoding='utf-8'))
@@ -465,10 +468,56 @@ MOTIFS = {
 }
 
 
-def make_image(hid):
+GPT_IMAGES = Path.home() / '.codex' / 'generated_images'
+
+
+def gpt_image(motif):
+    """이 컴퓨터에 로그인한 GPT(codex)의 그림 기능으로 한 장 만든다. 정해 둔 문장만 보낸다."""
+    if HOSTED or not command('codex'):
+        raise AIError('GPT 그림은 이 컴퓨터의 운영 매니저 웹에서만 만들 수 있어요.')
+    if not GATES['gptimage'].acquire(timeout=1):
+        raise AIError('다른 그림을 만들고 있어요. 끝난 뒤에 다시 해 주세요.')
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_file = os.path.join(tmp, 'out.txt')
+            ask = ('Generate exactly one square image: ' + motif + ', calm background, soft natural light, '
+                   'photographic, no text, no letters, no people. Reply with only the absolute path of the generated image file.')
+            run([command('codex'), 'exec', '--skip-git-repo-check', '--ephemeral', '--sandbox', 'read-only',
+                 '--output-last-message', out_file, '-'], ask, tmp, timeout=240)
+            try:
+                said = Path(out_file).read_text(encoding='utf-8')
+            except OSError:
+                said = ''
+        found = [Path(m) for m in re.findall(r'(/[^\s\'"`]+\.(?:png|jpe?g|webp))', said)]
+        base = GPT_IMAGES.resolve()
+        found = [f.resolve() for f in found if f.exists()]
+        found = [f for f in found if base in f.parents]   # codex 그림 폴더 밖의 파일은 읽지 않는다
+        if not found:
+            raise AIError('GPT 에서 그림을 받지 못했어요. 터미널에서 codex 로그인과 사용 한도를 확인해 주세요.')
+        src = found[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            jpg = os.path.join(tmp, 'a.jpg')
+            done = subprocess.run(['/usr/bin/sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '85', '-Z', '1350', str(src), '--out', jpg],
+                                  capture_output=True, timeout=60)
+            if done.returncode or not os.path.exists(jpg):
+                raise AIError('그림을 JPEG 로 바꾸지 못했어요.')
+            data = base64.b64encode(Path(jpg).read_bytes()).decode('ascii')
+        try:
+            src.unlink()
+            src.parent.rmdir()   # 비었을 때만 지워진다
+        except OSError:
+            pass
+        return 'data:image/jpeg;base64,' + data
+    finally:
+        GATES['gptimage'].release()
+
+
+def make_image(hid, ai=''):
     motif = MOTIFS.get(hid)
     if not motif:
         raise AIError('이 홍보물에는 그림을 만들 수 없어요.')
+    if ai == 'gpt':
+        return gpt_image(motif)
     env = load_env()
     if not (env.get('CF_ACCOUNT_ID') and env.get('CF_API_TOKEN')):
         raise AIError('Cloudflare 키가 아직 없어요. API 연결 화면을 확인해 주세요.')
@@ -729,7 +778,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     if path == '/api/check':
                         return self.reply(200, {'message': check_connection(str(body['id']))})
-                    return self.reply(200, {'image': make_image(str(body['hid']))})
+                    return self.reply(200, {'image': make_image(str(body['hid']), str(body.get('ai') or ''))})
                 except AIError as e:
                     return self.reply(502, {'error': str(e)})
             provider, agent, data = body['provider'], int(body['agent']), body['data']
