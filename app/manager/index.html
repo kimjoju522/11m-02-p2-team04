@@ -8,7 +8,9 @@
 :root{--paper:#f6f1e9;--card:#fffdf9;--ink:#231d18;--ink2:#3a322b;--muted:#7a6f64;--line:#e2d8ca;--red:#b8332a;--red-s:#f6e1dd;--gold:#c9962e;--gold-s:#fbf1d8;--green:#3e8e63;--green-s:#e1f0e7;--blue:#3b6fb6;--blue-s:#e1eaf7;--vio:#7a5aa6;--vio-s:#ece6f5;--gray-s:#efe8df;--r:12px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{font-size:16px}
-body{background:var(--paper);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{background:var(--paper);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+/* 줄바꿈은 띄어쓰기에서만 (2026-12-11 김승희: 단어 끊김 절대 X). 한 줄보다 긴 한 단어(주소 등)만 넘치지 않게 나눈다 */
+input,textarea,select,button{word-break:keep-all;overflow-wrap:break-word}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -153,7 +155,9 @@ td input,td select,td textarea{width:100%;min-width:70px;border:1px solid var(--
 .gate{position:fixed;inset:0;background:var(--paper);display:none;place-items:center;z-index:80;padding:16px}
 .gate.on{display:grid}
 .gbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;max-width:420px;width:100%}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.tgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+@media(max-width:900px){.tgrid{grid-template-columns:minmax(0,1fr)}}
 .cal .dw{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0}
 .cal button{min-height:68px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 5px;text-align:left;font-size:12px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
 .cal button.o{background:var(--gray-s);color:var(--muted)}
@@ -822,7 +826,7 @@ function renderResetGate(g){
  g.innerHTML=`<div class="gbox"><div class="seal" style="margin-bottom:14px">공명</div><h1>비밀번호 다시 정하기</h1>
  <p class="sub">총괄 관리자만 할 수 있어요. 저장한 할 일·홍보물은 그대로예요.</p>${m}
  ${PWR.step===1?`<p class="small"><b>1.</b> 이 맥의 <b>터미널</b>을 열고 아래 한 줄을 붙여 넣어 실행해요.</p>
- <pre class="small" style="white-space:pre-wrap;word-break:break-all;background:#f1ebe1;padding:10px;border-radius:10px;margin:6px 0">${esc(PWR.cmd||'불러오는 중…')}</pre>
+ <pre class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f1ebe1;padding:10px;border-radius:10px;margin:6px 0">${esc(PWR.cmd||'불러오는 중…')}</pre>
  ${B('명령 복사','pwcopy',{},'sm ghost')}
  <p class="small mt2"><b>2.</b> 터미널에 나온 6자리 코드를 적어요. (10분 동안)</p>
  <div class="f"><label for="pwcode">코드</label><input id="pwcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
@@ -1329,7 +1333,7 @@ function vTasks(){
  const open=openTasks(),done=S.tasks.filter(x=>x.done&&mine(taskHid(x))).slice(-10);
  const row=x=>`<div class="li"><input type="checkbox" data-change="task" data-id="${x.id}" ${x.done?'checked':''} aria-label="완료"><div class="tt"><b style="${x.done?'text-decoration:line-through;color:var(--muted)':''}">${whoChip(taskHid(x),x.text)}${esc(x.text)}</b><span class="small muted">${when(x)}${x.ref?' · '+esc(x.ref):''}</span></div>${x.bid&&bk(x.bid)?B('열기','openb',{id:x.bid},'sm ok'):''}<button class="btn sm ghost" data-act="deltask" data-id="${x.id}">지우기</button></div>`;
  return ph('보기·관리','일정·할 일','오늘 할 일을 보고, 끝낸 일은 체크해요. 클래스 날짜와 할 일을 한 달력에서 봐요. 클래스 날짜는 ‘7종목·클래스·굿즈 관리’에서 바뀌고, 할 일은 직접 더하거나 봇에게 말해서 넣고, 기획안을 만들 때도 저절로 생겨요.')+remindCard()+
- `<div class="grid" style="grid-template-columns:1.25fr 1fr;align-items:start">
+ `<div class="grid tgrid">
  <div class="card"><div class="ct"><span>${y}년 ${m+1}월</span><span class="row">${B('이전 달','calmv',{d:-1},'sm ghost')}${B('이번 달','calmv',{d:0},'sm ghost')}${B('다음 달','calmv',{d:1},'sm ghost')}</span></div>
   <div class="cal">${'일월화수목금토'.split('').map(x=>`<div class="dw">${x}</div>`).join('')}${cells}</div>
   <p class="small muted mt2"><span class="chip blue">파랑</span> 클래스 날짜 · <span class="chip gold">노랑</span> 할 일</p>
