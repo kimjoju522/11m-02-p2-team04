@@ -178,6 +178,14 @@ body.hasdock .side{padding-bottom:78px}
 .seg button.on{background:#17453c;color:#fff}
 .seg button:disabled{color:#a79d92;cursor:not-allowed}
 .aioff{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700}
+/* 도움 봇: 오른쪽 아래. 어느 화면에서나 물어볼 수 있다 */
+#helpbot{position:fixed;right:12px;bottom:12px;z-index:21;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.helppill{border:0;background:#17453c;color:#fff;border-radius:999px;padding:11px 18px;font:700 13.5px/1.3 inherit;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer}
+.helppop{width:370px;max-width:calc(100vw - 24px);max-height:calc(100vh - 90px);overflow:auto;display:flex;flex-direction:column;gap:8px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 10px 34px rgba(0,0,0,.22)}
+.helphd{display:flex;align-items:center;gap:8px}.helphd .btn{margin-left:auto}
+.helppop .chat{max-height:40vh;min-height:110px}.helppop .quick{margin:2px 0}
+#view{padding-bottom:84px}
+@media(max-width:900px){#helpbot{bottom:76px}}
 @media(max-width:900px){#dock{bottom:76px}body.hasdock .side{padding-bottom:22px}body.hasdock{padding-bottom:132px}}
 .whobar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .whobar button{border:1.5px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
@@ -275,6 +283,7 @@ body.hasdock .side{padding-bottom:78px}
 </div>
 <div class="modal" id="modal"></div>
 <div id="dock"></div>
+<div id="helpbot"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -476,9 +485,9 @@ async function loadProviders(){try{const r=await api('/api/providers');if(r.ok)P
 const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free'||p.id==='groq');
 /* 하는 일마다 AI 하나. 정보 글은 Claude, 창의적인 글·그림은 GPT (2026-12-11 김승희 결정).
    Vercel 에서는 Claude·GPT 가 돌지 않아 무료 API 를 쓴다. */
-const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분',[7]],['todo','일정 정리 봇',[5]]];
-const ROLE_DEF={page:'claude',write:'gpt',check:'claude',plan:'claude',todo:'claude'};
-const HOSTED_DEF={page:'free',write:'free',check:'free',plan:'free',todo:'groq'};
+const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분',[7]],['todo','일정 정리 봇',[5]],['help','도움 봇',[8]]];
+const ROLE_DEF={page:'claude',write:'gpt',check:'claude',plan:'claude',todo:'claude',help:'claude'};
+const HOSTED_DEF={page:'free',write:'free',check:'free',plan:'free',todo:'groq',help:'free'};
 const imgAi=()=>aiPref().image!=='cf'&&!HOSTED&&aiReady('gpt')?'gpt':'cf';
 const AIROUTES=['class','goods','quiz','review','bot'];
 const aiPref=()=>{try{const v=JSON.parse(localStorage.getItem(AIKEY+':'+(sess&&sess.id)));return v&&typeof v==='object'?v:{}}catch(e){return{}}};
@@ -488,13 +497,75 @@ function aiPick(role,pref=aiPref()){if(aiReady(pref[role]))return pref[role];con
 function aiFor(n){const pref=aiPref();return (n===5?pref.botoff:pref.off)?'none':aiPick(ROLES.find(r=>r[2].includes(n))[0],pref)}
 const aiNames=ids=>[...new Set(ids)].map(i=>AINAME[i]).join(' + ');
 function aiLabel(){const bot=ui.route==='bot',ids=(bot?[5]:[2,3,4]).map(aiFor);if(ids.every(i=>i==='none'))return bot?'AI 안 씀 (날짜만 읽기)':'AI 안 씀 (예시 문구)';const mine=ids.some(i=>i==='claude'||i==='gpt');return aiNames(ids)+(mine?' (내 계정)':'')}
+/* ── 도움 봇 (오른쪽 아래) ──
+   매니저가 일하다 헷갈릴 때 묻는다. 지금 화면과 '지금 해야 할 일'을 같이 보내서 그에 맞게 답한다.
+   이 컴퓨터는 Claude 빠른 모델, Vercel 은 Gemini. AI가 없거나 실패하면 정해 둔 안내로 바로 답한다. */
+const HELPQ=['지금 뭐부터 해야 해?','이 화면은 뭐 하는 곳이야?','공명인 확인은 어떻게 받아?','인스타에는 어떻게 올려?'];
+const ROUTE_NAME=Object.fromEntries(NAV.flatMap(g=>g.items));
+const SCREEN_HELP={
+ home:'‘지금 해야 할 일’을 급한 것부터 보여 줘요. 위에서부터 하나씩 하면 돼요.\n끝낸 할 일은 앞의 네모 칸을 눌러요.',
+ tasks:'모든 할 일과 날짜를 봐요. 끝낸 일은 네모 칸을 눌러요.',
+ bot:'할 일을 말하듯 적으면 날짜·시간·담당을 정리해 줘요.\n‘할 일에 넣기’를 눌러야 저장돼요.',
+ manage:'종목 설명, 클래스 일정·가격, 굿즈 정보를 고치는 곳이에요.',
+ class:'4단계예요.\n① 요청 기록: 공명인이 하신 말씀 적기\n② 체험 정보 넣기\n③ 질문에 답하기\n④ ‘만들기 시작’: AI가 30초 안팎에 소개 페이지와 카드뉴스를 만들어요. 다 되면 ‘확인·게시’로 가요.',
+ goods:'팀이 만든 굿즈 시안과 상품 정보를 등록하고 홍보물을 만들어요.',
+ quiz:'MBTI 테스트 홍보물을 만들고, ‘통계’에서 참여 수와 많이 나온 유형을 봐요.',
+ review:'만든 홍보물이 모이는 곳이에요.\n① 미리 보고 고친 뒤 ‘매니저 확인 완료’\n② ‘공명인 확인 받기’ → ‘확인 문자 문구 복사’로 읽어 드리거나 문자 보내기 → 괜찮다고 하시면 ‘공명인이 확인했어요’\n③ ‘게시 승인’을 누르면 사용자 웹에 보여요. 인스타에는 ‘인스타에 올리기’로 올려요.',
+ inbox:'새 클래스 신청, 굿즈 주문, 문의를 보고 답해요. ‘문자 문구’로 답장 글을 복사해요.',
+ monitor:'누가 언제 무엇을 했는지 보는 곳이에요. 총괄 관리자만 봐요.',
+ api:'AI와 인스타 계정이 연결됐는지 보는 곳이에요. 총괄 관리자만 봐요.'
+};
+const canGo=r=>!!ROUTE_NAME[r]&&!((r==='api'||r==='monitor')&&!isAdmin());
+function helpNext(){
+ const t=today(),out=[],seen=new Set();   /* 할 일과 홍보물이 같은 것이면 한 번만 */
+ openTasks().filter(x=>x.due<=t).forEach(x=>{if(x.bid)seen.add(x.bid);out.push((x.due<t?'밀린 일: ':'오늘: ')+x.text)});
+ S.contents.filter(b=>mine(b.hid)&&b.status!=='pub'&&!seen.has(b.id)).forEach(b=>{const n=nextOf(b);if(n.who==='me')out.push(`‘${b.title}’ 홍보물: ${n.step}`)});
+ return out.slice(0,6);
+}
+function helpLocal(q){
+ const has=r=>r.test(q);
+ if(has(/뭐부터|먼저|할 ?일|오늘|급한|밀린|뭐 해야|뭘 해야/)){const n=helpNext();return {answer:n.length?'지금 할 일이에요. 위에서부터 하나씩 하면 돼요.\n'+n.slice(0,4).map((x,i)=>`${i+1}. ${x}`).join('\n'):'지금 급한 일은 없어요.\n‘홈’에서 새 신청·주문이 있는지만 봐 주세요.',go:'home'}}
+ if(has(/이 ?화면|여기|뭐 하는 ?곳|뭐하는 ?곳/))return {answer:`지금은 ‘${ROUTE_NAME[ui.route]||'홈'}’ 화면이에요.\n${SCREEN_HELP[ui.route]||SCREEN_HELP.home}`,go:''};
+ if(has(/AI|에이아이|느려|느림|오래 걸/i))return {answer:'왼쪽 아래 ‘AI 선택’에서 하는 일마다 쓸 AI를 골라요.\n홍보물 하나는 보통 30초 안팎 걸려요. 시안 그림은 1분쯤 걸려요.',go:''};
+ const R=[[/공명인|확인 ?받|문자|여쭤|승인|게시|인스타|올리/,'review'],[/클래스|원데이|체험/,'class'],[/굿즈|상품/,'goods'],[/MBTI|테스트|통계/i,'quiz'],[/신청|주문|문의|답장/,'inbox'],[/일정 ?정리|봇/,'bot'],[/종목|가격|정보/,'manage'],[/연결|모니터링|기록/,'api']];
+ const hit=R.find(([r])=>has(r));
+ if(hit&&canGo(hit[1]))return {answer:`‘${ROUTE_NAME[hit[1]]}’에서 해요.\n${SCREEN_HELP[hit[1]]}`,go:hit[1]};
+ return {answer:'잘 모르겠어요. 이렇게 물어봐 주세요.\n· 지금 뭐부터 해야 해?\n· 클래스 홍보는 어떻게 만들어?\n· 공명인 확인은 어떻게 받아?\n그래도 헷갈리면 총괄 관리자에게 물어보세요.',go:''};
+}
+async function helpAsk(q){
+ q=String(q||'').trim().slice(0,300);if(!q||ui.helpBusy)return;
+ ui.help=ui.help||[];ui.help.push({role:'me',text:q});ui.helpBusy=true;ui.helpDraft='';renderHelp();
+ const ai=aiPick('help');let ans=null,via='기본 안내';
+ if(ai!=='none'){
+  const t0=performance.now();
+  try{const o=await callAgent(ai,8,{question:q,screen:ROUTE_NAME[ui.route]||'',role:isAdmin()?'총괄 관리자':'운영 매니저',next:helpNext(),
+    history:ui.help.slice(-7,-1).map(m=>(m.role==='me'?'매니저: ':'봇: ')+m.text.slice(0,200)),today:today()});
+   if(o&&o.answer&&o.answer.trim()){ans={answer:o.answer.trim(),go:o.go};via=AINAME[ai]+' · '+Math.max(1,Math.round((performance.now()-t0)/1000))+'초'}}
+  catch(e){via='AI가 답하지 못해서 기본 안내로 답했어요'}
+ }
+ if(!ans)ans=helpLocal(q);
+ const go=String(ans.go||'').trim();
+ ui.help.push({role:'bot',text:ans.answer,go:canGo(go)&&go!==ui.route?go:'',via});
+ ui.helpBusy=false;renderHelp();
+}
+function renderHelp(){
+ const d=$('#helpbot');if(!d)return;if(!sess){ui.helpOpen=false;d.innerHTML='';return}
+ const open=!!ui.helpOpen,list=ui.help||[];
+ d.innerHTML=(open?`<div class="helppop" role="dialog" aria-label="도움 봇">
+ <div class="helphd"><b>도움 봇</b><span class="small muted">헷갈리면 편하게 물어보세요</span>${B('닫기','helptoggle',{},'sm ghost')}</div>
+ <div class="chat" aria-live="polite">${list.length?list.map(m=>`<div class="msg ${m.role}"><div class="bub">${esc(m.text)}</div>${m.go?B(esc(ROUTE_NAME[m.go])+' 화면으로 가기','helpgo',{to:m.go},'sm ok'):''}${m.via?`<span class="small muted">${esc(m.via)}</span>`:''}</div>`).join(''):'<div class="empty">이 웹을 쓰다가 모르는 게 있으면 물어보세요.<br>지금 보는 화면과 할 일을 보고 답해요.</div>'}${ui.helpBusy?'<div class="msg bot"><div class="bub">답을 찾는 중이에요…</div></div>':''}</div>
+ <div class="row quick">${HELPQ.map(q=>B(q,'helpq',{q},'sm ghost')).join('')}${list.length?B('대화 지우기','helpclear',{},'sm ghost'):''}</div>
+ <form data-form="help" class="botform"><textarea name="msg" rows="2" placeholder="궁금한 것을 적어 주세요 (Enter 보내기)" aria-label="도움 봇에게 물어보기">${esc(ui.helpDraft||'')}</textarea><button class="btn ai" ${ui.helpBusy?'disabled':''}>묻기</button></form>
+ </div>`:'')+`<button class="helppill" data-act="helptoggle" aria-expanded="${open}">${open?'도움 봇 닫기':'? 도움 봇'}</button>`;
+ const c=d.querySelector('.chat');if(c)c.scrollTop=c.scrollHeight;
+}
 function renderDock(){
  const d=$('#dock');if(!sess||!AIROUTES.includes(ui.route)){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
  document.body.classList.add('hasdock');
  const bot=ui.route==='bot',pref=aiPref(),off=!!(bot?pref.botoff:pref.off),choices=aiChoices(),SHORT={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq'};
  const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['free','groq','claude','gpt'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
  d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">
- ${ROLES.filter(r=>(r[0]==='todo')===bot).map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}${bot?'':`<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','GPT',!HOSTED&&aiReady('gpt')],['cf','Cloudflare',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>`}
+ ${ROLES.filter(r=>r[0]!=='help'&&(r[0]==='todo')===bot).map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}${bot?'':`<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','GPT',!HOSTED&&aiReady('gpt')],['cf','Cloudflare',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>`}
  ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${!bot&&choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare===true?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기 (느려요)</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> ${bot?'AI 안 쓰고 날짜만 읽어서 정리':'AI 안 쓰고 예시 문구로 만들기'}</label>
  ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API(Gemini·Groq)만 써요. Claude·GPT 는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}">AI 선택: ${esc(aiLabel())} ${ui.aiOpen?'▲':'▼'}</button>`;
@@ -773,6 +844,7 @@ function render(){
  renderGate();
  $('#app').style.display=sess?'':'none';
  renderDock();
+ if(!sess||!ui.helpOpen||!$('#helpbot').contains(document.activeElement))renderHelp();
  if(!sess)return;
  if((ui.route==='api'||ui.route==='monitor')&&!isAdmin())ui.route='home';
  renderSide();renderTop();
@@ -1783,6 +1855,10 @@ function elderModal(b){
 /* ───────── 이벤트 ───────── */
 const ACT={
  nav:d=>go(d.to),
+ helptoggle(){ui.helpOpen=!ui.helpOpen;renderHelp();if(ui.helpOpen)setTimeout(()=>$('#helpbot textarea')?.focus(),0)},
+ helpq(d){helpAsk(d.q)},
+ helpclear(){ui.help=[];renderHelp()},
+ helpgo(d){if(innerWidth<=900)ui.helpOpen=false;go(d.to)},
  audload(){toast('새로 불러와요');loadAudit()},audwho(d){AUD.who=d.n;render()},audrange(d){AUD.range=d.k;render()},
  async setup(){
   if(!canCrypto()||accs().users.length)return;
@@ -1973,8 +2049,13 @@ document.addEventListener('change',e=>{
  if(D.t){const o=S[D.t].find(x=>x.id===D.id);let v=el.value;if(['cap','price','stock'].includes(D.f))v=Number(v);o[D.f]=v;save();if(D.t==='applications'||D.t==='orders'||D.f==='hid')render();else{renderSide();toast('저장했어요');if(D.t==='classes'&&o.published)S.contents.filter(b=>b.kind==='class'&&b.refId===o.id).forEach(b=>syncWeb(b.id))}}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.name==='msg'&&e.target.closest('[data-form=bot]')){e.preventDefault();e.target.form.requestSubmit()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(!t.closest||!t.closest('#helpbot'))return;
+ if(e.key==='Escape'){ui.helpOpen=false;renderHelp();$('#helpbot .helppill')?.focus();return}
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&t.name==='msg'){e.preventDefault();t.form.requestSubmit()}});
+document.addEventListener('input',e=>{if(e.target.name==='msg'&&e.target.closest&&e.target.closest('#helpbot'))ui.helpDraft=e.target.value});
 document.addEventListener('submit',e=>{
  const f=e.target;if(!f.dataset.form)return;e.preventDefault();const fd=new FormData(f);
+ if(f.dataset.form==='help'){helpAsk(fd.get('msg'));return}
  if(f.dataset.form==='chcode'){chPw(fd);return}
  if(f.dataset.form==='addacct'){addAcct(fd);return}
  if(f.dataset.form==='addstaff'){addStaff(f,fd);return}
