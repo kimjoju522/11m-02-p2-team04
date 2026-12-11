@@ -40,7 +40,17 @@ curl -fsSL https://raw.githubusercontent.com/kimjoju522/11m-02-p2-team04/kimseun
 
 - 맥을 켜면 매니저 웹도 저절로 켜져요. 브라우저에서 `http://localhost:5173`만 열면 돼요.
 - 헷갈리면 오른쪽 아래 `? 도움 봇`에 물어봐요.
-- **최신으로 바꾸기**: 설치할 때와 같은 한 줄을 다시 붙여 넣어요. 저장한 일은 그대로 있어요.
+- **새 버전은 저절로 받아요.** 15분마다 확인해요. 화면 위에 `새 버전이 나왔어요`가 뜨면, 쓰던 글을 저장하고 `새로고침`을 눌러요. 저장한 일은 그대로 있어요.
+- 맥이 꺼져 있거나 인터넷이 끊겨 있으면 다음에 켜질 때 받아요.
+
+## 내가 할 일 (언니)
+
+| 언제 | 할 일 |
+|---|---|
+| 처음 한 번 | 설치 한 줄 붙여 넣기 → Claude·ChatGPT 로그인 → 이 컴퓨터용 계정 만들기 → `온라인 연결` |
+| 화면 위에 `새 버전이 나왔어요`가 뜰 때 | 쓰던 글 저장하고 `새로고침` |
+| AI가 로그인이나 한도 오류를 말할 때 | 설치 한 줄을 다시 붙여 넣어 로그인하거나, 구독 사용량 확인 |
+| 하지 않을 일 | `~/gongmyeong` 폴더 안 파일을 직접 고치지 않기 (고치면 새 버전을 못 받아요) |
 
 ## 안 될 때
 
@@ -48,6 +58,7 @@ curl -fsSL https://raw.githubusercontent.com/kimjoju522/11m-02-p2-team04/kimseun
 |---|---|
 | `5173 번을 다른 프로그램이 쓰고 있을 수 있어요` | 다른 개발 프로그램을 끄고 같은 한 줄을 다시 붙여 넣어요 |
 | AI가 `로그인`이나 `한도` 오류를 말해요 | 같은 한 줄을 다시 붙여 넣어 로그인하거나, 구독 사용량이 남았는지 봐요 |
+| 새 버전이 안 들어와요 | 같은 한 줄을 다시 붙여 넣어요. 기록은 `~/Library/Logs/kr.gongmyeong.manager-web.update.log`에 있어요 |
 | `온라인 연결`에서 `직원으로 등록돼 있지 않아요` | 총괄 관리자에게 직원 계정을 만들어 달라고 해요 |
 
 ## 지우기
@@ -55,11 +66,15 @@ curl -fsSL https://raw.githubusercontent.com/kimjoju522/11m-02-p2-team04/kimseun
 터미널에 차례로 붙여 넣어요.
 
 ```bash
+launchctl bootout gui/$(id -u)/kr.gongmyeong.manager-web.update
+```
+
+```bash
 launchctl bootout gui/$(id -u)/kr.gongmyeong.manager-web
 ```
 
 ```bash
-rm ~/Library/LaunchAgents/kr.gongmyeong.manager-web.plist
+rm ~/Library/LaunchAgents/kr.gongmyeong.manager-web.plist ~/Library/LaunchAgents/kr.gongmyeong.manager-web.update.plist
 ```
 
 ```bash
