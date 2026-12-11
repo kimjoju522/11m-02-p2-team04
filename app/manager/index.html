@@ -400,6 +400,26 @@ button.ckr:hover>span:last-child{text-decoration:underline}
 .steps div.on{border-color:var(--wc,var(--ink));background:var(--ws,var(--gray-s))}.steps div.on i{background:var(--wc,var(--ink))}
 .cal button.td{border-color:var(--ink)}.cal button.sel{background:var(--gray-s)}
 .flow .ar,.ag>div.ar{color:var(--muted)}.qcard .qn{color:var(--ink2)}
+
+/* ───── 반응형 (2026-12-11): 화면 폭에 맞춰 안의 크기가 맞춰지게 ─────
+   900px 이하: 위에 로고·지금 화면 이름·[메뉴] 한 줄만. 메뉴를 누르면 메뉴와 계정 버튼이 펼쳐진다.
+   아주 넓은 화면: 내용 폭을 1440px 까지 넓힌다. */
+.mcur,.menubtn{display:none}
+#view{max-width:1440px}
+@media(max-width:900px){
+ .side{position:sticky;top:0;z-index:20;height:auto;max-height:100vh;overflow:auto;flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding:8px 12px;gap:2px}
+ .brand{width:100%;padding:0;gap:10px;min-height:48px}
+ .brand small{display:none}.brand b{font-size:15px}
+ .mcur{display:block;margin-left:auto;font-weight:800;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .menubtn{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-weight:800;font-size:14px;cursor:pointer}
+ .menubtn .n{background:var(--red);color:#fff;border-radius:99px;font-size:11.5px;font-weight:700;padding:1px 7px}
+ body.navopen .menubtn{background:var(--ink);border-color:var(--ink);color:#fff}
+ body:not(.navopen) .side .nav,body:not(.navopen) .top{display:none}
+ body.navopen .side .nav{display:flex;width:100%}
+ body.navopen .side{box-shadow:0 8px 20px rgba(20,20,26,.08)}
+ .top{position:static;padding:10px 12px;gap:8px}
+ .top label{flex:1 1 100%}.top select{flex:1;min-width:0}
+}
 </style>
 </head>
 <body>
@@ -826,10 +846,13 @@ const ICO={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 
  chart:'<path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 16V5"/>'};
 const ico=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]||''}</svg>`;
 function renderSide(){
- $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div></div>`+
- NAV.filter(g=>g.g!=='관리자 설정'||isAdmin()).map(g=>`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`+g.items.map(([k,l])=>{
-  const n=k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:k==='tasks'?S.tasks.filter(x=>!x.done&&x.due<=today()).length:0;
-  return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('')+
+ /* 좁은 화면(900px 이하)에서는 메뉴를 접어 두고 '메뉴' 버튼으로 연다 (2026-12-11: 반응형) */
+ let tot=0;
+ const navHtml=NAV.filter(g=>g.g!=='관리자 설정'||isAdmin()).map(g=>`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`+g.items.map(([k,l])=>{
+  const n=k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:k==='tasks'?S.tasks.filter(x=>!x.done&&x.due<=today()).length:0;tot+=n;
+  return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
+ document.body.classList.toggle('navopen',!!ui.navOpen);
+ $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<span class="n">${tot}</span>`:''}</button></div>`+navHtml+
  `<div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
 }
 function renderTop(){
@@ -1080,7 +1103,7 @@ function render(){
  const c=$('#view .chat');if(c)c.scrollTop=c.scrollHeight;
  syncRemind();
 }
-const go=r=>{ui.route=r;render();window.scrollTo(0,0);if(r==='monitor')loadAudit()};
+const go=r=>{ui.route=r;ui.navOpen=false;render();window.scrollTo(0,0);if(r==='monitor')loadAudit()};
 
 /* ───────── 온라인 굿즈샵 (Supabase) ─────────
    사용자 웹과 같은 표를 본다. 직원 계정으로 로그인해야 주문이 보인다(RLS). 비밀 키는 쓰지 않는다. */
@@ -2103,6 +2126,7 @@ function elderModal(b){
 /* ───────── 이벤트 ───────── */
 const ACT={
  nav:d=>go(d.to),
+menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0,0)},
  hbtip(){const t=ui.hbTip;clearTimeout(ui.hbTipT);ui.hbTipOn=false;ui.hbTipHid=Date.now();ui.helpOpen=true;if(t)ui.helpDraft=t.q;renderHelp();setTimeout(()=>{const a=$('#helpbot textarea');if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}},0)},
  helptoggle(){ui.hbTipOn=false;ui.helpOpen=!ui.helpOpen;renderHelp();if(ui.helpOpen)setTimeout(()=>$('#helpbot textarea')?.focus(),0)},
  helpq(d){helpAsk(d.q)},
@@ -2286,7 +2310,7 @@ const ACT={
  copyt(){copy(tmp.t)}
 };
 document.addEventListener('click',e=>{if(ui.aiOpen&&!e.composedPath().includes($('#dock'))){ui.aiOpen=false;renderDock()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.aiOpen){ui.aiOpen=false;renderDock()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.aiOpen){ui.aiOpen=false;renderDock()}if(e.key==='Escape'&&ui.navOpen){ui.navOpen=false;renderSide()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset)}});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')closeModal();
