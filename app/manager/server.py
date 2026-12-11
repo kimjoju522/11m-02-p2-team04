@@ -77,8 +77,10 @@ def load_env():
             if path.is_file():
                 for line in path.read_text(encoding='utf-8').splitlines():
                     key, sep, value = line.strip().partition('=')
-                    if sep and not key.startswith('#'):
-                        values[key.strip()] = value.strip().strip('"\'')
+                    value = value.strip().strip('"\'')
+                    # 같은 이름이 두 번 있으면 값이 있는 줄을 쓴다 (빈 줄이 앞에서 넣은 키를 지우지 않게)
+                    if sep and value and not key.startswith('#'):
+                        values[key.strip()] = value
     for key, value in PUBLIC_SUPABASE.items():
         values[key] = values.get(key) or value
     return values
