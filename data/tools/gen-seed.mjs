@@ -1,4 +1,4 @@
-// data/goods·data/hand7·data/classes의 *_공개데이터.md(원본)에서 seed.sql을 만든다.
+// data/goods·hand7·classes의 *_공개데이터.md, data/reference의 참고 자료 md(원본)에서 seed.sql을 만든다.
 // 사용: 저장소 맨 위(gongmyeong/)에서  node data/tools/gen-seed.mjs
 // md의 `항목 | 저장 위치 | 상태 | 값` 표와 `(\`칸\`, 목록|글)` 소제목을 읽는다. seed.sql은 직접 고치지 말고 md를 고친 뒤 다시 실행한다.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -142,6 +142,27 @@ function classes(file) {
   }).join('');
 }
 
+// 참고 자료 md: 머리줄 첫 칸이 id인 표 하나, 한 줄 = 한 행, 머리줄 = 칸 이름. 값 '-'는 null.
+const REF_TABLE = { '가격_운영_참고값.md': 'ref_benchmarks', '사례.md': 'ref_cases' };
+const REF_NUM = new Set(['price_min', 'price_max', 'duration_min', 'capacity', 'fee_rate']);
+function reference(file, name) {
+  const table = REF_TABLE[name]; if (!table) return '';
+  const L = readLines(file); const i = L.findIndex((l) => /^\| id \|/.test(l));
+  if (i < 0) return '';
+  const h = cells(L[i]); const out = [];
+  for (let j = i + 2; j < L.length && /^\|/.test(L[j]); j++) {
+    const c = cells(L[j]);
+    if (c.length !== h.length) throw new Error(`${name} ${j + 1}줄: 칸 ${c.length}개 (머리줄 ${h.length}개)`);
+    const val = (k, x) => { const v = c[x] === '-' ? undefined : c[x];
+      if (!REF_NUM.has(k)) return sq(v);
+      if (v === undefined) return 'null';
+      if (!/^\d+(\.\d+)?$/.test(v)) throw new Error(`${name} ${j + 1}줄 ${k}: 숫자가 아님 "${v}"`);
+      return v; };
+    out.push(`(${h.map(val).join(', ')})`);
+  }
+  return `insert into public.${table} (${h.join(', ')}) values\n${out.join(',\n')}\non conflict (id) do update set\n  ${h.filter((x) => x !== 'id').map((x) => `${x} = excluded.${x}`).join(',\n  ')}, updated_at = now();\n`;
+}
+
 const HEAD = {
   goods: [
     '-- 굿즈샵 상품 seed 초안 (Minji, 2026-12-11) — *_공개데이터.md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',
@@ -163,13 +184,18 @@ const HEAD = {
     '-- 먼저 baseline(classes 테이블) + hand7 seed(heritage_items 7종목 행) + 이 폴더 schema.sql이 적용돼 있어야 한다. 같은 id는 덮어쓴다(on conflict).',
     '-- 아직 supabase/migrations·seed에 넣지 않음.',
   ],
+  reference: [
+    '-- 에이전트 참고 자료(가격·운영 참고값, 참고 사례) seed 초안 (Minji, 2026-12-11) — md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',
+    '-- 다시 만들기: gongmyeong/에서 node data/tools/gen-seed.mjs',
+    '-- 먼저 이 폴더 schema.sql이 적용돼 있어야 한다. 같은 id는 덮어쓴다(on conflict). 아직 supabase/migrations·seed에 넣지 않음.',
+  ],
 };
 
-for (const kind of ['goods', 'hand7', 'classes']) {
+for (const kind of ['goods', 'hand7', 'classes', 'reference']) {
   const dir = join(DATA, kind);
-  const files = readdirSync(dir).filter((f) => f.endsWith('_공개데이터.md')).sort();
+  const files = readdirSync(dir).filter((f) => (kind === 'reference' ? f in REF_TABLE : f.endsWith('_공개데이터.md'))).sort();
   let body = '';
-  for (const f of files) body += `\n-- ===== ${kind}/${f} =====\n` + (kind === 'goods' ? goods(join(dir, f), f) : kind === 'classes' ? classes(join(dir, f)) : hand7(join(dir, f)));
+  for (const f of files) body += `\n-- ===== ${kind}/${f} =====\n` + (kind === 'goods' ? goods(join(dir, f), f) : kind === 'classes' ? classes(join(dir, f)) : kind === 'reference' ? reference(join(dir, f), f) : hand7(join(dir, f)));
   writeFileSync(join(dir, 'seed.sql'), `${HEAD[kind].join('\n')}\nbegin;\n${body}commit;\n`);
   console.log(`${kind}/seed.sql: ${files.length}개 md`);
 }
