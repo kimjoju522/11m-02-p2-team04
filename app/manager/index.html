@@ -1253,7 +1253,7 @@ function vApi(){
  return ph('설정','AI·인스타 연결','키는 '+(HOSTED?'Vercel 프로젝트의 <code>Environment Variables</code>':'<code>app/manager/.env</code> 파일')+'에 직접 넣어요. 화면에는 키 값이 보이지 않아요. AI 키는 대사투 축제 웹과 따로 쓰고, 인스타는 같은 계정에 올리려고 대사투 Meta 앱 키(IG_APP_ID·IG_APP_SECRET·IG_CONFIG_ID)를 같이 써요.')+
  `<div class="banner">키를 넣고 저장한 뒤 <b>연결 확인</b>을 눌러 주세요. ${HOSTED?'Vercel 은 다시 배포해야 반영돼요.':'서버를 다시 켤 필요는 없어요.'} AI 키는 대사투 웹에 쓰는 것을 그대로 붙여 넣지 마세요.</div>`+
  (CONN.length?`<div class="conn">${CONN.map(card).join('')}</div>`:'<div class="card"><div class="empty">서버에서 목록을 받지 못했어요.</div></div>')+
- `<div class="card mt"><h3>키가 필요 없는 것</h3>${cli.map(p=>`<div class="li"><div class="tt"><b>${esc(p.label)}</b><span class="small muted">이 컴퓨터에 로그인한 구독 사용 · 총괄 관리자만</span></div>${chip(p.ready?'사용 가능':'로그인 필요',p.ready?'green':'')}</div>`).join('')}${HOSTED?'':`<div class="li"><div class="tt"><b>맥 알림</b><span class="small muted">할 일 시간 알림</span></div>${chip('사용 가능','green')}</div>`}<div class="li"><div class="tt"><b>카카오 상담톡</b><span class="small muted">카톡 문의 받기 · 유료 계약이 필요해 아직 연결하지 않아요</span></div>${chip('다음 단계','')}</div></div>`;
+ `<div class="card mt"><h3>키가 필요 없는 것</h3>${cli.map(p=>`<div class="li"><div class="tt"><b>${esc(p.label)}</b><span class="small muted">이 컴퓨터에 로그인한 구독 사용 · 총괄 관리자만</span></div>${chip(p.ready?'사용 가능':'로그인 필요',p.ready?'green':'')}</div>`).join('')}${HOSTED?'':`<div class="li"><div class="tt"><b>맥 알림</b><span class="small muted">할 일 시간 알림</span></div>${chip('사용 가능','green')}</div>`}</div>`;
 }
 /* ───────── 일정·할 일 ───────── */
 function vTasks(){
