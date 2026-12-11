@@ -206,10 +206,11 @@ python3 server.py
 
 대사투! festival 웹(데모 v06)의 인스타 업로드를 옮겼다. 코드는 `ig.py`, 길은 `server.py` 의 `/api/ig…`.
 
-- **준비 (한 번):** Supabase 에서 `supabase/migrations/20261211100000_sns_account.sql` 을 실행한다. Vercel 환경변수에 `IG_APP_ID`, `IG_APP_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` 를 넣고, 통합 로그인을 쓰면 `IG_CONFIG_ID` 도 넣는다. Meta 앱의 리디렉션 주소에 `https://gongmyeong-manager.vercel.app/api/igcallback` 을 더한다.
+- **준비 (한 번):** Supabase 에서 `supabase/migrations/20261211100000_sns_account.sql` 을 실행한다. Vercel 환경변수에 `IG_APP_ID`, `IG_APP_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` 를 넣고, 통합 로그인을 쓰면 `IG_CONFIG_ID` 도 넣는다. 대사투와 같은 인스타 계정에 올리므로 `IG_…` 세 키는 Render 대사투 서비스의 값을 그대로 쓴다(`SNS_TOKEN_KEY`·Supabase 키는 공명 것). Meta 앱의 `유효한 OAuth 리디렉션 URI`에 `https://gongmyeong-manager.vercel.app/api/igcallback` 을, `앱 도메인`에 `gongmyeong-manager.vercel.app` 을 더한다.
 - **계정 연결:** Vercel 사이트에서 총괄 관리자가 `API 연결` 또는 카드뉴스 탭의 `계정 연결`을 누르고 Meta 창에서 허용한다. 토큰은 Supabase `sns_account` 표에 암호화해 두고 화면으로 보내지 않는다. 이 컴퓨터(5173)도 `.env` 에 같은 키를 넣으면 같은 계정으로 올린다.
 - **올리기:** `확인·게시 → 카드뉴스` 아래 `인스타에 올리기`. 총괄 관리자·운영 매니저만, `게시 승인`된 홍보물만, 길이 점검을 통과한 것만 올라간다. 확인 창에서 계정 이름·장 수·게시 글을 보고 `게시하기`.
 - **순서:** 카드마다 1080×1350 JPEG → Supabase Storage 비공개 버킷 `sns-temp`(1시간 서명 주소) → 컨테이너 → 모두 처리되면 캐러셀 → `media_publish` 한 번 → 게시물 링크. 끝나면 임시 이미지를 지운다. 게시 글 2,200자, 해시태그 30개(공명은 5개), 계정 태그 20개까지. `AI 정보` 표시(`is_ai_generated`)를 보내고, 받지 않으면 한 번만 빼고 다시 보낸다.
+- **‘앱이 비활성 상태임’이 뜨면:** Meta 앱이 개발 모드라서, 그 앱에 역할(관리자·테스터)이 없는 페이스북 계정으로는 허용할 수 없다. 앱 주인이 `앱 역할 → 역할 → 사람 추가`로 그 계정을 넣고, 초대를 수락한 뒤 다시 `계정 연결`을 누른다.
 - 올린 링크는 홍보물 기록과 활동 모니터링에 남는다. 같은 홍보물을 또 올리려 하면 확인 창에서 알린다.
 - 대사투 웹에서도 실제 Meta 호출은 시험하지 않았다. 공명에서는 가짜 Meta·Supabase 로 연결부터 게시까지 확인했고, 실제 계정으로는 키를 넣은 뒤 처음 확인한다.
 
@@ -250,6 +251,7 @@ python3 server.py
 | v18 | 2026-12-10 | 김승희 | 봇 오늘 브리핑·겹치는 일정, 대사투 양식 기획안·캐러셀 추가: 내일 시뮬레이션에서 기획·홍보까지 한 화면에서 끝내게 |
 | v19 | 2026-12-11 | 김승희 | 기획안을 팀 개설 기획안 양식과 에이전트 7로 바꿈: 팀이 정한 양식 하나로 쓰게 |
 | v20 | 2026-12-11 | 김승희 | 인스타에 올리기 추가(대사투 웹 방식): 카드뉴스를 내려받지 않고 공명 계정에 바로 게시하게 |
+| v21 | 2026-12-11 | 김승희 | 인스타 연결 창이 막혀 화면이 넘어가던 것 고침, 대사투 Meta 앱 키를 같이 쓰는 것과 ‘앱이 비활성’ 해결법 안내: 연결에서 막히지 않게 |
 
 ## 역할과 계정 (Vercel)
 

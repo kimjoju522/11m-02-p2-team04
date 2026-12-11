@@ -239,7 +239,7 @@ CONNECTIONS = [
      'note': '한도는 계정마다 셉니다. 만든 그림은 시안이며 실제 작품 사진처럼 쓰지 않아요.'},
     {'id': 'instagram', 'group': '인스타 업로드', 'name': 'Instagram API', 'use': '카드뉴스를 공명 인스타 계정에 바로 게시 (대사투 웹과 같은 방식)',
      'keys': ['IG_APP_ID', 'IG_APP_SECRET', 'SUPABASE_SERVICE_ROLE_KEY'], 'cost': '무료', 'url': 'https://developers.facebook.com/apps',
-     'note': 'Meta 개발자 앱과 인스타 프로페셔널 계정이 필요해요. 통합 로그인이면 IG_CONFIG_ID 도 넣어요. 키를 넣은 뒤 Vercel 사이트에서 총괄 관리자가 ‘계정 연결’을 해요.'},
+     'note': 'Meta 개발자 앱과 인스타 프로페셔널 계정이 필요해요. 통합 로그인이면 IG_CONFIG_ID 도 넣어요. 키를 넣은 뒤 Vercel 사이트에서 총괄 관리자가 ‘계정 연결’을 해요. 앱이 개발 모드면 그 앱에 역할(관리자·테스터)이 있는 페이스북 계정으로 허용해야 해요. 아니면 ‘앱이 비활성 상태임’이 떠요.'},
     {'id': 'supabase', 'group': '두 웹 연결', 'name': 'Supabase', 'use': '상품·주문·문의 함께 보기 (연결 기능은 다음 단계)',
      'keys': ['SUPABASE_URL', 'SUPABASE_ANON_KEY'], 'cost': '무료 요금제', 'url': 'https://supabase.com/dashboard',
      'note': '공명 프로젝트의 anon(publishable) 키만 넣으세요. service_role 키는 넣지 않아요.'},
