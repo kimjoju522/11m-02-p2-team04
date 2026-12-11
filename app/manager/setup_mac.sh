@@ -1,6 +1,7 @@
 #!/bin/bash
 # 공명 운영 매니저 웹을 팀원 맥에 한 번에 설치한다 (다시 실행하면 최신으로 바꾼다).
 # 내 맥에 로그인한 Claude·GPT(ChatGPT) 구독으로 AI 를 쓰고, 할 일·홍보물은 '온라인 연결'로 팀과 함께 저장한다.
+# 설치 뒤에는 15분마다 새 버전을 받아 저절로 바꾼다(자동 업데이트). 화면에는 '새 버전' 알림이 뜬다.
 # 쓰는 법: 터미널에 아래 한 줄을 붙여 넣는다.
 #   curl -fsSL https://raw.githubusercontent.com/kimjoju522/11m-02-p2-team04/kimseunghee/app/manager/setup_mac.sh | bash
 set -euo pipefail
@@ -12,6 +13,9 @@ PORT="${GM_PORT:-5173}"
 LABEL="${GM_LABEL:-kr.gongmyeong.manager-web}"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG="$HOME/Library/Logs/$LABEL.log"
+ULABEL="$LABEL.update"                       # 자동 업데이트
+UPLIST="$HOME/Library/LaunchAgents/$ULABEL.plist"
+USCRIPT="$HOME/Library/Application Support/gongmyeong/update-$LABEL.sh"
 BIN="$HOME/.local/bin"
 export PATH="$BIN:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
@@ -19,6 +23,16 @@ say()  { printf '\n\033[1;32m▶ %s\033[0m\n' "$1"; }
 note() { printf '  %s\n' "$1"; }
 stop() { printf '\n\033[1;31m✖ %s\033[0m\n' "$1"; exit 1; }
 ask_tty() { [ -r /dev/tty ]; }               # 'curl | bash' 로 돌려도 키보드 입력을 받는다
+# 맥이 켜질 때 도는 일(LaunchAgent)을 다시 올린다. 이미 있으면 다 내려갈 때까지 기다린 뒤 올린다.
+load_agent() {
+  local gui="gui/$(id -u)" label="$1" plist="$2"
+  if launchctl print "$gui/$label" >/dev/null 2>&1; then
+    launchctl bootout "$gui/$label" >/dev/null 2>&1 || true
+    for _ in $(seq 1 40); do launchctl print "$gui/$label" >/dev/null 2>&1 || break; sleep 0.25; done
+  fi
+  for _ in 1 2 3 4 5; do launchctl bootstrap "$gui" "$plist" >/dev/null 2>&1 && return 0; sleep 1; done
+  return 1
+}
 
 # 'curl | bash' 로 돌릴 때 중간 명령이 남은 글을 읽어 버리지 않게, 전부 읽은 뒤 main 을 실행한다.
 main() {
@@ -87,7 +101,7 @@ if command -v codex >/dev/null; then
 fi
 
 # 5. 맥을 켤 때마다 매니저 웹이 저절로 켜지게 한다
-say "5/5 매니저 웹 켜기"
+say "5/5 매니저 웹 켜기 (자동 업데이트 포함)"
 mkdir -p "$(dirname "$PLIST")" "$(dirname "$LOG")"
 cat > "$PLIST" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
@@ -105,14 +119,40 @@ cat > "$PLIST" <<PL
 </dict>
 </plist>
 PL
-GUI="gui/$(id -u)"
-if launchctl print "$GUI/$LABEL" >/dev/null 2>&1; then      # 이미 켜져 있으면 끄고, 다 꺼질 때까지 기다린다
-  launchctl bootout "$GUI/$LABEL" >/dev/null 2>&1 || true
-  for _ in $(seq 1 40); do launchctl print "$GUI/$LABEL" >/dev/null 2>&1 || break; sleep 0.25; done
+load_agent "$LABEL" "$PLIST" || stop "매니저 웹을 켜지 못했어요. 맥을 다시 켠 뒤 같은 한 줄을 다시 붙여 넣어 주세요."
+
+# 자동 업데이트: 15분마다 새 버전을 받는다. 화면(index.html)은 새로고침하면 바로 바뀌고,
+# 서버 코드(.py)가 바뀌었을 때만 매니저 웹을 다시 켠다(쓰던 AI 요청이 끊기지 않게).
+mkdir -p "$(dirname "$USCRIPT")"
+cat > "$USCRIPT" <<UP
+#!/bin/bash
+cd "$DIR" || exit 0
+old=\$(/usr/bin/git rev-parse HEAD)
+/usr/bin/git pull -q --ff-only origin "$BRANCH" || { echo "\$(date '+%F %T') 업데이트 실패 (인터넷이나 직접 고친 파일 확인)"; exit 0; }
+new=\$(/usr/bin/git rev-parse HEAD)
+[ "\$old" = "\$new" ] && exit 0
+echo "\$(date '+%F %T') 새 버전 \${old:0:7} → \${new:0:7}"
+if /usr/bin/git diff --name-only "\$old" "\$new" | grep -q '\\.py\$'; then
+  launchctl kickstart -k "gui/\$(id -u)/$LABEL" && echo "  서버를 다시 켰어요"
 fi
-STARTED=""
-for _ in 1 2 3 4 5; do launchctl bootstrap "$GUI" "$PLIST" >/dev/null 2>&1 && { STARTED=1; break; }; sleep 1; done
-[ -n "$STARTED" ] || stop "매니저 웹을 켜지 못했어요. 맥을 다시 켠 뒤 같은 한 줄을 다시 붙여 넣어 주세요."
+UP
+chmod 755 "$USCRIPT"
+cat > "$UPLIST" <<PL
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>$ULABEL</string>
+	<key>ProgramArguments</key>
+	<array><string>/bin/bash</string><string>$USCRIPT</string></array>
+	<key>RunAtLoad</key><true/>
+	<key>StartInterval</key><integer>${GM_UPDATE_EVERY:-900}</integer>
+	<key>StandardOutPath</key><string>$HOME/Library/Logs/$ULABEL.log</string>
+	<key>StandardErrorPath</key><string>$HOME/Library/Logs/$ULABEL.log</string>
+</dict>
+</plist>
+PL
+load_agent "$ULABEL" "$UPLIST" || note "자동 업데이트를 켜지 못했어요. 최신으로 바꿀 때는 같은 한 줄을 다시 붙여 넣어 주세요."
 URL="http://localhost:$PORT"
 for _ in $(seq 1 20); do curl -fs "$URL/api/providers" -o /dev/null 2>/dev/null && break; sleep 0.5; done
 if ! curl -fs "$URL/api/providers" -o /dev/null 2>/dev/null; then
@@ -125,7 +165,7 @@ printf '\n\033[1;32m✔ 다 됐어요!\033[0m  %s\n' "$URL"
 note "쓸 수 있는 AI: $READY"
 note "처음 열면 이 컴퓨터용 총괄 관리자 계정을 만들어요."
 note "그다음 '신청·주문·문의' → '온라인 연결'에서 직원 이메일로 로그인하면 팀과 함께 저장돼요."
-note "최신으로 바꿀 때도 같은 한 줄을 다시 붙여 넣으면 돼요."
+note "새 버전은 15분마다 저절로 받아요. 화면 위에 '새 버전' 알림이 뜨면 '새로고침'만 누르면 돼요."
 [ -z "${GM_NO_OPEN:-}" ] && open "$URL" || true
 }
 main "$@"
