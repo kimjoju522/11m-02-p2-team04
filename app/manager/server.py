@@ -10,9 +10,11 @@ Vercel 에서는 api/index.py 가 이 파일을 쓰고, 모든 요청에서 Supa
 실패해도 다른 AI 로 몰래 바꾸지 않는다.
 """
 import base64
+import hmac
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -707,6 +709,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.route()
         if not HOSTED and path in ('/', '/index.html'):   # 이 파일 말고는 내주지 않는다 (.env, 소스)
             return self.reply(200, (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
+        if not HOSTED and path == '/api/pwreset':   # 비밀번호 다시 정하기: 터미널에 붙여 넣을 명령
+            return self.reply(200, {'cmd': 'python3 "%s" reset-code' % (HERE / 'server.py')})
         if path == '/api/supabase':        # 로그인 전에 필요한 공개 값(anon 키)
             return self.reply(200, supabase_public())
         if path == '/api/igcallback':      # Meta 에서 돌아오는 길. 총괄 관리자가 만든 서명된 state 로 확인한다
@@ -737,7 +741,7 @@ class Handler(BaseHTTPRequestHandler):
         path = self.route()
         known = ('/api/agent', '/api/check', '/api/image') + IG_ROUTES
         if not HOSTED:                     # 맥 알림은 이 컴퓨터에서만
-            known += ('/api/reminders', '/api/remind-test')
+            known += ('/api/reminders', '/api/remind-test', '/api/pwreset')
         else:                              # 계정 관리는 Vercel 에서만 (컴퓨터에서는 화면 안 계정을 쓴다)
             known += ('/api/staff',)
         if path not in known:
@@ -774,6 +778,11 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/api/remind-test':
                 ok = notify('공명 · 알림 시험', '알림이 이렇게 와요.')
                 return self.reply(200 if ok else 502, {'ok': ok})
+            if path == '/api/pwreset':
+                try:
+                    return self.reply(200, {'ok': use_reset_code(body['code'])})
+                except AIError as e:
+                    return self.reply(403, {'error': str(e)})
             if path in ('/api/check', '/api/image'):
                 try:
                     if path == '/api/check':
@@ -790,7 +799,47 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(502, {'error': str(e)})
 
 
+# ── 총괄 관리자 비밀번호를 잊었을 때 (이 컴퓨터에서만) ──
+# 터미널에서 `python3 server.py reset-code` 로 6자리 코드를 받는다. 터미널을 쓸 수 있는 사람 = 이 맥 주인.
+# 화면은 이 코드를 확인받은 뒤에만 비밀번호를 다시 정하게 한다. 코드는 10분, 5번 틀리면 없어진다.
+RESET_FILE = STATE / 'pw-reset.json'
+RESET_LOCK = threading.Lock()
+
+
+def new_reset_code():
+    STATE.mkdir(parents=True, exist_ok=True)
+    code = '%06d' % secrets.randbelow(10 ** 6)
+    tmp = RESET_FILE.with_suffix('.tmp')
+    tmp.write_text(json.dumps({'code': code, 'exp': time.time() + 600, 'tries': 0}), encoding='utf-8')
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, RESET_FILE)
+    return code
+
+
+def use_reset_code(code):
+    with RESET_LOCK:
+        try:
+            saved = json.loads(RESET_FILE.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            raise AIError('코드가 없어요. 터미널에서 코드를 먼저 받아 주세요.')
+        if time.time() > saved.get('exp', 0):
+            RESET_FILE.unlink(missing_ok=True)
+            raise AIError('코드 시간(10분)이 지났어요. 터미널에서 다시 받아 주세요.')
+        if hmac.compare_digest(str(code).strip(), str(saved.get('code'))):
+            RESET_FILE.unlink(missing_ok=True)
+            return True
+        saved['tries'] = saved.get('tries', 0) + 1
+        if saved['tries'] >= 5:
+            RESET_FILE.unlink(missing_ok=True)
+            raise AIError('5번 틀려서 코드가 없어졌어요. 터미널에서 다시 받아 주세요.')
+        RESET_FILE.write_text(json.dumps(saved), encoding='utf-8')
+        raise AIError('코드가 맞지 않아요. (%d/5)' % saved['tries'])
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == 'reset-code':
+        print('비밀번호 다시 정하기 코드: %s  (10분 동안, 한 번만 쓸 수 있어요)' % new_reset_code())
+        return
     port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
     server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
     print('http://localhost:%d' % port, flush=True)
