@@ -680,10 +680,33 @@ function renderCloudGate(g){
  <button class="btn ok big" style="width:100%" data-act="cloudlogin" ${SB?'':'disabled'}>로그인</button>
  <p class="small muted mt2">계정은 총괄 관리자가 만들어요. 30분 동안 쓰지 않으면 자동으로 나가요. 로그인한 뒤에 한 일은 총괄 관리자가 볼 수 있게 기록돼요.</p></div>`;
 }
+/* 총괄 관리자 아이디·비밀번호를 잊었을 때 (이 컴퓨터에서만).
+   ① 터미널에서 받은 6자리 코드를 서버가 확인 → ② 아이디를 보여 주고 새 비밀번호를 정한다. 저장한 일은 그대로 둔다. */
+let PWR=null;   /* {step:1|2, cmd, msg} */
+function renderResetGate(g){
+ g.classList.add('on');g.dataset.mode='reset';
+ const admins=accs().users.filter(u=>u.role==='admin'),m=PWR.msg?`<div class="err">${esc(PWR.msg)}</div>`:'';
+ g.innerHTML=`<div class="gbox"><div class="seal" style="margin-bottom:14px">공명</div><h1>비밀번호 다시 정하기</h1>
+ <p class="sub">총괄 관리자만 할 수 있어요. 저장한 할 일·홍보물은 그대로예요.</p>${m}
+ ${PWR.step===1?`<p class="small"><b>1.</b> 이 맥의 <b>터미널</b>을 열고 아래 한 줄을 붙여 넣어 실행해요.</p>
+ <pre class="small" style="white-space:pre-wrap;word-break:break-all;background:#f1ebe1;padding:10px;border-radius:10px;margin:6px 0">${esc(PWR.cmd||'불러오는 중…')}</pre>
+ ${B('명령 복사','pwcopy',{},'sm ghost')}
+ <p class="small mt2"><b>2.</b> 터미널에 나온 6자리 코드를 적어요. (10분 동안)</p>
+ <div class="f"><label for="pwcode">코드</label><input id="pwcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
+ <button class="btn ok big" style="width:100%" data-act="pwcode">확인</button>`:`
+ <p class="small"><b>총괄 관리자 아이디</b>: ${admins.map(u=>`<b>${esc(u.id)}</b> (${esc(u.name)})`).join(', ')}</p>
+ ${admins.length>1?`<div class="f"><label for="pwid">비밀번호를 바꿀 아이디</label><select id="pwid">${admins.map(u=>`<option value="${esc(u.id)}">${esc(u.id)} · ${esc(u.name)}</option>`).join('')}</select></div>`:''}
+ <div class="f"><label for="pwn1">새 비밀번호 <small>8자 이상</small></label><input id="pwn1" type="password" autocomplete="new-password"></div>
+ <div class="f"><label for="pwn2">새 비밀번호 한 번 더</label><input id="pwn2" type="password" autocomplete="new-password"></div>
+ <button class="btn ok big" style="width:100%" data-act="pwset">새 비밀번호로 바꾸고 들어가기</button>`}
+ <button class="btn ghost sm mt2" data-act="pwback">로그인 화면으로</button></div>`;
+ setTimeout(()=>{const f=$('#pwcode')||$('#pwn1');f&&f.focus()},50);
+}
 function renderGate(){
  const g=$('#gate');
- if(sess){g.classList.remove('on');g.innerHTML='';return}
+ if(sess){PWR=null;g.classList.remove('on');g.innerHTML='';return}
  if(HOSTED)return renderCloudGate(g);
+ if(PWR)return g.dataset.mode==='reset'&&g.innerHTML?undefined:renderResetGate(g);
  const mode=accs().users.length?'login':'setup';
  if(g.classList.contains('on')&&g.dataset.mode===mode&&g.innerHTML)return;
  g.classList.add('on');g.dataset.mode=mode;
@@ -700,7 +723,8 @@ function renderGate(){
  <div class="f"><label for="gid">아이디</label><input id="gid" autocomplete="username" autocapitalize="off"></div>
  <div class="f"><label for="gpw">비밀번호</label><input id="gpw" type="password" autocomplete="current-password"></div>
  <button class="btn ok big" style="width:100%" data-act="login">로그인</button>
- <p class="small muted mt2">아이디나 비밀번호를 모르면 총괄 관리자에게 물어보세요.</p>`}
+ <p class="small muted mt2">운영 매니저는 아이디나 비밀번호를 모르면 총괄 관리자에게 물어보세요.</p>
+ <button class="btn ghost sm mt2" data-act="pwforgot">총괄 관리자 아이디·비밀번호를 잊었어요</button>`}
  <p class="small muted mt2">이 컴퓨터(localhost)에서만 열려요. 5번 틀리면 1분 동안 잠기고, 30분 동안 쓰지 않으면 자동으로 나가요. 로그인한 뒤에 한 일은 총괄 관리자가 볼 수 있게 기록돼요.</p></div>`;
  setTimeout(()=>{const f=$('#gname')||$('#gid');f&&f.focus()},50);
 }
@@ -1883,6 +1907,25 @@ const ACT={
   setSess(u);gateMsg='';save();render();
   if(u.temp)ACT.chcode({temp:1})},
  logout(){endSess('')},
+ async pwforgot(){PWR={step:1,cmd:'',msg:''};renderResetGate($('#gate'));
+  try{const j=await (await fetch('/api/pwreset',{cache:'no-store'})).json();PWR.cmd=j.cmd||''}catch(e){PWR.msg='서버에 연결하지 못했어요. server.py 가 켜져 있는지 확인해 주세요.'}
+  if(PWR)renderResetGate($('#gate'))},
+ pwcopy(){navigator.clipboard?.writeText(PWR?.cmd||'').then(()=>toast('명령을 복사했어요. 터미널에 붙여 넣어 주세요'),()=>toast('복사하지 못했어요. 직접 골라 복사해 주세요'))},
+ pwback(){PWR=null;gateMsg='';$('#gate').innerHTML='';renderGate()},
+ async pwcode(){if(!PWR)return;const code=($('#pwcode').value||'').replace(/\D/g,'');
+  if(code.length!==6){PWR.msg='6자리 숫자를 적어 주세요.';return renderResetGate($('#gate'))}
+  try{await localApi('/api/pwreset',{code});PWR.step=2;PWR.msg=''}catch(e){PWR.msg=e.message}
+  renderResetGate($('#gate'))},
+ async pwset(){
+  if(!PWR||PWR.step!==2||!canCrypto())return;
+  const all=accs(),admins=all.users.filter(u=>u.role==='admin'),id=$('#pwid')?$('#pwid').value:admins[0]?.id,u=all.users.find(x=>x.id===id&&x.role==='admin');
+  const n1=$('#pwn1').value,n2=$('#pwn2').value;
+  if(!u){PWR.msg='총괄 관리자 계정이 없어요.';return renderResetGate($('#gate'))}
+  if(n1.length<8){PWR.msg='비밀번호는 8자 이상이에요.';return renderResetGate($('#gate'))}
+  if(n1!==n2){PWR.msg='두 비밀번호가 달라요.';return renderResetGate($('#gate'))}
+  const salt=crypto.getRandomValues(new Uint8Array(16));u.salt=b64(salt);u.hash=await hashPw(n1,salt);u.temp=false;saveAccs(all);
+  const L=locks();delete L[u.id];localStorage.setItem(LKEY,JSON.stringify(L));
+  PWR=null;setSess(u);logAct('account','총괄 관리자 비밀번호를 터미널 코드로 다시 정함');gateMsg='';save();render();toast('새 비밀번호로 바꿨어요')},
  async cloudlogin(){
   if(!SB)return;
   const email=($('#gid').value||'').trim(),pw=$('#gpw').value;
