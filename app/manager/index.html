@@ -635,10 +635,11 @@ function fixOldTasks(s){
  return n;
 }
 const NAV=[
- {g:'매일 보기',s:'',items:[['home','홈']]},
- {g:'홍보 만들기',s:'',items:[['class','클래스 알리기'],['goods','굿즈 알리기'],['quiz','전생 테스트 알리기']]},
- {g:'확인하고 답하기',s:'',items:[['review','확인·게시'],['inbox','신청·주문·문의']]},
- {g:'관리자 설정',s:'',items:[['monitor','활동 모니터링'],['api','AI·인스타 연결']]}
+ {g:'처음 화면',s:'',items:[['home','홈']]},
+ {g:'주요 기능 · 알리기',s:'AI가 도와요',items:[['class','① 원데이 클래스 알리기'],['goods','② 굿즈 알리기'],['quiz','③ 전생 테스트 알리기']]},
+ {g:'확인하고 답하기',s:'',items:[['review','홍보 확인·게시'],['inbox','신청·주문·문의 답하기']]},
+ {g:'부가 서비스',s:'',items:[['tasks','일정·할 일']]},
+ {g:'관리자 설정',s:'총괄 관리자',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
 ];
 const WHO=['처음 해 보는 분','친구·연인과','혼자 조용히','사진 남기고 싶은 분'];
 const QS={
@@ -994,13 +995,14 @@ const ICO={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 
  monitor:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
  api:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
  sum:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+ tasks:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/>',
  chart:'<path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 16V5"/>'};
 const ico=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]||''}</svg>`;
 function renderSide(){
  /* 좁은 화면(900px 이하)에서는 메뉴를 접어 두고 '메뉴' 버튼으로 연다 (2026-12-11: 반응형) */
  let tot=0;
  const navHtml=NAV.filter(g=>g.g!=='관리자 설정'||isAdmin()).map(g=>`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`+g.items.map(([k,l])=>{
-  const n=k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
+  const n=k==='tasks'?openTasks().filter(x=>x.due<=today()).length:k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
   return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<span class="n">${tot}</span>`:''}</button></div>`+navHtml+
@@ -1146,7 +1148,7 @@ function drawStaff(){
  modal('계정 관리',`<div class="tw"><table><tr><th>이름</th><th>아이디</th><th>역할</th><th></th></tr>${STAFF.staff.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(showId(u.email))}</td><td>${ROLEL[u.role]||esc(u.role)}</td><td>${u.role==='admin'?'':`<div class="row" style="gap:6px">${B('비밀번호','staffpw',{id:u.id},'sm ghost')}${B('빼기','staffdel',{id:u.id},'sm ghost')}</div>`}</td></tr>`).join('')}</table></div>
  <h3 class="mt">계정 더하기</h3>
  <form id="sff" data-form="addstaff" class="fg mt2"><div class="f"><label>이름</label><input name="name" required maxlength="40"></div><div class="f"><label>아이디 <small>영어 소문자·숫자 3~20자 (이메일도 돼요)</small></label><input name="email" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: teacher"></div><div class="f"><label>역할</label><select name="role">${Object.entries(NEWROLE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div class="f"><label>임시 비밀번호 <small>8자 이상</small></label><input name="pw" type="text" required minlength="8" autocomplete="off"></div></form>
- <p class="small muted">공명 테스터와 운영 매니저는 업무 기능을 모두 쓰고, 활동 모니터링·API 연결·계정 관리는 못 해요. 임시 비밀번호는 직접 알려 주고, 처음 들어오면 '비밀번호 바꾸기'를 누르라고 해 주세요.</p>`,`<button class="btn ok" form="sff">계정 더하기</button>`);
+ <p class="small muted">공명 테스터와 운영 매니저는 업무 기능을 모두 쓰고, 활동 기록 보기·AI·인스타 연결·계정 관리는 못 해요. 임시 비밀번호는 직접 알려 주고, 처음 들어오면 '비밀번호 바꾸기'를 누르라고 해 주세요.</p>`,`<button class="btn ok" form="sff">계정 더하기</button>`);
 }
 async function addStaff(f,fd){
  if(!isAdmin())return;
@@ -1295,7 +1297,7 @@ function render(){
  if(!sess)return;
  if((ui.route==='api'||ui.route==='monitor')&&!isAdmin())ui.route='home';
  renderSide();renderTop();
- const V={home:vHome,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
+ const V={home:()=>vHome(),tasks:()=>vHome(true),class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
  $('#view').innerHTML=(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
  paintTpl();drawTrend();
 }
@@ -1535,7 +1537,7 @@ const shopTable=()=>{const ps=S.products.filter(p=>mine(p.hid));return `<p class
 const shopCell=p=>{const cur=ONLINE.products.find(x=>x.id==='gm-'+p.id);return !SB?'<span class="small muted">연결 전</span>':!SBS?B('온라인 연결','nav',{to:'inbox'},'sm ghost'):cur&&cur.status==='published'?chip('온라인 게시 중','green')+' '+B('고치기','shopm',{id:p.id},'sm ghost')+' '+B('온라인 내리기','shopoff',{id:p.id},'sm ghost'):B('온라인에 올리기','shopm',{id:p.id},'sm')};
 
 /* ───────── 홈 ───────── */
-function vHome(){
+function vHome(only){
  const t=today(),e=(who()&&S.elders.find(x=>x.hid===who()))||elder(),h=heri(e.hid);
  const open=openTasks(),todo=open.filter(x=>x.due<=t),late=todo.filter(x=>x.due<t).length;
  const mineC=S.contents.filter(b=>mine(b.hid)),ing=mineC.filter(b=>b.status!=='pub');
@@ -1638,7 +1640,7 @@ function vHome(){
  const wt=(label,n,unit,st,sub,attrs)=>{const c=WS[st];return `<button class="wt" ${attrs} style="--c:${c[0]};--s:${c[1]}"><span class="wl">${label}</span><b>${n}<small>${unit}</small></b><span class="ws"><i aria-hidden="true">${c[2]}</i>${c[3]} · ${sub}</span></button>`};
  const tiles=`<div class="wtiles">`+
   wt('새 신청·주문',newAll,'건',newAll?'bad':'ok',newAll?'답장이 필요해요':'모두 확인했어요','data-act="nav" data-to="inbox"')+
-  wt('오늘 할 일',todo.length,'개',late?'bad':todo.length?'warn':'ok',late?`밀린 일 ${late}개`:todo.length?'오늘 안에 끝내요':'할 일이 없어요','data-act="workopen"')+
+  wt('오늘 할 일',todo.length,'개',late?'bad':todo.length?'warn':'ok',late?`밀린 일 ${late}개`:todo.length?'오늘 안에 끝내요':'할 일이 없어요','data-act="nav" data-to="tasks"')+
   wt('답변 기다리는 문의',askN,'건',askN?'bad':'ok',askN?'답변이 필요해요':askAll.length?'모두 답했어요':'들어온 문의 없음','data-act="asks"')+
   wt('확인할 홍보',ing.length,'개',nMe?'warn':'ok',`보유자 답 기다림 ${waits.length}개`,'data-act="nav" data-to="review"')+`</div>`;
  const ring=(label,done,total,verb)=>{const p=total?Math.round(done/total*100):0,C=2*Math.PI*30,len=total?C*done/total:0;
@@ -1651,10 +1653,10 @@ function vHome(){
  const hOn=h=>onlineNew().filter(o=>DBHID[o.products?.item_id]===h).length+appsNew().filter(a=>DBHID[a.classes?.item_id]===h).length;
  const hr=S.heritage.filter(x=>mine(x.id)).map(x=>({id:x.id,name:x.name,t:nTasks(x.id),n:nNews(x.id)+hOn(x.id)})).sort((a,b)=>(b.t+b.n)-(a.t+a.n)),hMax=Math.max(1,...hr.map(r=>r.t+r.n));
  const bars=`<div class="card wbars"><h3>종목별 남은 일</h3><div class="wkey"><span style="--c:${JJ}"><i></i>할 일</span><span style="--c:${HT}"><i></i>새 신청·주문</span></div>${hr.some(r=>r.t+r.n)?hr.map(r=>`<button class="wrow" data-act="who" data-h="${r.id}" aria-label="${esc(r.name)}: 할 일 ${r.t}개, 새 신청·주문 ${r.n}건"><span class="wn">${esc(r.name)}</span><span class="wtrack">${r.t?`<i style="width:${r.t/hMax*100}%;background:${JJ}" data-tip="${esc(r.name)}|할 일|${r.t}개|${JJ}"></i>`:''}${r.n?`<i style="width:${r.n/hMax*100}%;background:${HT}" data-tip="${esc(r.name)}|새 신청·주문|${r.n}건|${HT}"></i>`:''}</span><span class="wv">${r.t+r.n?`${r.t} · ${r.n}`:'없음'}</span></button>`).join(''):'<div class="empty">모든 종목에 남은 일이 없어요.</div>'}<table class="srt"><caption>종목별 남은 일</caption><tr><th>종목</th><th>할 일</th><th>새 신청·주문</th></tr>${hr.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.t}</td><td>${r.n}</td></tr>`).join('')}</table></div>`;
- const work=`<section class="work" aria-label="업무 현황"><div class="workh"><h2>업무 현황</h2><span class="small muted">지금 처리할 일을 숫자와 그래프로 모았어요. 누르면 그 화면으로 가요.</span><span class="sp"></span><button class="fold" data-act="workfold" aria-expanded="${!!ui.workOpen}">${ui.workOpen?'할 일·일정 접어두기 ▴':'할 일·일정 자세히 ▾'}</button></div>${tiles}<div class="wgrid">${rings}${stages}${bars}</div></section>`;
- const wOpen=!!ui.workOpen;
- return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 원데이 클래스·굿즈·테스트 성과예요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ 전생 테스트 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+work+
- perfHead+(oWait?ulimiAlley.html('실제 기록을 가져오는 중이에요','울림이가 들고 오고 있어요…',UA_IMG):oErr?`<div class="card"><div class="err">${esc(oErr)}</div><div class="row mt2">${B('다시 불러오기','sbload',{},'sm')}</div></div>`:kpis+trend+det)+(wOpen?`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`:'');
+ const work=`<section class="work" aria-label="업무 현황"><div class="workh"><h2>업무 현황</h2><span class="small muted">지금 처리할 일을 숫자와 그래프로 모았어요. 누르면 그 화면으로 가요.</span><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>${tiles}<div class="wgrid">${rings}${stages}${bars}</div></section>`;
+ if(only)return `<div class="dhead"><div><h1>일정·할 일</h1><p class="sub">${mdk(t)} · 오늘 할 일, 다가오는 일정, 진행 중인 홍보를 모았어요. 홈에는 주요 기능 세 가지만 보여요.</p></div></div>`+`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`;
+ return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 주요 기능 세 가지(원데이 클래스·굿즈·전생 테스트)의 업무와 성과예요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ 전생 테스트 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+work+
+ perfHead+(oWait?ulimiAlley.html('실제 기록을 가져오는 중이에요','울림이가 들고 오고 있어요…',UA_IMG):oErr?`<div class="card"><div class="err">${esc(oErr)}</div><div class="row mt2">${B('다시 불러오기','sbload',{},'sm')}</div></div>`:kpis+trend+det);
 }
 /* ───────── API 연결 (총괄 관리자) ───────── */
 let CONN=[];const CONNMSG={};
@@ -1680,7 +1682,7 @@ const ordHid=o=>prd(o.productId)?.hid||'';
 const openTasks=()=>S.tasks.filter(x=>!x.done&&mine(taskHid(x))).sort((a,b)=>a.due.localeCompare(b.due)||(a.time||'99').localeCompare(b.time||'99'));
 const nTasks=h=>S.tasks.filter(x=>!x.done&&taskHid(x)===h).length;
 const nNews=h=>S.applications.filter(a=>a.status==='new'&&appHid(a)===h).length+S.orders.filter(o=>o.status==='new'&&ordHid(o)===h).length;
-const WHOROUTES=['home','inbox','review'];
+const WHOROUTES=['home','tasks','inbox','review'];
 const whoBar=()=>`<div class="whobar" role="group" aria-label="사람 골라 보기"><button class="${who()?'':'on'}" data-act="who" data-h="all">전체</button>${S.heritage.map(h=>{const n=nTasks(h.id)+nNews(h.id);return `<button class="${who()===h.id?'on':''}" data-act="who" data-h="${h.id}" aria-pressed="${who()===h.id}">${esc(h.name)}${n?`<em title="남은 할 일 ${nTasks(h.id)} · 새 신청·주문 ${nNews(h.id)}">${n}</em>`:''}</button>`}).join('')}</div>`;
 const whoChip=(h,t='')=>h&&!t.includes(heri(h).name)?`<span class="chip">${esc(heri(h).name)}</span> `:'';
 const when=x=>(x.due<today()&&!x.done?'밀림 · ':'')+mdk(x.due)+(x.time?' '+x.time:'');
@@ -2505,7 +2507,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  aitoggle(){ui.aiOpen=!ui.aiOpen;renderDock()},
  htab(d){ui.htab=d.k;render()},
  sumfold(){ui.sumFold=!ui.sumFold;render()},
- prange(d){ui.prange=d.k;render()},ttab(d){ui.ttab=d.k;render()},workfold(){ui.workOpen=!ui.workOpen;render()},workopen(){ui.workOpen=true;render();$('.dash')?.scrollIntoView({behavior:'smooth'})},quizstat(){ui.qtab='stat';go('quiz')},
+ prange(d){ui.prange=d.k;render()},ttab(d){ui.ttab=d.k;render()},workfold(){ui.workOpen=!ui.workOpen;render()},workopen(){go('tasks')},quizstat(){ui.qtab='stat';go('quiz')},
  memosave(){S.memo=($('#memo')?.value||'').slice(0,2000);ui.memoDraft=undefined;save();toast('메모를 저장했어요');render()},
  async sharenow(){if(!shareOn())return toast('온라인 로그인 뒤에 팀과 함께 저장해요');SHARE_ST.ok=null;await syncShared(false);if(SHARE_ST.ok)toast('팀과 맞췄어요')},
  async apicheck(d){CONNMSG[d.id]=null;toast('확인하고 있어요');try{const j=await localApi('/api/check',{id:d.id});CONNMSG[d.id]={ok:true,t:j.message}}catch(e){CONNMSG[d.id]={ok:false,t:e.message}}await Promise.all([loadConn(),loadProviders()])},
