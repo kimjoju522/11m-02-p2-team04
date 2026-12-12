@@ -634,12 +634,14 @@ function fixOldTasks(s){
  }
  return n;
 }
+/* 메뉴: 하는 일 순서대로 (만들기 → 올리기 전 확인 → 손님 응대), 이름은 화면의 버튼 말과 같게 */
 const NAV=[
- {g:'처음 화면',s:'',items:[['home','홈']]},
- {g:'주요 기능 · 알리기',s:'AI가 도와요',items:[['class','① 원데이 클래스 알리기'],['goods','② 굿즈 알리기'],['quiz','③ 전생 테스트 알리기']]},
- {g:'확인하고 답하기',s:'',items:[['review','홍보 확인·게시'],['inbox','신청·주문·문의 답하기']]},
- {g:'부가 서비스',s:'',items:[['tasks','일정·할 일']]},
- {g:'관리자 설정',s:'총괄 관리자',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
+ {g:'',s:'',items:[['home','홈']]},
+ {g:'홍보 만들기',s:'AI가 초안을 써요',items:[['class','① 원데이 클래스 알리기'],['goods','② 굿즈 알리기'],['quiz','③ 전생 테스트 알리기']]},
+ {g:'올리기 전 확인',s:'사람이 확인해요',items:[['review','홍보 확인·게시']]},
+ {g:'손님 응대',s:'답장이 필요해요',items:[['inbox','신청·주문·문의 답하기']]},
+ {g:'부가 서비스',s:'필요할 때',items:[['tasks','일정·할 일']]},
+ {g:'관리자 전용',s:'총괄 관리자',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
 ];
 const WHO=['처음 해 보는 분','친구·연인과','혼자 조용히','사진 남기고 싶은 분'];
 const QS={
@@ -1001,7 +1003,7 @@ const ico=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">
 function renderSide(){
  /* 좁은 화면(900px 이하)에서는 메뉴를 접어 두고 '메뉴' 버튼으로 연다 (2026-12-11: 반응형) */
  let tot=0;
- const navHtml=NAV.filter(g=>g.g!=='관리자 설정'||isAdmin()).map(g=>`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`+g.items.map(([k,l])=>{
+ const navHtml=NAV.filter(g=>g.g!=='관리자 전용'||isAdmin()).map(g=>(g.g?`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`:'')+g.items.map(([k,l])=>{
   const n=k==='tasks'?openTasks().filter(x=>x.due<=today()).length:k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
   return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
@@ -1232,7 +1234,7 @@ function vMonitor(){
  const list=rows.filter(r=>!AUD.who||r.name===AUD.who).slice(0,200);
  const person=n=>{const mineR=all.filter(r=>r.name===n),r=rows.filter(x=>x.name===n),login=mineR.find(x=>x.kind==='login'),lastR=mineR[0];
   return `<tr><td><button class="btn sm ${AUD.who===n?'dark':'ghost'}" data-act="audwho" data-n="${esc(n)}">${esc(n)}</button></td><td>${ROLEL[lastR.role]||esc(lastR.role)}</td><td>${login?whenOf(login.at):'-'}</td><td>${whenOf(lastR.at)}</td><td>${r.filter(x=>x.kind==='change').length}건</td><td>${r.filter(x=>x.kind==='conflict'||x.kind==='error').length}건</td></tr>`};
- return ph('설정','활동 모니터링','직원이 언제 들어와 무엇을 바꿨는지, 어디서 겹쳤는지 봐요. 총괄 관리자만 볼 수 있어요.')+
+ return ph('설정','활동 기록 보기','직원이 언제 들어와 무엇을 바꿨는지, 어디서 겹쳤는지 봐요. 총괄 관리자만 볼 수 있어요.')+
  (!SB?'<div class="banner">온라인 저장소(Supabase)가 연결 전이라 <b>이 컴퓨터에서 한 일만</b> 보여요.</div>':!SBS?`<div class="banner">온라인 연결을 하면 팀원이 다른 컴퓨터에서 한 일도 보여요. ${B('온라인 연결하러 가기','nav',{to:'inbox'},'sm ghost')}</div>`:AUD.err?`<div class="err">${esc(AUD.err)}</div>`:'')+
  `<div class="tabs mt">${[['today','오늘'],['week','7일'],['all','전체']].map(([k,l])=>`<button class="${AUD.range===k?'on':''}" data-act="audrange" data-k="${k}">${l}</button>`).join('')}</div>
  <div class="card"><h3>사람별 <span class="row">${AUD.who?B('모두 보기','audwho',{n:''},'sm ghost'):''}${B('새로고침','audload',{},'sm ghost')}</span></h3>${people.length?`<div class="tw"><table><tr><th>이름</th><th>역할</th><th>마지막 로그인</th><th>마지막 활동</th><th>바꾼 일</th><th>충돌·실패</th></tr>${people.map(person).join('')}</table></div>`:'<div class="empty">아직 남은 기록이 없어요.</div>'}</div>
@@ -1240,7 +1242,7 @@ function vMonitor(){
  <div class="card mt"><h3>한 일${AUD.who?' · '+esc(AUD.who):''}</h3>${list.length?`<div class="tw"><table><tr><th>시각</th><th>누가</th><th>구분</th><th>무엇을</th></tr>${list.map(r=>`<tr><td>${whenOf(r.at)}</td><td>${esc(r.name)}</td><td>${chip(...AUDK[r.kind]||[r.kind,''])}</td><td>${esc(r.summary)}</td></tr>`).join('')}</table></div>`:'<div class="empty">이 기간에는 기록이 없어요.</div>'}
  <p class="small muted mt2">같이 쓰는 자료(온라인 주문·상품·문의)에서 겹침을 확인해요. 클래스·할 일·홍보물은 컴퓨터마다 따로 저장돼서 다른 컴퓨터끼리는 부딪히지 않아요.</p></div>`;
 }
-const KICK={'보기·관리':'매일 보기','만들기':'홍보 만들기','확인·처리':'확인하고 답하기','설정':'관리자 설정'};
+const KICK={'보기·관리':'홈','만들기':'홍보 만들기','확인·처리':'확인·응대','올리기 전 확인':'올리기 전 확인','손님 응대':'손님 응대','설정':'관리자 전용'};
 const ph=(k,t,s)=>`<div class="kick">${(k=>KICK[k]||k)(String(k).replace(/\s*·\s*AI (사용|없음)$/,''))}</div><h1>${t}</h1><p class="sub">${s||''}</p>`;
 let TREND=null,TRO=0;
 /* 기간 추이 카드 (홈·테스트 통계가 함께 씀). pts=[[날짜, 수]], pr=month|week|all, tabs=[[키, 이름, 단위, 색]] */
@@ -1932,7 +1934,7 @@ function vReview(){
  const list=S.contents.filter(x=>mine(x.hid));
  if(!ui.sel||!list.some(x=>x.id===ui.sel))ui.sel=list[0]?.id||'';
  const b=bk(ui.sel);
- return ph('확인·처리 · AI 없음','확인·게시','홍보물마다 적힌 ‘다음:’을 따라 하면 돼요. AI가 만든 초안을 미리 보고 고친 뒤, 무형유산 보유자 확인을 받아야 게시돼요. 게시하면 사용자 웹에 바로 보여요.')+
+ return ph('올리기 전 확인','홍보 확인·게시','홍보물마다 적힌 ‘다음:’을 따라 하면 돼요. AI가 만든 초안을 미리 보고 고친 뒤, 무형유산 보유자 확인을 받아야 게시돼요. 게시하면 사용자 웹에 바로 보여요.')+
  (list.length?`<div class="rv"><div class="rl">${list.map(x=>`<button class="ri ${x.id===ui.sel?'on':''}" data-act="openb" data-id="${x.id}"><span class="row" style="gap:6px">${chip(KIND[x.kind],kc(x.kind))}${nextChip(x)}</span><b>${esc(x.title)}</b><span class="small">${x.status==='pub'?'게시됨':'다음: '+esc(nextOf(x).step)}</span><span class="small muted">${x.at}${openFlags(x)?` · 확인할 표시 ${openFlags(x)}개`:''}</span></button>`).join('')}</div>${b?vDetail(b):''}</div>`:'<div class="card"><div class="empty">아직 만든 기획안이 없어요. ‘만들기’ 메뉴에서 시작해요.</div></div>');
 }
 function vDetail(b){
@@ -2375,7 +2377,7 @@ function vInbox(){
  else if(ui.itab==='asks')body=vAsks();
  else if(ui.itab==='shop')body=shopTable();
  else body=vOnlineOrders()+`<h3 class="mt">이 컴퓨터의 예시 주문</h3>`+(ords.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>주문자</th><th>연락처</th><th>수량</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${ords.map(o=>`<tr><td style="min-width:140px">${sel('orders',o.id,o.status,O)}</td><td>${esc(prd(o.productId)?.name||'')}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${o.qty}개</td><td>${o.at}</td><td>${nb('orders',o)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'o',id:o.id},'sm')}${B('선생님께 알릴 신청 소식','brief',{k:'o',id:o.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">굿즈 주문이 아직 없어요.</div></div>');
- return ph('확인·처리 · AI 없음','신청·주문·문의','새로 들어온 신청·주문·문의에 답해요. 사용자 웹에서 들어온 것들이에요. 상담 없이 신청·주문이 이뤄지고, 여기서 답하고, 들어온 신청 소식을 무형유산 보유자께 알려 드려요.')+
+ return ph('손님 응대','신청·주문·문의 답하기','새로 들어온 신청·주문·문의에 답해요. 사용자 웹에서 들어온 것들이에요. 상담 없이 신청·주문이 이뤄지고, 여기서 답하고, 들어온 신청 소식을 무형유산 보유자께 알려 드려요.')+
  `<div class="banner">사용자 웹의 클래스 신청과 굿즈 주문은 ‘온라인’ 칸에 들어와요. 결제 방식은 <b>아직 정하지 않았어요</b>. 답장 초안은 아직 정해 둔 예시 문구예요.</div>
  <div class="tabs">${tb('apps','클래스 신청',apps.filter(a=>a.status==='new').length+appsNew().filter(appMine).length)}${tb('orders','굿즈 주문',ords.filter(o=>o.status==='new').length+onlineNew().filter(onlineMine).length)}${tb('asks','문의',asksOpen().length)}${tb('shop','판매 굿즈')}</div>${body}`;
 }
