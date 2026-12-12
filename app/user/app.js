@@ -67,10 +67,11 @@
   };
   const classList = (list) => `<ul class="cls">${list.map(classRow).join('')}</ul>`;
   /* 굿즈 한 칸. 사진이 없으면 종목의 선 무늬를 그린다 */
-  const shopItem = (o) => `<a href="${o.href}"><div class="pic">${o.img ? `<img src="${o.img}" alt="${o.alt}">` : motif(o.id)}${o.tag ? `<span class="tag">${o.tag}</span>` : ''}</div><p class="n">${o.kicker}</p><h3>${o.name}</h3><p class="p">${o.price}</p></a>`;
-  const goodsCard = (p) => shopItem({ href: `#/goods/${p.id}`, img: p.images[0], alt: `${esc(p.name)} 시안`, id: p.item, tag: '시안', kicker: `${esc(item(p.item).name)} 굿즈`, name: esc(p.name), price: '가격 미정' });
+  const shopItem = (o) => `<a href="${o.href}"><div class="pic">${o.img ? `<img src="${o.img}" alt="${o.alt}">` : motif(o.id)}</div><p class="n">${o.tag ? `<span class="tag">${o.tag}</span>` : ''}${o.kicker}</p><h3>${o.name}</h3><p class="p">${o.price}</p></a>`;
+  const goodsCard = (p) => shopItem({ href: `#/goods/${p.id}`, img: p.images[0], alt: esc(p.name), id: p.item, tag: '', kicker: `${esc(item(p.item).name)} 굿즈`, name: esc(p.name), price: '가격 미정' });
   const back = (href, label) => `<a class="back" href="${href}">‹ ${label}</a>`;
-  const figure = (h) => `<figure class="dt-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>`;
+  /* 출처 글은 사진 상자 아래에 둔다 (좁은 화면에서 사진에 겹치지 않게) */
+  const figure = (h) => `<figure class="dt-fig"><div class="dt-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"></div><figcaption>${credit(h)}</figcaption></figure>`;
 
   /* 홍보물이 아직 없을 때 '인스타 모아 보기' 자리를 잡아 두는 예시 (v48 그대로) */
   const INSTA = [
@@ -141,16 +142,16 @@
         if (window.GOODS_DETAIL && window.GOODS_DETAIL[id]) return detailPage(p, window.GOODS_DETAIL[id]);
         const h = item(p.item), liked = store.get('likes', []).includes(p.id);
         const cls = D.classes.find((c) => c.item === h.id);
-        return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈샵')}<div class="gallery">${p.images.map((src, i) => `<img src="${src}" alt="${esc(p.name)} 시안 ${i + 1}">`).join('')}</div></article>
-        <aside class="panel"><p class="dt-k">시안</p><p class="plain"><b>${esc(h.name)} 굿즈</b></p><h2 class="pname">${esc(p.name)}</h2><p class="plain"><b>${esc(p.hook)}</b><br>${esc(p.desc)}</p>
+        return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈샵')}<div class="gallery">${p.images.map((src, i) => `<img src="${src}" alt="${esc(p.name)} 사진 ${i + 1}">`).join('')}</div></article>
+        <aside class="panel"><p class="plain"><b>${esc(h.name)} 굿즈</b></p><h2 class="pname">${esc(p.name)}</h2><p class="plain"><b>${esc(p.hook)}</b><br>${esc(p.desc)}</p>
         <p class="plain boxed"><b>가격 미정</b><br>실제 상품과 모습이 다를 수 있어요.<br>결제를 열면 이렇게 낼 수 있게 할 예정이에요.<br>네이버페이 · 토스페이 · 카카오페이 · 카드</p>
         <div class="btns"><button class="cta" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${liked ? '♥ 찜했어요' : '♡ 찜하기'}</button>
         <button class="cta" disabled>구매 준비 중</button>${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${p.id}">이 상품 문의하기</a></div></aside></div></div>`;
       }
       const rest = D.products.filter((p) => !(opt.ids || []).includes(p.id));
       const lead = '공명인의 무늬와 솜씨를 일상 물건으로 옮겼습니다.';
-      return `${live ? `<div class="svc">${head('굿즈샵', lead + (opt.sample ? ' 아직은 기획 예시라 팔지 않아요.' : ''))}<div class="shop">${live}</div>${rest.length ? '' : '<p class="svc-note">다른 종목의 굿즈는 시안을 준비하고 있어요.</p>'}</div>` : ''}${rest.length ? `<div class="svc">${live ? '<h3 class="part">시안</h3>' : head('굿즈샵', lead + ' 아직은 시안이라 팔지 않아요.')}<div class="shop">${rest.map(goodsCard).join('')}</div>
-      <p class="svc-note">다른 종목의 굿즈는 시안을 준비하고 있어요.</p></div>` : ''}`;
+      return `${live ? `<div class="svc">${head('굿즈샵', lead + (opt.sample ? ' 아직은 기획 예시라 팔지 않아요.' : ''))}<div class="shop">${live}</div></div>` : ''}${rest.length ? `<div class="svc">${live ? '<h3 class="part">준비 중인 굿즈</h3>' : head('굿즈샵', lead + ' 아직은 기획 예시라 팔지 않아요.')}<div class="shop">${rest.map(goodsCard).join('')}</div>
+      <p class="svc-note">다른 종목의 굿즈도 준비하고 있어요.</p></div>` : ''}`;
     },
 
     login() {
@@ -166,20 +167,20 @@
       const n = Math.min(Number(step) || 0, total + 1);
       if (!n) {
         const saved = store.get('result', null);
-        return `<div class="svc narrow">${head('전생 테스트', `2027년, 당신이 챙겨야 할 복은? 질문 ${total}개만 답하면 내 복이 나와요. 3분, 로그인 없이.<br>재미로 보는 이야기예요.`)}
-        <div class="stack"><button class="cta" data-act="start">내 복 알아보기</button>${saved && item(saved) ? `<a class="cta line" href="#/test/result/${saved}">지난번에 나온 내 복</a>` : ''}</div></div>`;
+        return `<div class="svc narrow">${head('전생 테스트', `나는 전생에 어떤 장인이었을까? 질문 ${total}개만 답하면 나와요. 3분, 로그인 없이.<br>재미로 보는 이야기예요.`)}
+        <div class="stack"><button class="cta" data-act="start">내 전생 알아보기</button>${saved && item(saved) ? `<a class="cta line" href="#/test/result/${saved}">지난번에 나온 내 전생</a>` : ''}</div></div>`;
       }
       if (n > answers.length + 1) { location.replace('#/test'); return ''; }
       const bar = (i) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total + 1}" aria-valuenow="${i}"><i style="width:${(i / (total + 1)) * 100}%"></i></div>`;
       if (n <= total) {
         const q = D.questions[n - 1];
-        return `<div class="svc narrow">${back(n > 1 ? '#/test/' + (n - 1) : '#/test', '이전')}<p class="dt-k">내 복 찾는 중 · ${n} / ${total + 1}</p>${bar(n - 1)}${head(esc(q.q))}
+        return `<div class="svc narrow">${back(n > 1 ? '#/test/' + (n - 1) : '#/test', '이전')}<p class="dt-k">내 전생 찾는 중 · ${n} / ${total + 1}</p>${bar(n - 1)}${head(esc(q.q))}
         <div class="stack">${q.a.map((o, i) => `<button class="opt" data-act="answer" data-q="${n - 1}" data-i="${i}" aria-pressed="${answers[n - 1] === i}">${esc(o.t)}</button>`).join('')}</div></div>`;
       }
       const known = store.get('known', []);
       return `<div class="svc narrow">${back('#/test/' + total, '이전')}<p class="dt-k">${total + 1} / ${total + 1}</p>${bar(total)}${head('들어 본 이름이 있나요?', '점수에는 들어가지 않아요. 없으면 바로 확인하세요.')}
       <div class="chips">${D.items.map((h) => `<button class="opt" data-act="known" data-id="${h.id}" aria-pressed="${known.includes(h.id)}">${esc(h.name)}</button>`).join('')}</div>
-      <div class="stack"><button class="cta" data-act="finish">내 복 보기</button></div></div>`;
+      <div class="stack"><button class="cta" data-act="finish">내 전생 보기</button></div></div>`;
     },
 
     signup() { return pages.login(); },
@@ -231,23 +232,25 @@
   /* 종목 하나에 직접 만들어 보는 클래스와 곁에 두는 굿즈를 붙인다 */
   function makeAndKeep(h) {
     const classes = D.classes.filter((c) => c.item === h.id);
-    const goods = D.products.filter((p) => p.item === h.id);
+    /* DB 상품이 있으면 그 카드(shop.js), 없으면 data.js 시안 카드 */
+    const live = window.GM.goodsCards ? window.GM.goodsCards(h.id) : '';
+    const cards = live || D.products.filter((p) => p.item === h.id).map(goodsCard).join('');
     return `<section class="dt-sec" id="make"><h3>직접 만들어 보기 · 원데이 클래스</h3>${classes.length ? classList(classes) : '<p>클래스를 준비하고 있어요.</p>'}</section>
-    <section class="dt-sec" id="keep"><h3>곁에 두기 · 굿즈</h3>${goods.length ? `<div class="shop">${goods.map(goodsCard).join('')}</div>` : `<div class="dt-wait"><b>${esc(h.keep)}</b>시안을 준비하고 있어요.</div>`}</section>`;
+    <section class="dt-sec" id="keep"><h3>곁에 두기 · 굿즈</h3>${cards ? `<div class="shop">${cards}</div>` : `<div class="dt-wait"><b>${esc(h.keep)}</b>준비하고 있어요.</div>`}</section>`;
   }
 
   function resultPage(code) {
     const h = item(code);
     if (!h) return pages.missing();
-    return `<div class="svc narrow"><div class="done"><p class="dt-k">2027년, 당신이 챙겨야 할 복은</p><div class="seal" aria-hidden="true">${h.glyph}</div><h2 class="bok">${esc(h.bok)}</h2>
-    <p class="dt-lede"><b>${esc(h.line)}</b></p><p class="dt-lede">${esc(h.story)}</p><p class="words">${h.words.map((w) => `<span>#${esc(w)}</span>`).join('')}</p><p><b>${esc(h.name)}</b>의 손에서 빌린 복이에요. ${esc(h.desc)}</p>
-    <p class="dt-note">복과 종목의 연결은 재미로 붙인 비유예요. 전통에서 정해진 뜻은 아니에요.</p></div>
+    return `<div class="svc narrow"><div class="done"><p class="dt-k">당신의 전생은</p><div class="seal" aria-hidden="true">${h.glyph}</div><h2 class="bok">${esc(h.who)}</h2>
+    <p class="dt-lede"><b>${esc(h.line)}</b></p><p class="dt-lede">${esc(h.story)}</p><p class="words">${h.words.map((w) => `<span>#${esc(w)}</span>`).join('')}</p><p>${esc(h.desc)}</p>
+    <p class="dt-note">종목과 성향의 연결은 재미로 붙인 이야기예요. 전통에서 정해진 뜻은 아니에요.</p></div>
     <div id="aibox" data-code="${esc(code)}"></div>
-    <div class="two"><button class="cta" data-act="jump" data-to="make">내 복 만들기</button><button class="cta line" data-act="jump" data-to="keep">내 복 지니기</button></div>
-    <div class="stack"><button class="cta line" data-act="share" data-id="${code}">친구는 무슨 복인지 물어보기</button>
-    <button class="cta line" data-act="card" data-id="${code}">내 복 부적 저장하기</button></div>
+    <div class="two"><button class="cta" data-act="jump" data-to="make">전생의 솜씨 해 보기</button><button class="cta line" data-act="jump" data-to="keep">전생의 솜씨 곁에 두기</button></div>
+    <div class="stack"><button class="cta line" data-act="share" data-id="${code}">친구의 전생도 물어보기</button>
+    <button class="cta line" data-act="card" data-id="${code}">전생 카드 저장하기</button></div>
     ${makeAndKeep(h)}
-    <div class="stack"><button class="cta line" data-act="start">다른 복도 궁금하다면 다시 해 보기</button></div></div>`;
+    <div class="stack"><button class="cta line" data-act="start">다시 해 보기</button></div></div>`;
   }
 
   /* 인스타 스토리 크기(1080x1920) 결과 카드 */
@@ -262,7 +265,7 @@
       x.font = `${weight || 700} ${size}px ${font}`;
       x.fillText(t, 540, y);
     };
-    /* 부적처럼: 검은 바탕에 흰 종이 한 장, 겹테두리 */
+    /* 검은 바탕에 흰 종이 한 장, 겹테두리 */
     x.fillStyle = '#000';
     x.fillRect(0, 0, 1080, 1920);
     x.fillStyle = '#fff';
@@ -274,8 +277,8 @@
     x.strokeRect(150, 210, 780, 1380);
     x.textAlign = 'center';
     x.textBaseline = 'middle';
-    text('2027년 내가 챙길 복', 330, 52, '#555', 600);
-    text(h.bok, 500, 170, '#000', 500);
+    text('나의 전생은', 330, 52, '#555', 600);
+    text(h.who, 500, h.who.length > 3 ? 120 : 170, '#000', 500);
     x.fillStyle = '#000';
     x.beginPath();
     x.arc(540, 870, 210, 0, Math.PI * 2);
@@ -283,22 +286,22 @@
     text(h.glyph, 875, 230, '#fff', 500);
     text(h.line, 1190, 56, '#000', 700);
     text(h.words.map((w) => '#' + w).join('  '), 1300, 44, '#000', 600);
-    text(h.name + '의 손에서 빌린 복', 1460, 42, '#555', 500);
-    text('너는 무슨 복?  · 공명', 1760, 44, '#fff', 600);
+    text(h.one, 1460, 42, '#555', 500);
+    text('너의 전생은?  · 공명', 1760, 44, '#fff', 600);
     c.toBlob((blob) => {
       if (!blob) return toast('카드를 만들지 못했어요');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `gongmyeong_2027_${h.id}.png`;
+      a.download = `gongmyeong_jeonsaeng_${h.id}.png`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      toast('부적을 저장했어요');
+      toast('전생 카드를 저장했어요');
     }, 'image/png');
   }
 
   async function share(h) {
     const url = location.href.split('#')[0] + '#/test';
-    const textLine = `나 2027년엔 ${h.bok} 챙겨야 한대. 너는? #2027복챙기기`;
+    const textLine = `나 전생에 ${h.who}이었대. 너는? #공명전생테스트`;
     try {
       if (navigator.share) { await navigator.share({ title: '공명', text: textLine, url }); return; }
       await navigator.clipboard.writeText(textLine + '\n' + url);

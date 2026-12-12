@@ -1,4 +1,4 @@
-/* 공명 사용자 웹: 굿즈 주문·로그인·문의(Supabase)와 AI 복 이야기(api/ai).
+/* 공명 사용자 웹: 굿즈 주문·로그인·문의(Supabase)와 AI 전생 이야기(api/ai).
    api/config 가 값을 줄 때만 켜진다. 서버 없이 파일만 열면 app.js 의 둘러보기만 된다. */
 (function () {
   'use strict';
@@ -63,7 +63,10 @@
   const tx = (v) => esc(v == null ? '' : String(v)).replace(/\n/g, '<br>');
   const isLiquor = (p) => p.product_type === '술' || p.item_id === 'hahyangju';
   const priceText = (p) => (p.is_sample ? (p.price ? '예정가 ' + won(p.price) : '판매 준비 중') : p.price ? won(p.price) : '가격 미정');
-  const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '시안' : '판매 중', kicker: `${esc(item(p.item_id).name)} 굿즈`, name: esc(p.title), price: esc(priceText(p)) });
+  const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '' : '판매 중', kicker: `${esc(item(p.item_id).name)} 굿즈`, name: esc(p.title), price: esc(priceText(p)) });
+
+  /* 종목 화면 '곁에 두기'에 쓰는 DB 상품 카드 */
+  G.goodsCards = (itemId) => products.filter((p) => p.item_id === itemId).map(card).join('');
 
   /* 상세페이지: DB 칸(Minji 설계, data/goods/README.md 2장 순서)을 그대로 그린다. 빈 칸은 건너뛴다 */
   const rowsOf = (v) => (Array.isArray(v) ? v : []).filter((r) => r && typeof r === 'object');
@@ -81,7 +84,7 @@
 
   function goodsDetail(p) {
     const h = item(p.item_id), cls = D.classes.find((c) => c.item === p.item_id);
-    const known = D.products.some((x) => x.id === p.id), liked = store.get('likes', []).includes(p.id);
+    const liked = store.get('likes', []).includes(p.id);
     const adult = isLiquor(p), ok = adult && G.adultOk && G.adultOk();
     const can = !p.is_sample && p.price && (!adult || ok);
     const steps = (list, head, body) => (list.length ? `<ol class="gd-steps">${list.map((r) => `<li>${head && r[head] ? `<b>${tx(r[head])}</b>` : ''}${body && r[body] ? `<span>${tx(r[body])}</span>` : ''}</li>`).join('')}</ol>` : '');
@@ -119,7 +122,7 @@
       <aside class="panel"><p class="dt-k">${esc(h.name)} · 굿즈</p><h2 class="pname">${tx(p.title)}</h2>${p.hook ? `<p class="plain">${tx(p.hook)}</p>` : ''}
       <p class="plain boxed"><b>${esc(priceText(p))}</b>${p.list_price && p.price && p.list_price > p.price ? ` <s>${won(p.list_price)}</s>` : ''}${shipLine(p) ? `<br>${tx(shipLine(p))}` : ''}${p.is_sample ? '<br>기획 예시라 아직 팔지 않아요.' : ''}</p>
       ${adult ? `<p class="gd-adult small"><span class="gd-19" aria-label="19세 이상">19</span>${ok ? '성인 인증을 마쳤어요.' : '성인 인증 후 구매할 수 있어요. 19세 미만에게는 팔지 않아요.'}</p>` : ''}
-      <div class="btns">${known ? `<button class="cta" data-act="like" data-id="${esc(p.id)}" aria-pressed="${liked}">${liked ? '♥ 찜했어요' : '♡ 찜하기'}</button>` : ''}${buy}${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div></aside></div></div>`;
+      <div class="btns"><button class="cta" data-act="like" data-id="${esc(p.id)}" aria-pressed="${liked}">${liked ? '♥ 찜했어요' : '♡ 찜하기'}</button>${buy}${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div></aside></div></div>`;
   }
 
   const base = { goods: G.pages.goods, login: G.pages.login, home: G.pages.home, classes: G.pages.classes };
@@ -625,7 +628,7 @@
         const res = await fetch('api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, answers: picked, note }) });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.story) throw new Error(data.error || '지금은 쓰지 못했어요');
-        store.set('story_' + code, { story: data.story, tip: data.tip });
+        store.set('past_' + code, { story: data.story, tip: data.tip });
         fillStory();
       } catch (e) {
         toast(e.message);
@@ -638,8 +641,8 @@
   function fillStory() {
     const box = $('#aibox');
     if (!box || !cfg.ai) return;
-    const saved = store.get('story_' + box.dataset.code, null);
-    box.innerHTML = `<div class="box"><b>AI가 써 주는 내 2027년 이야기</b>
+    const saved = store.get('past_' + box.dataset.code, null);
+    box.innerHTML = `<div class="box"><b>AI가 써 주는 내 전생 이야기</b>
       ${saved ? `<p>${esc(saved.story)}</p><p class="lead">${esc(saved.tip)}</p>` : ''}
       <label class="form">요즘 고민 한 줄 (선택)<input id="ainote" maxlength="60" placeholder="예: 새 일을 시작하고 싶어요"></label>
       <div class="stack"><button class="cta line" data-act="story">${saved ? '다시 써 달라고 하기' : '내 이야기 받기'}</button></div>

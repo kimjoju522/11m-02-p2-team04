@@ -1,12 +1,12 @@
-/* 접속자용 AI: 복 이야기. 무료 API(Gemini·Groq)를 동시에 부르고 더 나은 답을 고른다.
+/* 접속자용 AI: 전생 이야기. 무료 API(Gemini·Groq)를 동시에 부르고 더 나은 답을 고른다.
    키는 서버 환경변수에만 있다. 내 Claude·GPT 구독은 여기서 쓰지 않는다. */
 globalThis.window = globalThis.window || {};
 require('../data.js');
 const D = globalThis.window.DATA;
 
-const SYSTEM = `너는 '공명'의 새해 복 이야기를 써 주는 도우미다. 읽는 사람은 2030이다.
+const SYSTEM = `너는 '공명' 전생 테스트의 결과 이야기를 써 주는 도우미다. 읽는 사람은 2030이다.
 - 쉬운 우리말 해요체. 따뜻하고 가볍게. 재미로 보는 이야기다.
-- story: 고른 답과 복을 엮은 3문장, 100~200자. tip: 올해 해 볼 작은 행동 하나, 40자 이내.
+- story: 전생에 그 종목의 솜씨를 가졌던 사람이라는 설정으로, 고른 답과 성향을 엮은 3문장, 100~200자. tip: 그 성향을 살려 요즘 해 볼 작은 행동 하나, 40자 이내.
 - 점괘처럼 단정하지 않는다. 합격·돈·건강·연애를 보장하지 않는다. '반드시', '무조건'을 쓰지 않는다.
 - 날짜·금액·장소·종목의 역사나 유래를 지어내지 않는다. '장인' 대신 '공명인'이라고 부른다.
 - '무형문화재' 대신 '무형유산', '인간문화재' 대신 '무형유산 보유자', '보존회' 대신 '연합회'라고 쓴다.
@@ -100,7 +100,7 @@ module.exports = async (req, res) => {
   if (!h) return res.status(400).json({ error: '요청이 올바르지 않아요.' });
   const ip = String(req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || '').split(',')[0];
   if (limited(ip)) return res.status(429).json({ error: '잠시 뒤에 다시 해 주세요.' });
-  const user = JSON.stringify({ 복: h.bok, 종목: h.name, 하는_일: h.desc, 고른_답: answers, note: hide(body.note).slice(0, 60) });
+  const user = JSON.stringify({ 전생: h.who, 성향: h.line, 종목: h.name, 하는_일: h.desc, 고른_답: answers, note: hide(body.note).slice(0, 60) });
   const jobs = [];
   if (process.env.GEMINI_API_KEY) jobs.push({ by: 'gemini', run: gemini(user) });
   if (process.env.GROQ_API_KEY) jobs.push({ by: 'groq', run: groq(user) });

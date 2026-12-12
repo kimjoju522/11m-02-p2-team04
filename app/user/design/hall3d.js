@@ -29,7 +29,6 @@ function growMat(color, opacity, head) {
 const hardMat = growMat(0x111111, 0.92, 0.3), softMat = growMat(0x000000, 0.17, 0.9);
 let house = null, hard = null, soft = null, nH = 0, nS = 0, t0 = 0, vw = 1, vh = 1, on = true, dirty = true;
 let mx = 0, my = 0, sx = 0, sy = 0, hold = null, MAXD = 1, TL = 1;
-const TARGET = new THREE.Vector3(0, 3.7, -2.4);
 
 // 화면 가장자리에서 기어 들어오는 곧은 선: 닿을 곳(to 근처 꼭짓점)과 들어오는 방향(ax: 0=좌우, 2=앞쪽 / s: 어느 쪽에서)
 const LEADS = [
@@ -83,19 +82,46 @@ function weave(gh, gs) {
 
 function sizeStage() {
   const bar = document.querySelector('.topbar'); if (bar) document.documentElement.style.setProperty('--bar', bar.offsetHeight + 'px');
-  const r = hero.getBoundingClientRect(); vw = Math.max(1, Math.round(r.width)); vh = Math.max(1, Math.round(r.height));
+  const r = hero.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;   // 다른 화면이라 숨어 있을 때
+  vw = Math.round(r.width); vh = Math.round(r.height);
   R3.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R3.setSize(vw, vh, false);
-  cam.aspect = vw / vh; cam.updateProjectionMatrix(); dirty = true;
+  cam.aspect = vw / vh; cam.updateProjectionMatrix(); fit(); dirty = true;
+}
+
+// 집은 제목·버튼을 뺀 빈자리에만 그린다. 화면 크기가 바뀔 때마다 빈자리를 다시 재서 거리와 위치를 맞춘다
+// (휴대폰·태블릿·노트북·넓은 모니터 어디서든 글씨와 집이 겹치지 않게)
+const AZ = -0.34, EL = 0.13, CEN = new THREE.Vector3(0, 3.7, -2.4), PTS = [], _v = new THREE.Vector3();
+let fitD = 40;
+function freeBox() {
+  const H = hero.getBoundingClientRect(), t = hero.querySelector('.w-title'), c = hero.querySelector('.w-cta');
+  const g = Math.max(14, Math.min(40, vw * 0.03));
+  if (!t || !c) return { x0: g, x1: vw - g, y0: g, y1: vh - g };
+  const T = t.getBoundingClientRect(), C = c.getBoundingClientRect();
+  if (C.top - T.bottom > 80) return { x0: g, x1: vw - g, y0: T.bottom - H.top + g, y1: C.top - H.top - g };    // 위에 제목, 아래에 버튼
+  return { x0: Math.max(T.right, C.right) - H.left + g * 1.5, x1: vw - g, y0: g, y1: vh - g };                 // 왼쪽에 제목·버튼, 오른쪽에 집
+}
+function place(d, az, el) {
+  cam.position.set(CEN.x + Math.sin(az) * Math.cos(el) * d, CEN.y + Math.sin(el) * d, CEN.z + Math.cos(az) * Math.cos(el) * d);
+  cam.lookAt(CEN); cam.updateMatrixWorld();
+}
+function spread() {   // 집 꼭짓점들이 화면(-1~1)에서 차지하는 범위
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const p of PTS) { _v.copy(p).project(cam); x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); y0 = Math.min(y0, _v.y); y1 = Math.max(y1, _v.y); }
+  return { x0, x1, y0, y1 };
+}
+function fit() {
+  if (!PTS.length || vw < 10) return;
+  const f = freeBox(), fw = Math.max(60, f.x1 - f.x0), fh = Math.max(60, f.y1 - f.y0);
+  cam.clearViewOffset();
+  let d = 40, e;
+  for (let k = 0; k < 4; k++) { place(d, AZ, EL); e = spread(); d *= Math.max((e.x1 - e.x0) / 2 * vw / fw, (e.y1 - e.y0) / 2 * vh / fh) * 1.05; }
+  place(d, AZ, EL); e = spread(); fitD = d;
+  const px = ((e.x0 + e.x1) / 2 + 1) / 2 * vw, py = (1 - (e.y0 + e.y1) / 2) / 2 * vh;
+  cam.setViewOffset(vw, vh, px - (f.x0 + f.x1) / 2, py - (f.y0 + f.y1) / 2, vw, vh);   // 집의 가운데를 빈자리 가운데로
 }
 function pose(now) {
-  const wide = Math.max(0, Math.min(1, (cam.aspect - 1.05) / 0.7));               // 넓은 화면: 집을 오른쪽에 두고 왼쪽에 제목. 좁은 화면: 가운데
-  const tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect;
-  const dist = Math.max(11.6 / (2 * tv), (wide > 0.5 ? 27 : 19.5) / (2 * th));
   const sway = calm.matches ? 0 : Math.sin(now * 0.00022) * 0.018;
-  const az = -0.34 + sx * 0.13 + sway, el = 0.13 - sy * 0.05;
-  TARGET.set(-4.6 * wide, 3.75 - (1 - wide) * 0.9, -2.4);
-  cam.position.set(TARGET.x + Math.sin(az) * Math.cos(el) * dist, TARGET.y + Math.sin(el) * dist, TARGET.z + Math.cos(az) * Math.cos(el) * dist);
-  cam.lookAt(TARGET);
+  place(fitD, AZ + sx * 0.13 + sway, EL - sy * 0.05);                               // 크기·자리는 fit() 이 빈자리에 맞춰 정한다
 }
 const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 const IN = 1.5, RUN = 3.4;                                                           // 줄기가 닿기까지, 집 전체로 번지기까지(초)
@@ -127,7 +153,12 @@ new GLTFLoader().load('design/hanok.glb', (g) => {
     if (o.name === 'Soft') { soft = o; o.material = softMat; o.frustumCulled = false; }
   });
   const w0 = performance.now(); weave(hard.geometry, soft.geometry); GM.g3Weave = Math.round(performance.now() - w0);
-  scene.add(g.scene); sizeStage(); t0 = performance.now();
+  scene.add(g.scene); g.scene.updateMatrixWorld(true);
+  const hp = house.geometry.attributes.position, step = Math.max(1, Math.floor(hp.count / 3000));   // 맞추기에 쓸 집 꼭짓점 (최대 3천 개)
+  for (let i = 0; i < hp.count; i += step) PTS.push(new THREE.Vector3().fromBufferAttribute(hp, i).applyMatrix4(house.matrixWorld));
+  new THREE.Box3().setFromPoints(PTS).getCenter(CEN);
+  sizeStage(); t0 = performance.now();
+  if (document.fonts) document.fonts.ready.then(sizeStage);                        // 글꼴이 늦게 들어와 제목 폭이 바뀌어도 다시 맞춘다
   hero.classList.add('g3-ready'); GM.ready3d = true;
   requestAnimationFrame(loop);
 }, undefined, () => { hero.classList.add('no3d'); });
