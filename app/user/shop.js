@@ -98,7 +98,7 @@
       ${list.map((o) => `<label class="opt-r"><input type="radio" name="option_label" value="${esc(o['이름'])}" data-extra="${o.extra}" data-need="${o['입력'] ? 1 : 0}"${on && o['이름'] === on['이름'] ? ' checked' : ''}>
         <span class="opt-n"><b>${tx(o['이름'])}</b>${o['설명'] ? `<small>${tx(o['설명'])}</small>` : ''}</span><span class="opt-p">${o.extra ? '+' + won(o.extra) : '기본'}</span></label>`).join('')}
       ${list.filter((o) => o['입력']).slice(0, 1).map((o) => `<div class="opt-in"${need ? '' : ' hidden'}>
-        <label class="opt-t"><span>${tx(o['입력'])} <small>(10자까지)</small></span><input name="engrave_text" maxlength="10" placeholder="예: 김공명" autocomplete="off" value="${esc(text)}"${need ? ' required' : ''}></label>
+        <label class="opt-t"><span>${tx(o['입력'])} <small>(8자까지)</small></span><input name="engrave_text" maxlength="8" placeholder="예: 김공명" autocomplete="off" value="${esc(text)}"${need ? ' required' : ''}></label>
         ${o['안내'] ? `<p class="opt-warn">${tx(o['안내'])}</p><label class="check"><input type="checkbox" name="option_agreed"${agreed ? ' checked' : ''}${need ? ' required' : ''}> 위 안내를 확인했어요</label>` : ''}</div>`).join('')}
       ${p.price ? `<p class="opt-total">${p.is_sample ? '예정 합계' : '합계'} <b>${won(((Number(p.price) || 0) + (on ? on.extra : 0)) * (qty || 1))}</b></p>` : ''}</fieldset>`;
   }
