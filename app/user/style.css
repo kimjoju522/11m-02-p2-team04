@@ -323,7 +323,7 @@ body:has(.buysheet[open]){overflow:hidden}
   .gd-price s{flex-basis:100%;font-size:13px;color:var(--muted)}
   .gd-price .gd-off,.gd-price b{font-size:22px}
   .gd-ship{font-size:13px;color:var(--muted)}
-  .dt-wrap>.panel>:not(.btns):not(.gd-adult){display:none}
+  .dt-wrap:has(.gd)>.panel>:not(.btns):not(.gd-adult){display:none} /* 굿즈 상세만: 구매 칸은 아래 막대·구성 창으로 (클래스 상세는 그대로 보임) */
   .buybar{gap:10px}
   .bb-like{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font:inherit;font-size:22px;line-height:1;color:var(--ink);cursor:pointer}
   .bb-like small{font-size:11px;color:var(--muted)}

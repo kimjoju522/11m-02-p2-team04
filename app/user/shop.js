@@ -675,13 +675,14 @@
     products = products.map((p, i) => [p, i]).sort((a, b) => (a[0].created_at === b[0].created_at ? at(a[0]) - at(b[0]) : a[1] - b[1])).map(([p]) => p);
   }
 
-  /* ── 클래스·홍보물 ── 운영 매니저 웹에서 게시한 것만 보여 준다(id가 gm- 로 시작) */
+  /* ── 클래스·홍보물 ── 운영 매니저 웹에서 게시한 것(id가 gm- 로 시작)과, 아래 SHOW_CLASSES 에 적은 DB 클래스만 보여 준다 */
   let posts = [];
   const examples = D.classes;
+  const SHOW_CLASSES = ['c-jogak']; /* 시연 클래스 '나만의 은반지 만들기' (2026-12-12 사용자 요청) */
   async function loadClasses() {
     let rows = [];
     const taken = {};
-    try { rows = await api('/rest/v1/classes?status=eq.published&id=like.gm-*&select=*&order=starts_at'); } catch (e) { /* 못 받으면 예시만 */ }
+    try { rows = await api(`/rest/v1/classes?status=eq.published&or=(id.like.gm-*,id.in.(${SHOW_CLASSES.join(',')}))&select=*&order=starts_at`); } catch (e) { /* 못 받으면 예시만 */ }
     /* 남은 자리: 개인정보 없이 신청 인원 합계만 받는다 */
     try { (await api('/rest/v1/rpc/public_counts', { method: 'POST', body: {} })).forEach((r) => { if (r.kind === 'class') taken[r.id] = r.n; }); } catch (e) { /* 모르면 남은 자리를 안 보여 준다 */ }
     const real = rows.filter((r) => D.items.some((h) => h.id === r.item_id)).map((r) => ({
