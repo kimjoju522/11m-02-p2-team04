@@ -274,3 +274,18 @@ a.room-go{display:flex;align-items:center;justify-content:center;text-decoration
 .done>.sub{margin:-8px 0 0;text-align:center;color:var(--muted)}
 .svc .done>.done-ic{align-self:center;margin:8px 0 0;width:56px;height:56px;border-radius:50%;background:var(--black);color:var(--white);display:grid;place-items:center;font-size:28px;line-height:1}
 .done .stack{margin-top:4px}
+/* 휴대폰 구매 시트: 아래 막대의 구매하기를 누르면 아래에서 올라온다 */
+.buysheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:85svh;padding:0;border:0;background:var(--white);color:var(--ink);display:none;flex-direction:column}
+.buysheet[open]{display:flex;animation:bs-up .25s ease-out}
+.buysheet::backdrop{background:rgba(0,0,0,.45)}
+@keyframes bs-up{from{transform:translateY(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.buysheet[open]{animation:none}}
+body:has(.buysheet[open]){overflow:hidden}
+.bs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px var(--pad) 10px;border-bottom:1px solid rgba(0,0,0,.12)}
+.bs-head b{font-size:16px}
+.bs-x{width:44px;height:44px;margin-right:-10px;border:0;background:none;font-size:20px;color:var(--ink);cursor:pointer}
+.bs-body{overflow-y:auto;overscroll-behavior:contain;padding:0 var(--pad) 16px}
+.bs-body .optbox{border-top:0}
+.bs-foot{padding:10px var(--pad) calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(0,0,0,.12)}
+.bs-msg{margin:0 0 8px;font-size:13.5px;font-weight:600;color:#b3261e}
+.bs-msg:empty{display:none}

@@ -147,16 +147,21 @@
   }
   /* 구매하기 전에 새길 이름과 안내 확인을 먼저 챙긴다 (DB도 다시 막는다) */
   function buyReady(id) {
-    const box = document.querySelector(`.panel .optbox[data-id="${CSS.escape(id)}"]`), r = box && box.querySelector('input[name="option_label"]:checked');
+    const box = document.querySelector(`.optbox[data-id="${CSS.escape(id)}"]`), r = box && box.querySelector('input[name="option_label"]:checked');
     if (!r || r.dataset.need !== '1') return true;
     const t = box.querySelector('input[name="engrave_text"]'), c = box.querySelector('input[name="option_agreed"]');
     const miss = t && !t.value.trim() ? [t, '새길 이름을 적어 주세요'] : c && !c.checked ? [c, '각인 안내를 확인해 주세요'] : null;
     if (!miss) return true;
-    toast(miss[1]);
+    const sheet = document.querySelector('.buysheet[open]');
+    if (sheet) sheet.querySelector('.bs-msg').textContent = miss[1]; else toast(miss[1]);
     miss[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
     miss[0].focus({ preventScroll: true });
     return false;
   }
+  document.addEventListener('close', (e) => {
+    if (!e.target.matches || !e.target.matches('.buysheet')) return;
+    e.target.querySelectorAll('.bs-body>*').forEach((n) => { if (n.__home && n.__home.isConnected) n.__home.replaceWith(n); });
+  }, true);
   document.addEventListener('click', (e) => {
     const q = e.target.closest('.buybox [data-q]');
     if (q) {
@@ -167,12 +172,21 @@
     }
     const go = e.target.closest('[data-buy]');
     if (go && !buyReady(go.dataset.buy)) { e.preventDefault(); return; }
-    /* 휴대폰 아래 막대: 상세 글이 길어서 구매 상자까지 내려 준다 */
-    const bar = e.target.closest('[data-buyto]');
-    if (bar) {
-      const panel = document.querySelector('.dt-wrap>.panel .optbox') || document.querySelector('.dt-wrap>.panel .buybox') || document.querySelector('.dt-wrap>.panel');
-      if (panel) panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    /* 휴대폰 아래 막대: 네이버 쇼핑처럼 아래에서 구성 고르기 창이 올라온다.
+       같은 칸을 두 번 그리지 않도록, 오른쪽 상자의 구성·수량 칸을 창으로 옮겼다가 닫으면 제자리로 돌린다 */
+    if (e.target.closest('[data-buyto]')) {
+      const d = document.querySelector('.buysheet'), panel = document.querySelector('.dt-wrap>.panel');
+      if (!d || !panel) return;
+      d.querySelector('.bs-msg').textContent = '';
+      [panel.querySelector('.optbox'), panel.querySelector('.buybox')].filter(Boolean).forEach((n) => {
+        n.__home = document.createComment('buy');
+        n.before(n.__home);
+        d.querySelector('.bs-body').append(n);
+      });
+      d.showModal();
+      return;
     }
+    if (e.target.closest('[data-bsclose]') || (e.target.matches && e.target.matches('.buysheet'))) { e.target.closest('.buysheet').close(); return; }
     if (e.target.closest('[data-mytab]')) mpTab = e.target.closest('[data-mytab]').dataset.mytab;
   });
 
@@ -221,7 +235,9 @@
       ${adult ? `<p class="gd-adult small"><span class="gd-19" aria-label="19세 이상">19</span>${ok ? '성인 인증을 마쳤어요.' : '성인 인증 후 구매할 수 있어요. 19세 미만에게는 팔지 않아요.'}</p>` : ''}
       <div class="buy-btns"><button class="cta line like" data-act="like" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="${liked ? '찜 풀기' : '찜하기'}">${liked ? '♥' : '♡'}</button>${buy}</div>
       <div class="btns">${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div></aside></div>
-      ${p.price ? `<div class="buybar"><p><span>${p.is_sample ? '예정 금액' : '총 금액'}</span><b>${won(lineSum(p, on, qty))}</b></p><button type="button" class="cta" data-buyto>${can || (adult && !ok) ? '구매하기' : '구매 준비 중'}</button></div>` : ''}</div>`;
+      ${p.price ? `<div class="buybar"><p><span>${p.is_sample ? '예정 금액' : '총 금액'}</span><b>${won(lineSum(p, on, qty))}</b></p><button type="button" class="cta" data-buyto>${can || (adult && !ok) ? '구매하기' : '구매 준비 중'}</button></div>
+      <dialog class="buysheet" aria-label="구성·수량 고르기"><div class="bs-head"><b>구성·수량 고르기</b><button type="button" class="bs-x" data-bsclose aria-label="닫기">✕</button></div>
+        <div class="bs-body"></div><div class="bs-foot"><p class="bs-msg" role="alert"></p>${buy}</div></dialog>` : ''}</div>`;
   }
 
   const base = { goods: G.pages.goods, login: G.pages.login, home: G.pages.home, classes: G.pages.classes };
