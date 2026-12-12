@@ -179,3 +179,25 @@ figure.gd-img .gd-cap{margin-top:8px!important}
 }
 /* 종목 화면의 '전생 테스트 해 보기'는 past-life/ 로 가는 링크라서 버튼 모양을 맞춘다 */
 a.room-go{display:flex;align-items:center;justify-content:center;text-decoration:none}
+
+/* 굿즈 구성 고르기 (예: 새김 이름 각인 +10,000원) — 상세 오른쪽과 주문서에 같은 모양으로 */
+.optbox{margin:14px 0 0;padding:14px 0 0;border:0;border-top:1px solid rgba(0,0,0,.16);display:flex;flex-direction:column;gap:8px;min-width:0}
+.optbox legend{float:left;width:100%;padding:0;margin:0 0 4px;font-size:13px;font-weight:700}
+.optbox .opt-r{display:flex;flex-direction:row;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(0,0,0,.3);background:var(--white);cursor:pointer;font-weight:400}
+.optbox .opt-r:has(input:checked){border:2px solid var(--black);padding:11px 13px}
+.optbox .opt-r input{flex:none;width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--black)}
+.opt-n{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.5}
+.opt-n small{font-size:12.5px;font-weight:400;color:var(--muted)}
+.opt-p{font-size:14px;font-weight:700;white-space:nowrap}
+.opt-in{display:flex;flex-direction:column;gap:10px;padding:12px 14px;background:rgba(0,0,0,.04)}
+.opt-in[hidden]{display:none}
+.optbox .opt-t{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.opt-t small{font-weight:400;color:var(--muted)}
+.optbox .opt-t input{font:inherit;font-size:16px;font-weight:400;min-height:48px;width:100%;padding:10px 12px;color:var(--ink);background:var(--white);border:1px solid rgba(0,0,0,.45);border-radius:0}
+.opt-warn{margin:0;padding:10px 12px;border:2px solid var(--black);font-size:13px;font-weight:600;line-height:1.6;text-align:left}
+.optbox label.check{display:flex;flex-direction:row;align-items:center;gap:10px;font-size:14px;font-weight:400}
+.optbox label.check input{flex:none;width:20px;height:20px;min-height:0;margin:0;accent-color:var(--black)}
+.opt-total{margin:4px 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.opt-total b{font-size:18px}
+/* 오른쪽 상자가 화면보다 길어지면(구성 고르기를 펼쳤을 때) 상자 안에서 내려 볼 수 있게 */
+@media(min-width:901px){.dt-wrap>.panel{max-height:calc(100vh - var(--stick,150px) - 16px);overflow-y:auto;overscroll-behavior:contain}}
