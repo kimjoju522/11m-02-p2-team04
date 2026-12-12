@@ -1,0 +1,44 @@
+
+  /* ===== v54: v41의 회랑 첫 화면을 v53의 흑백 선으로 ===== */
+  body[data-view="home"] .hero.hx.hx-88 { height: calc(100svh - var(--bar, 92px)); min-height: 540px; border-bottom: 1px solid #000; }
+  body:not([data-view="home"]) .hero.hx.hx-88 { display: none; }
+  .hero.hx.hx-88 { background: #fff; color: #000; }
+  .gate-hero.hx-88::after { background: none; }
+  .hx-88 #g3d, .hx-88 .ch-rail, .hx-88 .ch-peek, .hx-88 .pk-ui { filter: grayscale(1); }
+  .hx-88 .g3-load { color: rgba(0,0,0,.45); }
+  .hx-88 .ch-lintel { top: clamp(28px, 9vh, 96px); }
+  .hx-88 .ch-lintel .ch-title { font-size: clamp(32px, 4.2vw, 68px); line-height: 1.28; letter-spacing: -.01em; color: #000; text-shadow: 0 0 18px #fff, 0 0 6px #fff; }
+  .ch-cta { position: absolute; z-index: 4; left: clamp(20px, 4.6vw, 76px); top: calc(clamp(28px, 9vh, 96px) + clamp(32px, 4.2vw, 68px) * 2.56 + clamp(18px, 3vh, 32px)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; opacity: calc(1 - var(--pe, 0) * 2.5); }
+  .ch-cta a { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; font-family: "Inter", "Pretendard", system-ui, sans-serif; font-size: clamp(15px, 1.05vw, 17px); font-weight: 500; text-decoration: none; color: #000; background: rgba(255,255,255,.92); border: 1px solid #000; transition: background .2s, color .2s; }
+  .ch-cta a:first-child, .ch-cta a:hover, .ch-cta a:focus-visible { background: #000; color: #fff; outline: none; }
+  .ch-cta a:first-child:hover { background: #333; }
+  .ch-cta a:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+  .hx-88.peeking .ch-cta { pointer-events: none; }
+  .hx-88 .ch-sill { background: rgba(255,255,255,.95); border-top: 1px solid #000; }
+  .hx-88 .g3-nav button { color: rgba(0,0,0,.55); }
+  .hx-88 .g3-nav button:hover { color: #000; }
+  .hx-88 .g3-nav button:focus-visible { outline: 2px solid #000; }
+  .hx-88 .g3-nav button[aria-current="true"] { color: #000; border-bottom-color: #000; }
+  .hx-88 #ch-reset { background: #fff; color: #000; border: 1px solid #000; }
+  @media (max-width: 720px) {
+    .hx-88 .ch-lintel { top: 18px; left: 16px; }
+    .ch-cta { top: auto; bottom: 96px; left: 12px; right: 12px; flex-direction: row; gap: 6px; }
+    .ch-cta a { flex: 1; min-height: 46px; padding: 0 4px; font-size: 13.5px; text-align: center; }
+  }
+  /* 윗줄: 회랑 시안의 어두운 띠를 v53의 흰 띠로 되돌린다 */
+  .topbar, body.in-hall .topbar { background: rgba(255,255,255,.94); padding-top: 18px; padding-bottom: 10px; }
+  .topbar .menu a, .topbar .my { font-family: "Inter", "Pretendard", system-ui, sans-serif; font-weight: 500; letter-spacing: 0; color: #000; }
+  .topbar .my, body.in-hall .topbar .my { border-color: #000; color: #000; }
+  .topbar .logo img { filter: none; }
+  .hx-88 .g3-nav button { color: rgba(0,0,0,.62); }
+  /* v55: 왼쪽 제목 자리는 희게 비운다(넓은 화면) */
+  .hero.hx.hx-88::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, #fff 0, #fff calc(var(--veil, 0%) - 5%), rgba(255,255,255,0) calc(var(--veil, 0%) + 4%)); }
+  .hero.hx.hx-88.peeking::after { display: none; }
+  @media (max-width: 720px) { .hero.hx.hx-88::after { background: linear-gradient(#fff 0, rgba(255,255,255,0) 26%); } }
+  .hx-88.g3-ready .g3-load { opacity: 0 !important; visibility: hidden; }
+  /* v59: 스크롤 중(body.in-hall)에도 윗줄은 흰 바탕에 검은 글자 그대로 — 예전 어두운 테마가 글자와 로고를 희게 뒤집던 것을 막는다 */
+  body.in-hall .topbar .menu a, body.in-hall .topbar .my { color: #000; }
+  body.in-hall .topbar .menu a .mi { color: rgba(0,0,0,.5); }
+  body.in-hall .topbar .menu a:hover, body.in-hall .topbar .menu a[aria-current] { border-bottom-color: #000; }
+  body.in-hall .topbar .logo img { filter: none; }
+  body.in-hall .topbar .my:hover, body.in-hall .topbar .my:focus-visible { background: #000; color: #fff; }
