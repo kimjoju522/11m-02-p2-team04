@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미리보기 · 단청 책갈피 (가칭)</title>
+<style>
+:root{--cream:#F4EEE4;--paper:#FBF8F2;--ink:#2B2621;--sub:#6E655B;--line:#E3DACB;--navy:#1E6B3C;--gold:#B08A3E}
+*{box-sizing:border-box}
+body{margin:0;background:#E9E4DC;font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;color:var(--ink)}
+.wrap{max-width:460px;margin:0 auto;background:var(--paper)}
+.serif{font-family:"Nanum Myeongjo","AppleMyungjo","Noto Serif KR",serif}
+section{padding:56px 28px;border-bottom:1px solid var(--line);position:relative}
+.tag{position:absolute;top:12px;left:12px;font-size:11px;background:#fff;border:1px solid var(--line);color:var(--sub);padding:2px 8px;border-radius:20px}
+.eyebrow{font-size:12px;letter-spacing:.15em;color:var(--gold);text-align:center;margin:0 0 10px}
+h2{font-size:23px;line-height:1.45;text-align:center;font-weight:500;margin:0 0 18px}
+p.body{font-size:15px;line-height:1.95;color:#3E372F;margin:0 0 14px;text-align:center;word-break:keep-all}
+img{width:100%;display:block}
+.chk{display:inline-block;font-size:11px;background:#FFF2C2;color:#6B4E00;padding:1px 6px;border-radius:4px;margin:0 2px;vertical-align:1px;font-family:sans-serif}
+.tbd{display:inline-block;font-size:11px;background:#EDEAE4;color:#6E655B;padding:1px 6px;border-radius:4px;font-family:sans-serif}
+.dark{background:#23201C;color:#EDE6D6}.dark p.body{color:#CFC6B6}
+.hero img{border-radius:0}
+.hero-info{padding:26px 24px 30px}
+.price{font-size:22px;font-weight:600;margin:8px 0 4px}
+.chips{display:flex;gap:8px;margin:12px 0}
+.chip{width:28px;height:28px;border-radius:50%;border:2px solid #fff;outline:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);padding:6px 0;border-top:1px solid var(--line)}
+.point{margin:34px 0 0}.point:first-of-type{margin-top:0}
+.pnum{font-size:12px;letter-spacing:.2em;color:var(--gold);margin:16px 0 6px}
+.ptitle{font-size:19px;font-weight:600;margin:0 0 8px}
+.pdesc{font-size:14px;line-height:1.85;color:var(--sub);margin:0}
+.colors{display:grid;grid-template-columns:1fr;gap:10px;margin-top:20px}
+.color{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.bar{width:14px;height:58px;border-radius:5px;flex:none;border:1px solid rgba(0,0,0,.08)}
+.ckw{font-size:18px;font-weight:600}.cmeta{font-size:11px;color:var(--sub);margin-left:6px}
+.cmean{font-size:12.5px;color:var(--sub);margin:4px 0;line-height:1.6}
+.cwish{font-size:14px;margin:0}
+.steps{counter-reset:s;margin-top:18px}
+.step{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.step b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.step .t{font-weight:600;font-size:15px;margin:0 0 4px}.step .d{font-size:13.5px;color:var(--sub);line-height:1.7;margin:0}
+.scene{margin-top:22px}.scene p{font-size:14px;text-align:center;color:var(--sub);margin:10px 0 0}
+ul.rec{list-style:none;padding:0;margin:18px 0 0}ul.rec li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:8px;font-size:14px;line-height:1.7}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:16px}
+td{border-top:1px solid var(--line);padding:10px 4px;vertical-align:top;line-height:1.6}
+td:first-child{color:var(--sub);width:30%}
+.box-list .step b{background:var(--gold)}
+.notice{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;font-size:12.5px;line-height:1.9;color:var(--sub);white-space:pre-line}
+details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:600;font-size:14.5px;cursor:pointer}
+details p{font-size:13.5px;color:var(--sub);line-height:1.75;margin:8px 0 0}
+.legend{max-width:460px;margin:0 auto;padding:14px 18px;font-size:12px;color:#6E655B}
+.motif{display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}.motif .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.motif .t{font-weight:600;font-size:15px;margin:0 0 4px}.motif .d{font-size:13px;color:var(--sub);line-height:1.7;margin:0}.motif .w{font-size:13.5px;margin:6px 0 0}
+.cord{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.cord span.s{width:40px;height:10px;border-radius:5px;flex:none}.cord b{font-size:15px;min-width:64px}.cord i{font-style:normal;font-size:12.5px;color:var(--sub)}
+.diagram{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:18px;display:flex;gap:16px;align-items:center}
+</style>
+</head>
+<body>
+<div class="legend">미리보기 v4 · 2026-12-12 · <span class="chk">확인 필요</span> 장인·제작처에 물어볼 값 · <span class="tbd">미정</span> 아직 안 정한 값 · 왼쪽 위 번호는 md 섹션 번호예요</div>
+<div class="wrap">
+
+<!-- 1. 기본 정보 -->
+<section class="hero" style="padding:0">
+  <span class="tag">1 기본 정보</span>
+  <img src="../images/단청장_책갈피/04-main.webp" alt="단청 책갈피 대표 이미지">
+  <div class="hero-info">
+    <div style="font-size:13px;color:var(--sub)">대구 단청장의 도안으로 만든 금속 책갈피</div>
+    <div style="font-size:22px;font-weight:600;margin-top:4px">단청 책갈피 <span class="tbd">상품명은 마지막에</span></div>
+    <div style="font-size:13px;color:var(--sub);margin-top:10px"><s>18,000원</s></div>
+    <div class="price"><span style="color:#A63A2E">8%</span> 16,500원</div>
+    <div class="chips"><span class="chip" style="background:#1E6B3C" title="하엽"></span><span class="chip" style="background:#3D6FB6" title="삼청"></span><span class="chip" style="background:#8A3B2C" title="석간주"></span><span class="chip" style="background:#D9572B" title="장단"></span><span class="chip" style="background:#2B2B2B" title="먹"></span></div>
+    <div class="row"><span>옵션</span><span>끈 색 5가지 중 택1</span></div>
+    <div class="row"><span>선물 포장</span><span>+1,000원 (단청 무늬 상자 + 의미 카드)</span></div>
+    <div class="row"><span>배송</span><span>무료 배송 · 결제 후 1~2일 출고<br><span style="font-size:12px">제주 추가 배송비 3,000원 · 해외 별도 문의</span></span></div>
+  </div>
+</section>
+
+<!-- 훅 -->
+<section style="background:var(--cream)">
+  <span class="tag">hook</span>
+  <p class="eyebrow">DANCHEONG BOOKMARK</p>
+  <h2 class="serif">수백 년 나무를 지킨 색이,<br>이제 당신의 읽는 시간을 지킵니다</h2>
+</section>
+
+<!-- 2-1 공감 -->
+<section>
+  <span class="tag">2-1 공감</span>
+  <p class="body serif">요즘은 AI가 책을 대신 읽고<br>세 줄로 요약해 줍니다.</p>
+  <p class="body serif">편해졌는데, 이상하게<br>머릿속은 점점 비어 가는 것 같지요.</p>
+  <p class="body serif">한 문장에 오래 머물고, 밑줄을 긋고,<br>읽던 자리를 접어 두던 시간이 그립다면,<br>그 시간을 지켜 줄 무언가가 필요합니다.</p>
+</section>
+
+<!-- 2-2 전통의 의미 -->
+<section class="dark">
+  <span class="tag">2-2 전통의 의미</span>
+  <p class="eyebrow">丹靑 · 나무를 지키는 옷</p>
+  <h2 class="serif" style="color:#F4EEE4">단청은 꾸밈이 아니라,<br>지키는 옷이었습니다</h2>
+  <p class="body serif">궁궐과 절의 처마 밑을 올려다보면<br>붉고 푸른 무늬가 가득합니다.</p>
+  <p class="body serif">우리는 그것을 꾸밈이라고 여기지만,<br>단청은 원래 나무의 약점을 보완해<br>건물을 오래 지키려고 입힌 옷이었습니다.</p>
+  <p class="body serif">나무를 지키던 단청이,<br>이제 당신의 생각을 지킵니다.</p>
+</section>
+
+<!-- 제품 공개 -->
+<section style="padding:0">
+  <span class="tag">제품 공개</span>
+  <img src="../images/단청장_책갈피/03-on-book.webp" alt="책 위에 놓은 단청 책갈피">
+</section>
+
+<!-- 2-4 셀링 포인트 -->
+<section>
+  <span class="tag">2-4 셀링 포인트</span>
+  <div class="point">
+    <img src="../images/단청장_책갈피/01-detail-top.webp" alt="위쪽 문양 디테일" style="border-radius:10px">
+    <p class="pnum">POINT 01</p>
+    <p class="ptitle">단청장이 그린 도안</p>
+    <p class="pdesc">대구 단청장 전연호 장인이 직접 준 도안을 그대로 옮겼어요. 머리초를 양 끝에 두는 단청의 법식대로 만들었어요.</p>
+  </div>
+  <div class="point">
+    <img src="../images/단청장_책갈피/02-detail-bottom.webp" alt="아래쪽 문양 디테일" style="border-radius:10px">
+    <p class="pnum">POINT 02</p>
+    <p class="ptitle">금빛 틀에 채운 단청 색</p>
+    <p class="pdesc">금색 금속 틀 안을 단청 색 에나멜로 채웠어요. 가운데가 비어 있어 글자를 가리지 않아요.</p>
+  </div>
+  <div class="point">
+    <p class="pnum">POINT 03</p>
+    <p class="ptitle">단청에서 딴 다섯 끈</p>
+    <p class="pdesc">하엽·삼청·석간주·장단·먹, 단청에 실제로 쓰는 색 이름에서 딴 매듭 끈 다섯 가지 중에 골라요. <span class="chk">끈 4색 이미지 없음</span></p>
+    <div style="margin-top:14px"><div class="cord"><span class="s" style="background:#1E6B3C"></span><b class="serif">하엽</b><i>짙은 초록 · 연잎 색 · 문양의 초록</i></div><div class="cord"><span class="s" style="background:#3D6FB6"></span><b class="serif">삼청</b><i>밝은 파랑 · 광물에서 얻은 청색</i></div><div class="cord"><span class="s" style="background:#8A3B2C"></span><b class="serif">석간주</b><i>붉은 흙빛 · 기둥에 가장 많이 칠하는 색</i></div><div class="cord"><span class="s" style="background:#D9572B"></span><b class="serif">장단</b><i>주홍 · 문양의 붉은 칸</i></div><div class="cord"><span class="s" style="background:#2B2B2B"></span><b class="serif">먹</b><i>검정 · 문양 테두리를 긋는 먹선</i></div></div>
+  </div>
+</section>
+
+<!-- 2-3 문양 -->
+<section style="background:var(--cream)">
+  <span class="tag">2-3 책갈피에 담은 문양</span>
+  <p class="eyebrow">머리초 · 계풍</p>
+  <h2 class="serif">책갈피 한 장은,<br>단청을 입힌 들보 하나</h2>
+  <p class="body">단청에서는 기둥·들보의 양 끝에 화려한 <b>머리초</b>를 두고, 가운데는 비워 둬요(<b>계풍</b>). 책갈피도 위아래 끝에만 문양을 넣고 가운데를 비웠어요.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 60 220" width="54" style="flex:none"><rect x="6" y="4" width="48" height="212" rx="4" fill="none" stroke="#B08A3E" stroke-width="3"/><rect x="9" y="7" width="42" height="40" fill="#2E8B57" opacity=".85"/><rect x="9" y="173" width="42" height="40" fill="#2E8B57" opacity=".85"/><circle cx="30" cy="30" r="7" fill="#D9572B"/><circle cx="30" cy="190" r="7" fill="#D9572B"/></svg>
+    <div style="font-size:13.5px;line-height:1.9;color:var(--sub)"><b style="color:var(--ink)">위·아래 끝</b> 머리초 (화려한 문양)<br><b style="color:var(--ink)">가운데</b> 계풍 (비워 둔 자리)<br><span style="font-size:12px">→ 비워 둔 자리로 글자가 보여요</span></div>
+  </div>
+  <div class="motif"><span class="n">1</span><div><p class="t">머리초 <span style="font-size:12px;color:var(--sub);font-weight:400">위아래 끝의 문양 묶음</span></p><p class="d">단청에서 기둥·들보 같은 부재의 끝에 놓는 가장 화려한 문양이에요.</p><p class="w serif">“처음과 끝을 단단히 지켜 주기를”</p></div></div><div class="motif"><span class="n">2</span><div><p class="t">연꽃 <span style="font-size:12px;color:var(--sub);font-weight:400">가운데 붉은 꽃</span></p><p class="d">진흙에서 피어도 물들지 않아 맑고 고결함을 뜻해요. 선비의 물건에 그린 연꽃은 과거에 연달아 급제하기를 비는 뜻도 있었어요.</p><p class="w serif">“맑은 마음으로 끝까지 배우기를”</p></div></div><div class="motif"><span class="n">3</span><div><p class="t">구름 <span style="font-size:12px;color:var(--sub);font-weight:400">흰 소용돌이</span></p><p class="d">비를 내려 만물을 살리는 신령스러운 존재였어요. 십장생의 하나로 오래 사는 것을 뜻하기도 해요.</p><p class="w serif">“오래, 꾸준히 이어지기를”</p></div></div><div class="motif"><span class="n">4</span><div><p class="t">물결과 겹친 산 <span style="font-size:12px;color:var(--sub);font-weight:400">파랑·초록 띠</span></p><p class="d"><span class="chk">장인 도안 설명</span></p><p class="w serif">“<span class="chk">확인 필요</span>”</p></div></div><div class="motif"><span class="n">5</span><div><p class="t">꺾인 세로선 <span style="font-size:12px;color:var(--sub);font-weight:400">양옆 틀</span></p><p class="d"><span class="chk">장인 도안 설명</span></p><p class="w serif">“<span class="chk">확인 필요</span>”</p></div></div><div class="motif"><span class="n">6</span><div><p class="t">팔각 꽃 참 <span style="font-size:12px;color:var(--sub);font-weight:400">끈 끝</span></p><p class="d">여덟 잎 꽃이에요. 머리초 가운데 꽃처럼 보여요. <span class="chk">꽃 이름과 뜻</span></p><p class="w serif">“<span class="chk">확인 필요</span>”</p></div></div>
+  <p style="font-size:11px;color:var(--sub);text-align:center;margin:16px 0 0">1~3은 공개 자료로 확인했어요. 4~6은 도안을 그린 장인의 설명으로 채워요</p>
+</section>
+
+<!-- 2-5 만든 사람 -->
+<section>
+  <span class="tag">2-5 만든 사람의 이야기</span>
+  <p class="eyebrow">도안 · 대구 단청장 전연호</p>
+  <h2 class="serif">밑그림을 그려 온 손</h2>
+  <p class="body serif">어릴 때 만화를 즐겨 그리던 한 소년이 있었습니다.<br>어느 날 건물에 단청을 그리는 모습을 보고,<br>그 길로 붓을 들었지요.</p>
+  <p class="body serif">스승의 불화 밑그림을 곁에 두고 배웠고,<br>자신이 그린 단청 밑그림도<br>한 장 한 장 모아 왔습니다.</p>
+  <p class="body serif">상주 남장사의 큰 괘불탱화를<br>되살리는 일에도 손을 보탰지요.</p>
+  <p class="body serif">이 책갈피의 문양은,<br>그 밑그림을 그려 온 손이 그렸습니다.</p>
+  <p style="text-align:center;margin:0"><span class="chk">장인 작업 사진 없음</span></p>
+</section>
+
+<!-- 2-6 과정 -->
+<section>
+  <span class="tag">2-6 만들어지기까지</span>
+  <h2 class="serif">문양이 책갈피가 되기까지</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><div><p class="t">밑그림 · 출초</p><p class="d">단청장이 종이에 책갈피 크기에 맞춘 문양을 그려요</p></div></div>
+    <div class="step"><b>2</b><div><p class="t">금속 틀</p><p class="d">밑그림의 선을 따라 금속 틀을 만들고 금색으로 도금해요</p></div></div>
+    <div class="step"><b>3</b><div><p class="t">색 입히기 · 채화</p><p class="d">선과 선 사이 칸마다 단청 색 에나멜을 채워요</p></div></div>
+    <div class="step"><b>4</b><div><p class="t">매듭</p><p class="d">매듭 끈을 엮고, 끝에 팔각 꽃 참을 달아요</p></div></div>
+  </div>
+  <p style="font-size:11px;color:var(--sub);margin:10px 0 0">2~4는 금속 에나멜 굿즈의 일반 공정이에요 <span class="chk">제작처 공정</span></p>
+</section>
+
+<!-- 2-7 사용 장면 -->
+<section style="background:var(--cream)">
+  <span class="tag">2-7 사용 장면</span>
+  <h2 class="serif">읽던 자리를 지키는 날들</h2>
+  <ul class="rec">
+    <li>AI 요약 대신 직접 읽기로 한 책, 하루 열 쪽씩 넘어가는 자리에 꽂아 둔 금빛 책갈피</li>
+    <li>다이어리 오늘 날짜 칸에 끼워 두고, 끈만 밖으로 내놓아 바로 펼치는 아침</li>
+    <li>공부하던 전공책 사이, 시험 범위가 끝나는 쪽을 지키는 책갈피</li>
+    <li>책상 위에 펼쳐 둔 책 위로, 창으로 든 볕에 반짝이는 단청 색</li>
+  </ul>
+  <p style="font-size:11px;color:var(--sub);text-align:center;margin:12px 0 0"><span class="chk">사용 장면 사진 없음</span> 지금은 책 위 컷 1장뿐이에요</p>
+</section>
+
+<!-- 2-8 추천 -->
+<section>
+  <span class="tag">2-8 이런 분께</span>
+  <h2 class="serif">이런 분께, 이런 날에</h2>
+  <ul class="rec">
+    <li>올해는 책 좀 읽자고 다짐한 나에게, 새해 첫 책과 함께</li>
+    <li>책 좋아하는 친구의 생일에, 오래 쓰는 작은 선물로</li>
+    <li>한국을 찾은 외국인 친구에게, 단청 이야기가 담긴 기념품으로</li>
+  </ul>
+</section>
+
+<!-- 2-11 상자 -->
+<section style="background:var(--cream)">
+  <span class="tag">2-11 상자를 열면</span>
+  <h2 class="serif">상자를 열면</h2>
+  <div class="steps box-list">
+    <div class="step"><b>1</b><div><p class="t">단청 책갈피 × 1</p><p class="d">고른 색의 매듭 끈과 팔각 참이 달린 상태</p></div></div>
+    <div class="step"><b>2</b><div><p class="t">기본 상자 × 1</p><p class="d">책갈피가 휘지 않게 받치는 종이 상자 <span class="chk">디자인</span></p></div></div>
+    <div class="step"><b>3</b><div><p class="t">선물 포장 (+1,000원)</p><p class="d">선물 포장을 고른 분만. 단청 무늬로 디자인한 상자 <span class="chk">포장 디자인</span></p></div></div>
+    <div class="step"><b>4</b><div><p class="t">문양 의미 카드 × 1</p><p class="d">선물 포장을 고른 분만. 단청장이 직접 쓴 문양 설명</p></div></div>
+  </div>
+</section>
+
+<!-- 2-10 한눈에 -->
+<section>
+  <span class="tag">2-10 한눈에 보는 제품</span>
+  <h2 class="serif">한눈에 보는 제품</h2>
+  <table>
+    <tr><td>크기</td><td>약 12 × 3cm (끈과 참 제외)</td></tr>
+    <tr><td>틀</td><td>금속, 금색 도금 <span class="chk">황동 / 아연 합금</span></td></tr>
+    <tr><td>색</td><td>단청 색 에나멜 (초록·청록·파랑·빨강·흰색)</td></tr>
+    <tr><td>문양</td><td>위아래 끝 머리초(연꽃·구름·물결), 양옆 꺾인 선, 가운데는 비어 있어요</td></tr>
+    <tr><td>끈</td><td>매듭 끈, 다섯 색 중 하나</td></tr>
+    <tr><td>참</td><td>팔각 꽃 참, 금색 틀 + 에나멜</td></tr>
+  </table>
+</section>
+
+<!-- 3-1 사용 방법 -->
+<section>
+  <span class="tag">3-1 사용 방법</span>
+  <h2 class="serif">이렇게 써요</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><div><p class="d">읽던 쪽에 책갈피를 끼우고, 끈과 참은 책 밖으로 내놓아요</p></div></div>
+    <div class="step"><b>2</b><div><p class="d">다음에 끈을 잡고 펼치면 읽던 자리가 바로 열려요</p></div></div>
+  </div>
+</section>
+
+<!-- 2-9 FAQ -->
+<section>
+  <span class="tag">2-9 자주 묻는 질문</span>
+  <h2 class="serif">자주 묻는 질문</h2>
+  <details><summary>책장이 상하지 않나요?</summary><p>모서리를 둥글게 다듬었어요. 다만 얇은 종이나 오래된 책에는 자국이 남을 수 있으니, 오래 끼워 둘 때는 조심해 주세요.</p></details>
+  <details><summary>끈 색만 다르고 문양은 같나요?</summary><p>네. 문양과 금속 틀은 하나이고, 매듭 끈 색만 다섯 가지 중에 골라요.</p></details>
+  <details><summary>실제 단청장이 만든 건가요?</summary><p>문양 도안은 대구 단청장 전연호 장인이 그렸어요. 금속 틀과 색 입히기는 제작처에서 도안대로 만들어요.</p></details>
+  <details><summary>색이 벗겨지지 않나요?</summary><p>에나멜은 잘 벗겨지지 않지만, 긁거나 떨어뜨리면 깨질 수 있어요. 날카로운 것과 함께 두지 마세요.</p></details>
+  <details><summary>선물 포장은 어떻게 되나요?</summary><p>1,000원을 더하면 단청 무늬 상자에 담고, 장인이 쓴 문양 설명 카드를 넣어 드려요.</p></details>
+</section>
+
+<!-- 3 제품 정보 -->
+<section>
+  <span class="tag">3 제품 정보</span>
+  <h2 class="serif">제품 정보</h2>
+  <table>
+    <tr><td>품명</td><td>단청 책갈피 (가칭)</td></tr>
+    <tr><td>종류</td><td>금속</td></tr>
+    <tr><td>크기</td><td>약 12 × 3cm, 두께 약 1mm</td></tr>
+    <tr><td>무게</td><td><span class="tbd">미정</span></td></tr>
+    <tr><td>소재</td><td>틀·참: 금속(금색 도금) · 색: 에나멜 · 끈: 매듭 끈 <span class="chk">금속·실 종류</span></td></tr>
+    <tr><td>구성품</td><td>단청 책갈피, 기본 상자 (선물 포장: + 단청 무늬 상자, 문양 의미 카드)</td></tr>
+    <tr><td>관리법</td><td>물에 젖으면 마른 천으로 닦아 주세요. 떨어뜨리거나 긁으면 에나멜이 깨질 수 있어요. 끈은 세게 당기지 마세요.</td></tr>
+    <tr><td>제조</td><td>도안: 대구 단청장 전연호 · 제작: <span class="tbd">미정</span> · 기획: 공명</td></tr>
+    <tr><td>제조국</td><td><span class="tbd">미정</span></td></tr>
+    <tr><td>품질보증</td><td>배송 완료 후 7일 이내 파손·불량 무상 교환</td></tr>
+    <tr><td>배송</td><td>택배, 무료 (제주 3,000원 추가, 해외 별도 문의). 휘지 않게 상자에 담아 보냅니다</td></tr>
+  </table>
+</section>
+
+<!-- 5 안내문구 -->
+<section>
+  <span class="tag">5 안내문구</span>
+  <div class="notice">*아래는 제작 공정상 생기는 자연스러운 현상으로, 교환·반품 사유가 되지 않습니다.
+1) 에나멜 표면의 아주 작은 기포나 색 경계의 미세한 차이
+2) 매듭 끈의 매듭 모양과 길이가 조금씩 다른 것
+3) 모니터·조명에 따라 색이 다르게 보이는 것
+*배송 완료 후 7일 이내 파손·불량은 사진을 첨부해 문의해 주시면 무상 교환합니다.
+*금속 제품이라 모서리가 있어요. 어린아이의 손에 닿지 않게 해 주세요.
+*얇은 종이나 오래된 책에 오래 끼워 두면 자국이 남을 수 있어요.</div>
+</section>
+
+</div>
+</body>
+</html>
