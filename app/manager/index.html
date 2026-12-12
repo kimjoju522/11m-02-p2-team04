@@ -167,6 +167,8 @@ td input,td select,td textarea{width:100%;min-width:70px;border:1px solid var(--
 #dock{position:fixed;left:12px;bottom:12px;z-index:20;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 body.hasdock .side{padding-bottom:78px}
 .aipill{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:11px 18px;font:700 13.5px/1.3 inherit;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;max-width:244px;text-align:left}
+/* 이름이 길어도 한 줄로: 넘치면 … 으로 줄이고, ▲▼ 는 늘 오른쪽에 */
+.aipill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;max-width:min(300px,calc(100vw - 112px))}.aipill .ail{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .aipop{width:320px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 34px rgba(0,0,0,.22)}
 .aipop h4{font-size:13.5px;margin:0 0 6px}
 .aipop p{font-size:12.5px;color:var(--muted);line-height:1.6;margin:10px 0 0}
@@ -200,11 +202,19 @@ body.hasdock .side{padding-bottom:78px}
 .helphd .hbtx b{display:block;font-size:15px}.helphd .hbtx small{display:block;font-size:12px;color:var(--muted)}
 .msg.hb{flex-direction:row;align-items:flex-start;gap:8px}.msg.hb>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;flex:1}.msg.hb .bub{max-width:100%;border-top-left-radius:4px}
 @media (prefers-reduced-motion:reduce){.hbav{background-image:var(--hb-s),radial-gradient(circle at 50% 38%,#fff 0,#fff6f1 48%,var(--accent-s,#fde8dd) 100%)}.helppill{transition:none}}
-@media(max-width:600px){.helppill{width:90px;height:98px}.hbtip{max-width:200px;font-size:13px}.hbtip::after{right:39px}}
+@media(max-width:600px){.helppill{width:72px;height:78px}.hbtip{max-width:200px;font-size:13px}.hbtip::after{right:30px}}
 @media (prefers-reduced-motion:reduce){.helppill .hbchar{background-image:var(--hb-s);transition:none}.hbtip{transition:none}}
 .helppop{width:370px;max-width:calc(100vw - 24px);max-height:calc(100vh - 90px);overflow:auto;display:flex;flex-direction:column;gap:8px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 10px 34px rgba(0,0,0,.22)}
 .helphd{display:flex;align-items:center;gap:10px}.helphd .btn{margin-left:auto}
 .helppop .chat{max-height:40vh;min-height:110px}.helppop .quick{margin:2px 0}
+/* 울림이 입력창: 글 칸이 남은 폭을 다 쓰고, '묻기'는 오른쪽에 같은 높이로 붙는다 */
+.botform{display:flex;gap:8px;align-items:stretch;margin-top:2px}
+.botform textarea{flex:1;min-width:0;min-height:52px;max-height:30vh;resize:none;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-size:16px;line-height:1.45}
+.botform textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,85,151,.15)}
+.botform .btn{flex:none;min-width:64px;align-self:stretch;justify-content:center}
+/* 휴대폰: 울림이 창을 화면 아래에 꽉 차게 띄운다 */
+#helpbot{pointer-events:none}#helpbot>*{pointer-events:auto}
+@media(max-width:600px){#helpbot{left:8px;right:8px}.helppop{width:auto;align-self:stretch;max-width:none;max-height:calc(100dvh - 180px)}.helppop .chat{max-height:none;flex:1 1 auto}}
 #view{padding-bottom:84px}
 @media(max-width:900px){#helpbot{bottom:76px}}
 #newver{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--paper);padding:9px 10px 9px 18px;border-radius:99px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}
@@ -875,7 +885,7 @@ function renderHelp(){
  <div class="helphd"><span class="hbav" aria-hidden="true"></span><span class="hbtx"><b>울림이</b><small>공명 도움 봇이에요 · 헷갈리면 편하게 물어보세요</small></span>${B('닫기','helptoggle',{},'sm ghost')}</div>
  <div class="chat" aria-live="polite">${list.length?list.map(m=>{const inner=`<div class="bub">${esc(m.text)}</div>${m.go?B(esc(ROUTE_NAME[m.go])+' 화면으로 가기','helpgo',{to:m.go},'sm ok'):''}${m.via?`<span class="small muted">${esc(m.via)}</span>`:''}`;return m.role==='me'?`<div class="msg me">${inner}</div>`:`<div class="msg ${m.role} hb"><span class="hbav sm" aria-hidden="true"></span><div>${inner}</div></div>`}).join(''):'<div class="msg bot hb"><span class="hbav sm" aria-hidden="true"></span><div><div class="bub">안녕하세요! 저는 공명 도움 봇 울림이에요.\n이 웹을 쓰다가 모르는 게 있으면 물어보세요. 지금 보는 화면과 할 일을 보고 답해요.</div></div></div>'}${ui.helpBusy?'<div class="msg bot hb"><span class="hbav sm" aria-hidden="true"></span><div><div class="bub">답을 찾는 중이에요…</div></div></div>':''}</div>
  <div class="row quick">${HELPQ.map(q=>B(q,'helpq',{q},'sm ghost')).join('')}${list.length?B('대화 지우기','helpclear',{},'sm ghost'):''}</div>
- <form data-form="help" class="botform"><textarea name="msg" rows="2" placeholder="궁금한 것을 적어 주세요 (Enter 보내기)" aria-label="울림이에게 물어보기">${esc(ui.helpDraft||'')}</textarea><button class="btn ai" ${ui.helpBusy?'disabled':''}>묻기</button></form>
+ <form data-form="help" class="botform"><textarea name="msg" rows="2" placeholder="궁금한 것을 적어 주세요" title="Enter로 보내고, Shift+Enter로 줄을 바꿔요" aria-label="울림이에게 물어보기">${esc(ui.helpDraft||'')}</textarea><button class="btn ai" ${ui.helpBusy?'disabled':''}>묻기</button></form>
  </div>`:'')+`<div class="hbwrap">${open?'':`<button class="hbtip ${ui.hbTipOn&&ui.hbTip?'on':''}" data-act="hbtip" aria-hidden="${!(ui.hbTipOn&&ui.hbTip)}" tabindex="${ui.hbTipOn&&ui.hbTip?0:-1}">${esc(ui.hbTip?.t||'')}<small>눌러서 물어보기</small></button>`}<button class="helppill" data-act="helptoggle" aria-expanded="${open}" aria-label="${open?'울림이 닫기':'도움 봇 울림이 열기'}" title="${open?'울림이 닫기':'울림이에게 물어보기'}"><span class="hbchar" aria-hidden="true"></span></button></div>`;
  const c=d.querySelector('.chat');if(c)c.scrollTop=c.scrollHeight;
 }
@@ -928,7 +938,7 @@ function renderDock(){
  ${ROLES.filter(r=>r[0]!=='help').map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','GPT',!HOSTED&&aiReady('gpt')],['cf','Cloudflare',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>
  ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare===true?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기 (느려요)</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> AI 안 쓰고 예시 문구로 만들기</label>
  ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API(Gemini·Groq)만 써요. Claude·GPT 는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
- </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}">AI 선택: ${esc(aiLabel())} ${ui.aiOpen?'▲':'▼'}</button>`;
+ </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}" title="AI 선택: ${esc(aiLabel())}"><span class="ail">AI 선택: ${esc(aiLabel())}</span><span aria-hidden="true">${ui.aiOpen?'▲':'▼'}</span></button>`;
 }
 async function callAgent(ai,n,data){
  let r;try{r=await api('/api/agent',{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1'},body:JSON.stringify({provider:ai,agent:n,data})})}catch(e){throw new Error('서버에 연결하지 못했어요.'+(HOSTED?' 인터넷을 확인해 주세요.':' server.py 가 켜져 있는지 확인해 주세요.'))}
