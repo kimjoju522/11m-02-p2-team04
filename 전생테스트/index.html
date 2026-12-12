@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공명 전생테스트</title>
+<meta name="claude:search" content="질문 6개에 답하면 조선에서 내가 무엇이었는지 알려 주는 가벼운 전생 테스트입니다. 결과로 조각장, 소목장, 창호장, 단청장, 대고장, 모필장, 하향주 빚는 이 중 하나가 하얀 호랑이 캐릭터 그림과 함께 나오고, 전통을 이어 가자는 문구, 장인의 하루를 그린 짧은 이야기와 클래스 버튼, 어울리는 굿즈 카드가 붙습니다. 둥근 모서리 카드와 알약 버튼의 민트·주홍색 심리테스트 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f4ef,#0f1b17);--ink:light-dark(#1d2b26,#eef4f1);--mute:light-dark(#5a6b64,#a7b8b0);
+--card:light-dark(#ffffff,#18261f);--soft:light-dark(#f3f8f5,#1f3029);--line:light-dark(#d5e6dd,#2b3e35);
+--green:light-dark(#2f7563,#7cc7b0);--red:#e5604a;--redSoft:light-dark(#fde9e4,#3a2420);--yel:#f2b84b;--blue:#4a78b8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;
+ background-image:radial-gradient(circle at 12% 8%,light-dark(#fff,#16241e) 0 90px,transparent 91px),radial-gradient(circle at 92% 30%,light-dark(#f7fbf9,#14221c) 0 70px,transparent 71px)}
+h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.2;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.page{max-width:480px;margin:0 auto;padding:20px 16px 40px;min-height:100%;display:none;flex-direction:column}
+.page.on{display:flex}
+.logo{display:flex;justify-content:center;align-items:center;gap:8px;height:40px;margin-bottom:8px}
+.logo img{height:100%;width:auto}
+.logo b{font:700 20px "Gowun Batang",serif;color:var(--green)}
+.logo i{width:26px;height:26px;border-radius:50%;background:var(--red);box-shadow:9px 0 0 -2px var(--yel)}
+.pill{display:block;width:100%;min-height:58px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:18px;box-shadow:0 6px 0 #c44a36}
+.pill:active{transform:translateY(3px);box-shadow:0 3px 0 #c44a36}
+.ghost{display:block;width:100%;min-height:52px;border-radius:999px;border:2px solid var(--green);background:var(--card);color:var(--ink);font-weight:700}
+/* cover */
+.cover{text-align:center;justify-content:center;gap:18px}
+.cover h1{font-size:clamp(34px,9vw,46px);color:var(--green)}
+.cover p{margin:0;color:var(--mute)}
+.stage{background:var(--card);border-radius:32px;padding:22px 14px 16px;box-shadow:0 10px 30px rgba(40,90,70,.12)}
+.trio{display:flex;justify-content:center;align-items:flex-end;margin:0 -6px}
+.trio img{width:36%;height:auto;margin:0 -5%;border-radius:50%}
+.trio img:nth-child(2){width:46%;position:relative;z-index:1}
+.scroll{position:relative;margin:-6px 10px 0;z-index:2;background:#fbf6ea;border:3px solid #d9c9a3;border-radius:22px;padding:12px 10px;font:700 clamp(18px,5.4vw,22px) "Gowun Batang",serif;color:#1d2b26}
+.scroll::before,.scroll::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#b9895a}
+.scroll::before{left:-13px}.scroll::after{right:-13px}
+.meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.meta span{font-size:14px;padding:6px 14px;border-radius:999px;background:var(--card);color:var(--mute)}
+/* quiz */
+.bar{height:12px;border-radius:999px;background:var(--card);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--red);transition:width .35s}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute);margin:6px 0 8px}
+.back{border:0;background:none;min-height:44px;padding:0 4px;color:var(--mute)}
+.qn{font:700 44px "Gowun Batang",serif;color:var(--red);text-align:center;margin-top:18px}
+.mid{text-align:center;color:var(--green);font-weight:500;min-height:1.6em;margin-top:6px}
+.qt{text-align:center;font-size:clamp(21px,5.6vw,25px);margin:12px 0 26px;font-family:"Noto Sans KR",sans-serif;font-weight:700}
+.opts{display:grid;gap:12px}
+.opts button{min-height:58px;padding:12px 22px;border-radius:999px;border:2px solid transparent;background:var(--card);font-size:16px;box-shadow:0 4px 0 var(--line);transition:transform .12s}
+.opts button:hover{border-color:var(--green)}
+.opts button.on{background:var(--red);color:#fff;box-shadow:0 4px 0 #c44a36}
+/* loading */
+.load{justify-content:center;align-items:center;text-align:center;gap:22px}
+.dots{display:flex;gap:10px}.dots i{width:16px;height:16px;border-radius:50%;background:var(--red);animation:b 1s infinite}
+.dots i:nth-child(2){background:var(--yel);animation-delay:.15s}.dots i:nth-child(3){background:var(--blue);animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-12px)}}
+/* result */
+.card{background:var(--card);border-radius:32px;padding:26px 20px 22px;text-align:center;box-shadow:0 10px 30px rgba(40,90,70,.14)}
+.frame{border-radius:26px;background:#fff;padding:8px 8px 12px;position:relative;border:2px solid light-dark(#eef4f0,#2b3e35)}
+.frame img.ch{width:100%;max-width:330px;height:auto;display:block;margin:0 auto;border-radius:22px}
+.frame .logo{height:30px;margin:8px 0 0}
+.mod{color:var(--mute);margin-top:18px;font-weight:500}
+.card h2{font-size:clamp(34px,9vw,44px);color:var(--red);margin-top:2px}
+.card .desc{margin:14px 0 0;text-align:left}
+.lucky{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:16px}
+.lucky div{border-radius:18px;background:var(--soft);padding:10px 12px;text-align:left;font-size:15px}
+.lucky em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.hook{margin-top:18px;border-radius:32px;background:var(--green);color:#fff;padding:26px 22px;text-align:center}
+.hook h3{font-size:clamp(22px,6vw,27px);line-height:1.35}
+.tale{text-align:left;background:rgba(255,255,255,.1);border-radius:22px;padding:16px 18px;margin-bottom:20px}
+.tale span{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);margin-bottom:8px}
+.tale p{margin:0;white-space:pre-line;font-size:15.5px;line-height:1.75}
+.count{border-radius:22px;background:#fff;color:#1d2b26;padding:16px 14px 12px;margin-bottom:20px}
+.count span{display:block;font-size:15px}
+.count b{display:block;font:700 46px/1.15 "Gowun Batang",serif;color:var(--red);margin:4px 0}
+.count small{display:block;font-size:12.5px;color:#6b746f}
+.logo img{height:100%;width:auto}
+:root[data-theme=dark] .logo img{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo img{filter:invert(1)}}
+.frame .logo img{filter:none!important}
+.cover .logo{height:76px}
+.frame .logo{height:40px}
+.end{margin-top:26px;text-align:center;padding:8px 6px}
+.end h3{font-size:clamp(20px,5.6vw,24px);color:var(--green)}
+.end p{margin:10px 0 0;color:var(--mute);font-size:15px;line-height:1.7}
+.hook p{margin:12px 0 18px;opacity:.92;font-size:15px}
+.hook .pill{margin-top:0;background:#fff;color:var(--red);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.gd{margin-top:18px;border-radius:32px;background:var(--card);padding:22px 18px 20px;box-shadow:0 10px 30px rgba(40,90,70,.12)}
+.gd>h3{font-size:21px;text-align:center}
+.gd>p{margin:4px 0 16px;text-align:center;color:var(--mute);font-size:14px}
+.shot{position:relative;border-radius:26px;height:260px;display:grid;place-items:center;overflow:hidden}
+.shot svg{width:170px;height:170px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.18))}
+.badge{position:absolute;top:14px;left:14px;padding:5px 12px;border-radius:999px;background:#fff;color:#1d2b26;font-size:13px;font-weight:700}
+.badge.soon{background:#1d2b26;color:#fff}
+.gname{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:16px}
+.gname b{font:700 26px "Gowun Batang",serif}
+.gname span{color:var(--mute);font-size:15px}
+.gd>p.gstory{margin:6px 0 16px;font-size:16px;text-align:left;color:var(--ink)}
+.gd .pill{font-size:17px}
+a.pill{display:grid;place-items:center;text-decoration:none;text-align:center}
+.shot img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot .badge{z-index:1}
+.box{margin-top:18px;border-radius:28px;background:var(--card);padding:20px}
+.box h3{font-size:19px;margin-bottom:4px}
+.box p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:18px}
+.row button{min-height:52px;border-radius:999px;border:0;background:var(--card);font-weight:500;box-shadow:0 4px 0 var(--line)}
+.row .wide{grid-column:1/-1}
+.small{font-size:13px;color:var(--mute);text-align:center;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2b26;color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<section class="page cover on" id="cover">
+  <div class="logo" data-logo></div>
+  <h1>나는 전생에<br>무엇이었을까?</h1>
+  <p>질문 6개, 1분이면 충분해요</p>
+  <div class="stage">
+    <div class="trio"><img src="img/jogakjang.jpg" alt="망치와 정을 든 하얀 호랑이 캐릭터"><img src="img/daegojang.jpg" alt="북채를 든 하얀 호랑이 캐릭터"><img src="img/changhojang.jpg" alt="창살 문을 든 하얀 호랑이 캐릭터"></div>
+    <div class="scroll">난 전생에 누구였을까?</div>
+  </div>
+  <button class="pill" id="start">내 전생 알아보기</button>
+  <div class="meta"><span>6문항</span><span>1분</span><span>가입 없음</span></div>
+</section>
+
+<section class="page" id="quiz">
+  <div class="logo" data-logo></div>
+  <div class="top"><button class="back" id="back">← 이전</button><span id="cnt"></span></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="qn" id="qn"></div>
+  <div class="mid" id="mid"></div>
+  <h2 class="qt" id="qt"></h2>
+  <div class="opts" id="opts"></div>
+</section>
+
+<section class="page load" id="load">
+  <div class="logo" data-logo></div>
+  <div class="dots"><i></i><i></i><i></i></div>
+  <h2 style="font-size:24px">전생을 불러오는 중…</h2>
+</section>
+
+<section class="page" id="result">
+  <div class="card">
+    <div class="frame"><img class="ch" id="face" alt=""><div class="logo" data-logo></div></div>
+    <div class="mod" id="mod"></div>
+    <h2 id="name"></h2>
+    <p class="desc" id="desc"></p>
+    <div class="lucky" id="lucky"></div>
+  </div>
+  <div class="hook">
+    <div class="tale"><span>지금, 대구 어딘가에서</span><p id="story"></p></div>
+    <div class="count"><span id="cntLabel"></span><b id="cntNum"></b><small id="cntSrc"></small></div>
+    <h3 id="hook"></h3>
+    <p>당신이 알게 되는 것만으로도<br>우리의 전통은 이어질 수 있어요.</p>
+    <a class="pill" id="cta1" href="#"></a>
+  </div>
+  <div class="gd" id="gd">
+    <h3>이번 생엔 곁에 두고 이어 가기</h3>
+    <p>전생의 손끝이 담긴 굿즈</p>
+    <div class="shot" id="shot"></div>
+    <div class="gname"><b id="gName"></b><span id="gWhat"></span></div>
+    <p class="gstory" id="gStory"></p>
+    <a class="pill" id="cta2" href="#"></a>
+  </div>
+  <div class="row">
+    <button id="share">결과 공유하기</button><button id="cpText">결과 문구 복사</button>
+    <button class="wide" id="again">다시 하기</button>
+  </div>
+  <div class="end"><h3 id="endQ"></h3><p>몰랐어도 괜찮아요.<br>우리의 이야기는 오늘도 대구에서 하루하루 이어지고 있어요.<br>이 결과를 본 당신의 오늘까지 함께요.</p></div>
+  <p class="small">공명 · 대구 무형유산</p>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="quiz-data.js"></script>
+<script>
+{
+const C=window.QUIZ_CONFIG||{},D=window.QUIZ,T=D.types,Q=D.questions,K=Object.keys(T);
+const $=id=>document.getElementById(id);
+const go=id=>{for(const p of document.querySelectorAll('.page'))p.classList.toggle('on',p.id===id);scrollTo(0,0)};
+let ans=[],i=0,cur='',tt;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
+const link=(fn,arg)=>{const f=C.links&&C.links[fn];return f?(C.userWeb||'')+f(arg):'#'};
+
+/* ---- 통계 기록 (Supabase REST, 공개 키, 이름·연락처 없음) ---- */
+let sb=null;
+const sbReady=(async()=>{
+ const s=C.supabase||{};
+ if(s.url&&s.key){sb={url:s.url.replace(/\/$/,''),key:s.key};return}
+ if(s.fromUserWebApi){try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok){const j=await r.json();if(j.url&&j.key)sb={url:j.url,key:j.key}}}catch(e){}}
+})();
+async function logRow(table,row){
+ await sbReady;if(!sb)return;
+ try{await fetch(`${sb.url}/rest/v1/${table}`,{method:'POST',headers:{apikey:sb.key,Authorization:'Bearer '+sb.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)})}catch(e){}
+}
+
+/* ---- 아직 사진이 없는 굿즈의 그림 (시안 이미지가 나오면 quiz-data.js 의 img 로 교체) ---- */
+const IC={
+ umb:`<path d="M14 62a46 40 0 0 1 92 0z" fill="#2f7563"/><path d="M14 62a46 40 0 0 1 30-37 60 60 0 0 0-8 37zM106 62a46 40 0 0 0-30-37 60 60 0 0 1 8 37z" fill="#e5604a"/><path d="M44 25a46 40 0 0 1 32 0 40 40 0 0 1 0 37H44a40 40 0 0 1 0-37z" fill="#4a78b8"/><path d="M60 62v34q0 8-8 8t-8-8" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="60" cy="20" r="4" fill="#f2b84b"/>`,
+ brush:`<circle cx="60" cy="16" r="8" fill="none" stroke="#9aa7b0" stroke-width="4"/><rect x="54" y="24" width="12" height="52" rx="5" fill="#c9a24b"/><path d="M56 34h8M56 50h8" stroke="#8a6d2e" stroke-width="2"/><path d="M53 76h14l-3 22q-4 10-8 0z" fill="#5a4636"/><path d="M38 44q-6 14 0 28M82 44q6 14 0 28" stroke="#e5604a" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ hanger:`<rect x="12" y="38" width="30" height="26" rx="5" fill="#c99a68" stroke="#8a5a2b" stroke-width="3"/><rect x="45" y="38" width="30" height="26" rx="5" fill="#d9b088" stroke="#8a5a2b" stroke-width="3"/><rect x="78" y="38" width="30" height="26" rx="5" fill="#c99a68" stroke="#8a5a2b" stroke-width="3"/><path d="M27 64v14q0 6 6 6M60 64v14q0 6 6 6M93 64v14q0 6 6 6" stroke="#8a5a2b" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="40" y="46" width="10" height="10" rx="2" fill="#8a5a2b"/><rect x="73" y="46" width="10" height="10" rx="2" fill="#8a5a2b"/>`};
+
+for(const el of document.querySelectorAll('[data-logo]'))el.innerHTML=C.logo?`<img src="${C.logo}" alt="공명 共鳴">`:`<i></i><b>공명</b>`;
+
+function render(){
+ const q=Q[i];
+ $('cnt').textContent=`${i+1} / ${Q.length}`;$('fill').style.width=`${(i+1)/Q.length*100}%`;
+ $('qn').textContent=`Q${i+1}.`;$('mid').textContent=q.mid||'';$('qt').textContent=q.q;
+ $('opts').innerHTML='';
+ q.o.forEach((o,j)=>{const b=document.createElement('button');b.dataset.j=j;b.textContent=o[0];if(ans[i]===j)b.className='on';$('opts').append(b)});
+}
+function show(k,fresh){
+ cur=k;const t=T[k];
+ $('face').src=t.img;$('face').alt=`${t.craft} 차림의 하얀 호랑이 캐릭터`;
+ $('mod').textContent=t.mod;$('name').textContent=t.craft;$('desc').textContent=t.desc;
+ $('lucky').innerHTML='<div><em>행운의 색</em><span></span></div><div><em>행운의 물건</em><span></span></div>';
+ const ls=$('lucky').querySelectorAll('span');ls[0].textContent=t.luckyColor;ls[1].textContent=t.luckyItem;
+ $('story').textContent=t.story;$('hook').innerText=t.hook;
+ $('cntLabel').textContent=t.holderLabel||`지금 대구에서 ${t.craft} 기술을 지닌 보유자`;
+ $('cntNum').textContent=`단 ${t.holders}명`;$('cntSrc').textContent=D.holdersSource;
+ $('endQ').textContent=`‘${t.craft}’, 이름이라도 들어 본 적 있나요?`;
+ $('cta1').textContent=t.introOnly?`${t.craft} 이야기 보기`:'대구에서 직접 이어 보기';
+ $('cta1').href=t.introOnly?link('item',k):link('classFor',k);
+ const g=t.goods;$('gd').style.display=g?'block':'none';
+ if(g){
+  $('shot').style.background=g.bg;
+  $('shot').innerHTML=`<span class="badge ${g.onSale?'':'soon'}">${g.onSale?'굿즈샵에 있어요':'출시 준비 중'}</span>`+(g.img?`<img class="photo" alt="">`:`<svg viewBox="0 0 120 120" aria-hidden="true">${IC[g.icon]||''}</svg>`);
+  if(g.img){const im=$('shot').querySelector('img');im.src=g.img;im.alt=`${g.name} 굿즈 사진`}
+  $('gName').textContent=g.name;$('gWhat').textContent=g.what;$('gStory').textContent=g.story;
+  $('cta2').textContent=g.onSale?`‘${g.name}’ 구경하러 가기`:'출시되면 알림 받기';
+  $('cta2').href=g.onSale?link('goods',g.productId):link('notify',k);
+ }
+ if(location.hash.slice(1)!==k)history.replaceState(null,'','#'+k);
+ go('result');
+ if(fresh)logRow('quiz_logs',{result_type:k});
+}
+$('start').onclick=()=>{K.forEach(k=>{new Image().src=T[k].img});ans=[];i=0;render();go('quiz')};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;ans[i]=+b.dataset.j;b.classList.add('on');
+ setTimeout(()=>{if(i<Q.length-1){i++;render()}else{go('load');setTimeout(()=>show(D.score(ans),true),1600)}},230)};
+$('back').onclick=()=>{if(i>0){i--;render()}else go('cover')};
+const copy=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);toast(ok);return true}catch(e){toast('복사가 막혀 있어요. 화면을 캡처해 주세요');return false}};
+const shareText=()=>`나는 전생에 ‘${T[cur].craft}’였대. ${T[cur].mod}! 너는 전생에 뭐였을까?`;
+$('share').onclick=async()=>{
+ const url=location.href;
+ if(navigator.share){try{await navigator.share({title:'공명 전생테스트',text:shareText(),url});logRow('share_logs',{kind:'share',item_id:cur,channel:'native'});return}catch(e){if(e&&e.name==='AbortError')return}}
+ if(await copy(url,'결과 링크를 복사했어요'))logRow('share_logs',{kind:'share',item_id:cur,channel:'copy'});
+};
+$('cpText').onclick=async()=>{if(await copy(`${shareText()} #전생테스트 #공명 ${location.href}`,'결과 문구를 복사했어요'))logRow('share_logs',{kind:'share',item_id:cur,channel:'copy'})};
+$('again').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);go('cover')};
+const h=location.hash.slice(1);if(T[h])show(h,false);
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(T[k]&&k!==cur)show(k,false)});
+}
+</script>
+</body>
+</html>

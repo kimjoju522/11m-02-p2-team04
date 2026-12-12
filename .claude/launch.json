@@ -1,1 +1,1 @@
-{"version":"0.0.1","configurations":[{"name":"work-board","runtimeExecutable":"python3","runtimeArgs":["scripts/work_board.py"],"port":8790}]}
+{"version": "0.0.1", "configurations": [{"name": "work-board", "runtimeExecutable": "python3", "runtimeArgs": ["scripts/work_board.py"], "port": 8790}, {"name": "past-life-test", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8791", "-d", "전생테스트"], "port": 8791}]}
