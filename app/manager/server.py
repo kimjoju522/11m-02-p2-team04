@@ -16,6 +16,7 @@ import os
 import re
 import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -166,22 +167,30 @@ def ask_gpt(system, user, schema, tier):
     return out
 
 
-GEMINI_SPARE = 'gemini-flash-lite-latest'   # 기본 모델이 붐빌 때(503) 대신 쓰는 가벼운 모델
+GEMINI_LITE = 'gemini-flash-lite-latest'   # 빠르고(1초쯤) 무료 한도가 넉넉한 모델: 짧은 일의 기본
+GEMINI_FULL = 'gemini-flash-latest'        # 꼼꼼한 모델: 무료는 하루 20번뿐이라 'high' 일(기획)에만 먼저 쓴다
+GEMINI_SPARE = GEMINI_LITE                 # (예전 이름)
 
 
 class _GeminiBusy(Exception):
-    def __init__(self, limit=False):
+    def __init__(self, limit=False, skip=False):
         super().__init__()
-        self.limit = limit   # True 면 한도(429), False 면 붐빔(503 등)
+        self.limit = limit         # True 면 한도(429)
+        self.skip = skip or limit  # True 면 이 모델은 다시 해 보지 않고 다른 모델로 넘어간다
 
 
 def _gemini_once(model, key, body):
+    body = dict(body)
+    if model != GEMINI_LITE:
+        # 생각을 줄여 빠르게 (2026-12-13 시험: 기본 설정은 짧은 답에도 19초, 생각 토큰 551)
+        body['generationConfig'] = dict(body['generationConfig'], thinkingConfig={'thinkingLevel': 'low'})
     req = urllib.request.Request(
         'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent' % model,
         data=json.dumps(body).encode('utf-8'),
         headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
     try:
-        with urllib.request.urlopen(req, timeout=120) as res:
+        # 오래 기다리지 않는다: 가벼운 모델 30초, 꼼꼼한 모델 45초 안에 답이 없으면 다른 모델로
+        with urllib.request.urlopen(req, timeout=30 if model == GEMINI_LITE else 45) as res:
             data = json.load(res)
         text = ''.join(p.get('text', '') for p in data['candidates'][0]['content']['parts'])
         return json.loads(text)
@@ -189,26 +198,37 @@ def _gemini_once(model, key, body):
         sys.stderr.write('[ai] gemini http %d\n' % e.code)
         if e.code in (500, 502, 503, 504):
             raise _GeminiBusy()
-        if e.code == 404 and model == GEMINI_SPARE:
-            raise _GeminiBusy()
+        if e.code in (400, 404) and model != GEMINI_LITE:
+            raise _GeminiBusy()   # 모델 이름·생각 설정이 안 맞으면 다른 모델로 넘어간다
         if e.code == 429:
             raise _GeminiBusy(limit=True)   # 한도는 모델마다 따로라 가벼운 모델로 넘어간다
         raise AIError('무료 API 가 요청을 거절했어요 (%d). .env 의 키와 모델 이름을 확인해 주세요.' % e.code)
-    except (urllib.error.URLError, OSError):
+    except (TimeoutError, socket.timeout):   # 파이썬 3.9 에서는 둘이 다른 이름
+        sys.stderr.write('[ai] gemini timeout\n')
+        raise _GeminiBusy(skip=True)
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, (TimeoutError, socket.timeout)):
+            sys.stderr.write('[ai] gemini timeout\n')
+            raise _GeminiBusy(skip=True)
+        raise AIError('무료 API 에 연결하지 못했어요. 인터넷을 확인해 주세요.')
+    except OSError:
         raise AIError('무료 API 에 연결하지 못했어요. 인터넷을 확인해 주세요.')
     except (ValueError, KeyError, IndexError, TypeError):
         raise AIError('무료 API 의 답을 읽지 못했어요. 다시 해 주세요.')
 
 
 def ask_free(system, user, schema, tier):
-    """Gemini. 구글 쪽이 붐비면(503) 1초 뒤 한 번 더, 그래도 안 되면 가벼운 모델로 두 번까지 해 본다."""
+    """Gemini. 짧은 일(light)은 가벼운 모델, 기획(high)은 꼼꼼한 모델(생각 적게)을 먼저 쓰고,
+    붐비면(503) 1초 뒤 한 번 더, 그래도 안 되거나 한도(429)면 다른 모델로 넘어간다.
+    .env 의 GEMINI_MODEL 을 적으면 그 모델을 먼저 쓴다."""
     env = load_env()
     key = env.get('GEMINI_API_KEY')
-    model = env.get('GEMINI_MODEL') or 'gemini-flash-latest'
+    first = env.get('GEMINI_MODEL') or (GEMINI_FULL if tier == 'high' else GEMINI_LITE)
+    second = GEMINI_LITE if first != GEMINI_LITE else GEMINI_FULL
     body = {'systemInstruction': {'parts': [{'text': system + '\n\n[답 형식 JSON Schema]\n' + json.dumps(schema, ensure_ascii=False)}]},
             'contents': [{'role': 'user', 'parts': [{'text': user}]}],
             'generationConfig': {'responseMimeType': 'application/json'}}
-    tries = [(model, 0), (model, 1)] + ([(GEMINI_SPARE, 0), (GEMINI_SPARE, 1)] if model != GEMINI_SPARE else [])
+    tries = [(first, 0), (first, 1), (second, 0), (second, 1)]
     limit, skip = False, set()
     for m, wait in tries:
         if m in skip:
@@ -218,8 +238,8 @@ def ask_free(system, user, schema, tier):
         try:
             return _gemini_once(m, key, body)
         except _GeminiBusy as e:
-            if e.limit:          # 한도는 기다려도 바로 풀리지 않으니 이 모델은 건너뛴다
-                limit = True
+            limit = limit or e.limit
+            if e.skip:           # 한도·시간 초과는 기다려도 바로 풀리지 않으니 이 모델은 건너뛴다
                 skip.add(m)
             continue
     if limit:
