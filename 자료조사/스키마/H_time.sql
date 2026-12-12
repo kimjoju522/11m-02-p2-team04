@@ -1,6 +1,6 @@
 -- 공명 · H_time.sql · 시간 측정 (자료조사 H1~H3)
 -- 2026-12-13 · 근거: 자료조사/H파트/H1~H3 · 같은 입력: 자료조사/H파트/00_같은입력_조각장.md
--- H2·H3는 측정값. H1은 외부 참고값 1행 + 실측 자리(주석).
+-- H2·H3는 측정값. H1·H2 팀 경험값(estimate) 각 1행, H1 외부 참고값 1행, H1 실측 자리(주석).
 -- 실행 전에: baseline + migrations 20261210120000_staff_and_shop.sql (my_role) 이 적용돼 있어야 한다.
 -- 캡처: capture_path 는 Storage 버킷 'media' 안의 경로다 (팀 migration 20261210120000 의 공개 버킷).
 --   올릴 파일: 자료조사/H파트/캡처/h3-*.jpg → media/measurements/h3/ (대시보드 Storage > media 에서 measurements/h3 폴더를 만들고 3개를 끌어다 놓기)
@@ -21,7 +21,7 @@ begin;
 create table if not exists public.measurements (
   id            bigint generated always as identity primary key,
   code          text not null check (code in ('H1','H2','H3')),
-  method        text not null check (method in ('manual','agent','reference')),   -- reference = 외부 조사 참고값 (우리 측정 아님)
+  method        text not null check (method in ('manual','agent','reference','estimate')),   -- reference = 외부 조사 참고값 · estimate = 팀 경험값 (둘 다 타이머 실측 아님)
   run_no        int  not null default 1 check (run_no between 1 and 9),   -- H2는 3번 재서 1~3
   target        text,                        -- 예: c-jogak 체험 소개 포스트 3종
   duration_sec  int check (duration_sec >= 0),  -- H1 = 합계, H2 = 생성 시간
@@ -67,6 +67,20 @@ insert into public.measurements (code, method, run_no, target, before_text, afte
    'holder_status', false, 'measurements/h3/h3-somokjang-card3.jpg', '오민주', '2026-12-13 15:00+09',
    '못 잡음: 보유자 말씀 인용으로만 보고 ''보유자 확인 필요''로 표시. 지정 상태(2015.09.16 대구 해제)는 대조 값에 없음 → 다음 개선: 종목 지정 상태를 대조에 추가')
 on conflict (code, method, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, measured_at = excluded.measured_at;
+
+-- =====================================================
+-- 팀 경험값 (estimate) · 2026-12-13 PM 오민주가 알려 준 평소 걸리는 시간. 타이머 실측 아님.
+--   범위는 note에, duration_sec 에는 범위의 중간값을 넣는다.
+--   H1 손으로: ① 글 40분 · ② 디자인 90~120분 · ③ 검토 30분 → 합계 160~190분 (중간 175분 = 10500초)
+--   H2 AI 사용: ① 글 3~4분 · ② 디자인 1~2분 · ③ 검토 1분 이하 → 합계 약 4~7분 (중간 약 6분 = 360초)
+--     (사람이 입력하고 AI 결과를 받아 다듬는 시간까지 포함. 생성 자체는 실측 17.8~24.0초)
+-- =====================================================
+insert into public.measurements (code, method, run_no, target, duration_sec, review_sec, measured_by, measured_at, note) values
+  ('H1', 'estimate', 1, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', 10500, 1800, '오민주 (팀 경험값)', '2026-12-13 18:00+09',
+   '추정 · ① 글 40분 · ② 디자인 90~120분 · ③ 검토 30분 · 합계 160~190분 (중간값 175분)'),
+  ('H2', 'estimate', 1, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', 360, 60, '오민주 (팀 경험값)', '2026-12-13 18:00+09',
+   '추정 · AI 사용 · ① 글 3~4분 · ② 디자인 1~2분 · ③ 검토 1분 이하 · 합계 약 4~7분 (중간값 약 6분)')
+on conflict (code, method, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, source_url = excluded.source_url, measured_at = excluded.measured_at;
 
 -- =====================================================
 -- H1 · 손으로
