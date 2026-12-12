@@ -333,3 +333,66 @@ body:has(.buysheet[open]){overflow:hidden}
 .gd .gd-sum-t{font-family:Inter,Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif}
 /* 상품 사진은 잘리지 않게 통째로 보인다 (4:5 틀, 남는 곳은 밝은 바탕) */
 .gd .gallery img{aspect-ratio:4/5;object-fit:contain;background:#f4f3f0}
+/* ── 굿즈 상세 배치: 민주 기획안 미리보기처럼 (작은 제목 + 두 줄 제목, 가운데 정렬, 사진과 함께 읽는 칸) ── */
+.gd-full{margin:4px 0 0!important;font-size:15px;font-weight:600;color:var(--ink);word-break:keep-all}
+.gd-top .gd-full{font-size:17px}
+.gd-hook{margin:18px auto 0!important;max-width:30em;font-family:var(--serif);font-size:clamp(19px,1.8vw,23px);line-height:1.55;word-break:keep-all}
+.gd-c{text-align:center;padding:48px clamp(16px,4vw,40px) 36px}
+.gd-c>*{max-width:560px;margin-left:auto;margin-right:auto}
+.gd-c>.gd-t{line-height:1.45}
+.gd-eb{margin:0 auto 8px!important;font-size:12.5px;letter-spacing:.16em;color:#8a5a36;word-break:keep-all}
+.gd-lead{color:var(--muted)}
+.gd-dark{background:#23201c;color:#ede6d6;border-top-color:transparent}
+.gd-dark .gd-eb{color:#c9a27a}
+.gd-dark p{color:#d6cdbd}
+.gd-cream{background:#f4eee4;border-top-color:transparent}
+.gd-c .gd-table,.gd-c .gd-note,.gd-c .gd-point,.gd-c figure{text-align:left}
+.gd-ph{margin:6px auto 18px}
+.gd-ph img,.gd-point img{display:block;width:100%;height:auto;border-radius:10px}
+.gd-ph.many{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gd-c .gd-point{margin-top:30px}
+.gd-c .gd-point:first-of-type{margin-top:6px}
+.gd-point img{margin-bottom:6px}
+.gd-c .gd-steps{list-style:none;padding:0;margin-top:8px;counter-reset:gs;text-align:left}
+.gd-c .gd-steps li{counter-increment:gs;position:relative;margin:0;padding:14px 0 14px 40px;border-top:1px solid rgba(0,0,0,.12)}
+.gd-c .gd-steps li::before{content:counter(gs);position:absolute;left:0;top:15px;width:26px;height:26px;border-radius:50%;background:var(--black);color:#fff;font-size:12px;line-height:26px;text-align:center}
+.gd-c .gd-steps li b{display:block;font-size:15.5px}
+.gd-c .gd-steps li span{display:block;font-size:14.5px;color:var(--muted)}
+.gd-c .gd-steps li span:only-child{color:var(--ink)}
+.gd-c .gd-box li::before{background:#8a5a36}
+.gd-box small{font-weight:400;color:var(--muted)}
+.gd-cards{list-style:none;padding:0;margin:8px auto 0;display:flex;flex-direction:column;gap:8px;text-align:left}
+.gd-cards li{background:var(--white);border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.7}
+.gd-c .gd-motif{display:flex;gap:14px;align-items:flex-start;margin-top:10px;padding:14px 16px;background:var(--white);border:1px solid rgba(0,0,0,.12);border-radius:12px;text-align:left}
+.gd-n{flex:none;width:26px;height:26px;border-radius:50%;background:#8a5a36;color:#fff;font-size:12px;line-height:26px;text-align:center}
+.gd-sw{flex:none;width:14px;height:52px;border-radius:5px;border:1px solid rgba(0,0,0,.12)}
+.gd-c .gd-motif h4{margin:0 0 4px;font-size:15.5px}
+.gd-motif h4 small,.gd-swatch small{font-size:12.5px;font-weight:400;color:var(--muted)}
+.gd-c .gd-motif p{margin:0;font-size:14px;color:var(--muted)}
+.gd-c .gd-motif .gd-wish{margin-top:6px;font-family:var(--serif);font-size:15px;color:var(--ink)}
+.gd-swatch{list-style:none;padding:0;margin:18px auto 0;text-align:left}
+.gd-swatch li{display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(0,0,0,.12)}
+.gd-swatch i{flex:none;width:40px;height:10px;margin-top:9px;border-radius:5px;border:1px solid rgba(0,0,0,.1)}
+.gd-swatch p{margin:0!important;font-size:14px}
+.gd-swatch p:last-child{font-size:13px;color:var(--muted)}
+/* 구매 칸 (네이버 쇼핑처럼): 할인 전 가격 → 할인율·판매가 → 배송 줄 → 옵션 → 고른 상품 → 총 금액 → 구매하기 → 찜·문의 */
+.p-full{margin:-6px 0 10px;font-size:15px;font-weight:600;word-break:keep-all}
+.p-price{margin:14px 0 0;padding-top:14px;border-top:1px solid rgba(0,0,0,.16)}
+.p-price s,.gd-sum .gd-price s{display:block;font-size:13.5px;color:var(--muted)}
+.p-price p,.gd-sum .gd-price p{margin:2px 0 0!important;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.p-price .gd-off,.p-price b{font-size:26px;font-weight:800}
+dl.gd-dl,.panel dl.gd-dl{margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgba(0,0,0,.16);display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.6}
+.gd-dl div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px}
+.gd-dl dt{color:var(--muted)}
+.gd-dl dd{margin:0;word-break:keep-all}
+.gd-dl small{display:block;font-size:12.5px;color:var(--muted)}
+.opt-step:disabled{color:rgba(0,0,0,.35);background:rgba(0,0,0,.03)}
+.buy-total small{font-size:12.5px}
+.buy-btns .cta{min-height:54px;font-size:16.5px;font-weight:700}
+.buy-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.buy-sub .cta{min-height:46px;font-size:14.5px}
+.buy-sub .like span{font-size:17px}
+.buy-sub+.btns{margin-top:8px}
+.bs-grip{display:block;flex:none;width:40px;height:4px;margin:8px auto 0;border-radius:2px;background:rgba(0,0,0,.2)}
+@media(max-width:900px){.gd-sum .gd-price{display:block}.gd-sum .gd-dl{margin-top:10px}}
+@media(max-width:520px){.gd-ph.many{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.gd-c{padding:40px 14px 28px}}

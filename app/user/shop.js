@@ -84,6 +84,14 @@
   /* 고를 수 있는 구성(예: 새김의 '이름 각인 +10,000원'). 고른 값은 상품마다 기억해서 상세 → 주문하기로 이어 간다.
      금액은 화면에 보여 주기만 하고, 실제 합계는 DB(fill_order)가 상품의 options 에서 다시 계산한다. */
   const optList = (p) => rowsOf(p.options).filter((o) => o['이름']).map((o) => ({ ...o, extra: Number(o['추가 금액']) || 0 }));
+  /* 기획안 칸(page_extra): 칸별 작은 제목·제목·사진, 옵션 이름 등 */
+  const extraOf = (p) => (p.page_extra && typeof p.page_extra === 'object' && !Array.isArray(p.page_extra) ? p.page_extra : {});
+  /* 옵션 이름이 '끈 색 / 포장'처럼 둘 이상이고, 모든 구성이 '하엽 / 선물 포장' 모양일 때만 단계별로 고른다 */
+  const optSteps = (p) => {
+    const n = extraOf(p)['옵션 이름'], list = optList(p);
+    return Array.isArray(n) && n.length > 1 && list.length && list.every((o) => o['이름'].split(' / ').length === n.length) ? n : [];
+  };
+  const safeColor = (c) => (/^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : 'transparent');
   const optPick = (p) => {
     const list = optList(p), saved = store.get('opt_' + p.id, {});
     const o = list.find((x) => x['이름'] === saved.label) || null;
@@ -95,8 +103,15 @@
     const { o: on, text, agreed } = optPick(p);
     const need = !!(on && on['입력']);
     const inOpt = list.find((o) => o['입력']);
-    return `<fieldset class="optbox" data-id="${esc(p.id)}"><legend>구성</legend>
-      <select name="option_label" class="opt-sel" aria-label="구성 선택"><option value="">구성 선택</option>${list.map((o) => `<option value="${esc(o['이름'])}" data-extra="${o.extra}" data-need="${o['입력'] ? 1 : 0}"${on && o['이름'] === on['이름'] ? ' selected' : ''}>${esc(o['이름'])}${o.extra ? ` (+${won(o.extra)})` : ''}</option>`).join('')}</select>
+    /* 두 단계 옵션(예: 끈 색 → 포장): 네이버 쇼핑처럼 칸을 차례로 고르면, 숨긴 칸에 '하엽 / 선물 포장' 조합이 들어간다 */
+    const names = optSteps(p), now = on ? on['이름'].split(' / ') : [];
+    const stepSel = names.map((nm, i) => {
+      const vals = [...new Set(list.map((o) => o['이름'].split(' / ')[i]))];
+      const ex = (v) => { const o = list.find((x) => x['이름'].split(' / ')[i] === v); return i && o && o.extra ? ` (+${won(o.extra)})` : ''; };
+      return `<select class="opt-sel opt-step" aria-label="${esc(nm)} 선택"${i && !now[i - 1] ? ' disabled' : ''}><option value="">${esc(nm)} 선택</option>${vals.map((v) => `<option value="${esc(v)}"${now[i] === v ? ' selected' : ''}>${esc(v)}${ex(v)}</option>`).join('')}</select>`;
+    }).join('');
+    return `<fieldset class="optbox" data-id="${esc(p.id)}"><legend>${names.length ? '옵션' : '구성'}</legend>${stepSel}
+      <select name="option_label" class="opt-sel" aria-label="구성 선택"${names.length ? ' hidden' : ''}><option value="">구성 선택</option>${list.map((o) => `<option value="${esc(o['이름'])}" data-extra="${o.extra}" data-need="${o['입력'] ? 1 : 0}"${on && o['이름'] === on['이름'] ? ' selected' : ''}>${esc(o['이름'])}${o.extra ? ` (+${won(o.extra)})` : ''}</option>`).join('')}</select>
       <p class="opt-desc">${on && on['설명'] ? tx(on['설명']) : ''}</p>
       ${inOpt ? `<div class="opt-in"${need ? '' : ' hidden'}>
         <label class="opt-t"><span>${tx(inOpt['입력'])} <small>(8자까지)</small></span><input name="engrave_text" maxlength="8" placeholder="예: 김공명" autocomplete="off" value="${esc(text)}"${need ? ' required' : ''}></label>
@@ -107,6 +122,11 @@
   function optSync(box) {
     const sel = box.querySelector('select[name="option_label"]');
     if (!sel) return;
+    const steps = [...box.querySelectorAll('.opt-step')];
+    if (steps.length) {
+      steps.forEach((s, i) => { if (i) { s.disabled = !steps[i - 1].value; if (s.disabled) s.value = ''; } });
+      sel.value = steps.every((s) => s.value) ? steps.map((s) => s.value).join(' / ') : '';
+    }
     const r = sel.selectedOptions[0], picked = !!(r && r.value);
     const need = picked && r.dataset.need === '1', inBox = box.querySelector('.opt-in');
     if (inBox) {
@@ -115,10 +135,22 @@
     }
     const p = products.find((x) => x.id === box.dataset.id), o = p && optList(p).find((x) => picked && x['이름'] === r.value);
     box.querySelector('.opt-desc').innerHTML = o && o['설명'] ? tx(o['설명']) : '';
+    optPhoto(o);
     document.querySelectorAll('.bs-msg').forEach((m) => { m.textContent = ''; });
     const t = box.querySelector('input[name="engrave_text"]'), c = box.querySelector('input[name="option_agreed"]');
     store.set('opt_' + box.dataset.id, { ...store.get('opt_' + box.dataset.id, {}), label: picked ? r.value : '', text: t ? t.value : '', agreed: c ? c.checked : false });
     buySync(box.dataset.id);
+  }
+  /* 고른 옵션에 사진이 있으면(예: 끈 색) 맨 앞 상품 사진을 그 사진으로 바꾼다. 사진을 못 불러오면 원래 사진으로 */
+  function optPhoto(o) {
+    const g = document.querySelector('.gd .gallery'), im = g && g.querySelector('img');
+    if (!im) return;
+    im.dataset.src0 = im.dataset.src0 || im.getAttribute('src');
+    const want = (o && o['사진']) || im.dataset.src0;
+    if (im.getAttribute('src') === want) return;
+    im.onerror = () => { im.onerror = null; im.src = im.dataset.src0; };
+    im.src = want;
+    if (g.scrollLeft) g.scrollTo({ left: 0, behavior: 'smooth' });
   }
   ['change', 'input'].forEach((ev) => document.addEventListener(ev, (e) => {
     const box = e.target.closest && e.target.closest('.optbox');
@@ -133,11 +165,11 @@
   function buyInner(p) {
     const { o, text, qty } = pick(p), hasOpt = optList(p).length > 0;
     const label = p.is_sample ? '총 예정 금액' : '총 상품 금액';
-    if (hasOpt && !o) return `<p class="buy-empty">구성을 선택하면 여기에 담겨요</p><p class="buy-total"><span>${label}</span><b>0원</b></p>`;
+    if (hasOpt && !o) return `<p class="buy-empty">${optSteps(p).length ? '옵션' : '구성'}을 선택하면 여기에 담겨요</p><p class="buy-total"><span>${label}</span><b>0원</b></p>`;
     const sum = won(lineSum(p, o, qty));
     return `<div class="buy-line"><div class="buy-top"><p class="buy-name">${pickName(o, text) || tx(p.title)}</p>${hasOpt ? '<button type="button" class="buy-x" data-unpick aria-label="담은 구성 빼기">✕</button>' : ''}</div>
       <div class="buy-row"><span class="qty" role="group" aria-label="수량"><button type="button" data-q="-1" aria-label="하나 빼기"${qty <= 1 ? ' disabled' : ''}>−</button><output aria-live="polite">${qty}</output><button type="button" data-q="1" aria-label="하나 더하기"${qty >= 10 ? ' disabled' : ''}>+</button></span><b class="buy-sum">${sum}</b></div></div>
-      <p class="buy-total"><span>${label}</span><b>${sum}</b></p>`;
+      <p class="buy-total"><span>${label} <small>(총 수량 ${qty}개)</small></span><b>${sum}</b></p>`;
   }
   const buyBox = (p) => (p.price ? `<div class="buybox" data-id="${esc(p.id)}">${buyInner(p)}</div>` : '');
   function buySync(id) {
@@ -152,7 +184,8 @@
     const sel = box.querySelector('select[name="option_label"]'), r = sel.selectedOptions[0];
     const need = r && r.value && r.dataset.need === '1';
     const t = box.querySelector('input[name="engrave_text"]'), c = box.querySelector('input[name="option_agreed"]');
-    const miss = !sel.value ? [sel, '구성을 선택해 주세요'] : need && t && !t.value.trim() ? [t, '새길 이름을 적어 주세요'] : need && c && !c.checked ? [c, '각인 안내를 확인해 주세요'] : null;
+    const stepMiss = [...box.querySelectorAll('.opt-step')].find((s) => !s.value);
+    const miss = !sel.value ? (stepMiss ? [stepMiss, stepMiss.getAttribute('aria-label').replace(/ 선택$/, '') + ' 선택이 필요해요'] : [sel, '구성을 선택해 주세요']) : need && t && !t.value.trim() ? [t, '새길 이름을 적어 주세요'] : need && c && !c.checked ? [c, '각인 안내를 확인해 주세요'] : null;
     if (!miss) return true;
     const sheet = document.querySelector('.buysheet[open]');
     if (sheet) sheet.querySelector('.bs-msg').textContent = miss[1]; else toast(miss[1]);
@@ -173,9 +206,9 @@
       return;
     }
     if (e.target.closest('[data-unpick]')) {
-      const id = e.target.closest('.buybox').dataset.id, sel = document.querySelector(`.optbox[data-id="${CSS.escape(id)}"] select`);
+      const id = e.target.closest('.buybox').dataset.id, box = document.querySelector(`.optbox[data-id="${CSS.escape(id)}"]`);
       store.set('opt_' + id, { ...store.get('opt_' + id, {}), label: '', qty: 1 });
-      if (sel) { sel.value = ''; optSync(sel.closest('.optbox')); } else buySync(id);
+      if (box) { box.querySelectorAll('select').forEach((s) => { s.value = ''; }); optSync(box); } else buySync(id);
       return;
     }
     const go = e.target.closest('[data-buy]');
@@ -228,45 +261,75 @@
     if (name !== 'goods') return;
     const t = document.querySelector('.topbar');
     document.documentElement.style.setProperty('--hdr', (t ? t.offsetHeight : 0) + 'px');
+    /* 전에 고른 옵션에 사진이 있으면 첫 사진을 그 사진으로 */
+    const ob = document.querySelector('.optbox'), op = ob && products.find((x) => x.id === ob.dataset.id);
+    if (op) optPhoto(optPick(op).o);
   });
 
+  /* 상세페이지 배치는 민주 기획안 미리보기(굿즈기획/preview, 2026-12-12)를 따른다:
+     맨 위 사진 → 이름·가격·배송 → 공감 → 전통의 의미 → 대표 사진 → 셀링 포인트(사진과 함께) → 문양·모양 → 만든 사람 → 과정
+     → 사용 장면 → 이런 분께 → 상자를 열면 → 한눈에 보는 제품 → 사용 방법 / 상품정보 / 문의 / 배송·교환.
+     칸마다 작은 제목·두 줄 제목·사진은 page_extra 에서 가져오고, 없으면 기본 제목을 쓴다. 빈 칸은 건너뛴다 */
   function goodsDetail(p) {
     const h = item(p.item_id), cls = D.classes.find((c) => c.item === p.item_id);
     const liked = store.get('likes', []).includes(p.id);
     const adult = isLiquor(p), ok = adult && G.adultOk && G.adultOk();
     const can = !p.is_sample && p.price && (!adult || ok);
+    const X = extraOf(p);
     const steps = (list, head, body) => (list.length ? `<ol class="gd-steps">${list.map((r) => `<li>${head && r[head] ? `<b>${tx(r[head])}</b>` : ''}${body && r[body] ? `<span>${tx(r[body])}</span>` : ''}</li>`).join('')}</ol>` : '');
+    const cards = (list, key) => (list.length ? `<ul class="gd-cards">${list.map((r) => `<li>${tx(r[key])}</li>`).join('')}</ul>` : '');
     const usage = rowsOf(p.install_steps);
-    /* 위 사진 묶음과 별개로, 내려 읽는 동안 둘째 사진부터 하나씩 글 사이에 넣는다 */
-    const pics = (p.images || []).slice(1);
     const figure = (src) => `<figure class="gd-img gd-pic"><img src="${esc(src)}" alt="${esc(p.title)} 사진" loading="lazy"></figure>`;
+    /* 기획안에 칸별 사진이 정해져 있으면 그 자리에만 넣고, 없으면 예전처럼 둘째 사진부터 글 사이에 하나씩 넣는다 */
+    const placed = !!X['보여 주기 사진'] || rowsOf(p.selling_points).some((r) => r['사진']);
+    const pics = placed ? [] : (p.images || []).slice(1);
     const pic = () => (pics.length ? figure(pics.shift()) : '');
+    const hx = (key) => (X[key] && typeof X[key] === 'object' && !Array.isArray(X[key]) ? X[key] : {});
+    const photos = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter((s) => typeof s === 'string');
+    const block = (key, title, body, tone) => {
+      if (!body) return '';
+      const x = hx(key), ph = photos(x['사진']), t = x['제목'] || title;
+      return `<section class="gd-sec gd-c${tone ? ' gd-' + tone : ''}">${x['작은 제목'] ? `<p class="gd-eb">${tx(x['작은 제목'])}</p>` : ''}${t ? `<h3 class="gd-t">${tx(t)}</h3>` : ''}${x['글'] ? `<p class="gd-lead">${tx(x['글'])}</p>` : ''}${ph.length ? `<div class="gd-ph${ph.length > 1 ? ' many' : ''}">${ph.map((s) => `<img src="${esc(s)}" alt="${esc(p.title)} 사진" loading="lazy">`).join('')}</div>` : ''}${body}</section>`;
+    };
+    const points = rowsOf(p.selling_points).map((r, i) => `<div class="gd-point">${r['사진'] ? `<img src="${esc(r['사진'])}" alt="${esc(r['제목'] || p.title)}" loading="lazy">` : ''}<p class="gd-k">POINT ${String(i + 1).padStart(2, '0')}</p><h4>${tx(r['제목'])}</h4>${para(r['설명'])}</div>`).join('');
+    const swatch = rowsOf(X['색 고르기']).map((c) => `<li><i style="background:${safeColor(c['색'])}"></i><div><p><b>${tx(c['이름'])}</b>${c['별칭'] ? ` <small>${tx(c['별칭'])}</small>` : ''}</p>${c['뜻'] ? `<p class="gd-wish">${tx(c['뜻'])}</p>` : ''}${para(c['설명'])}</div></li>`).join('');
+    const motifs = rowsOf(p.motifs).map((m, i) => {
+      const [nm, sub] = String(m['문양'] || '').split(/ \((.*)\)$/);
+      return `<div class="gd-motif">${m['색'] ? `<i class="gd-sw" style="background:${safeColor(m['색'])}"></i>` : `<span class="gd-n">${i + 1}</span>`}<div><h4>${tx(nm)}${sub ? ` <small>${tx(sub)}</small>` : ''}</h4>${para(m['뜻'])}${m['바람'] && m['바람'] !== '-' ? `<p class="gd-wish">“${tx(m['바람'])}”</p>` : ''}</div></div>`;
+    }).join('');
+    const box = rowsOf(p.box_contents).map((r) => `<li><b>${tx(r['구성품'])}${r['수량'] ? ` <small>× ${tx(r['수량'])}</small>` : ''}</b>${r['설명'] ? `<span>${tx(r['설명'])}</span>` : ''}</li>`).join('');
+    const useBody = usage.length ? `<ol class="gd-steps">${usage.filter((r) => r['순서'] !== '-').map((r) => `<li><span>${tx(r['방법'])}</span></li>`).join('')}</ol>${usage.filter((r) => r['순서'] === '-').map((r) => `<p class="gd-note">${tx(r['방법'])}</p>`).join('')}` : '';
     const off = p.list_price && p.price && p.list_price > p.price ? Math.round((1 - p.price / p.list_price) * 100) : 0;
     const imgs = p.images || [];
+    /* 가격·배송 칸: 네이버 쇼핑처럼 할인 전 가격 → 할인율·판매가, 그 아래 배송 줄 */
+    const priceBlk = (cls) => `<div class="${cls}">${off ? `<s>${won(p.list_price)}</s>` : ''}<p>${off ? `<span class="gd-off">${off}%</span>` : ''}<b>${esc(priceText(p))}</b></p></div>`;
+    const infoRows = (shipLine(p) || p.is_sample) ? `<dl class="gd-dl">${shipLine(p) ? `<div><dt>배송</dt><dd>${tx(shipLine(p))}${X['배송 덧붙임'] ? `<small>${tx(X['배송 덧붙임'])}</small>` : ''}</dd></div>` : ''}${p.is_sample ? '<div><dt>판매</dt><dd>기획 예시라 아직 팔지 않아요</dd></div>' : ''}</dl>` : '';
     const parts = [
       imgs.length ? `<div class="g-wrap"><div class="gallery">${imgs.map((src, i) => `<img src="${esc(src)}" alt="${esc(p.title)} 사진 ${i + 1}">`).join('')}</div>${imgs.length > 1 ? `<p class="g-dots" aria-hidden="true">${imgs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</p>` : ''}</div>` : '',
-      `<div class="gd-sum"><p class="gd-store">${esc(h.name)} × 공명</p><h2 class="gd-sum-t">${tx(p.title)}</h2>${p.subtitle ? `<p class="gd-sum-s">${tx(p.subtitle)}</p>` : ''}
-        <p class="gd-price">${off ? `<s>${won(p.list_price)}</s><span class="gd-off">${off}%</span>` : ''}<b>${esc(priceText(p))}</b></p>
-        ${shipLine(p) ? `<p class="gd-ship">${tx(shipLine(p))}</p>` : ''}${p.is_sample ? '<p class="gd-ship">기획 예시라 아직 팔지 않아요.</p>' : ''}</div>`,
+      `<div class="gd-sum"><p class="gd-store">${esc(h.name)} × 공명</p><h2 class="gd-sum-t">${tx(p.title)}</h2>${p.full_name ? `<p class="gd-full">${tx(p.full_name)}</p>` : ''}${p.subtitle ? `<p class="gd-sum-s">${tx(p.subtitle)}</p>` : ''}
+        ${priceBlk('gd-price')}${infoRows}</div>`,
       `<nav class="gd-tabs" aria-label="상품 안내"><button type="button" data-pane="gd-info" aria-current="true">상세정보</button><button type="button" data-pane="gd-spec">상품정보</button><button type="button" data-pane="gd-qna">문의</button><button type="button" data-pane="gd-ship">배송/교환</button></nav>`,
       '<div class="gd-pane" id="gd-info">',
-      `<header class="gd-top"><p>${esc(h.name)} × 공명</p><h2 class="gd-h">${tx(p.title)}</h2>${para(p.subtitle)}${p.hook ? `<p><b>${tx(p.hook)}</b></p>` : ''}</header>`,
-      sec('', para(p.intro_scene) || para(p.description)), pic(),
-      sec('전통의 의미', para(p.story_tradition) + rowsOf(p.motifs).map((m) => `<div class="gd-motif"><h4>${tx(m['문양'])}</h4>${para(m['뜻'])}${m['바람'] ? `<p class="gd-wish">${tx(m['바람'])} 바라는 마음</p>` : ''}</div>`).join('')), pic(),
-      sec('이 물건만의 이야기', rowsOf(p.selling_points).map((r, i) => `<div class="gd-point"><p class="gd-k">POINT ${String(i + 1).padStart(2, '0')}</p><h4>${tx(r['제목'])}</h4>${para(r['설명'])}</div>`).join('')), pic(),
-      sec('만든 사람', (p.maker_photo ? `<figure class="gd-img"><img src="${esc(p.maker_photo)}" alt="${esc(h.name)} 보유자의 작업 모습" loading="lazy">${p.maker_photo_credit ? `<figcaption class="gd-cap">${tx(p.maker_photo_credit)}</figcaption>` : ''}</figure>` : '') + para(p.story_maker)),
-      sec('만드는 과정', steps(rowsOf(p.process_steps), '단계', '설명')),
-      sec('이럴 때 곁에', steps(rowsOf(p.use_scenes), '', '장면')), pic(),
-      sec('이런 분께 권해요', steps(rowsOf(p.recommend_for), '', '내용')),
-      sec('고를 수 있는 구성', table(rowsOf(p.options).map((o) => [o['이름'] || o['순서'] || '', [o['추가 금액'] != null ? (Number(o['추가 금액']) ? '+' + won(o['추가 금액']) : '추가 금액 없음') : '',
-        ...Object.entries(o).filter(([k]) => !['순서', '이름', '추가 금액', '입력', '안내'].includes(k)).map(([k, v]) => (k === '설명' ? v : `${k}: ${v}`)), o['안내'] || ''].filter(Boolean).join(' · ')]))),
-      sec('크기와 쓰는 법', (p.size_image ? `<div class="gd-img"><img src="${esc(p.size_image)}" alt="${esc(p.title)} 크기" loading="lazy"></div>` : '') + table(rowsOf(p.product_details).map((r) => [r['부분'], r['설명']]))),
+      `<header class="gd-top"><p>${tx(X['영문'] || h.name + ' × 공명')}</p><h2 class="gd-h">${tx(p.title)}</h2>${p.full_name ? `<p class="gd-full">${tx(p.full_name)}</p>` : ''}${para(p.subtitle)}${p.hook ? `<p class="gd-hook">${tx(p.hook)}</p>` : ''}</header>`,
+      block('공감', '', para(p.intro_scene) || para(p.description)), pic(),
+      block('전통', '전통의 의미', para(p.story_tradition), 'dark'),
+      X['보여 주기 사진'] ? figure(X['보여 주기 사진']) : pic(),
+      block('포인트', '이 물건만의 이야기', points + (swatch ? `<ul class="gd-swatch">${swatch}</ul>` : '')), pic(),
+      block('문양', '담긴 무늬와 뜻', motifs, 'cream'),
+      block('만든 사람', '만든 사람', (p.maker_photo ? `<figure class="gd-img"><img src="${esc(p.maker_photo)}" alt="${esc(h.name)} 보유자의 작업 모습" loading="lazy">${p.maker_photo_credit ? `<figcaption class="gd-cap">${tx(p.maker_photo_credit)}</figcaption>` : ''}</figure>` : '') + para(p.story_maker)),
+      block('과정', '만드는 과정', steps(rowsOf(p.process_steps), '단계', '설명')),
+      block('사용 장면', '이럴 때 곁에', cards(rowsOf(p.use_scenes), '장면'), 'cream'), pic(),
+      block('추천', '이런 분께 권해요', cards(rowsOf(p.recommend_for), '내용')),
+      block('상자', '상자를 열면', box ? `<ol class="gd-steps gd-box">${box}</ol>` : '', 'cream'),
+      optSteps(p).length ? '' : block('구성', '고를 수 있는 구성', table(rowsOf(p.options).map((o) => [o['이름'] || o['순서'] || '', [o['추가 금액'] != null ? (Number(o['추가 금액']) ? '+' + won(o['추가 금액']) : '추가 금액 없음') : '',
+        ...Object.entries(o).filter(([k]) => !['순서', '이름', '추가 금액', '입력', '안내', '사진'].includes(k)).map(([k, v]) => (k === '설명' ? v : `${k}: ${v}`)), o['안내'] || ''].filter(Boolean).join(' · ')]))),
+      block('한눈에', '한눈에 보는 제품', (p.size_image ? `<div class="gd-img"><img src="${esc(p.size_image)}" alt="${esc(p.title)} 크기" loading="lazy"></div>` : '') + table(rowsOf(p.product_details).map((r) => [r['부분'], r['설명']]))),
+      block('사용 방법', '사용 방법', useBody),
       pics.splice(0).map(figure).join(''),
       '</div><div class="gd-pane" id="gd-spec">',
       sec('제품 정보', table([['크기', p.size], ['무게', weight(p.weight_g)], ['소재', p.materials],
         ['구성', (p.package_items || []).join(', ')], ['만든 곳', p.maker], ['제조국', p.origin_country], ['품질 보증', p.warranty],
         ...Object.entries(p.specs && typeof p.specs === 'object' ? p.specs : {})])
-        + (usage.length ? `<h4 class="gd-sub">사용 방법</h4><ol class="gd-steps">${usage.filter((r) => r['순서'] !== '-').map((r) => `<li><span>${tx(r['방법'])}</span></li>`).join('')}</ol>${usage.filter((r) => r['순서'] === '-').map((r) => `<p class="gd-note">${tx(r['방법'])}</p>`).join('')}` : '')
         + (p.care ? `<h4 class="gd-sub">관리법</h4>${para(p.care)}` : '')),
       sec('알아 두세요', (p.notice || []).map(noticeLine).join('')),
       '</div><div class="gd-pane" id="gd-qna">',
@@ -279,15 +342,18 @@
     ].join('');
     const buy = adult && !ok ? `<a class="cta" href="#/adult/${esc(p.id)}">성인 인증하고 구매하기</a>`
       : can ? `<a class="cta" href="#/order/${esc(p.id)}" data-buy="${esc(p.id)}">구매하기</a>` : '<button class="cta" disabled>구매 준비 중</button>';
+    const likeBtn = `<button type="button" class="cta line like" data-act="like" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="${liked ? '찜 풀기' : '찜하기'}"><span aria-hidden="true">${liked ? '♥' : '♡'}</span> 찜</button>`;
+    /* 오른쪽 구매 칸 (네이버 쇼핑처럼): 이름 → 가격 → 배송 → 옵션 고르기 → 고른 상품·수량 → 총 상품 금액 → 구매하기 → 찜·문의 */
     return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈샵')}<div class="gd">${parts}</div></article>
-      <aside class="panel"><p class="dt-k">${esc(h.name)} · 굿즈</p><h2 class="pname">${tx(p.title)}</h2>${p.hook ? `<p class="plain">${tx(p.hook)}</p>` : ''}
-      <p class="plain boxed">${off ? `<span class="gd-off">${off}%</span> ` : ''}<b>${esc(priceText(p))}</b>${off ? ` <s>${won(p.list_price)}</s>` : ''}${shipLine(p) ? `<br>${tx(shipLine(p))}` : ''}${p.is_sample ? '<br>기획 예시라 아직 팔지 않아요.' : ''}</p>
+      <aside class="panel"><p class="dt-k">${esc(h.name)} · 굿즈</p><h2 class="pname">${tx(p.title)}</h2>${p.full_name ? `<p class="p-full">${tx(p.full_name)}</p>` : ''}${p.hook ? `<p class="plain">${tx(p.hook)}</p>` : ''}
+      ${priceBlk('p-price')}${infoRows}
       ${optionBox(p)}${buyBox(p)}
       ${adult ? `<p class="gd-adult small"><span class="gd-19" aria-label="19세 이상">19</span>${ok ? '성인 인증을 마쳤어요.' : '성인 인증 후 구매할 수 있어요. 19세 미만에게는 팔지 않아요.'}</p>` : ''}
-      <div class="buy-btns"><button class="cta line like" data-act="like" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="${liked ? '찜 풀기' : '찜하기'}">${liked ? '♥' : '♡'}</button>${buy}</div>
-      <div class="btns">${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div></aside></div>
+      <div class="buy-btns">${buy}</div>
+      <div class="buy-sub">${likeBtn}<a class="cta line" href="#/ask/product/${esc(p.id)}">문의하기</a></div>
+      ${cls ? `<div class="btns"><a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a></div>` : ''}</aside></div>
       ${p.price ? `<div class="buybar"><button type="button" class="bb-like" data-act="like" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="${liked ? '찜 풀기' : '찜하기'}">${liked ? '♥' : '♡'}<small>찜</small></button><button type="button" class="cta" data-buyto>${can || (adult && !ok) ? '구매하기' : '구매 준비 중'}</button></div>
-      <dialog class="buysheet" aria-label="구성 선택"><div class="bs-head"><b>구성 선택</b><button type="button" class="bs-x" data-bsclose aria-label="닫기">✕</button></div>
+      <dialog class="buysheet" aria-label="옵션 선택"><span class="bs-grip" aria-hidden="true"></span><div class="bs-head"><b>${optList(p).length ? (optSteps(p).length ? '옵션 선택' : '구성 선택') : '수량 선택'}</b><button type="button" class="bs-x" data-bsclose aria-label="닫기">✕</button></div>
         <div class="bs-body"></div><div class="bs-foot"><p class="bs-msg" role="alert"></p>${buy}</div></dialog>` : ''}</div>`;
   }
 
@@ -344,7 +410,7 @@
           <label class="memo-in" hidden>요청사항 직접 적기<input name="memo" maxlength="200"></label>
         </section>
         <section class="obox"><h3>주문 상품</h3>
-          <div class="o-item">${p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="" loading="lazy">` : '<span class="o-thumb" aria-hidden="true"></span>'}
+          <div class="o-item">${(o && o['사진']) || (p.images && p.images[0]) ? `<img src="${esc((o && o['사진']) || p.images[0])}" alt="" loading="lazy">` : '<span class="o-thumb" aria-hidden="true"></span>'}
             <div><b>${tx(p.title)}</b><p>${o ? pickName(o, text) + ' / ' : ''}${qty}개</p></div><b class="o-sum">${won(itemSum + extra)}</b></div>
           <a class="o-change" href="#/goods/${esc(id)}">구성·수량 바꾸기</a>
         </section>
