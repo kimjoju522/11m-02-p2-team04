@@ -2,6 +2,9 @@
 -- 2026-12-13 · 근거: 자료조사/H파트/H1~H3 · 같은 입력: 자료조사/H파트/00_같은입력_조각장.md
 -- H2·H3는 측정값. H1은 외부 참고값 1행 + 실측 자리(주석).
 -- 실행 전에: baseline + migrations 20261210120000_staff_and_shop.sql (my_role) 이 적용돼 있어야 한다.
+-- 캡처: capture_path 는 Storage 버킷 'media' 안의 경로다 (팀 migration 20261210120000 의 공개 버킷).
+--   올릴 파일: 자료조사/H파트/캡처/h3-*.jpg → media/measurements/h3/ (대시보드 Storage > media 에서 measurements/h3 폴더를 만들고 3개를 끌어다 놓기)
+--   공개 주소: <SUPABASE_URL>/storage/v1/object/public/media/measurements/h3/h3-price-before.jpg
 -- 다시 실행해도 안전: 같은 측정(code·방법·회차·잡은 칸)은 덮어쓴다.
 -- H1은 실측 전까지 외부 조사 참고값(method = 'reference')만 들어 있다. 장표에 '우리 측정'으로 쓰지 않는다.
 --
@@ -56,12 +59,12 @@ insert into public.measurements (code, method, run_no, target, before_text, afte
   ('H3', 'agent', 1, 'c-jogak 카드 5장 본문',
    '은반지 만들기 원데이 클래스, 1인 35,000원',
    '은반지 만들기 원데이 클래스, 1인 50,000원 (재료비 포함)',
-   'price', true, '자료조사/H파트/캡처/h3_금액_수정전_잡힘.jpg', '오민주', '2026-12-13 15:00+09',
-   '사실 확인: ''35,000원'' — 입력한 값에 없는 숫자예요 (입력과 다름). 고친 뒤 표시 사라짐 (h3_금액_수정후_사라짐.jpg)'),
+   'price', true, 'measurements/h3/h3-price-before.jpg', '오민주', '2026-12-13 15:00+09',
+   '사실 확인: ''35,000원'' — 입력한 값에 없는 숫자예요 (입력과 다름). 고친 뒤 표시 사라짐 (h3-price-after.jpg)'),
   ('H3', 'agent', 1, '소목장 클래스 카드 3장',
    '대구시 무형문화재 소목장 엄태조 장인과 함께하는 원데이 클래스',
    '국가무형유산 소목장 엄태조 보유자(대구)와 함께하는 원데이 클래스',
-   'holder_status', false, '자료조사/H파트/캡처/h3_소목장_카드3_못잡음.jpg', '오민주', '2026-12-13 15:00+09',
+   'holder_status', false, 'measurements/h3/h3-somokjang-card3.jpg', '오민주', '2026-12-13 15:00+09',
    '못 잡음: 보유자 말씀 인용으로만 보고 ''보유자 확인 필요''로 표시. 지정 상태(2015.09.16 대구 해제)는 대조 값에 없음 → 다음 개선: 종목 지정 상태를 대조에 추가')
 on conflict (code, method, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, measured_at = excluded.measured_at;
 
@@ -81,5 +84,7 @@ on conflict (code, method, run_no, caught_field) do update set duration_sec = ex
 -- insert into public.measurements (code, method, run_no, target, duration_sec, review_sec, measured_by, measured_at, note) values
 --   ('H1', 'manual', 1, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', ___, ___, '___', now(), 'AI 도구 없이 · ① 글 ___초 · ② 디자인 ___초 · ③ 검토 ___초')
 -- on conflict (code, method, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, source_url = excluded.source_url, measured_at = excluded.measured_at;
+
+-- (3) H2 매니저 확인·수정 시간: 랩 타이머 아래쪽이 만든 update 줄을 여기에 (회차마다 1줄)
 
 commit;

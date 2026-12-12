@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>H1 랩 타이머 · 손으로 만든 시간</title>
+<title>H 랩 타이머 · H1 손으로 · H2 확인·수정</title>
 <style>
   body { font-family: -apple-system, "Apple SD Gothic Neo", sans-serif; max-width: 640px; margin: 32px auto; padding: 0 16px; color: #222; line-height: 1.6; }
   h1 { font-size: 22px; margin: 0 0 4px; }
@@ -58,6 +58,19 @@
 <textarea id="sql" readonly placeholder="[끝]을 누르면 여기에 나와요"></textarea>
 <div class="btns"><button id="copy" class="sec" disabled>SQL 복사</button></div>
 
+<hr style="margin:36px 0 24px;border:0;border-top:1px solid #ddd">
+<h1>H2 · 매니저 확인·수정 시간</h1>
+<div class="sub">매니저 웹에서 AI가 다 만든 뒤(‘사실 확인 끝났어요’), 초안을 열어 <b>읽고·고치고·사실 확인 표시를 다 푼 순간</b>까지 재요. 같은 입력으로 만든 초안 3개에 한 번씩 (회차 1~3).</div>
+<label for="r2">회차</label>
+<input id="r2" type="number" min="1" max="3" value="1">
+<div class="clock" id="c2">00:00:00</div>
+<div class="btns">
+  <button id="b2s">시작</button>
+  <button id="b2e" disabled>끝</button>
+</div>
+<textarea id="sql2" readonly placeholder="[끝]을 누르면 여기에 나와요 — H_time.sql 맨 아래(commit; 위)에 붙여 넣고 다시 실행"></textarea>
+<div class="btns"><button id="copy2" class="sec" disabled>SQL 복사</button></div>
+
 <script>
 const names = ['① 글', '② 디자인', '③ 검토'];
 const KEY = 'h1-lap-timer';
@@ -105,6 +118,22 @@ $('lap').onclick = () => { st.marks.push(Date.now()); save(); render(); };
 $('stop').onclick = () => { st.marks.push(Date.now()); st.done = true; save(); render(); };
 $('reset').onclick = () => { if (st.t0 !== null && !confirm('기록을 지우고 처음부터 할까요?')) return; st = { t0: null, marks: [], done: false, who: $('who').value }; save(); render(); };
 $('copy').onclick = () => { navigator.clipboard.writeText($('sql').value); $('copy').textContent = '복사했어요'; setTimeout(() => $('copy').textContent = 'SQL 복사', 1500); };
+
+// H2 확인·수정
+let t2 = null, e2 = null;
+const r2 = () => Math.min(3, Math.max(1, parseInt($('r2').value || '1', 10)));
+setInterval(() => { if (t2 !== null) $('c2').textContent = fmt(((e2 || Date.now()) - t2) / 1000); }, 500);
+$('b2s').onclick = () => { t2 = Date.now(); e2 = null; $('b2s').disabled = true; $('b2e').disabled = false; $('sql2').value = ''; $('copy2').disabled = true; };
+$('b2e').onclick = () => {
+  e2 = Date.now(); $('b2s').disabled = false; $('b2e').disabled = true;
+  const s = Math.round((e2 - t2) / 1000), who = ($('who').value || '___').replace(/'/g, "''");
+  $('sql2').value =
+`update public.measurements
+   set review_sec = ${s}, note = note || ' · 확인·수정 ${s}초 (${who})'
+ where code = 'H2' and method = 'agent' and run_no = ${r2()} and caught_field is null;`;
+  $('copy2').disabled = false;
+};
+$('copy2').onclick = () => { navigator.clipboard.writeText($('sql2').value); $('copy2').textContent = '복사했어요'; setTimeout(() => $('copy2').textContent = 'SQL 복사', 1500); };
 setInterval(render, 500);
 render();
 </script>
