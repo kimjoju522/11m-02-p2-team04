@@ -62,26 +62,26 @@
 
     <h2>사람</h2>
     <div class="row two">
-      <div><label>전승자</label><input id="masterName"></div>
+      <div><label>무형유산 보유자</label><input id="masterName"></div>
       <div><label>담당자(매니저)</label><input id="staffName"></div>
     </div>
 
     <h2>참가비와 비용</h2>
     <label>1인 참가비 (비우면 사례 기준 제안)</label><input id="feeAmount" type="number" min="0">
-    <div class="hint">공명 BM(2026-12-10)의 정산 순서: 참가비 − 실비 − 공명 수수료 − PG 수수료를 장인·보존회가 나눕니다. 수수료율과 장인 몫은 가정 값입니다.</div>
+    <div class="hint">공명 BM(2026-12-10)의 정산 순서: 참가비 − 실비 − 공명 수수료 − PG 수수료를 장인·연합회가 나눕니다. 수수료율과 장인 몫은 가정 값입니다.</div>
     <label>1인당 실비 (한 줄에 '항목,금액')</label><textarea id="perPerson"></textarea>
     <label>회당 실비 (장소·보험 등, 한 줄에 '항목,금액')</label><textarea id="fixed"></textarea>
     <div class="row two">
       <div><label>공명 수수료율 (%)</label><input id="platformFeeRate" type="number" min="0" max="99" step="0.1"></div>
       <div><label>PG 수수료율 (%)</label><input id="pgFeeRate" type="number" min="0" max="99" step="0.1"></div>
     </div>
-    <label>장인 몫 (%, 나머지는 보존회)</label><input id="masterShareRate" type="number" min="0" max="100">
+    <label>장인 몫 (%, 나머지는 연합회)</label><input id="masterShareRate" type="number" min="0" max="100">
 
     <h2>도구·준비물·안전</h2>
     <label>쓰는 도구·작업 방식 (한 줄에 하나, 안전 주의사항의 근거)</label><textarea id="tools"></textarea>
     <label>주최 측 제공 준비물</label><textarea id="provided"></textarea>
     <label>참가자 지참 준비물</label><textarea id="brought"></textarea>
-    <label>전승자가 알려준 안전 주의사항 (선택)</label><textarea id="safetyNotes"></textarea>
+    <label>무형유산 보유자가 알려준 안전 주의사항 (선택)</label><textarea id="safetyNotes"></textarea>
 
     <h2>모집</h2>
     <label>모집 방법</label><input id="method">

@@ -197,7 +197,7 @@ test('비용 구조는 필수 입력이고, 수수료율과 장인 몫도 있어
   assert.equal(validateInput(ok).ok, true);
 });
 
-test('BM 정산 공식: 실비, 공명·PG 수수료를 빼고 장인·보존회가 나눈다', () => {
+test('BM 정산 공식: 실비, 공명·PG 수수료를 빼고 장인·연합회가 나눈다', () => {
   const m = deriveMoney(input());
   assert.equal(m.costPerPerson, 15000);
   assert.equal(m.platformFeePerPerson, 2250);   // 45,000 × 5%

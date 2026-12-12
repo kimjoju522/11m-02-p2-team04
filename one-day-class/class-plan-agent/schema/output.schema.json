@@ -59,7 +59,7 @@
       "items": { "type": "string", "minLength": 1, "maxLength": 100 }
     },
     "needsCheck": {
-      "title": "전승자 확인 필요",
+      "title": "무형유산 보유자 확인 필요",
       "type": "array", "maxItems": 8,
       "items": { "type": "string", "minLength": 1, "maxLength": 120 }
     }

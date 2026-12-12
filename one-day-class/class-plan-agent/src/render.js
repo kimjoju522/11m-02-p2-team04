@@ -25,7 +25,7 @@ export const AI_MARK = 'AI 제안 · 임시값';
 // 설계 제안 단계(src/propose.js)가 참고 사례에서 뽑아 채운 숫자에 붙는 표시. 역시 확정값이 아니다.
 const proposalLine = (p) => (p.provisional
   ? `${p.label} ${p.text}은(는) 사람이 임시로 정한 값이며 사례에서 직접 뽑은 값이 아님. 팀이 정한 값으로 교체 필요. 정한 이유: ${p.basis}`
-  : `${p.label} ${p.text}은(는) 참고 사례에서 뽑은 제안값임. 전승자와 정한 값으로 교체 필요. 근거: ${p.basis}`);
+  : `${p.label} ${p.text}은(는) 참고 사례에서 뽑은 제안값임. 무형유산 보유자와 정한 값으로 교체 필요. 근거: ${p.basis}`);
 
 export const PROPOSAL_MARK = '사례 기준 제안 · 임시값';
 
@@ -91,8 +91,8 @@ function moneyBlocks(input, m, feeProposed = false) {
     ] },
     { type: 'table', label: '비용 구조 (실비와 수수료)', head: ['구분', '항목', '금액'], rows: costRows },
     { type: 'table', label: '정산 공식', head: ['지표', '공식', '값'], rows: formulaRows },
-    { type: 'table', label: `인원별 정산 (1회 기준, 정산 가능 금액을 장인 ${m.masterShareRate}% · 보존회 ${100 - m.masterShareRate}%로 나눔)`,
-      head: ['인원', '참가비 합계', '실비', '수수료(공명+PG)', '정산 가능 금액', '장인', '보존회'], rows: scenarioRows },
+    { type: 'table', label: `인원별 정산 (1회 기준, 정산 가능 금액을 장인 ${m.masterShareRate}% · 연합회 ${100 - m.masterShareRate}%로 나눔)`,
+      head: ['인원', '참가비 합계', '실비', '수수료(공명+PG)', '정산 가능 금액', '장인', '연합회'], rows: scenarioRows },
     { type: 'list', label: '판단', items: verdicts },
   ];
   return { blocks, verdicts };
@@ -117,7 +117,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
 
   const autoChecks = [
     ...proposals.map(proposalLine),
-    `"${AI_MARK}" 표시 부분(${tempParts.join(', ')})은 임시값임. 팀과 전승자가 정한 내용으로 교체 필요`,
+    `"${AI_MARK}" 표시 부분(${tempParts.join(', ')})은 임시값임. 팀과 무형유산 보유자가 정한 내용으로 교체 필요`,
     ...(f.money.verdict === 'safe' && (input.costs.perPerson.length || input.costs.fixed.length) ? [] : [`수익 구조: ${money.verdicts[0]}. 7번 확인 필요`]),
     ...(!input.place.directions ? ['오시는 길 미입력. 안내 문구 확인 필요'] : []),
     ...(!input.recruit.contact ? ['문의처 미입력'] : []),
@@ -133,7 +133,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
   const mismatchLines = mismatch
     ? [
         `완성품이 '${mismatch.product}'(으)로 입력됐지만, 이 종목의 근거 조사는 '${mismatch.researched}' 기준임. '${mismatch.product}'에 대한 사례 조사는 아직 없음`,
-        '진행 순서 참고, 차별화·기대효과 후보, 사람에게 확인할 질문은 이전 완성품 기준이라 뺐음. 5번과 9번은 근거 없이 쓰였으니 전승자와 다시 정해야 함',
+        '진행 순서 참고, 차별화·기대효과 후보, 사람에게 확인할 질문은 이전 완성품 기준이라 뺐음. 5번과 9번은 근거 없이 쓰였으니 무형유산 보유자와 다시 정해야 함',
         '6번 준비물·도구와 7번 재료비는 입력값 그대로임. 이전 완성품의 값이 남아 있지 않은지 확인 필요',
         ...(proposals.some((p) => !p.provisional) ? ['소요 시간·정원·참가비 제안값은 이 종목의 사례 전체에서 뽑은 값이라 여러 완성품이 섞여 있음. 새 완성품에 맞는지 확인 필요'] : []),
       ]
@@ -141,7 +141,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
   const groups = [
     ['완성품이 조사된 물건과 다름 (먼저 확인)', mismatchLines],
     ['사례에서 뽑은 제안값', proposals.map(proposalLine)],
-    ['사람에게 확인할 질문 (전승자·교육관)', input.checkQuestions ?? []],
+    ['사람에게 확인할 질문 (무형유산 보유자·교육관)', input.checkQuestions ?? []],
     ['미입력·미정 항목', [...autoChecks.filter((c) => /미입력|7번 확인 필요/.test(c)), ...undecided]],
     ['임시값 표시 부분', autoChecks.filter((c) => c.startsWith(`"${AI_MARK}"`))],
     ['AI가 추가한 확인 사항', [...new Set([...ai.needsCheck.filter((c) => !overlapsAny(c, input.checkQuestions ?? [])), ...warnings])]],
@@ -160,7 +160,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
         blocks: [{ type: 'pairs', rows: [
           ['클래스명', cls.title],
           ['종목', input.heritage.category],
-          ['전승자(강사)', master],
+          ['무형유산 보유자(강사)', master],
           ['완성품', cls.product],
           ['한 줄 소개', ai.oneLine],
         ] }],
@@ -247,7 +247,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
           { type: 'list', label: '차별화 요소', items: ai.differentiators },
           { type: 'list', label: '기대효과', items: ai.expectedEffects },
           ...(cls.positioningReference ? [{ type: 'text', label: '근거', text: `${cls.positioningReference.basis}에서 근거가 있는 후보를 골라 씀. 기대효과는 모두 추정이며 일반화하지 않음` }] : []),
-          ...(input.masterMessage ? [{ type: 'text', label: '전승자의 말', text: input.masterMessage }] : []),
+          ...(input.masterMessage ? [{ type: 'text', label: '무형유산 보유자의 말', text: input.masterMessage }] : []),
         ],
       },
       {
