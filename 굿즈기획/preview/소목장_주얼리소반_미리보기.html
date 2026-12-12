@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미리보기 · 내 하루를 맞추는 소반</title>
+<style>
+:root{--cream:#F4EEE4;--paper:#FBF8F2;--ink:#2B2621;--sub:#6E655B;--line:#E3DACB;--navy:#5A3A28;--gold:#8A5A36}
+*{box-sizing:border-box}
+body{margin:0;background:#E9E4DC;font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;color:var(--ink)}
+.wrap{max-width:460px;margin:0 auto;background:var(--paper)}
+.serif{font-family:"Nanum Myeongjo","AppleMyungjo","Noto Serif KR",serif}
+section{padding:56px 28px;border-bottom:1px solid var(--line);position:relative}
+.tag{position:absolute;top:12px;left:12px;font-size:11px;background:#fff;border:1px solid var(--line);color:var(--sub);padding:2px 8px;border-radius:20px}
+.eyebrow{font-size:12px;letter-spacing:.15em;color:var(--gold);text-align:center;margin:0 0 10px}
+h2{font-size:23px;line-height:1.45;text-align:center;font-weight:500;margin:0 0 18px}
+p.body{font-size:15px;line-height:1.95;color:#3E372F;margin:0 0 14px;text-align:center;word-break:keep-all}
+img{width:100%;display:block}
+.chk{display:inline-block;font-size:11px;background:#FFF2C2;color:#6B4E00;padding:1px 6px;border-radius:4px;margin:0 2px;vertical-align:1px;font-family:sans-serif}
+.tbd{display:inline-block;font-size:11px;background:#EDEAE4;color:#6E655B;padding:1px 6px;border-radius:4px;font-family:sans-serif}
+.dark{background:#23201C;color:#EDE6D6}.dark p.body{color:#CFC6B6}
+.hero img{border-radius:0}
+.hero-info{padding:26px 24px 30px}
+.price{font-size:22px;font-weight:600;margin:8px 0 4px}
+.chips{display:flex;gap:8px;margin:12px 0}
+.chip{width:28px;height:28px;border-radius:50%;border:2px solid #fff;outline:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);padding:6px 0;border-top:1px solid var(--line)}
+.point{margin:34px 0 0}.point:first-of-type{margin-top:0}
+.pnum{font-size:12px;letter-spacing:.2em;color:var(--gold);margin:16px 0 6px}
+.ptitle{font-size:19px;font-weight:600;margin:0 0 8px}
+.pdesc{font-size:14px;line-height:1.85;color:var(--sub);margin:0}
+.colors{display:grid;grid-template-columns:1fr;gap:10px;margin-top:20px}
+.color{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.bar{width:14px;height:58px;border-radius:5px;flex:none;border:1px solid rgba(0,0,0,.08)}
+.ckw{font-size:18px;font-weight:600}.cmeta{font-size:11px;color:var(--sub);margin-left:6px}
+.cmean{font-size:12.5px;color:var(--sub);margin:4px 0;line-height:1.6}
+.cwish{font-size:14px;margin:0}
+.steps{counter-reset:s;margin-top:18px}
+.step{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.step b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.step .t{font-weight:600;font-size:15px;margin:0 0 4px}.step .d{font-size:13.5px;color:var(--sub);line-height:1.7;margin:0}
+.scene{margin-top:22px}.scene p{font-size:14px;text-align:center;color:var(--sub);margin:10px 0 0}
+ul.rec{list-style:none;padding:0;margin:18px 0 0}ul.rec li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:8px;font-size:14px;line-height:1.7}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:16px}
+td{border-top:1px solid var(--line);padding:10px 4px;vertical-align:top;line-height:1.6}
+td:first-child{color:var(--sub);width:30%}
+.box-list .step b{background:var(--gold)}
+.notice{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;font-size:12.5px;line-height:1.9;color:var(--sub);white-space:pre-line}
+details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:600;font-size:14.5px;cursor:pointer}
+details p{font-size:13.5px;color:var(--sub);line-height:1.75;margin:8px 0 0}
+.legend{max-width:460px;margin:0 auto;padding:14px 18px;font-size:12px;color:#6E655B}
+</style>
+</head>
+<body>
+<div class="legend">미리보기 v6 · 2026-12-12 · <span class="chk">확인 필요</span> 장인·제작처에 물어볼 값 · <span class="tbd">미정</span> 아직 안 정한 값 · 왼쪽 위 번호는 md 섹션 번호예요</div>
+<div class="wrap">
+
+<!-- 1. 기본 정보 -->
+<section class="hero" style="padding:0">
+  <span class="tag">1 기본 정보</span>
+  <img src="../images/소목장_소반/02-with-jewelry.webp" alt="주얼리를 올린 짜맞춤 소반">
+  <div class="hero-info">
+    <div style="font-size:13px;color:var(--sub)">대구 소목장의 자문으로 만든, 못 없이 맞추는 주얼리 트레이</div>
+    <div style="font-size:22px;font-weight:600;margin-top:4px">내 하루를 맞추는 소반</div>
+    <div style="font-size:13px;color:var(--sub);margin-top:10px"><s>42,000원</s></div>
+    <div class="price"><span style="color:#A63A2E">10%</span> 38,000원</div>
+    <div class="row"><span>옵션</span><span>기본형 1가지</span></div>
+    <div class="row"><span>배송</span><span>무료 배송 · 결제 후 1~2일 출고<br><span style="font-size:12px">제주 추가 배송비 3,000원 · 해외 별도 문의</span></span></div>
+  </div>
+</section>
+
+<!-- 훅 -->
+<section style="background:var(--cream)">
+  <span class="tag">hook</span>
+  <p class="eyebrow">JJAMATCHUM SOBAN</p>
+  <h2 class="serif">오늘의 나를<br>짜 맞춰 주는, 작은 상 하나</h2>
+</section>
+
+<!-- 2-1 공감 -->
+<section>
+  <span class="tag">2-1 공감</span>
+  <p class="body serif">외출 전, 오늘 할 반지와 귀걸이를 고르는 몇 분.</p>
+  <p class="body serif">돌아와서는 풀어 둔 것들이<br>화장대 여기저기, 가방 속, 주머니에 흩어지지요.</p>
+  <p class="body serif">한 짝만 남은 귀걸이를 찾아<br>서랍을 뒤지는 밤도 있고요.</p>
+  <p class="body serif">작고 사소한 것들에게도<br>저마다 돌아갈 자리가 필요한가 봐요.</p>
+</section>
+
+<!-- 2-2 전통의 의미 -->
+<section class="dark">
+  <span class="tag">2-2 전통의 의미</span>
+  <p class="eyebrow">짜맞춤 · 소목장</p>
+  <h2 class="serif" style="color:#F4EEE4">못 하나 없이,<br>제자리에 맞물리다</h2>
+  <p class="body serif">나무에게도 그런 자리가 있어요.<br>소목장은 못을 쓰지 않고, 나무마다 꼭 맞는 자리를 찾아 줘요.<br>나무 끝을 깎아 장부를 내고, 맞은편에 꼭 맞는 구멍을 파서<br>서로 맞물리게 짜지요.</p>
+  <p class="body serif">억지로 박아 넣지 않고 제 모양대로 맞물린 나무는<br>쉽게 틀어지지 않고 오래 갑니다.<br>소반도 그렇게 짜였지요.</p>
+  <p class="body serif">옛날에는 한 사람 앞에 소반 하나씩,<br>부엌에서 방까지 두 손으로 들고 오가던 작은 상이었어요.<br>끼니때는 밥상이 되고, 사랑방에서는<br>책을 펴 두거나 차를 올리는 자리가 되었지요.<br>그 작은 상 위에, 이번에는 나의 하루를 올려요.</p>
+  <p class="body serif">반지 하나, 귀걸이 한 짝처럼 사소해 보이는 것들도<br>제자리에 맞물리면 하루가 단정해집니다.<br>오늘의 나를 짜 맞춰 주는, 작은 상 하나를 건네요.</p>
+</section>
+
+<!-- 제품 공개 -->
+<section style="padding:0">
+  <span class="tag">제품 공개</span>
+  <img src="../images/소목장_소반/02-with-jewelry.webp" alt="내 하루를 맞추는 소반">
+</section>
+
+<!-- 2-4 셀링 포인트 -->
+<section>
+  <span class="tag">2-4 셀링 포인트</span>
+  <div class="point">
+    <img src="../images/소목장_소반/04-joint-detail.webp" alt="모서리 이음새" style="border-radius:10px">
+    <p class="pnum">POINT 01</p>
+    <p class="ptitle">못 없이 맞물린 나무</p>
+    <p class="pdesc">대구 소목장 엄태조 장인의 자문을 받아, 못과 접착제 없이 장부를 끼워 맞추는 짜맞춤으로 만들었어요.</p>
+  </div>
+  <div class="point">
+    <img src="../images/소목장_소반/05-assembly.webp" alt="조립하는 모습" style="border-radius:10px">
+    <p class="pnum">POINT 02</p>
+    <p class="ptitle">내 손으로 맞추는 짜맞춤</p>
+    <p class="pdesc">공구 없이, 아홉 조각을 손으로 끼우기만 하면 완성돼요.</p>
+  </div>
+  <div class="point">
+    <img src="../images/소목장_소반/02-with-jewelry.webp" alt="주얼리를 올린 모습" style="border-radius:10px">
+    <p class="pnum">POINT 03</p>
+    <p class="ptitle">흩어지던 것들의 자리</p>
+    <p class="pdesc">반지, 귀걸이, 목걸이, 비녀까지 한 상 위에. 테두리가 살짝 올라와 작은 것이 굴러떨어지지 않아요.</p>
+  </div>
+</section>
+
+<!-- 2-3 소반의 모양 -->
+<section style="background:var(--cream)">
+  <span class="tag">2-3 소반의 모양</span>
+  <p class="eyebrow">천판 · 변죽 · 운각 · 풍혈 · 호족</p>
+  <h2 class="serif">작은 상에 숨은<br>이름들</h2>
+  <img src="../images/소목장_소반/05-assembly.webp" alt="소반의 부분" style="border-radius:10px">
+  <div class="colors">
+    <div class="color"><span class="bar" style="background:#6B4429"></span><div><span class="ckw serif">변죽</span><span class="cmeta">천판의 테두리</span><p class="cmean">상판 가장자리를 둘러 올린 턱이에요.<br>구름처럼 굽이치게 깎았어요.</p><p class="cwish serif">작은 귀걸이 한 짝도 굴러떨어지지 않게</p></div></div>
+    <div class="color"><span class="bar" style="background:#6B4429"></span><div><span class="ckw serif">운각</span><span class="cmeta">구름 다리</span><p class="cmean">상판 아래에서 다리를 받치는 구름 모양 판이에요.<br>다리를 튼튼하게 잡아 주면서 모양을 부드럽게 해요.</p><p class="cwish serif">흔들리지 않고 단단하게</p></div></div>
+    <div class="color"><span class="bar" style="background:#6B4429"></span><div><span class="ckw serif">풍혈</span><span class="cmeta">바람 구멍</span><p class="cmean">운각에 뚫은 구멍 장식이에요.<br>상이 가벼워 보이고 바람이 드나들어요.</p><p class="cwish serif">꽉 막히지 않고 숨 쉬듯 가볍게</p></div></div>
+    <div class="color"><span class="bar" style="background:#6B4429"></span><div><span class="ckw serif">호족</span><span class="cmeta">호랑이 다리</span><p class="cmean">S자로 휘어진 다리예요.<br>호랑이 다리를 닮아 이런 소반을 호족반이라 해요.</p><p class="cwish serif">든든하게 받쳐 주는 네 다리</p></div></div>
+  </div>
+</section>
+
+<!-- 2-5 만든 사람 -->
+<section>
+  <span class="tag">2-5 만든 사람의 이야기</span>
+  <p class="eyebrow">자문 · 국가무형유산 소목장 보유자 엄태조</p>
+  <h2 class="serif">열네 살에 잡은 대패</h2>
+  <p class="body serif">살림을 돕고 싶었던 열네 살 소년은 목공소에 들어가<br>3년 동안 목수 일을 익혔습니다.<br>그 뒤 서울의 소목장 강대규를 찾아가<br>나무를 짜 맞추는 전통 기법을 배웠지요.</p>
+  <p class="body serif">대구 소목장 엄태조 장인은 1998년부터 10년 가까이<br>합천 해인사 장경판전에서 팔만대장경 목판과<br>그 목판을 얹는 선반을 보수했고,<br>반닫이와 약장 같은 생활 가구를 만들어 왔습니다.</p>
+  <p class="body serif">1996년 대구시 무형문화재가 되었고,<br>2014년에는 국가무형유산 소목장 보유자가 되었어요.<br>좋은 가구는 기술만큼 나무가 좋아야 한다며,<br>소나무와 느티나무, 먹감나무를 오래 골라 써 온 손입니다.</p>
+  <p class="body serif">이 작은 소반은, 그 손이 알려 준 짜맞춤으로 짰습니다.</p>
+</section>
+
+<!-- 2-6 과정 -->
+<section>
+  <span class="tag">2-6 만들어지기까지</span>
+  <h2 class="serif">한 판의 나무가<br>소반이 되기까지</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><div><p class="t">나무판 만들기</p><p class="d">나뭇결을 살펴보고 톱으로 판을 켜요</p></div></div>
+    <div class="step"><b>2</b><div><p class="t">표면 다듬기</p><p class="d">켠 판을 대패로 평평하게 다듬어요</p></div></div>
+    <div class="step"><b>3</b><div><p class="t">장부 내기</p><p class="d">맞물릴 자리마다 장부와 구멍을 깎아요</p></div></div>
+    <div class="step"><b>4</b><div><p class="t">오일 마감</p><p class="d">나뭇결이 살아나도록 오일을 먹여 마감해요</p></div></div>
+  </div>
+</section>
+
+<!-- 2-7 사용 장면 -->
+<section style="background:var(--cream)">
+  <span class="tag">2-7 사용 장면</span>
+  <h2 class="serif">하루의 시작과 끝,<br>같은 자리에서</h2>
+  <ul class="rec">
+    <li>외출 전, 소반 위에서 오늘의 반지와 귀걸이를 골라 하루를 맞추는 아침</li>
+    <li>집에 돌아와 풀어 둔 것들을 하나씩 제자리에 올려 두는 저녁</li>
+    <li>화장대나 협탁 위, 주얼리를 올려 두지 않은 날에도 작은 장식이 되는 소반</li>
+  </ul>
+</section>
+
+<!-- 2-8 추천 -->
+<section>
+  <span class="tag">2-8 이런 분께, 이런 날에</span>
+  <h2 class="serif">이런 분께 건네 보세요</h2>
+  <ul class="rec">
+    <li>집들이나 이사한 친구에게, 새 방의 첫 자리를 선물하고 싶은 분께</li>
+    <li>반지·귀걸이를 자주 잃어버리는 나에게, 정리를 시작하고 싶은 분께</li>
+    <li>외국인 친구에게, 한국의 나무 짜는 솜씨를 손으로 전하고 싶은 분께</li>
+  </ul>
+</section>
+
+<!-- 2-11 상자 -->
+<section style="background:var(--cream)">
+  <span class="tag">2-11 상자를 열면</span>
+  <h2 class="serif">상자를 열면</h2>
+  <img src="../images/소목장_소반/01-parts.webp" alt="부품 9개" style="border-radius:10px">
+  <div class="steps box-list">
+    <div class="step"><b>1</b><div><p class="t">상판 × 1</p><p class="d">구름처럼 굽이치는 테두리의 상판</p></div></div>
+    <div class="step"><b>2</b><div><p class="t">긴 옆판 × 2</p><p class="d">구름 구멍이 뚫린 옆판</p></div></div>
+    <div class="step"><b>3</b><div><p class="t">짧은 옆판 × 2</p></div></div>
+    <div class="step"><b>4</b><div><p class="t">다리 × 4</p><p class="d">장부 구멍이 있는 휘어진 다리</p></div></div>
+    <div class="step"><b>5</b><div><p class="t">조립 설명서 × 1</p><p class="d">그림으로 보는 조립 순서</p></div></div>
+    <div class="step"><b>6</b><div><p class="t">짜맞춤 이야기 카드 × 1</p><p class="d">짜맞춤과 소반의 이야기, 엄태조 장인 소개</p></div></div>
+    <div class="step"><b>7</b><div><p class="t">선물 상자 × 1</p><p class="d">부품이 움직이지 않게 홈을 낸 상자</p></div></div>
+  </div>
+</section>
+
+<!-- 2-10 한눈에 -->
+<section>
+  <span class="tag">2-10 한눈에 보는 제품</span>
+  <h2 class="serif">한눈에 보는 소반</h2>
+  <table>
+    <tr><td>크기</td><td>상판 약 22 × 15cm, 높이 약 7cm</td></tr>
+    <tr><td>나무</td><td>느티나무 원목 <span class="chk">제안</span></td></tr>
+    <tr><td>마감</td><td>오일 마감</td></tr>
+    <tr><td>짜는 방식</td><td>못·접착제 없이 장부를 끼워 맞추는 짜맞춤. 다시 분해할 수 있어요</td></tr>
+    <tr><td>부품</td><td>상판 1, 긴 옆판 2, 짧은 옆판 2, 다리 4. 모두 9개</td></tr>
+    <tr><td>상판</td><td>테두리가 살짝 올라와 작은 주얼리가 굴러떨어지지 않아요</td></tr>
+  </table>
+</section>
+
+<!-- 3-1 조립 방법 -->
+<section>
+  <span class="tag">3-1 조립 방법</span>
+  <h2 class="serif">공구 없이, 네 번이면 완성</h2>
+  <img src="../images/소목장_소반/05-assembly.webp" alt="조립 순서" style="border-radius:10px">
+  <div class="steps">
+    <div class="step"><b>1</b><div><p class="t">펼쳐 놓기</p><p class="d">부품 9개를 펼쳐 놓아요. 긴 옆판(구멍 뚫린 판)은 양 끝에 촉이 두 개씩, 짧은 옆판은 하나씩 있어요.</p></div></div>
+    <div class="step"><b>2</b><div><p class="t">한 면 만들기</p><p class="d">다리 2개를 세우고, 긴 옆판 양 끝의 두 촉을 다리 안쪽 네모 구멍에 끝까지 밀어 넣어요. 같은 방법으로 한 면을 더 만들어요.</p></div></div>
+    <div class="step"><b>3</b><div><p class="t">네모 틀 잇기</p><p class="d">두 면을 마주 세우고, 짧은 옆판 양 끝의 촉을 다리 옆 구멍에 끼워 네모난 틀로 이어요.</p></div></div>
+    <div class="step"><b>4</b><div><p class="t">상판 얹기</p><p class="d">다리 위로 솟은 촉 네 개에 상판 아래 네모 구멍을 맞추고, 위에서 고르게 눌러 얹어요.</p></div></div>
+  </div>
+  <p style="font-size:12px;color:var(--sub);margin:10px 0 0">분해할 때는 상판부터 거꾸로 빼면 돼요.</p>
+</section>
+
+<!-- 2-9 FAQ -->
+<section>
+  <span class="tag">2-9 자주 묻는 질문</span>
+  <h2 class="serif">자주 묻는 질문</h2>
+  <details><summary>조립이 어렵지 않나요?</summary><p>공구 없이 부품 9개를 그림 설명서 순서대로 손으로 끼우기만 하면 돼요. 못이나 접착제는 쓰지 않아요.</p></details>
+  <details><summary>조립한 뒤 다시 분해할 수 있나요?</summary><p>네. 못이나 접착제 없이 끼워 맞춘 짜맞춤이라, 다시 빼서 보관하거나 옮길 수 있어요.</p></details>
+  <details><summary>사진 속 주얼리도 같이 오나요?</summary><p>아니요. 사진 속 주얼리는 연출용이에요. 소반만 보내 드려요.</p></details>
+  <details><summary>물에 닿아도 되나요?</summary><p>원목에 오일 마감이라 물기에 약해요. 젖으면 마른 천으로 바로 닦아 주세요.</p></details>
+  <details><summary>나뭇결이 사진과 달라요</summary><p>원목이라 하나하나 결과 색이 조금씩 달라요. 같은 소반은 하나도 없어요.</p></details>
+  <details><summary>무슨 나무인가요?</summary><p>느티나무예요. 엄태조 장인이 가구에 즐겨 써 온 나무로, 오일을 먹이면 결이 진한 갈색으로 살아나요. <span class="chk">제안</span></p></details>
+</section>
+
+<!-- 3 제품 정보 -->
+<section>
+  <span class="tag">3 제품 정보</span>
+  <h2 class="serif">상품 정보</h2>
+  <table>
+    <tr><td>품명</td><td>내 하루를 맞추는 소반</td></tr>
+    <tr><td>종류</td><td>잡화(주얼리 트레이)</td></tr>
+    <tr><td>소재</td><td>느티나무 원목, 오일 마감 <span class="chk">제안</span></td></tr>
+    <tr><td>크기 · 무게</td><td>상판 약 22 × 15cm, 높이 약 7cm · 약 350g <span class="chk">예측</span></td></tr>
+    <tr><td>구성품</td><td>상판, 긴 옆판, 짧은 옆판, 다리, 조립 설명서, 짜맞춤 이야기 카드, 선물 상자</td></tr>
+    <tr><td>관리법</td><td>물기가 닿으면 마른 천으로 바로 닦아 주세요. 직사광선과 난방기 가까이 두면 나무가 틀어질 수 있어요. 윤기가 줄면 목재용 오일을 얇게 발라 주세요.</td></tr>
+    <tr><td>제조</td><td>자문: 국가무형유산 소목장 보유자 엄태조 · 제작: <span class="tbd">미정</span> · 기획: 공명</td></tr>
+    <tr><td>제조국</td><td>대한민국</td></tr>
+    <tr><td>품질보증</td><td>배송 완료 후 7일 이내 파손·불량, 부품 누락은 무상 교환</td></tr>
+    <tr><td>배송</td><td>택배, 무료 (제주 3,000원 추가, 해외 별도 문의). 부품이 부딪히지 않게 홈을 낸 상자에 담아 보냅니다</td></tr>
+  </table>
+</section>
+
+<!-- 5 안내문구 -->
+<section>
+  <span class="tag">5 안내문구</span>
+  <div class="notice">*아래는 제작 공정상 생기는 자연스러운 현상으로, 교환·반품 사유가 되지 않습니다.
+1) 나뭇결과 색, 옹이 무늬가 하나하나 조금씩 다른 것 (원목 고유 특성)
+2) 계절과 습도에 따라 짜맞춤 부분이 조금 빡빡하거나 헐거워지는 것
+3) 모니터·조명에 따라 색이 다르게 보이는 것
+4) 제작 과정에서 생기는 1~2mm 이내의 크기 차이
+*배송 완료 후 7일 이내 파손·불량, 부품 누락은 사진을 첨부해 문의해 주시면 무상 교환합니다.
+*사진 속 주얼리는 연출용이며 구성품에 포함되지 않습니다.
+*작은 부품이 있어요. 어린아이의 손이 닿지 않는 곳에 보관해 주세요.</div>
+</section>
+
+</div>
+</body>
+</html>
