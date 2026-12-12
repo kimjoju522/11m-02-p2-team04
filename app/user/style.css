@@ -289,3 +289,47 @@ body:has(.buysheet[open]){overflow:hidden}
 .bs-foot{padding:10px var(--pad) calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(0,0,0,.12)}
 .bs-msg{margin:0 0 8px;font-size:13.5px;font-weight:600;color:#b3261e}
 .bs-msg:empty{display:none}
+/* ── 쇼핑 앱처럼 (지그재그·에이블리·네이버 스토어): 사진 → 가격 요약 → 탭, 아래 막대(찜 + 구매하기) → 구성 선택 창 ── */
+.gd-sum{display:none}
+.g-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 0}
+.g-dots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.2)}
+.g-dots i.on{background:var(--black)}
+.gd-off{color:#d9382c;font-weight:800}
+.gd-tabs{position:sticky;top:var(--hdr,0px);z-index:5;display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0 0;background:var(--white);border-bottom:1px solid rgba(0,0,0,.16)}
+.gd-tabs button{min-height:48px;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:14.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.gd-tabs button[aria-current="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--black)}
+.gd-pane{scroll-margin-top:calc(var(--hdr,0px) + 56px)}
+.gd-ask{margin-top:14px}
+.opt-sel{width:100%;min-height:48px;padding:10px 12px;font:inherit;font-size:15px;font-weight:400;color:var(--ink);background:var(--white);border:1px solid rgba(0,0,0,.45);border-radius:0}
+.opt-desc{margin:0;font-size:12.5px;font-weight:400;line-height:1.6;color:var(--muted)}
+.opt-desc:empty{display:none}
+.buy-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.buy-x{flex:none;width:32px;height:32px;margin:-6px -8px 0 0;border:0;background:none;font-size:15px;color:var(--muted);cursor:pointer}
+.buy-empty{margin:0;padding:16px 12px;text-align:center;font-size:13.5px;color:var(--muted);border:1px dashed rgba(0,0,0,.25)}
+.o-pay label.check{flex-wrap:wrap}
+.o-pay small{flex-basis:100%;margin:-4px 0 0 30px;font-size:12.5px;color:var(--muted);font-weight:400}
+.o-pay label.off{color:var(--muted)}
+@media(max-width:900px){
+  .gd .g-wrap{margin:0 calc(-1 * var(--pad))}
+  .gd .g-wrap .gallery{margin-top:0;gap:0}
+  .gd .g-wrap .gallery img{flex:0 0 100%;width:100%;border:0}
+  .gd-sum{display:flex;flex-direction:column;gap:6px;padding:18px 0 0}
+  .gd-sum p{margin:0}
+  .gd-store{font-size:13px;font-weight:600;color:var(--muted)}
+  .gd-store::after{content:" ›"}
+  .gd-sum-t{margin:0;font-size:20px;font-weight:700;line-height:1.4;word-break:keep-all}
+  .gd-sum-s{font-size:14px;line-height:1.6;color:var(--muted);word-break:keep-all}
+  .gd-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:6px!important}
+  .gd-price s{flex-basis:100%;font-size:13px;color:var(--muted)}
+  .gd-price .gd-off,.gd-price b{font-size:22px}
+  .gd-ship{font-size:13px;color:var(--muted)}
+  .dt-wrap>.panel>:not(.btns):not(.gd-adult){display:none}
+  .buybar{gap:10px}
+  .bb-like{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font:inherit;font-size:22px;line-height:1;color:var(--ink);cursor:pointer}
+  .bb-like small{font-size:11px;color:var(--muted)}
+}
+.gd .g-wrap .gallery{scrollbar-width:none}
+.gd .g-wrap .gallery::-webkit-scrollbar{display:none}
+.gd .gd-sum-t{font-family:Inter,Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif}
+/* 상품 사진은 잘리지 않게 통째로 보인다 (4:5 틀, 남는 곳은 밝은 바탕) */
+.gd .gallery img{aspect-ratio:4/5;object-fit:contain;background:#f4f3f0}
