@@ -86,18 +86,23 @@
     const can = !p.is_sample && p.price && (!adult || ok);
     const steps = (list, head, body) => (list.length ? `<ol class="gd-steps">${list.map((r) => `<li>${head && r[head] ? `<b>${tx(r[head])}</b>` : ''}${body && r[body] ? `<span>${tx(r[body])}</span>` : ''}</li>`).join('')}</ol>` : '');
     const usage = rowsOf(p.install_steps);
+    /* 위 사진 묶음과 별개로, 내려 읽는 동안 둘째 사진부터 하나씩 글 사이에 넣는다 */
+    const pics = (p.images || []).slice(1);
+    const figure = (src) => `<figure class="gd-img gd-pic"><img src="${esc(src)}" alt="${esc(p.title)} 사진" loading="lazy"></figure>`;
+    const pic = () => (pics.length ? figure(pics.shift()) : '');
     const parts = [
       `<header class="gd-top"><p>${esc(h.name)} × 공명</p><h2 class="gd-h">${tx(p.title)}</h2>${para(p.subtitle)}${p.hook ? `<p><b>${tx(p.hook)}</b></p>` : ''}</header>`,
       p.images && p.images.length ? `<div class="gallery">${p.images.map((src, i) => `<img src="${esc(src)}" alt="${esc(p.title)} 사진 ${i + 1}">`).join('')}</div>` : '',
-      sec('', para(p.intro_scene) || para(p.description)),
-      sec('전통의 의미', para(p.story_tradition) + rowsOf(p.motifs).map((m) => `<div class="gd-motif"><h4>${tx(m['문양'])}</h4>${para(m['뜻'])}${m['바람'] ? `<p class="gd-wish">${tx(m['바람'])} 바라는 마음</p>` : ''}</div>`).join('')),
-      sec('이 물건만의 이야기', rowsOf(p.selling_points).map((r, i) => `<div class="gd-point"><p class="gd-k">POINT ${String(i + 1).padStart(2, '0')}</p><h4>${tx(r['제목'])}</h4>${para(r['설명'])}</div>`).join('')),
+      sec('', para(p.intro_scene) || para(p.description)), pic(),
+      sec('전통의 의미', para(p.story_tradition) + rowsOf(p.motifs).map((m) => `<div class="gd-motif"><h4>${tx(m['문양'])}</h4>${para(m['뜻'])}${m['바람'] ? `<p class="gd-wish">${tx(m['바람'])} 바라는 마음</p>` : ''}</div>`).join('')), pic(),
+      sec('이 물건만의 이야기', rowsOf(p.selling_points).map((r, i) => `<div class="gd-point"><p class="gd-k">POINT ${String(i + 1).padStart(2, '0')}</p><h4>${tx(r['제목'])}</h4>${para(r['설명'])}</div>`).join('')), pic(),
       sec('만든 사람', (p.maker_photo ? `<figure class="gd-img"><img src="${esc(p.maker_photo)}" alt="${esc(h.name)} 보유자의 작업 모습" loading="lazy">${p.maker_photo_credit ? `<figcaption class="gd-cap">${tx(p.maker_photo_credit)}</figcaption>` : ''}</figure>` : '') + para(p.story_maker)),
       sec('만드는 과정', steps(rowsOf(p.process_steps), '단계', '설명')),
-      sec('이럴 때 곁에', steps(rowsOf(p.use_scenes), '', '장면')),
+      sec('이럴 때 곁에', steps(rowsOf(p.use_scenes), '', '장면')), pic(),
       sec('이런 분께 권해요', steps(rowsOf(p.recommend_for), '', '내용')),
       sec('고를 수 있는 구성', table(rowsOf(p.options).map((o) => [o['이름'] || o['순서'] || '', Object.entries(o).filter(([k]) => !['순서', '이름'].includes(k)).map(([k, v]) => `${k}: ${v}`).join(' · ')]))),
       sec('크기와 쓰는 법', (p.size_image ? `<div class="gd-img"><img src="${esc(p.size_image)}" alt="${esc(p.title)} 크기" loading="lazy"></div>` : '') + table(rowsOf(p.product_details).map((r) => [r['부분'], r['설명']]))),
+      pics.splice(0).map(figure).join(''),
       sec('제품 정보', table([['크기', p.size], ['무게', weight(p.weight_g)], ['소재', p.materials],
         ['구성', (p.package_items || []).join(', ')], ['만든 곳', p.maker], ['제조국', p.origin_country], ['품질 보증', p.warranty],
         ...Object.entries(p.specs && typeof p.specs === 'object' ? p.specs : {})])
@@ -128,7 +133,10 @@
     return `<div class="svc narrow">${back('#/', '홈')}${G.head(esc((p.body || {}).title))}${postHtml(p)}</div>`;
   };
 
+  /* DB를 다 읽기 전에는 예전 시안 화면을 잠깐 보였다가 바꾸지 않고, 불러오는 중이라고만 보인다 */
+  let goodsReady = false;
   G.pages.goods = (id) => {
+    if (!goodsReady) return `<div class="svc">${id ? back('#/goods', '굿즈샵') : G.head('굿즈샵')}<p class="empty" role="status">상품을 불러오는 중이에요…</p></div>`;
     const p = products.find((x) => x.id === id);
     if (p) return goodsDetail(p);
     if (id) return base.goods(id);
@@ -772,6 +780,7 @@
       const back_ = await fromRedirect();
       try { external = (await api('/auth/v1/settings')).external || {}; } catch (e) { external = {}; }
       await Promise.all([loadProducts(), loadClasses(), loadPosts()]);
+      goodsReady = true;
       header();
       if (back_) return enter();
       if (session.get()) {
@@ -782,7 +791,9 @@
       await loadAdult();
       if (session.get()) await fromAdultRedirect();
     }
+    goodsReady = true;   /* DB 주소가 없거나 못 읽었으면 예전 시안 화면으로 */
     G.render(false);
   }
+  if (/^#\/goods/.test(location.hash)) G.render(false);   /* app.js 가 먼저 그린 시안 화면을 바로 '불러오는 중'으로 */
   start();
 })();

@@ -164,3 +164,5 @@ footer a{text-underline-offset:3px}
 .gd-faq p{margin:8px 0 0}
 .gd .gallery{margin-top:8px}
 .panel s{color:var(--muted);font-weight:400}
+.gd-pic{max-width:600px;margin:28px auto}
+.gd-pic img{width:100%;height:auto;border:1px solid rgba(0,0,0,.12)}

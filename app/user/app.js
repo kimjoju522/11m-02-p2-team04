@@ -368,5 +368,5 @@
   window.GONGMYEONG = { scoreOf };
   /* shop.js 가 화면과 동작을 더한다 */
   window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, after: [] };
-  render(false);
+  if (!/^#\/goods/.test(location.hash)) render(false);   /* 굿즈 화면은 shop.js 가 바로 이어서 그린다 (시안 화면이 잠깐 보이지 않게) */
 })();
