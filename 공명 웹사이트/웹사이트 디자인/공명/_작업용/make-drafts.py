@@ -790,6 +790,14 @@ V['88'] = dict(V['54'])
 V['88']['js'] = 'hero-v88.js'
 V['88']['css'] = V['54']['css'].replace('hx-54', 'hx-88')
 
+V['89'] = dict(V['54'])
+V['89']['js'] = 'hero-v89.js'
+V['89']['css'] = V['54']['css'].replace('hx-54', 'hx-89')
+
+V['90'] = dict(V['54'])
+V['90']['js'] = 'hero-v90.js'
+V['90']['css'] = V['54']['css'].replace('hx-54', 'hx-90')
+
 V['100'] = dict(V['35'])
 V['100']['js'] = 'hero-v100.js'
 V['100']['css'] = V['35']['css'].replace('hx-35', 'hx-100') + """
