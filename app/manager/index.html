@@ -418,6 +418,24 @@ button.ckr:hover>span:last-child{text-decoration:underline}
 .pdet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 .pdet .card{margin:0}.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:end;margin-top:10px;font-size:14px}
 .prow .ptr{grid-column:1/-1;margin:0;height:8px}.prow span:nth-child(2){font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+/* 기간 추이 선 그래프 (참고: Page Views 분석 화면 — 큰 합계 + 선 하나 + 마우스를 올리면 날짜별 값) */
+.trend{margin-top:12px}
+.trend .th{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.trend .tl{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.trend .tv{font-size:30px;font-weight:700;line-height:1.2;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.trend .tv small{font-size:14px;font-weight:600;margin-left:2px;color:var(--ink2)}
+.tbox{position:relative;margin-top:6px;min-height:180px}
+.tbox svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+.tbox svg:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:6px}
+.tbox .tx{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.ttip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(20,20,26,.10);padding:8px 12px;font-size:13px;white-space:nowrap;transform:translate(-50%,calc(-100% - 14px));display:none;z-index:2}
+.ttip b{display:block;font-size:12.5px;margin-bottom:3px;color:var(--ink)}
+.ttip span{display:flex;align-items:center;gap:6px;color:var(--ink2)}.ttip span i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.ttip em{font-style:normal;font-weight:700;color:var(--ink);margin-left:10px;font-variant-numeric:tabular-nums}
+.trend .tnote{font-size:12.5px;color:var(--muted);margin-top:4px}
+.srt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.legend small{font-weight:500;color:var(--muted);margin-left:3px}
+.donut .dsum{font-variant-numeric:tabular-nums}
 .workbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0}
 .workbar>b{margin-right:4px}.workbar .cnt{border:1px solid var(--line);background:var(--gray-s);color:var(--ink2);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
 .workbar .cnt.hot{background:var(--red-s);border-color:var(--red-s);color:var(--red-t);font-weight:600}
@@ -1094,6 +1112,30 @@ function vMonitor(){
 }
 const KICK={'보기·관리':'매일 보기','만들기':'홍보 만들기','확인·처리':'확인하고 답하기','설정':'관리자 설정'};
 const ph=(k,t,s)=>`<div class="kick">${(k=>KICK[k]||k)(String(k).replace(/\s*·\s*AI (사용|없음)$/,''))}</div><h1>${t}</h1><p class="sub">${s||''}</p>`;
+let TREND=null,TRO=0;
+/* 기간 추이 선 그래프: 선 2px, 옅은 가로 눈금, 마우스·손가락·화살표 키로 날짜별 값 보기 */
+function drawTrend(){
+ const box=$('#tbox');if(!box||!TREND)return;
+ const {xs,name,unit,col}=TREND,n=xs.length,W=Math.max(260,box.clientWidth||600),H=W<520?180:220,L=34,Rr=14,T=12,Bm=26,pw=W-L-Rr,ph2=H-T-Bm;
+ const mx=Math.max(0,...xs.map(x=>x.v)),nice=v=>{const p=10**Math.floor(Math.log10(v)),q=v/p;return Math.max(1,(q<=1?1:q<=2?2:q<=5?5:10)*p)};
+ const step=mx<=4?1:nice(mx/4),top=Math.max(4,Math.ceil(mx/step)*step);
+ const X=i=>L+(n===1?pw/2:i*pw/(n-1)),Y=v=>T+ph2-v/top*ph2;
+ let g='';for(let v=0;v<=top;v+=step)g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text class="tx" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ const m=Math.min(n,W<520?4:7),ids=[...new Set(Array.from({length:m},(_,k)=>m===1?0:Math.round(k*(n-1)/(m-1))))];
+ const xl=ids.map(i=>`<text class="tx" x="${X(i)}" y="${H-6}" text-anchor="${n>1&&i===0?'start':n>1&&i===n-1?'end':'middle'}">${xs[i].l}</text>`).join('');
+ const line=xs.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(x.v).toFixed(1)}`).join(' ');
+ box.querySelector('svg')?.remove();
+ box.insertAdjacentHTML('afterbegin',`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${name} 날짜별 선 그래프. 왼쪽·오른쪽 화살표 키로 날짜별 값을 들어요">${g}${xl}<path d="${line}" fill="none" style="stroke:${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g class="hv" style="display:none"><line y1="${T}" y2="${T+ph2}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/><circle r="5" style="fill:${col}" stroke="#fff" stroke-width="2"/></g><rect x="${L}" y="0" width="${pw}" height="${H}" fill="transparent"/></svg>`);
+ const svg=box.querySelector('svg'),hv=svg.querySelector('.hv'),tip=$('#ttip');let cur=-1;
+ const show=i=>{cur=Math.max(0,Math.min(n-1,i));const x=X(cur),y=Y(xs[cur].v);hv.style.display='';hv.querySelector('line').setAttribute('x1',x);hv.querySelector('line').setAttribute('x2',x);const c=hv.querySelector('circle');c.setAttribute('cx',x);c.setAttribute('cy',y);
+  tip.innerHTML=`<b>${xs[cur].f}</b><span style="--c:${col}"><i></i>${name}<em>${xs[cur].v}${unit}</em></span>`;tip.style.display='block';const tw=tip.offsetWidth/2;tip.style.left=Math.max(tw,Math.min(W-tw,x))+'px';tip.style.top=y+'px'};
+ const hide=()=>{hv.style.display='none';tip.style.display='none'};
+ const at=e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;show(n===1?0:Math.round((px-L)/pw*(n-1)))};
+ svg.addEventListener('pointermove',at);svg.addEventListener('pointerdown',at);svg.addEventListener('pointerleave',hide);
+ svg.addEventListener('focus',()=>show(cur<0?n-1:cur));svg.addEventListener('blur',hide);
+ svg.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();show(cur+k)}else if(e.key==='Home'){e.preventDefault();show(0)}else if(e.key==='End'){e.preventDefault();show(n-1)}else if(e.key==='Escape')hide()});
+}
+addEventListener('resize',()=>{clearTimeout(TRO);TRO=setTimeout(drawTrend,150)});
 function render(){
  if(!HOSTED&&sess&&!accs().users.some(u=>u.id===sess.id)){endSess('계정이 없어졌어요. 다시 로그인해 주세요.');return}
  renderGate();
@@ -1105,7 +1147,7 @@ function render(){
  renderSide();renderTop();
  const V={home:vHome,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
  $('#view').innerHTML=(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
- paintTpl();
+ paintTpl();drawTrend();
 }
 const go=r=>{ui.route=r;ui.navOpen=false;render();window.scrollTo(0,0);if(r==='monitor')loadAudit()};
 
@@ -1380,7 +1422,7 @@ function vHome(){
 
  const COL=['#d7d8ec','#A7A9D4','#7d79a6','#4f4a6e'],counts=STAGES.map(s=>mineC.filter(b=>b.status===s[0]).length),total=mineC.length,C=2*Math.PI*46;
  let off=0;const arcs=counts.map((n,i)=>{if(!n)return'';const len=C*n/total,gap=n===total?0:2,out=`<circle cx="60" cy="60" r="46" fill="none" stroke="${COL[i]}" stroke-width="14" stroke-dasharray="${Math.max(len-gap,1)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${STAGES[i][1]} ${n}건</title></circle>`;off+=len;return out}).join('');
- const donut=`<div class="card"><h3>홍보 진행률</h3>${total?`<div class="donut"><svg width="128" height="128" viewBox="0 0 120 120" role="img" aria-label="${STAGES.map((s,i)=>s[1]+' '+counts[i]+'건').join(', ')}">${arcs}<text x="60" y="60" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${Math.round(nPub/total*100)}%</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--muted)">게시 완료</text></svg><div class="legend">${STAGES.map((s,i)=>`<div style="--c:${COL[i]}"><i></i>${s[1]}<em>${counts[i]}</em></div>`).join('')}</div></div>`:'<div class="empty">아직 만든 홍보물이 없어요.</div>'}</div>`;
+ const donut=`<div class="card"><h3>홍보 진행률</h3>${total?`<div class="donut"><svg width="128" height="128" viewBox="0 0 120 120" role="img" aria-label="${STAGES.map((s,i)=>s[1]+' '+counts[i]+'건').join(', ')}">${arcs}<text class="dsum" x="60" y="62" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)">${total}</text><text x="60" y="78" text-anchor="middle" font-size="10" fill="var(--muted)">전체 홍보</text></svg><div class="legend">${STAGES.map((s,i)=>`<div style="--c:${COL[i]}"><i></i>${s[1]}<em>${counts[i]}건<small>(${Math.round(counts[i]/total*100)}%)</small></em></div>`).join('')}<div class="small muted" style="margin-top:2px">게시 완료 ${Math.round(nPub/total*100)}%</div></div></div>`:'<div class="empty">아직 만든 홍보물이 없어요.</div>'}</div>`;
 
  const soon=[...open.filter(x=>x.due>t&&x.due<=day(30)).map(x=>({d:x.due,t:x.text,k:'할 일'+(x.time?' · '+x.time:'')})),...S.classes.filter(c=>c.date>=t&&c.date<=day(30)&&mine(c.hid)).map(c=>({d:c.date,t:c.name,k:'클래스'+(c.time?' · '+c.time:'')}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5);
  const upcoming=`<div class="card"><h3>다가오는 일정</h3>${soon.length?soon.map(x=>{const [,m,d]=x.d.split('-').map(Number);return `<div class="li" style="align-items:center"><div class="date"><b>${d}</b><small>${m}월</small></div><div class="tt"><b>${esc(x.t)}</b><span class="small muted">${x.k}</span></div></div>`}).join(''):'<div class="empty">30일 안에 잡힌 일정이 없어요.</div>'}</div>`;
@@ -1421,11 +1463,26 @@ function vHome(){
  const qMax=Math.max(1,qTop[0]?.n||0),qRest=qTop.slice(2).reduce((n,x)=>n+x.n,0);
  const det=`<div class="pdet"><div class="card"><h3>클래스별 신청</h3>${cRows.length?cRows.slice(0,4).map(r=>prow(short(r.name),r.cap?`${r.n}/${r.cap}명${r.n>=r.cap?' 마감':''}`:`${r.n}명`,r.cap?pc(r.n,r.cap):(r.n?100:0),['var(--k-class)','var(--k-class-s)'])).join(''):'<div class="empty">이 기간에 신청이 없어요.</div>'}</div>`+
   `<div class="card"><h3>테스트에서 많이 나온 유형</h3>${qWait?'<div class="empty">불러오는 중이에요…</div>':qN?qTop.slice(0,2).map(x=>prow(x.name,x.n+'명',pc(x.n,qMax),['var(--k-quiz)','var(--k-quiz-s)'])).join('')+prow(`나머지 ${qTop.length-2}종목`,qRest+'명',pc(qRest,qMax),['#c9c6c2','var(--gray-s)']):'<div class="empty">아직 기록이 없어요.</div>'}</div></div>`;
+ /* 기간 추이: 고른 기간(이번 달·지난 7일·전체)의 날짜별 합계. 한 번에 선 하나만 그려 단위가 섞이지 않게 한다 */
+ const kd=v=>{v=String(v||'');if(v.length>10&&v.includes('T')){const x=new Date(v);if(!isNaN(x))return iso(x)}return v.slice(0,10)};
+ const TT=[['class','클래스 신청','명','var(--k-class)'],['goods','굿즈 주문','건','var(--k-goods)'],...(live?[['quiz','테스트 참여','명','var(--k-quiz)']]:[])];
+ const tk=TT.some(x=>x[0]===ui.ttab)?ui.ttab:'class',tm=TT.find(x=>x[0]===tk);
+ const tPts=tk==='class'?pApps.map(a=>[kd(a.d),a.n]):tk==='goods'?pOrd.map(o=>[kd(o.d),1]):qRows.filter(r=>inR(r.created_at)).map(r=>[kd(r.created_at),1]);
+ const addD=(v,n)=>{const x=new Date(v+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)};
+ let tFrom=pr==='week'?day(-6):pr==='month'?t.slice(0,8)+'01':tPts.reduce((m,x)=>x[0]&&x[0]<m?x[0]:m,day(-29));
+ const tDays=[];for(let v=tFrom;v<=t&&tDays.length<800;v=addD(v,1))tDays.push(v);
+ const tBin=tDays.length>62?7:1,tBy={};tPts.forEach(([d,n])=>{tBy[d]=(tBy[d]||0)+n});
+ const tXs=[];for(let i=tDays.length;i>0;i-=tBin){const g=tDays.slice(Math.max(0,i-tBin),i);tXs.unshift({a:g[0],b:g[g.length-1],v:g.reduce((n,d)=>n+(tBy[d]||0),0)})}
+ const md=v=>{const [,m,d]=v.split('-').map(Number);return m+'.'+d};
+ tXs.forEach(x=>{x.l=x.a===x.b?md(x.a):md(x.a)+'~'+md(x.b);x.f=x.a===x.b?mdk(x.a):mdk(x.a)+' ~ '+mdk(x.b)});
+ const tTot=tXs.reduce((n,x)=>n+x.v,0),tRange={month:'이번 달',week:'지난 7일',all:'전체 기간'}[pr];
+ TREND={xs:tXs,name:tm[1],unit:tm[2],col:tm[3],bin:tBin};
+ const trend=`<div class="card trend"><div class="th"><div><div class="tl">${tm[1]} · ${tRange}${tBin>1?' · 주 단위':''}</div><div class="tv">${tTot}<small>${tm[2]}</small></div></div><span class="seg2" role="group" aria-label="그래프로 볼 숫자">${TT.map(([k,l])=>`<button class="${tk===k?'on':''}" data-act="ttab" data-k="${k}" aria-pressed="${tk===k}">${l}</button>`).join('')}</span></div><div class="tbox" id="tbox"><div class="ttip" id="ttip" aria-hidden="true"></div></div>${tTot?'':`<div class="tnote">이 기간에는 ${tm[1]} 기록이 없어요.</div>`}<table class="srt"><caption>${tm[1]} ${tRange} 날짜별 합계</caption><tr><th>날짜</th><th>${tm[1]}</th></tr>${tXs.map(x=>`<tr><td>${x.f}</td><td>${x.v}${tm[2]}</td></tr>`).join('')}</table></div>`;
  const perfHead=`<div class="perfh"><div><h2 style="margin:0">성과</h2><div class="note">${live?'사용자 웹에 들어온 실제 기록이에요.':'예시 숫자예요. 직원 계정으로 온라인 연결하면 실제 기록이 보여요.'}</div></div><div class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</div></div>`;
  const wOpen=!!ui.workOpen;
  const workbar=`<div class="workbar"><b>지금 할 일</b><button class="cnt${nn?' hot':''}" data-act="nav" data-to="inbox">새 신청·주문 ${nn}</button><button class="cnt${late?' hot':''}" data-act="workopen">오늘 할 일 ${todo.length}${late?` (밀린 일 ${late})`:''}</button><button class="cnt" data-act="nav" data-to="review">확인할 홍보 ${ing.length}</button><button class="fold" data-act="workfold" aria-expanded="${wOpen}">${wOpen?'접어두기 ▴':'할 일·일정 펼치기 ▾'}</button></div>`;
  return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 원데이 클래스·굿즈·테스트 성과예요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ 전생 테스트 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+
- perfHead+kpis+det+workbar+(wOpen?`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`:'');
+ perfHead+kpis+trend+det+workbar+(wOpen?`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`:'');
 }
 /* ───────── API 연결 (총괄 관리자) ───────── */
 let CONN=[];const CONNMSG={};
@@ -1631,7 +1688,7 @@ async function loadQuizStat(){
  /* 한 번에 1000줄까지만 오므로 끝까지 나눠 받는다 */
  const all=async path=>{let out=[];for(let off=0;;off+=1000){const r=await sb(path+'&order=id&limit=1000&offset='+off);out=out.concat(r);if(r.length<1000)return out}};
  try{
-  const [rows,apps,orders]=await Promise.all([all('/rest/v1/quiz_logs?select=result_type'),all('/rest/v1/applications?select=status&is_demo=eq.false'),all('/rest/v1/orders?select=status')]);
+  const [rows,apps,orders]=await Promise.all([all('/rest/v1/quiz_logs?select=result_type,created_at'),all('/rest/v1/applications?select=status&is_demo=eq.false'),all('/rest/v1/orders?select=status')]);
   QSTAT={...QSTAT,rows,apps,orders,err:''};
  }catch(e){QSTAT={...QSTAT,err:e.message}}
  QSTAT.busy=false;QSTAT.at=Date.now();
@@ -2259,7 +2316,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  aitoggle(){ui.aiOpen=!ui.aiOpen;renderDock()},
  htab(d){ui.htab=d.k;render()},
  sumfold(){ui.sumFold=!ui.sumFold;render()},
- prange(d){ui.prange=d.k;render()},workfold(){ui.workOpen=!ui.workOpen;render()},workopen(){ui.workOpen=true;render();$('.dash')?.scrollIntoView({behavior:'smooth'})},quizstat(){ui.qtab='stat';go('quiz')},
+ prange(d){ui.prange=d.k;render()},ttab(d){ui.ttab=d.k;render()},workfold(){ui.workOpen=!ui.workOpen;render()},workopen(){ui.workOpen=true;render();$('.dash')?.scrollIntoView({behavior:'smooth'})},quizstat(){ui.qtab='stat';go('quiz')},
  memosave(){S.memo=($('#memo')?.value||'').slice(0,2000);ui.memoDraft=undefined;save();toast('메모를 저장했어요');render()},
  async sharenow(){if(!shareOn())return toast('온라인 로그인 뒤에 팀과 함께 저장해요');SHARE_ST.ok=null;await syncShared(false);if(SHARE_ST.ok)toast('팀과 맞췄어요')},
  async apicheck(d){CONNMSG[d.id]=null;toast('확인하고 있어요');try{const j=await localApi('/api/check',{id:d.id});CONNMSG[d.id]={ok:true,t:j.message}}catch(e){CONNMSG[d.id]={ok:false,t:e.message}}await Promise.all([loadConn(),loadProviders()])},
