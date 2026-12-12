@@ -751,11 +751,19 @@
     try { rows = await api(`/rest/v1/classes?status=eq.published&or=(id.like.gm-*,id.in.(${SHOW_CLASSES.join(',')}))&select=*&order=starts_at`); } catch (e) { /* 못 받으면 예시만 */ }
     /* 남은 자리: 개인정보 없이 신청 인원 합계만 받는다 */
     try { (await api('/rest/v1/rpc/public_counts', { method: 'POST', body: {} })).forEach((r) => { if (r.kind === 'class') taken[r.id] = r.n; }); } catch (e) { /* 모르면 남은 자리를 안 보여 준다 */ }
-    const real = rows.filter((r) => D.items.some((h) => h.id === r.item_id)).map((r) => ({
-      id: r.id, item: r.item_id, name: r.title, intro: r.activity, points: String(r.note || '').split('\n').filter(Boolean),
-      startsAt: r.starts_at, minutes: r.duration_min, place: r.place, price: r.price, capacity: r.capacity, takeaway: r.takeaway,
-      left: r.capacity && r.id in taken ? Math.max(0, r.capacity - taken[r.id]) : null
-    }));
+    const real = rows.filter((r) => D.items.some((h) => h.id === r.item_id)).map((r) => {
+      /* note 의 '준비물: / 안전: / 환불: …' 줄을 나눠 쓴다. 괄호 줄(시연용 값 안내)은 화면에 안 보인다 */
+      const lines = String(r.note || '').split('\n').map((s) => s.trim()).filter(Boolean);
+      const pick = (k) => { const l = lines.find((s) => s.startsWith(k + ':')); return l ? l.slice(k.length + 1).trim() : ''; };
+      const bring = pick('준비물');
+      return {
+        id: r.id, item: r.item_id, name: r.title, intro: r.activity, points: lines.filter((s) => !/^[(（]/.test(s)),
+        startsAt: r.starts_at, minutes: r.duration_min, place: r.place, price: r.price, capacity: r.capacity, takeaway: r.takeaway,
+        minPeople: r.min_people, level: r.level, target: r.target, steps: Array.isArray(r.steps) ? r.steps : [],
+        give: Array.isArray(r.materials) ? r.materials : [], bring: bring ? [bring] : [], refund: pick('환불'),
+        left: r.capacity && r.id in taken ? Math.max(0, r.capacity - taken[r.id]) : null
+      };
+    });
     D.classes = real.concat(examples.filter((c) => !real.some((x) => x.item === c.item)));
   }
   async function loadPosts() {

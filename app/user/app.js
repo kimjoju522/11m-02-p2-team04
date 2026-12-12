@@ -129,7 +129,7 @@
       return `<section class="home-sec about" aria-labelledby="about-h">
         <div><h2 id="about-h">장인은 가까이 있고,<br>만날 길이 여기 있습니다</h2></div>
         <div class="tx">
-          <p>공명은 대구에서 무형유산을 이어가는 사람, 공명인의 공방으로 가는 길입니다. 전수교육관에서 이미 열리는 체험을 날짜와 남은 자리까지 한눈에 보고, 그 자리에서 신청합니다.</p>
+          <p>공명은 대구에서 무형유산을 이어가는 사람, 무형유산 보유자의 공방으로 가는 길입니다. 반지 공방에 들르듯 가볍게 와서 한두 시간 동안 직접 만들어 보는 원데이 클래스를 엽니다. 날짜와 남은 자리를 한눈에 보고, 그 자리에서 신청합니다.</p>
           <p>공명인의 무늬와 솜씨를 옮긴 굿즈도 함께 둡니다. 둘러보는 데는 가입이 필요 없습니다. 로그인은 신청하거나 주문할 때만 합니다.</p>
           <p>다루는 종목은 조각장·소목장(국가무형유산), 창호장·단청장·대고장·모필장·하향주(대구광역시 무형유산) 일곱 가지입니다.</p>
         </div></section>
@@ -142,14 +142,28 @@
       const h = item(id);
       if (!h) return pages.missing();
       const past = D.past.filter((p) => p.item === id);
+      /* 킹 v85 '방' 구성: 이 유산은 · 기법과 재료 · 보유자 이야기 + 오른쪽 클래스 카드와 앞뒤 종목 */
+      const i = D.items.indexOf(h), prev = D.items[(i + D.items.length - 1) % D.items.length], next = D.items[(i + 1) % D.items.length];
+      const c = D.classes.find((x) => x.item === h.id);
       return `<figure class="room-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>
       <div class="room-body"><article>
-        ${back('#/', '처음으로')}<p class="lead">대구 무형유산</p><div class="room-head"><h2>${esc(h.name)}</h2><span class="hj">${ART[h.id].hj}</span></div><p class="room-k">${esc(h.one)}</p>
-        <p class="desc">${esc(h.desc)}</p>
+        ${back('#/', '처음으로')}<div class="room-head"><h2>${esc(h.name)}</h2><span class="hj">${ART[h.id].hj}</span></div><p class="room-k">${esc(h.kind)} · 대구 ${esc(h.gu)}에서 전승</p>
+        ${h.status ? `<p class="dt-note">${esc(h.status)}</p>` : ''}
+        <section class="room-sec"><h3>이 유산은</h3><p class="lede">${esc(h.about)}</p></section>
+        <section class="room-sec"><h3>기법과 재료</h3><ul class="room-tech">${h.tech.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
+        <section class="room-sec"><h3>보유자 이야기</h3>${sayHtml(h)}</section>
+        <p class="room-src"><a href="${portal(h)}" target="_blank" rel="noopener">국가유산포털에서 자세히 보기</a></p>
         ${makeAndKeep(h)}
         ${past.length ? `<section class="dt-sec"><h3>2026년에 열린 체험</h3><p>${past.map((p) => `${day(p.date)} 대구무형유산전수교육관 토요 무료 체험 (2026년)`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section>` : ''}
-      </article><aside class="room-class"><a class="room-go" href="past-life/">전생 테스트 해 보기</a>
-        ${h.alcohol ? '<p class="fine">술이라서 휴대폰 본인인증으로 19세 이상임을 확인한 분만 살 수 있어요.</p>' : ''}</aside></div>`;
+      </article><aside class="room-class" aria-labelledby="rc-h">
+        ${c ? `<p class="k">원데이 클래스${c.example ? ' · 예시' : ''}</p><h3 id="rc-h">${esc(c.name)}</h3><p class="d">${esc(c.intro)}</p>
+        <dl>${[['날짜', c.startsAt && when(c.startsAt)], ['장소', c.place], ['금액', c.price != null && '1명 ' + won(c.price)], ['들고 가는 것', c.takeaway]].filter((f) => f[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+        ${c.left != null && c.capacity ? `<div class="room-seat"><span>남은 자리 ${c.left}</span><i><b style="width:${Math.round(100 * (c.capacity - c.left) / c.capacity)}%"></b></i><span>정원 ${c.capacity}</span></div>` : ''}
+        <a class="room-go" href="#/classes/${esc(c.id)}">클래스 보고 신청하기</a>${c.example ? '<p class="fine">날짜·금액·정원은 임시값이에요. 신청은 클래스 화면에서 받아요.</p>' : ''}`
+        : `<p class="k">원데이 클래스</p><h3 id="rc-h">클래스를 준비하고 있어요</h3>`}
+        ${h.alcohol ? '<p class="fine">술이라서 휴대폰 본인인증으로 19세 이상임을 확인한 분만 살 수 있어요.</p>' : ''}
+        <div class="room-next"><a href="#/items/${prev.id}">← ${esc(prev.name)}</a><a href="#/items/${next.id}">${esc(next.name)} →</a></div>
+        <p class="fine"><a href="past-life/">전생 테스트 해 보기</a></p></aside></div>`;
     },
 
     classes(id) {
@@ -157,16 +171,26 @@
         const c = D.classes.find((x) => x.id === id);
         if (!c) return pages.missing();
         const h = item(c.item);
-        const facts = [['일정', c.startsAt && when(c.startsAt)], ['장소', c.place], ['걸리는 시간', c.minutes && c.minutes + '분'], ['정원', c.capacity && c.capacity + '명'], ['남은 자리', c.left != null && !isPast(c) && c.left + '명'], ['가격', c.price != null && won(c.price)], ['가져가는 것', c.takeaway]].filter((f) => f[1]);
+        /* 킹 v85 클래스 상세 구성 + 현희 원데이 클래스 기획안(하는 일·준비물·대상·환불) */
+        const steps = c.steps || [], give = c.give || [], bring = c.bring || [];
+        const facts = [['날짜', c.startsAt && when(c.startsAt) + (c.minutes ? ' · ' + c.minutes + '분' : '')], ['장소', c.place], ['진행', h.who && h.who + ' ' + h.name + ' 보유자'],
+          ['대상', [c.target, c.level].filter(Boolean).join(' · ')], ['정원', c.capacity && (c.minPeople ? `${c.minPeople}~${c.capacity}명` : c.capacity + '명')],
+          ['금액', c.price != null && '1명 ' + won(c.price) + ' · 재료비 포함'], ['남은 자리', c.left != null && !isPast(c) && c.left + '명'], ['들고 가는 것', c.takeaway]].filter((f) => f[1]);
         return `<div class="svc"><div class="dt-wrap"><article>
-          ${back('#/classes', '원데이 클래스')}<p class="dt-k">${c.example ? '예시 클래스' : isPast(c) ? '지난 회차' : '모집'}</p>
-          <h2>${esc(h.name)}의 솜씨,<br>내 손으로 만들기</h2><p class="dt-lede"><b>${esc(c.name)}</b></p><p class="dt-lede">${esc(c.intro)}</p>
+          ${back('#/classes', '원데이 클래스')}<p class="dt-k">${esc(h.name)} · ${esc(h.kind || '무형유산')} · 원데이 클래스${c.example ? ' · 예시' : isPast(c) ? ' · 지난 회차' : ''}</p>
+          <h2>${esc(c.name)}</h2><p class="dt-lede">${esc(c.intro)}</p>
           ${figure(h)}
-          ${c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}
-        </article><aside class="panel">${c.example ? '<p class="plain">일정·장소·정원·가격은 아직 정해지지 않았어요.</p>' : `<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
+          ${steps.length ? `<section class="dt-sec"><h3>하는 일</h3><ol class="dt-steps dt-flow">${steps.map((s) => `<li><span><b>${esc(s.stage)}</b>${s.minutes ? ` <small>${esc(s.minutes)}분</small>` : ''}</span><span>${esc(s.content)}</span></li>`).join('')}</ol></section>`
+            : c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}
+          ${c.takeaway ? `<section class="dt-sec"><h3>남는 것</h3><p>${esc(c.takeaway)}</p></section>` : ''}
+          ${give.length || bring.length ? `<section class="dt-sec"><h3>준비물</h3><dl class="dt-kv">${give.length ? `<dt>드리는 것</dt><dd>${give.map(esc).join(', ')}</dd>` : ''}<dt>가져올 것</dt><dd>${bring.length ? bring.map(esc).join(', ') : '없어요. 몸만 오세요.'}</dd></dl></section>` : ''}
+          <section class="dt-sec"><h3>신청과 환불</h3><p>${esc(c.refund || D.refund)}</p></section>
+          ${h.say ? `<section class="dt-sec"><h3>보유자 이야기</h3>${sayHtml(h)}</section>` : ''}
+          <p class="room-src"><a href="#/items/${h.id}">${esc(h.name)} 소개 보기</a></p>
+        </article><aside class="panel">${c.example ? '<p class="plain">날짜·금액·정원은 임시값이에요. 신청은 아직 받지 않아요.</p>' : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
           <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
       }
-      return `<div class="svc">${head('원데이 클래스', `두 시간, 공명인의 공방에서 직접 만들고 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '‘예시’ 표시는 화면을 보여 주는 보기예요.' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
+      return `<div class="svc">${head('원데이 클래스', `한두 시간, 무형유산 보유자에게 직접 배우고 만든 것을 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '‘예시’ 표시는 화면을 보여 주는 보기예요.' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
       ${classGrid(D.classes)}
       <section class="dt-sec"><h3>2026년에 실제로 열린 체험</h3><p>대구무형유산전수교육관 토요 무료 체험이에요. 올해 일정은 끝났어요.</p>
       <p>${D.past.map((p) => `<a href="#/items/${p.item}">${day(p.date)} · <b>${esc(item(p.item).name)}</b></a>`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section></div>`;
@@ -251,6 +275,12 @@
   }
 
   /* 종목 하나에 직접 만들어 보는 클래스와 곁에 두는 굿즈를 붙인다 */
+  /* 보유자의 말: 현희 기획안 seed 의 공개 인터뷰 인용(출처 함께) */
+  const sayHtml = (h) => h.say ? `<blockquote class="dt-say"><p>“${esc(h.say[0])}”</p><cite>${esc(h.who)} ${esc(h.name)} 보유자 · ${esc(h.say[1])}</cite></blockquote>` : '<p>보유자에게 확인한 뒤 싣습니다.</p>';
+  /* 국가유산포털 종목 주소 (국가무형유산 17·ZZ, 대구 무형유산 22·22) */
+  const portal = (h) => h.nat
+    ? `https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=17&ccbaAsno=${String(h.nat).padStart(6, '0')}0000000&ccbaCtcd=ZZ`
+    : `https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=22&ccbaAsno=${String(h.no).padStart(6, '0')}0000000&ccbaCtcd=22`;
   function makeAndKeep(h) {
     const classes = D.classes.filter((c) => c.item === h.id);
     /* DB를 읽었으면 DB 상품 카드만(shop.js, 없으면 '준비하고 있어요'), DB를 못 읽었을 때만 data.js 시안 카드 */
