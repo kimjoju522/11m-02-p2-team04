@@ -63,7 +63,7 @@ function goods(file, name) {
     id: sq(id), item_id: sq(item), title: sq(v.title), description: sq(v.description),
     price: num(v.price) ?? 'null', list_price: num(v.list_price) ?? 'null', images: arr(imgs),
     subtitle: sq(v.subtitle), hook: sq(v.hook), product_type: sq(v.product_type),
-    options: "'[]'", stock_limit: 'null', ship_fee: /무료/.test(v.ship_fee ?? '') ? 0 : (num(v.ship_fee) ?? 'null'),
+    options: /^\[/.test(v.options ?? '') ? sq(v.options) + '::jsonb' : "'[]'", stock_limit: 'null', ship_fee: /무료/.test(v.ship_fee ?? '') ? 0 : (num(v.ship_fee) ?? 'null'),
     ship_type: sq(/주문/.test(ship) ? '주문 제작' : '재고'), lead_days: days.length ? days[days.length - 1] : 'null', size_image: 'null',
     size: sq(v.size), weight_g: kg ? Math.trunc(kg[1] * 1000) : (num(w) ?? 'null'), materials: sq(v.materials),
     package_items: arr(pkg), care: sq(v.care), maker: sq(v.maker), origin_country: sq(v.origin_country),
@@ -88,41 +88,35 @@ const BASE = {
 };
 const sqNum = (x) => (x == null ? 'null' : String(x));
 
-function hand7(file) {
-  const L = readLines(file);
-  const id = L.join('\n').match(/종목 ID `([a-z]+)`/)[1];
-  const v = {}; const src = []; const steps = {}; let sec = '';
-  const value = (col, val) => { const [, u] = mdLink(val); return /path$/.test(col) ? `data/hand7/${u}` : /url$/.test(col) ? u : stripMd(val); };
-  for (const l of L) {
-    const h = l.match(/^##+ (.*)/); if (h) sec = h[1];
+
+
+// 손 7종목 사실 표(챗봇용): research/손_7종목/<종목>.md의 '사실 표 (챗봇용)' 절과 부록 A를 읽는다.
+const RESEARCH7 = join(DATA, '..', 'research', '손_7종목');
+const codes = (s) => (s && s !== '-' ? (s.match(/S\d+/g) || []) : []);
+const sqArr = (a) => `'{${a.join(',')}}'`;
+function hand7Facts(id, name) {
+  const L = readLines(join(RESEARCH7, `${name}.md`));
+  const a = L.findIndex((l) => /^## 사실 표/.test(l)); if (a < 0) throw new Error(`${name}: 사실 표 절 없음`);
+  let b = L.findIndex((l, i) => i > a && /^## /.test(l));
+  const facts = []; const quotes = []; let mode = 'fact';
+  for (const l of L.slice(a + 1, b)) {
+    const r = l.match(/^\*\*(계산 규칙|과정 순서):\*\*\s*(.*)/);
+    if (r) { facts.push(['규칙', r[1], r[2], null, []]); continue; }
+    if (/^\*\*본인 말\*\*/.test(l)) { mode = 'quote'; continue; }
+    if (/^\*\*/.test(l)) { mode = 'other'; continue; }
     if (!/^\|/.test(l)) continue;
-    const c = cells(l); if (!c.length || /^-+$/.test(c[0])) continue;
-    if (sec === '만드는 과정' && /^\d+$/.test(c[0]) && c.length === 4) {
-      const [e, t] = splitN(c[1], ' · ', 2); const hasImg = /\]\(/.test(c[3]); const [alt, p] = hasImg ? mdLink(c[3]) : [];
-      steps[c[0]] = { easy_title: e, term: t, body: c[2], image_path: p ? `data/hand7/${p}` : undefined, image_alt: p ? alt : undefined }; continue;
-    }
-    if (sec === '장인과 작업' && /^\d+$/.test(c[0])) { src.push({ name: c[1], url: c[2] }); continue; }
-    const loc = c.find((x) => /`heritage_/.test(x));
-    if (!loc) {
-      if (c.length >= 3 && /필드명 협의/.test(c[1])) { const col = c[0] === '상세 제목' ? 'detail_title' : 'image_caption'; v[col] ??= stripMd(c[c.length - 1]); }
-      continue;
-    }
-    const m = loc.match(/`heritage_(items|steps)\.([a-z_]+)`/); if (!m) continue;
-    const [, tb, col] = m; const val = c[c.length - 1];
-    if (tb === 'items') { v[col] ??= value(col, val); continue; }
-    const r = c[0].match(/(\d+)(?:~(\d+))?/); const a = +r[1]; const b = r[2] ? +r[2] : a;
-    for (let n = a; n <= b; n++) (steps[n] ??= {})[col] = value(col, val);
+    const c = cells(l); if (/^-+$/.test(c[0]) || c[0] === '분류' || c[0] === '주제') continue;
+    if (mode === 'fact') { if (c.length !== 5) throw new Error(`${name} 사실 표 칸 수 ${c.length}: ${l}`); facts.push([c[0], c[1], stripMd(c[2]), c[3] === '-' ? null : c[3], codes(c[4])]); }
+    else if (mode === 'quote') { if (c.length < 2) continue; quotes.push([c[0], c[1], c[2] && c[2] !== '-' ? c[2] : null, codes(c[3])]); }
   }
-  const k = Object.keys(v).sort();
-  const b = BASE[id]; if (!b) throw new Error(`BASE에 없는 종목 id: ${id}`);
-  const cols = ['id', 'name', 'level', 'national_no', 'daegu_no', 'designated_year', 'district', 'sort_order', ...k, 'source_links'];
-  const vals = [sq(id), sq(b.name), sq(b.level), sqNum(b.national_no), sqNum(b.daegu_no), sqNum(b.designated_year), sq(b.district ?? undefined), sqNum(b.sort_order), ...k.map((x) => sq(v[x])), `${sq(jarr(src))}::jsonb`];
-  let out = `insert into public.heritage_items (${cols.join(', ')})\nvalues (\n  ${vals.join(',\n  ')}\n)\non conflict (id) do update set\n  ${cols.slice(1).map((x) => `${x} = excluded.${x}`).join(',\n  ')};\n\n`;
-  const sc = ['easy_title', 'term', 'body', 'image_path', 'image_alt', 'image_credit', 'image_source_url', 'image_license', 'video_url', 'video_label'];
-  for (const n of Object.keys(steps).map(Number).sort((x, y) => x - y)) {
-    const s = steps[n];
-    out += `insert into public.heritage_steps (item_id, step_no, ${sc.join(', ')})\nvalues (${sq(id)}, ${n}, ${sc.map((x) => sq(s[x])).join(', ')})\non conflict (item_id, step_no) do update set ${sc.map((x) => `${x} = excluded.${x}`).join(', ')};\n`;
-  }
+  const src = [];
+  const sa = L.findIndex((l) => /^## 부록 A/.test(l));
+  for (const l of L.slice(sa + 1)) { if (/^## /.test(l)) break; const c = cells(l); if (/^S\d+$/.test(c[0] || '')) src.push([c[0], stripMd(c[1]), c[2], c[3]]); }
+  let out = `delete from public.heritage_facts where item_id = ${sq(id)};\ndelete from public.heritage_quotes where item_id = ${sq(id)};\ndelete from public.heritage_sources where item_id = ${sq(id)};\n`;
+  src.forEach(([c, t, bs, u]) => { out += `insert into public.heritage_sources (item_id, code, title, basis, url) values (${sq(id)}, ${sq(c)}, ${sq(t)}, ${sq(bs)}, ${sq(u)});\n`; });
+  facts.forEach(([cat, lb, v, as, cs], i) => { out += `insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values (${sq(id)}, ${i + 1}, ${sq(cat)}, ${sq(lb)}, ${sq(v)}, ${sq(as)}, ${sqArr(cs)});\n`; });
+  quotes.forEach(([t, q, at, cs], i) => { out += `insert into public.heritage_quotes (item_id, seq, topic, quote, said_at, source_codes) values (${sq(id)}, ${i + 1}, ${sq(t)}, ${sq(q)}, ${sq(at)}, ${sqArr(cs)});\n`; });
+  console.log(`  ${name}: 사실 ${facts.length} · 본인 말 ${quotes.length} · 출처 ${src.length}`);
   return out;
 }
 
@@ -172,11 +166,9 @@ const HEAD = {
     '-- 이미지 경로는 지금 저장소 경로. Storage 등에 올리면 그 경로로 바꾼다. 아직 supabase/migrations·seed에 넣지 않음.',
   ],
   hand7: [
-    '-- 손 7종목 상세 seed 초안 (Minji, 2026-12-11) — *_공개데이터.md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',
+    '-- 손 7종목 seed (Minji, 2026-12-12) — ① heritage_items 기본 행 7개(gen-seed.mjs의 BASE, summary는 새 행일 때만) ② 챗봇용 사실 표 heritage_facts·heritage_quotes·heritage_sources(research/손_7종목/<종목>.md의 사실 표 절·부록 A에서 자동 생성).',
     '-- 다시 만들기: gongmyeong/에서 node data/tools/gen-seed.mjs',
-    '-- 먼저 baseline(heritage_items 테이블) + 이 폴더 schema.sql이 적용돼 있어야 한다. 7종목 행은 없으면 새로 넣고 있으면 덮어쓴다(on conflict).',
-    "-- '내부 MVP 시연용' 사진은 외부 공개 전 재사용 허락 확인. 이미지 경로는 지금 저장소 경로.",
-    '-- 아직 supabase/migrations·seed에 넣지 않음.',
+    '-- 순서: 승희님 baseline + migrations(my_role) → data/hand7/schema.sql → 이 파일. 직접 고치지 말고 research 문서를 고친 뒤 다시 만든다. 아직 supabase/migrations·seed에 넣지 않음.',
   ],
   classes: [
     '-- 클래스 처음 값 seed 초안 (Minji, 2026-12-11) — *_공개데이터.md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',
@@ -191,7 +183,21 @@ const HEAD = {
   ],
 };
 
-for (const kind of ['goods', 'hand7', 'classes', 'reference']) {
+// hand7: 화면 상세 칸은 쓰지 않기로 함(12-12). classes가 기대는 heritage_items 7종목 기본 행만 넣는다.
+{
+  const cols = ['id', 'name', 'level', 'national_no', 'daegu_no', 'designated_year', 'district', 'sort_order', 'summary'];
+  // summary는 baseline에서 not null이라 넣지만, 이미 있는 행의 summary(팀 사이트 문구)는 덮어쓰지 않는다. 값 = 사실 표 '한 줄 설명'.
+  const oneLine = (name) => { const l = readLines(join(RESEARCH7, `${name}.md`)).find((x) => /^\| 기본 \| 한 줄 설명 \|/.test(x)); if (!l) throw new Error(`${name}: 한 줄 설명 없음`); return stripMd(cells(l)[2]); };
+  let body = '';
+  for (const [id, b] of Object.entries(BASE)) {
+    const vals = [sq(id), sq(b.name), sq(b.level), sqNum(b.national_no), sqNum(b.daegu_no), sqNum(b.designated_year), sq(b.district ?? undefined), sqNum(b.sort_order), sq(oneLine(b.name))];
+    body += `insert into public.heritage_items (${cols.join(', ')})\nvalues (${vals.join(', ')})\non conflict (id) do update set ${cols.slice(1, -1).map((x) => `${x} = excluded.${x}`).join(', ')};\n`;
+  }
+  body += '\n-- ===== 사실 표 (research/손_7종목) =====\n'; for (const [id, b] of Object.entries(BASE)) body += `\n-- ${b.name}\n` + hand7Facts(id, b.name);
+  writeFileSync(join(DATA, 'hand7', 'seed.sql'), `${HEAD.hand7.join('\n')}\nbegin;\n${body}commit;\n`);
+  console.log('hand7/seed.sql: 기본 행 ' + Object.keys(BASE).length + '개');
+}
+for (const kind of ['goods', 'classes', 'reference']) {
   const dir = join(DATA, kind);
   const files = readdirSync(dir).filter((f) => (kind === 'reference' ? f in REF_TABLE : f.endsWith('_공개데이터.md'))).sort();
   let body = '';
