@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>나는 전생에 어떤 장인이었을까? · 공명 전생테스트</title>
 <meta name="description" content="질문 6개에 답하면 대구의 무형유산 일곱 장인 중 나의 전생이 나와요. 울림이와 함께하는 공명 전생테스트.">
-<meta name="theme-color" content="#FFF6EA">
+<meta name="theme-color" content="#F6EEDF">
 <meta property="og:title" content="나는 전생에 어떤 장인이었을까? · 공명 전생테스트">
 <meta property="og:description" content="한 사람의 손에서, 다음 사람의 손으로. 질문 6개로 대구 일곱 장인 중 내 전생을 찾아요.">
 <meta property="og:image" content="img/daegojang.jpg">
@@ -22,15 +22,17 @@
 @font-face{font-family:NanumSquareRound;font-weight:800;font-display:swap;src:url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundEB.woff2) format('woff2'),url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundEB.woff) format('woff')}
 :root{color-scheme:light;
  --round:"NanumSquareRound","Pretendard Variable",Pretendard,sans-serif;
- --bg:#FFF6EA;--bg2:#FDEBD9;--card:#fff;--ink:#2B2522;--sub:#76685F;--line:#EFE1D2;
- --coral:#EE6A55;--coralD:#C94F3D;--pink:#F8C9C0;--honey:#F5BE4F;
- --acc:#EE6A55;--accSoft:#FDE6E1;
- --r:28px;--shadow:0 12px 32px rgba(120,80,50,.12)}
+ /* 오방색: 한지 바탕 · 먹(공명 사이트의 검정) 글씨 · 다홍 버튼 · 치자 노랑 강조 · 쪽빛 이야기 상자 · 색동 띠 */
+ --bg:#F6EEDF;--bg2:#EFE2CB;--card:#fff;--ink:#1B1A18;--sub:#6A5F55;--line:#E3D4BC;
+ --coral:#D63D2A;--coralD:#9E2A1B;--pink:#F3C6BC;--honey:#F2B024;--jjok:#1F3466;--green:#2D7D5A;
+ --acc:#D63D2A;--accSoft:#FBE3DE;
+ --saek:linear-gradient(90deg,#D63D2A 0 20%,#F2B024 0 40%,#2D7D5A 0 60%,#2B5DA8 0 80%,#E58AA4 0);
+ --r:28px;--shadow:0 12px 32px rgba(70,45,20,.13)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.65 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;min-height:100svh;
- background-image:radial-gradient(circle at 8% 4%,#fff 0 110px,transparent 111px),radial-gradient(circle at 96% 22%,#FFFBF5 0 80px,transparent 81px),radial-gradient(circle at 4% 70%,#FFFBF5 0 60px,transparent 61px)}
+ background-image:radial-gradient(circle at 8% 4%,rgba(255,255,255,.75) 0 110px,transparent 111px),radial-gradient(circle at 96% 22%,rgba(255,255,255,.55) 0 80px,transparent 81px),radial-gradient(circle at 4% 70%,#FFFBF5 0 60px,transparent 61px)}
 h1,h2,h3{font-family:var(--round);font-weight:800;line-height:1.3;margin:0;letter-spacing:-.02em}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
@@ -73,10 +75,10 @@ a{color:inherit}
 .qcount b{color:var(--coral)}
 .track{position:relative;height:14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);margin:18px 6px 0}
 .track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--honey),var(--coral));transition:width .4s cubic-bezier(.3,1.3,.5,1)}
-.track .me{position:absolute;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.15);overflow:hidden;transition:left .4s cubic-bezier(.3,1.3,.5,1)}
+.track .me{position:absolute;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background-color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.15);overflow:hidden;transition:left .4s cubic-bezier(.3,1.3,.5,1)}
 .track .me,.bubble .av{background:#fff center 10%/200% no-repeat}   /* 그림을 두 배로 키워 얼굴만 보이게 */
 .bubble{display:flex;align-items:center;gap:10px;min-height:52px;margin:26px 0 4px}
-.bubble .av{width:46px;height:46px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1);flex:none}
+.bubble .av{width:46px;height:46px;border-radius:50%;overflow:hidden;background-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1);flex:none}
 .bubble p{position:relative;margin:0;padding:10px 16px;border-radius:18px;background:#fff;color:var(--coralD);font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--line)}
 .bubble p::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#fff;border-left:0}
 .qn{margin:10px 0 0;font:800 15px "Pretendard Variable",sans-serif;color:var(--coral);letter-spacing:.06em}
@@ -119,11 +121,11 @@ a{color:inherit}
 .brand img{height:26px;width:auto}
 .shares{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .shares .btn{min-height:56px;font-size:16px}
-.hook{border-radius:36px;background:var(--ink);color:#FFF6EA;padding:24px 20px;text-align:center}
+.hook{border-radius:36px;background:var(--jjok);color:#F6EEDF;padding:24px 20px;text-align:center}
 .tale{text-align:left;background:rgba(255,255,255,.08);border-radius:22px;padding:16px 18px}
 .tale span{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);margin-bottom:8px}
 .tale p{margin:0;white-space:pre-line;font-size:15.5px;line-height:1.8}
-.count{margin:16px 0 0;border-radius:22px;background:#FFF6EA;color:var(--ink);padding:16px 14px 12px}
+.count{margin:16px 0 0;border-radius:22px;background:#F6EEDF;color:var(--ink);padding:16px 14px 12px}
 .count span{display:block;font-size:15px}
 .count b{display:block;font:800 48px/1.15 var(--round);color:var(--coral);margin:2px 0}
 .count small{display:block;font-size:12.5px;color:var(--sub)}
@@ -153,6 +155,16 @@ a{color:inherit}
 .end p{margin:10px 0 0;color:var(--sub);font-size:15px;line-height:1.75}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s;text-align:center;z-index:9}
 .toast.on{opacity:1}
+
+/* 색동 띠 (한복 소매의 오색 줄무늬) */
+.stage,.rcard,.slot,.gd{position:relative;overflow:hidden}
+.stage::before,.rcard::before,.slot::before,.gd::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--saek);z-index:1}
+.stage{padding-top:22px}.rcard{padding-top:22px}.gd{padding-top:30px}
+.eyebrow{background:var(--ink);color:#F6EEDF;box-shadow:0 3px 0 var(--honey)}
+.cover h1 em{background:linear-gradient(transparent 62%,rgba(242,176,36,.45) 0)}
+.track .fill{background:var(--saek)!important}
+.qn{color:var(--jjok)!important}
+.lucky div{background:var(--bg)}
 
 /* ── 넓은 화면 ── */
 @media (min-width:860px){
@@ -362,7 +374,7 @@ function others(k){
   b.innerHTML=`<img src="${T[id].img}" alt="" loading="lazy">`;b.append(T[id].craft);$('olist').append(b)}
 }
 function show(k,fresh){
- cur=k;const t=T[k],a=ACC[k]||['#EE6A55','#FDE6E1'];
+ cur=k;const t=T[k],a=ACC[k]||['#D63D2A','#FBE3DE'];
  document.documentElement.style.setProperty('--acc',a[0]);document.documentElement.style.setProperty('--accSoft',a[1]);
  $('face').src=t.img;$('face').alt=`${t.craft} 차림의 하얀 호랑이 울림이`;
  $('lvl').textContent=t.level||'';$('lvl').style.display=t.level?'':'none';
