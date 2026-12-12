@@ -80,10 +80,10 @@ function goods(file, name) {
 }
 
 // 종목 기본 정보 — baseline heritage_items의 기본 칸. 값은 research/손_7종목_상세_조사.md 1장 종목 표(원문 확인),
-// 순서는 승희님 app/user/data.js. 소재가 '대구'로만 확인된 조각장·소목장은 district를 비운다.
+// 순서는 승희님 app/user/data.js. 조각장 수성구·소목장 동구는 대구시 고시 2026-160 참고 2의 전승지(12-13).
 const BASE = {
-  jogakjang:     { name: '조각장', level: 'national', national_no: 35, daegu_no: null, designated_year: 1970, district: null,     sort_order: 1 },
-  somokjang:     { name: '소목장', level: 'national', national_no: 55, daegu_no: null, designated_year: 1975, district: null,     sort_order: 2 },
+  jogakjang:     { name: '조각장', level: 'national', national_no: 35, daegu_no: null, designated_year: 1970, district: '수성구',     sort_order: 1 },
+  somokjang:     { name: '소목장', level: 'national', national_no: 55, daegu_no: null, designated_year: 1975, district: '동구',     sort_order: 2 },
   changhojang:   { name: '창호장', level: 'daegu', national_no: null, daegu_no: 17, designated_year: 2012, district: '동구',   sort_order: 3 },
   dancheongjang: { name: '단청장', level: 'daegu', national_no: null, daegu_no: 14, designated_year: 1999, district: '중구',   sort_order: 4 },
   daegojang:     { name: '대고장', level: 'daegu', national_no: null, daegu_no: 12, designated_year: 1996, district: '북구',   sort_order: 5 },

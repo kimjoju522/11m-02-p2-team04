@@ -3,10 +3,10 @@
 -- 순서: 승희님 baseline + migrations(my_role) → data/hand7/schema.sql → 이 파일. 직접 고치지 말고 research 문서를 고친 뒤 다시 만든다. 아직 supabase/migrations·seed에 넣지 않음.
 begin;
 insert into public.heritage_items (id, name, level, national_no, daegu_no, designated_year, district, sort_order, summary)
-values ('jogakjang', '조각장', 'national', 35, null, 1970, null, 1, '금속에 조각을 하는 기능이나 그 기능을 가진 사람')
+values ('jogakjang', '조각장', 'national', 35, null, 1970, '수성구', 1, '금속에 조각을 하는 기능이나 그 기능을 가진 사람')
 on conflict (id) do update set name = excluded.name, level = excluded.level, national_no = excluded.national_no, daegu_no = excluded.daegu_no, designated_year = excluded.designated_year, district = excluded.district, sort_order = excluded.sort_order;
 insert into public.heritage_items (id, name, level, national_no, daegu_no, designated_year, district, sort_order, summary)
-values ('somokjang', '소목장', 'national', 55, null, 1975, null, 2, '건물의 창호, 목기, 장롱·궤·경대·책상·문갑 같은 목가구를 만드는 목수')
+values ('somokjang', '소목장', 'national', 55, null, 1975, '동구', 2, '건물의 창호, 목기, 장롱·궤·경대·책상·문갑 같은 목가구를 만드는 목수')
 on conflict (id) do update set name = excluded.name, level = excluded.level, national_no = excluded.national_no, daegu_no = excluded.daegu_no, designated_year = excluded.designated_year, district = excluded.district, sort_order = excluded.sort_order;
 insert into public.heritage_items (id, name, level, national_no, daegu_no, designated_year, district, sort_order, summary)
 values ('changhojang', '창호장', 'daegu', null, 17, 2012, '동구', 3, '한옥의 문과 창(창호)을 만드는 장인. 집의 뼈대를 짓는 대목과 달리, 건물 안팎을 마감하고 꾸미는 소목에 속한다')
@@ -44,13 +44,14 @@ insert into public.heritage_sources (item_id, code, title, basis, url) values ('
 insert into public.heritage_sources (item_id, code, title, basis, url) values ('jogakjang', 'S12', '국가유산진흥원 공개행사 안내(조각장 2026)', '2026', 'https://www.kh.or.kr/brd/board/1618/L/menu/1617?bbIdx=119684&brdType=R');
 insert into public.heritage_sources (item_id, code, title, basis, url) values ('jogakjang', 'S13', '국가유산진흥원 문화달력, 조각장 작품전', '2025-09-17', 'https://www.kh.or.kr/cont/calendar/all/day/menu/361?searchDate=20250917&searchField=all&thisPage=1');
 insert into public.heritage_sources (item_id, code, title, basis, url) values ('jogakjang', 'S14', '모모뉴스, 방짜유기박물관 무형유산 체험', '2025-02-22 행사', 'http://momonews.com/73328');
+insert into public.heritage_sources (item_id, code, title, basis, url) values ('jogakjang', 'S15', '대구시 고시공고 2026-160 「2026년도 대구광역시 무형유산 보전 및 진흥 시행계획」 첨부 PDF 참고 2 지정 현황(8쪽)', '2026-01-29', '대구광역시 누리집 고시공고(주소 없음)');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 1, '기본', '종목 이름', '조각장(彫刻匠). 조이장이라고도 한다', null, '{S1}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 2, '기본', '분야', '손(전통 공예 기술)', null, '{}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 3, '기본', '지정 구분', '국가무형유산. 1970년 지정된 뒤 지금까지 국가무형유산으로 보호받으며 전승되고 있다', '2026-12 조회', '{S1,S4}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 4, '기본', '지정일', '1970-07-22', null, '{S1,S4}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 5, '기본', '옛 지정 번호', '국가무형유산 제35호', null, '{S1,S4}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 6, '기본', '분류', '무형유산 > 전통기술 > 미술', null, '{S1}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 7, '기본', '소재', '대구광역시', '2026-12 조회', '{S3}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 7, '기본', '소재', '대구광역시 수성구', '2026-01 고시', '{S3,S15}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 8, '기본', '한 줄 설명', '금속에 조각을 하는 기능이나 그 기능을 가진 사람', null, '{S1}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 9, '기본', '대구 지정 종목과의 관계', '대구광역시가 따로 지정한 ''조각장'' 종목은 없다. 김용운은 국가 조각장 무형유산 보유자로서 대구에서 활동한다', '2026-12 조회', '{S3,S8}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 10, '사람', '무형유산 보유자(대구)', '김용운(金龍雲)', '2026-12 조회', '{S3}');
@@ -67,7 +68,7 @@ insert into public.heritage_facts (item_id, seq, category, label, value, as_of, 
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 21, '장인', '수상', '1981년 전국 규모의 공예 경진대회에서 대통령상을 받았다', null, '{S4,S5}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 22, '장인', '심사위원장', '1981년 기능올림픽 금은세공 분야 심사위원장을 맡았다', null, '{S4,S5}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 23, '장인', '유물 재현', '1983년부터 가야와 신라의 금속 유물을 재현·복원·수리했다. 국보 금관(옛 국보 제138호)을 비롯해 150여 점을 다뤘다', null, '{S4}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 24, '장인', '대구 무형유산 이력', '1997년 대구광역시 무형유산 제13호 상감입사장 무형유산 보유자가 되었다. 이후 2017년 국가 조각장 무형유산 보유자가 되었다', null, '{S4,S5}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 24, '장인', '대구 무형유산 이력', '1997-09-18 대구광역시 무형유산 제13호 상감입사장 무형유산 보유자가 되었다. 이후 2017-12-29 국가 조각장 무형유산 보유자가 되었다', null, '{S4,S5,S15}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 25, '장인', '전시·시연', '2015년 국립공주박물관, 2016년 국립대구박물관 특별기획전에 작품을 전시하고 상감 시연과 해설을 했다', null, '{S4}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 26, '장인', '해외 소장', '2017년 영국 V&A 박물관에 작품이 소장되어 상설 전시되었다', null, '{S4}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('jogakjang', 27, '장인', '쓰는 기법', '쪼이·상감입사·타출. 상감입사로 금속 바탕에 금·은·보석을 넣어 무늬를 만든다', '2020-10 기사', '{S5}');
@@ -123,56 +124,58 @@ insert into public.heritage_sources (item_id, code, title, basis, url) values ('
 insert into public.heritage_sources (item_id, code, title, basis, url) values ('somokjang', 'S9', '국가유산진흥원 공개행사 게시글(2026)', '2026', 'https://www.kh.or.kr/brd/board/1618/L/menu/1617?bbIdx=119171&brdType=R');
 insert into public.heritage_sources (item_id, code, title, basis, url) values ('somokjang', 'S10', '대구문화예술진흥원(dgfca) 행사 검색 ''무형유산''', '2026-12-12 조회', 'https://dgfca.or.kr/event/search/list?searchKeyword=%EB%AC%B4%ED%98%95%EC%9C%A0%EC%82%B0');
 insert into public.heritage_sources (item_id, code, title, basis, url) values ('somokjang', 'S11', '모모뉴스, 국립대구박물관 ''니캉 내캉 무형유산''', '2024-09-11', 'http://momonews.com/71128');
+insert into public.heritage_sources (item_id, code, title, basis, url) values ('somokjang', 'S13', '대구시 고시공고 2026-160 「2026년도 대구광역시 무형유산 보전 및 진흥 시행계획」 첨부 PDF 참고 2 지정 현황(8쪽)', '2026-01-29', '대구광역시 누리집 고시공고(주소 없음)');
 insert into public.heritage_sources (item_id, code, title, basis, url) values ('somokjang', 'S12', '표준국어대사전 ''연귀''', '2026-12-12 조회', 'https://stdict.korean.go.kr/search/searchResult.do?pageSize=10&searchKeyword=%EC%97%B0%EA%B7%80');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 1, '기본', '종목 이름', '소목장(小木匠)', null, '{S1}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 2, '기본', '분야', '손(전통 공예 기술)', null, '{}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 3, '기본', '지정 구분', '국가무형유산', '2026-12 조회', '{S1,S2}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 4, '기본', '지정일', '1975-01-30', null, '{S1,S2}');
 insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 5, '기본', '옛 지정 번호', '국가무형유산 제55호(지금은 지정 번호 없이 ''국가무형유산 소목장''으로 부름)', null, '{S1,S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 6, '기본', '소재', '대구', '2026-12 조회', '{S3}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 7, '기본', '한 줄 설명', '건물의 창호, 목기, 장롱·궤·경대·책상·문갑 같은 목가구를 만드는 목수', null, '{S1}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 8, '기본', '소목장이란(전수교육관 설명)', '나무로 살림살이(세간)를 만드는 기능을 가진 사람', null, '{S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 9, '사람', '무형유산 보유자', '엄태조(嚴泰祚)', '2026-12 조회', '{S2,S3}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 10, '사람', '무형유산 보유자 인정일', '2014-09-16(국가 소목장 무형유산 보유자)', null, '{S2,S3}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 11, '사람', '대구 지역 전승자', '국가유산포털 전승자 목록에서 대구 지역 소목장은 무형유산 보유자 엄태조 1명. 소목장 전승교육사로 등록된 사람은 경남·경기 지역에 있다', '2026-12 조회', '{S3}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 12, '사람', '공개행사 시연 전승자 수', '2026년 공개행사에 이수자 8명, 전수생 6명이 시연 전승자로 참여', '2026 공개행사', '{S7}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 13, '사람', '다른 지역 무형유산 보유자', '전북 소병진(엄태조와 같은 날 2014-09-16 인정), 박명배(2010년부터 무형유산 보유자)', '2026-12 조회', '{S3}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 14, '장인', '시작한 계기', '어려운 집안 살림을 돕기 위해 목수 일을 배우기 시작했다. 처음 들어간 목공소에서 만 3년을 일한 뒤 다른 가구점으로 옮겼다', null, '{S5}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 15, '장인', '전통 방식으로 돌아선 계기', '고향으로 돌아와 대구의 골동품 가게에서 일하다가, 옛 물건을 고쳐 파는 데는 한계가 있다고 보고 새 가구를 전통 방식으로 만들기로 했다', null, '{S5}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 16, '장인', '스승', '서울로 가서 소목장 무형유산 보유자 강대규 명인에게 소목장의 전통 기법을 배웠다', null, '{S5,S3}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 17, '장인', '첫 입상', '전수공예전에서 입선해 대구의 첫 번째 소목장 전수 입상자가 되었다', null, '{S5}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 18, '장인', '직함', '대한민국 목공예 명장, 대한민국 목공예 전통기능전승자, 한국폴리텍Ⅵ대학 목공예 명예교수, 유산수단(옛 세인공방) 대표', '시점 원문에 없음(2026-12 조회)', '{S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 19, '장인', '수상', '1991년 대통령 표창, 2001년 대통령 산업포장', null, '{S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 20, '장인', '문화재 보수(해인사)', '1998~2007년 합천 해인사 장경판전의 판가(팔만대장경 목판을 얹는 선반)와 경판을 보수했다', null, '{S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 21, '장인', '문화재 보수(용문사)', '2001년 예천 용문사 대장전의 윤장대를 보수했다', null, '{S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 22, '장인', '만들어 온 가구', '당초문 통영반, 오동 의걸이장, 먹감약장, 반닫이 같은 전통 가구', null, '{S5}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 23, '장인', '초대전', '2011년 8월 수성아트피아 호반갤러리·멀티아트홀에서 전통가구 초대전을 열었다', null, '{S6}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 24, '장인', '제자 양성', '영천목공예사업협동조합에서 제자들을 키우고 있다', '2021-03 기사', '{S5}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 25, '기술', '소목이란', '장롱·궤·함과 문방구 같은 세간, 여러 나무 물건, 가마·수레·농기구 같은 도구를 아우르는 말. 건축을 주로 하는 대목(大木)과 짝을 이루는 말이다', null, '{S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 26, '기술', '기술의 목적', '무늬가 있는 나무를 써서 나무가 가진 자연스러운 아름다움을 최대한 살리는 전통 목공예 기법. 원목의 나뭇결을 그대로 살려 자연미를 추구하는 것이 목적이다', null, '{S1,S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 27, '기술', '역사(이름)', '기록으로 보면 목수는 신라 때부터 있었고, 소목장이라는 이름은 고려 때부터 쓰였다', null, '{S1,S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 28, '기술', '역사(조선)', '조선 전기까지는 주로 왕실과 상류층을 위한 목가구를 만들었고, 조선 후기에는 민간에 널리 퍼지면서 지역마다 특색이 생겼다', null, '{S1}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 29, '기술', '하는 일의 범위', '나무 도구(목구)를 만드는 일과 건축의 소목 일을 함께 포함한다', null, '{S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 30, '기술', '가구의 쓰임', '한옥 생활에 맞게 바닥에 앉아 쓰는 평좌식 가구가 중심. 방에 따라 안방 가구(장롱·의거리장·삼층장·단층장·경대·혼수함), 사랑방 가구(사방탁자·문갑·서장 등), 주방 가구(찬장·뒤주·소반·함지박)로 나눈다', null, '{S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 31, '기술', '불교 가구·경판', '경상·법상·경탁·불좌대 같은 불교 가구와 경판·현판을 만드는 일도 큰 비중을 차지한다', null, '{S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 32, '기술', '장롱의 종류', '재료에 따라 귀목장롱·솔장롱·오동장롱. 칠을 하지 않은 백골장롱, 칠을 한 칠장롱, 무늬가 없는 민장롱, 들기름 먹인 종이를 바른 발림장롱으로도 나눈다', null, '{S1}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 33, '기술', '즐겨 쓰는 무늬', '삼호장·성티무늬·뇌문(번개무늬)·겹귀무늬·홑귀무늬 등', null, '{S1}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 34, '기술', '도구', '여러 종류의 톱과 대패·등밀이·장도리·송곳·놋줄 등', null, '{S1}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 35, '기술', '만드는 기준', '전통 가구의 형태와 규격, 기법, 문양을 바탕으로 만든다', null, '{S2}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 36, '기술', '가치', '민속 공예의 역사에서 가치가 있는 기술로 평가된다', null, '{S1}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 37, '과정', '1단계 판재 켜기(나무판 만들기)', '무늬가 좋은 나무를 골라 톱으로 얇게 켜서 판재를 만든다. 화장판목켜기·쌈질켜기라고도 부른다', null, '{S4}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 38, '과정', '2단계 대패질(표면 다듬기)', '켠 판을 대패로 고르게 다듬는다. 둥근 부분은 대패로 둥글게 밀어 다듬는다', null, '{S4}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 39, '과정', '3단계 짜 맞추기', '못을 쓰지 않고 나무끼리 맞물리게 짠다. 대표적인 방법인 연귀 맞춤은 두 나무가 만나는 모서리를 45도로 비스듬히 잘라, 나무 끝이 보이지 않게 맞추는 것이다', null, '{S4,S5,S12}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 40, '과정', '4단계 조여서 고정하기', '짜 맞춘 부분이 움직이지 않도록 조임쇠로 조여 고정한다', null, '{S4}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 41, '과정', '5단계 장석 달기(쇠 장식 달기)', '고리 같은 쇠 장식(장석)을 달아 가구를 완성한다', null, '{S4}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 42, '체험', '2026 공개행사 체험', '홍송 도마 만들기 체험', '2026 공개행사', '{S7}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 43, '체험', '국립대구박물관 ''니캉 내캉 무형유산''', '2024-09-18 소목장과 함께하는 전통 도마 만들기 체험', '2024', '{S11}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 44, '체험', '목공예 교실', '''소목장·명장과 함께하는 목공예 교실'', 2026-12-04~26, 대구 동구 목공예전시장 2층 교육장', '2026-12 조회', '{S10}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 45, '행사', '무형유산 보유자 공개행사 장소', '대구 동구 아양아트센터 아양갤러리', '2024~2026', '{S7,S8,S9,S10}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 46, '행사', '무형유산 보유자 공개행사 일정', '2024-06-14~16, 2025-06-20~22, 2026-05-29~31. 관람 무료', '2024~2026', '{S7,S8,S9,S10}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 47, '행사', '2026 공개행사 내용', '무형유산 보유자 작품(당초문 교자상 소·대, 아자문 교자상 대) 전시, 탕개톱·대패·끌 같은 전통 손도구로 제작 기법 시연', '2026 공개행사', '{S7}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 48, '규칙', '계산 규칙', '생년과 입문 연도가 원문에 없어 나이·경력은 계산하지 않는다(14살부터 목수 일을 배웠다는 사실만 있음, S5). 경력을 물으면 "14살에 목수 일을 시작했고, 2011년 기사에 ''50년간 소목장으로 외길'', 2021년 기사에 ''60여 년''으로 소개되었다"고 기사 시점과 함께 답한다(S6, S5).', null, '{}');
-insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 49, '규칙', '과정 순서', '단계 순서는 국가유산청 사진 캡션 순서를 따른 것이고 공식 ''공정 순서'' 문장은 없다. 특히 4·5단계 순서는 출처로 확인하지 못했다(부록 B-1). 순서를 물으면 이 점을 같이 말한다.', null, '{}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 6, '기본', '소재', '대구광역시 동구', '2026-01 고시', '{S3,S13}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 7, '장인', '대구 무형유산 이력', '1996-05-27 대구광역시 무형유산 소목장으로 먼저 지정되었고, 2014-09-16 국가 소목장 무형유산 보유자로 인정되었다', null, '{S13}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 8, '기본', '한 줄 설명', '건물의 창호, 목기, 장롱·궤·경대·책상·문갑 같은 목가구를 만드는 목수', null, '{S1}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 9, '기본', '소목장이란(전수교육관 설명)', '나무로 살림살이(세간)를 만드는 기능을 가진 사람', null, '{S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 10, '사람', '무형유산 보유자', '엄태조(嚴泰祚)', '2026-12 조회', '{S2,S3}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 11, '사람', '무형유산 보유자 인정일', '2014-09-16(국가 소목장 무형유산 보유자)', null, '{S2,S3}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 12, '사람', '대구 지역 전승자', '국가유산포털 전승자 목록에서 대구 지역 소목장은 무형유산 보유자 엄태조 1명. 소목장 전승교육사로 등록된 사람은 경남·경기 지역에 있다', '2026-12 조회', '{S3}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 13, '사람', '공개행사 시연 전승자 수', '2026년 공개행사에 이수자 8명, 전수생 6명이 시연 전승자로 참여', '2026 공개행사', '{S7}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 14, '사람', '다른 지역 무형유산 보유자', '전북 소병진(엄태조와 같은 날 2014-09-16 인정), 박명배(2010년부터 무형유산 보유자)', '2026-12 조회', '{S3}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 15, '장인', '시작한 계기', '어려운 집안 살림을 돕기 위해 목수 일을 배우기 시작했다. 처음 들어간 목공소에서 만 3년을 일한 뒤 다른 가구점으로 옮겼다', null, '{S5}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 16, '장인', '전통 방식으로 돌아선 계기', '고향으로 돌아와 대구의 골동품 가게에서 일하다가, 옛 물건을 고쳐 파는 데는 한계가 있다고 보고 새 가구를 전통 방식으로 만들기로 했다', null, '{S5}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 17, '장인', '스승', '서울로 가서 소목장 무형유산 보유자 강대규 명인에게 소목장의 전통 기법을 배웠다', null, '{S5,S3}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 18, '장인', '첫 입상', '전수공예전에서 입선해 대구의 첫 번째 소목장 전수 입상자가 되었다', null, '{S5}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 19, '장인', '직함', '대한민국 목공예 명장, 대한민국 목공예 전통기능전승자, 한국폴리텍Ⅵ대학 목공예 명예교수, 유산수단(옛 세인공방) 대표', '시점 원문에 없음(2026-12 조회)', '{S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 20, '장인', '수상', '1991년 대통령 표창, 2001년 대통령 산업포장', null, '{S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 21, '장인', '문화재 보수(해인사)', '1998~2007년 합천 해인사 장경판전의 판가(팔만대장경 목판을 얹는 선반)와 경판을 보수했다', null, '{S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 22, '장인', '문화재 보수(용문사)', '2001년 예천 용문사 대장전의 윤장대를 보수했다', null, '{S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 23, '장인', '만들어 온 가구', '당초문 통영반, 오동 의걸이장, 먹감약장, 반닫이 같은 전통 가구', null, '{S5}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 24, '장인', '초대전', '2011년 8월 수성아트피아 호반갤러리·멀티아트홀에서 전통가구 초대전을 열었다', null, '{S6}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 25, '장인', '제자 양성', '영천목공예사업협동조합에서 제자들을 키우고 있다', '2021-03 기사', '{S5}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 26, '기술', '소목이란', '장롱·궤·함과 문방구 같은 세간, 여러 나무 물건, 가마·수레·농기구 같은 도구를 아우르는 말. 건축을 주로 하는 대목(大木)과 짝을 이루는 말이다', null, '{S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 27, '기술', '기술의 목적', '무늬가 있는 나무를 써서 나무가 가진 자연스러운 아름다움을 최대한 살리는 전통 목공예 기법. 원목의 나뭇결을 그대로 살려 자연미를 추구하는 것이 목적이다', null, '{S1,S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 28, '기술', '역사(이름)', '기록으로 보면 목수는 신라 때부터 있었고, 소목장이라는 이름은 고려 때부터 쓰였다', null, '{S1,S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 29, '기술', '역사(조선)', '조선 전기까지는 주로 왕실과 상류층을 위한 목가구를 만들었고, 조선 후기에는 민간에 널리 퍼지면서 지역마다 특색이 생겼다', null, '{S1}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 30, '기술', '하는 일의 범위', '나무 도구(목구)를 만드는 일과 건축의 소목 일을 함께 포함한다', null, '{S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 31, '기술', '가구의 쓰임', '한옥 생활에 맞게 바닥에 앉아 쓰는 평좌식 가구가 중심. 방에 따라 안방 가구(장롱·의거리장·삼층장·단층장·경대·혼수함), 사랑방 가구(사방탁자·문갑·서장 등), 주방 가구(찬장·뒤주·소반·함지박)로 나눈다', null, '{S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 32, '기술', '불교 가구·경판', '경상·법상·경탁·불좌대 같은 불교 가구와 경판·현판을 만드는 일도 큰 비중을 차지한다', null, '{S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 33, '기술', '장롱의 종류', '재료에 따라 귀목장롱·솔장롱·오동장롱. 칠을 하지 않은 백골장롱, 칠을 한 칠장롱, 무늬가 없는 민장롱, 들기름 먹인 종이를 바른 발림장롱으로도 나눈다', null, '{S1}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 34, '기술', '즐겨 쓰는 무늬', '삼호장·성티무늬·뇌문(번개무늬)·겹귀무늬·홑귀무늬 등', null, '{S1}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 35, '기술', '도구', '여러 종류의 톱과 대패·등밀이·장도리·송곳·놋줄 등', null, '{S1}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 36, '기술', '만드는 기준', '전통 가구의 형태와 규격, 기법, 문양을 바탕으로 만든다', null, '{S2}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 37, '기술', '가치', '민속 공예의 역사에서 가치가 있는 기술로 평가된다', null, '{S1}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 38, '과정', '1단계 판재 켜기(나무판 만들기)', '무늬가 좋은 나무를 골라 톱으로 얇게 켜서 판재를 만든다. 화장판목켜기·쌈질켜기라고도 부른다', null, '{S4}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 39, '과정', '2단계 대패질(표면 다듬기)', '켠 판을 대패로 고르게 다듬는다. 둥근 부분은 대패로 둥글게 밀어 다듬는다', null, '{S4}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 40, '과정', '3단계 짜 맞추기', '못을 쓰지 않고 나무끼리 맞물리게 짠다. 대표적인 방법인 연귀 맞춤은 두 나무가 만나는 모서리를 45도로 비스듬히 잘라, 나무 끝이 보이지 않게 맞추는 것이다', null, '{S4,S5,S12}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 41, '과정', '4단계 조여서 고정하기', '짜 맞춘 부분이 움직이지 않도록 조임쇠로 조여 고정한다', null, '{S4}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 42, '과정', '5단계 장석 달기(쇠 장식 달기)', '고리 같은 쇠 장식(장석)을 달아 가구를 완성한다', null, '{S4}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 43, '체험', '2026 공개행사 체험', '홍송 도마 만들기 체험', '2026 공개행사', '{S7}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 44, '체험', '국립대구박물관 ''니캉 내캉 무형유산''', '2024-09-18 소목장과 함께하는 전통 도마 만들기 체험', '2024', '{S11}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 45, '체험', '목공예 교실', '''소목장·명장과 함께하는 목공예 교실'', 2026-12-04~26, 대구 동구 목공예전시장 2층 교육장', '2026-12 조회', '{S10}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 46, '행사', '무형유산 보유자 공개행사 장소', '대구 동구 아양아트센터 아양갤러리', '2024~2026', '{S7,S8,S9,S10}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 47, '행사', '무형유산 보유자 공개행사 일정', '2024-06-14~16, 2025-06-20~22, 2026-05-29~31. 관람 무료', '2024~2026', '{S7,S8,S9,S10}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 48, '행사', '2026 공개행사 내용', '무형유산 보유자 작품(당초문 교자상 소·대, 아자문 교자상 대) 전시, 탕개톱·대패·끌 같은 전통 손도구로 제작 기법 시연', '2026 공개행사', '{S7}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 49, '규칙', '계산 규칙', '생년과 입문 연도가 원문에 없어 나이·경력은 계산하지 않는다(14살부터 목수 일을 배웠다는 사실만 있음, S5). 경력을 물으면 "14살에 목수 일을 시작했고, 2011년 기사에 ''50년간 소목장으로 외길'', 2021년 기사에 ''60여 년''으로 소개되었다"고 기사 시점과 함께 답한다(S6, S5).', null, '{}');
+insert into public.heritage_facts (item_id, seq, category, label, value, as_of, source_codes) values ('somokjang', 50, '규칙', '과정 순서', '단계 순서는 국가유산청 사진 캡션 순서를 따른 것이고 공식 ''공정 순서'' 문장은 없다. 특히 4·5단계 순서는 출처로 확인하지 못했다(부록 B-1). 순서를 물으면 이 점을 같이 말한다.', null, '{}');
 insert into public.heritage_quotes (item_id, seq, topic, quote, said_at, source_codes) values ('somokjang', 1, '전통가구', '"전통가구는 원목으로 못 하나 없이 짜 맞추기 때문에 대를 이어 쓸 수 있어요."', '2021-03', '{S5}');
 insert into public.heritage_quotes (item_id, seq, topic, quote, said_at, source_codes) values ('somokjang', 2, '무형유산 보유자 수', '"대구, 전주, 서울에 소목장 무형유산 보유자가 한 명씩 있습니다"', '2021-03', '{S5}');
 
