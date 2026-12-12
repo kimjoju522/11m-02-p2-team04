@@ -52,9 +52,62 @@
       <span class="seat">${c.capacity ? '정원 ' + c.capacity + '명' : ''}</span><span class="pr">${c.price != null ? won(c.price) : ''}</span><span class="go${tag === '모집' ? '' : ' off'}">${tag}</span></a></li>`;
   };
   const classList = (list) => `<ul class="cls">${list.map(classRow).join('')}</ul>`;
-  /* 굿즈 한 칸. 사진이 없으면 종목의 선 무늬를 그린다 */
-  const shopItem = (o) => `<a href="${o.href}"><div class="pic">${o.img ? `<img src="${o.img}" alt="${o.alt}">` : motif(o.id)}</div><p class="n">${o.tag ? `<span class="tag">${o.tag}</span>` : ''}${o.kicker}</p><h3>${o.name}</h3><p class="p">${o.price}</p></a>`;
-  const goodsCard = (p) => shopItem({ href: `#/goods/${p.id}`, img: p.images[0], alt: esc(p.name), id: p.item, tag: '', kicker: `${esc(item(p.item).name)} 굿즈`, name: esc(p.name), price: '가격 미정' });
+  /* 카드 사진 오른쪽 위 찜 하트 (킹 브랜치 v84). label 은 이미 esc 한 이름 */
+  const heart = (id, label) => {
+    const on = store.get('likes', []).includes(id);
+    return `<button type="button" class="like" data-act="like" data-id="${esc(id)}" aria-pressed="${on}" aria-label="${label} ${on ? '찜 풀기' : '찜하기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.7-7.6-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.7c0 5.5-7.6 10.2-7.6 10.2z"/></svg></button>`;
+  };
+  /* 굿즈 한 칸. 사진이 없으면 종목의 선 무늬를 그린다. o.like 가 있으면 찜 하트를 단다 */
+  const shopItem = (o) => `<div class="sitem"><a href="${o.href}"><div class="pic">${o.img ? `<img src="${o.img}" alt="${o.alt}">` : motif(o.id)}</div><p class="n">${o.tag ? `<span class="tag">${o.tag}</span>` : ''}${o.kicker}</p><h3>${o.name}</h3><p class="p">${o.price}</p></a>${o.like ? heart(o.like, o.name) : ''}</div>`;
+  const goodsCard = (p) => shopItem({ href: `#/goods/${p.id}`, img: p.images[0], alt: esc(p.name), id: p.item, tag: '', kicker: `${esc(item(p.item).name)} 굿즈`, name: esc(p.name), price: '가격 미정', like: p.id });
+
+  /* 원데이 클래스 사진 카드 (킹 브랜치 v84): 사진 · 딱지 · 종목 · 이름 · 날짜와 남은 자리 · 금액 · 찜 */
+  let clsTab = '';
+  const classCard = (c) => {
+    const h = item(c.item), past = isPast(c);
+    let tag = '', line = '', off = false;
+    if (c.example) { tag = '예시'; line = ' line'; }
+    else if (past) { tag = '지난 회차'; line = ' line'; off = true; }
+    else if (c.left === 0) { tag = '마감'; line = ' line'; off = true; }
+    else if (c.left != null && c.left <= 3) tag = '마감 임박';
+    const seat = !past && c.left != null ? (c.left > 0 ? ` · <b>남은 자리 ${c.left}</b>` : ' · 자리가 찼어요') : '';
+    const at = c.startsAt ? `${seoul(c.startsAt, { month: 'numeric', day: 'numeric', weekday: 'short' })} ${seoul(c.startsAt, { hour: 'numeric', minute: '2-digit' })}${seat}` : '날짜 미정 · 곧 열려요';
+    return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph"><img src="${photo(h)}" alt="" loading="lazy">${tag ? `<span class="tag${line}">${tag}</span>` : ''}</div>
+      <p class="k">원데이 · ${esc(h.name)}</p><h3>${esc(c.name)}</h3><p class="when">${at}</p><p class="pr">${c.price != null ? `${won(c.price)}<small>1명</small>` : '금액 미정'}</p></a>${heart(c.id, esc(c.name))}</li>`;
+  };
+  const classGrid = (list) => {
+    const ids = D.items.filter((h) => list.some((c) => c.item === h.id)).map((h) => h.id);
+    if (!ids.includes(clsTab)) clsTab = '';
+    const shown = list.filter((c) => !clsTab || c.item === clsTab);
+    return `<div class="cls-tabs" role="group" aria-label="종목으로 고르기">${['', ...ids].map((t) => `<button type="button" data-act="ctab" data-t="${t}" aria-pressed="${t === clsTab}">${t ? esc(item(t).name) : '전체'}</button>`).join('')}</div>
+      <ul class="cgrid">${shown.map(classCard).join('') || '<li class="none">이 종목은 아직 열린 클래스가 없어요.</li>'}</ul>`;
+  };
+
+  /* 홈 '장인이 걸어온 길' (킹 브랜치 v84): 가운데 세로선 양옆으로 일곱 종목이 번갈아 놓인다.
+     사진은 장인 사진이 아니라 종목의 유형 예시(공공누리 제1유형) — 장인 사진은 사용 허락이 없어 쓰지 않는다 */
+  const chainHtml = (s, h) => `<ol class="pc" aria-label="${esc(h.name)}이 이어져 온 길">${s.chain.map((c) => typeof c === 'string'
+    ? `<li class="lk${c[0] === 'd' ? ' dash' : c[0] === 'g' ? ' gap' : ''}"${c[0] === 's' ? ' aria-hidden="true"' : ''}>${c[0] === 'g' ? `<i>${esc(c.slice(2))}</i>` : c[0] === 'd' ? '<i>아직 이어지지 않음</i>' : ''}</li>`
+    : `<li class="nd${c[2] ? ' ' + c[2] : ''}"><b>${esc(c[0])}</b>${c[1] ? `<small>${esc(c[1])}</small>` : ''}</li>`).join('')}</ol>`;
+  const storyHtml = () => `<section class="home-sec story" aria-labelledby="story-h">
+      <header class="ls-head"><h2 id="story-h">이 선들은 손에서 손으로<br>이어져 왔습니다</h2>
+        <p class="sub">집을 이룬 선 하나하나는 누군가 평생 그어 온 선입니다. 일곱 장인의 선이 어디서 와서, 지금 어디까지 이어져 있는지 따라가 봅니다.</p></header>
+      <div class="path" id="path"><div class="pt-line" aria-hidden="true"><i></i></div>${(D.story || []).map((s, i) => {
+        const h = item(s.item);
+        return `<article class="pt${i % 2 ? ' r' : ''}">
+          <figure class="pt-ph"><div class="pt-box"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}" loading="lazy"></div><figcaption>${credit(h)}</figcaption></figure>
+          <div class="pt-mid" aria-hidden="true"><span class="pt-dot"></span><span class="pt-no">${String(i + 1).padStart(2, '0')}</span></div>
+          <div class="pt-tx"><p class="pt-k">${esc(s.kind)}</p><h3>${esc(h.name)}<small>${esc(s.who)}</small></h3>
+            <p class="pt-big">${esc(s.big)}</p>${chainHtml(s, h)}
+            <div class="pt-foot"><p class="pt-num"><b>${esc(s.num)}</b><span>${esc(s.cap)}</span></p>${s.say ? `<blockquote class="pt-say"><p>“${esc(s.say[0])}”</p><cite>${esc(s.say[1])}</cite></blockquote>` : ''}</div>
+            <p class="pt-more"><a class="pt-go" href="#/items/${h.id}">${esc(h.name)} 소개 보기</a><a href="${esc(s.src[1])}" target="_blank" rel="noopener">출처: ${esc(s.src[0])}</a></p></div>
+        </article>`;
+      }).join('')}</div>
+      <div class="ls-end"><div class="brk" aria-hidden="true"></div><div>
+        <h3>다음 한 줄은,<br>배우러 오는 사람이 긋습니다</h3>
+        <p class="stat">국가무형유산 보유자 평균 나이는 75.8세이고, 보유자가 한 사람뿐인 종목이 34개입니다. 두 시간짜리 원데이 클래스는 그 선 끝에 서 보는 가장 가까운 방법입니다.</p>
+        <span class="gos"><a class="go" href="#/classes">원데이 클래스 보기</a><a class="go line" href="#/goods">굿즈샵 구경하기</a></span>
+        <p class="fine">사람 이름과 숫자는 국가유산포털, 대구무형유산전수교육관, 언론 보도에 공개된 내용을 따랐습니다(평균 나이와 종목 수: 연합뉴스 2026.02.13). 실제로 알리기 전에 당사자와 전수교육관의 확인이 필요합니다.</p>
+      </div></div></section>`;
   const back = (href, label) => `<a class="back" href="${href}">‹ ${label}</a>`;
   /* 출처 글은 사진 상자 아래에 둔다 (좁은 화면에서 사진에 겹치지 않게) */
   const figure = (h) => `<figure class="dt-fig"><div class="dt-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"></div><figcaption>${credit(h)}</figcaption></figure>`;
@@ -80,8 +133,7 @@
           <p>공명인의 무늬와 솜씨를 옮긴 굿즈도 함께 둡니다. 둘러보는 데는 가입이 필요 없습니다. 로그인은 신청하거나 주문할 때만 합니다.</p>
           <p>다루는 종목은 조각장·소목장(국가무형유산), 창호장·단청장·대고장·모필장·하향주(대구광역시 무형유산) 일곱 가지입니다.</p>
         </div></section>
-      <section class="home-sec" aria-labelledby="h7-h"><h2 id="h7-h">일곱 종목</h2><p class="sub">종목을 누르면 사진과 설명, 열리는 클래스와 굿즈를 볼 수 있습니다.</p>
-        <div class="h7">${D.items.map((h) => { const c = D.classes.find((x) => x.item === h.id && x.startsAt); return `<button type="button" data-act="go" data-to="#/items/${h.id}" aria-label="${esc(h.name)} 소개 보기"><span class="hj" aria-hidden="true">${ART[h.id].hj}</span><span class="hp"><img src="${photo(h)}" alt="" loading="lazy"></span><b>${esc(h.name)}</b><small>${c ? seoul(c.startsAt, { month: 'numeric', day: 'numeric', weekday: 'short' }) + ' 클래스' : '클래스 날짜 미정'}</small></button>`; }).join('')}</div></section>
+      ${storyHtml()}
       <section class="home-sec" aria-labelledby="insta-h"><h2 id="insta-h">인스타 모아 보기</h2><p class="sub">매니저가 공명인에게 확인하고 올린 홍보물이 이곳에 모입니다.${window.GM.instaTiles && window.GM.instaTiles() ? '' : ' 지금 보이는 것은 자리를 잡아 둔 예시입니다.'}</p>
         <div class="insta">${tiles}</div></section>`;
     },
@@ -115,7 +167,7 @@
           <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
       }
       return `<div class="svc">${head('원데이 클래스', `두 시간, 공명인의 공방에서 직접 만들고 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '‘예시’ 표시는 화면을 보여 주는 보기예요.' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
-      <div class="topline">${classList(D.classes)}</div>
+      ${classGrid(D.classes)}
       <section class="dt-sec"><h3>2026년에 실제로 열린 체험</h3><p>대구무형유산전수교육관 토요 무료 체험이에요. 올해 일정은 끝났어요.</p>
       <p>${D.past.map((p) => `<a href="#/items/${p.item}">${day(p.date)} · <b>${esc(item(p.item).name)}</b></a>`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section></div>`;
     },
@@ -211,10 +263,19 @@
   const actions = {
     go(el) { location.hash = el.dataset.to; },
     like(el) {
-      const set = new Set(store.get('likes', []));
-      set.has(el.dataset.id) ? set.delete(el.dataset.id) : set.add(el.dataset.id);
+      const id = el.dataset.id, set = new Set(store.get('likes', []));
+      const on = !set.has(id);
+      on ? set.add(id) : set.delete(id);
       store.set('likes', [...set]);
       render(false);
+      if (el.classList.contains('like')) { const b = document.querySelector(`.like[data-id="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true }); }
+      toast(on ? '찜했어요' : '찜을 풀었어요');
+    },
+    ctab(el) {
+      clsTab = el.dataset.t;
+      render(false);
+      const b = document.querySelector(`.cls-tabs [data-t="${CSS.escape(clsTab)}"]`);
+      if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
     }
   };
 
@@ -242,5 +303,26 @@
   window.addEventListener('hashchange', () => render(true));
   /* shop.js 가 화면과 동작을 더한다 */
   window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, after: [] };
+  let pathIo, pathTick = false;
+  function pathMeasure() {
+    pathTick = false;
+    const root = document.getElementById('path');
+    if (!root) return;
+    const r = root.getBoundingClientRect(), y = innerHeight * 0.6, p = Math.max(0, Math.min(1, (y - r.top) / r.height));
+    root.querySelector('.pt-line i').style.transform = `scaleY(${p.toFixed(4)})`;
+    root.querySelectorAll('.pt').forEach((el) => el.classList.toggle('hit', el.querySelector('.pt-dot').getBoundingClientRect().top < y));
+  }
+  window.GM.after.push((name) => {
+    if (pathIo) pathIo.disconnect();
+    const root = name === 'home' && document.getElementById('path');
+    if (!root) return;
+    const items = root.querySelectorAll('.pt');
+    if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('in')); return; }
+    pathIo = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); pathIo.unobserve(e.target); } }), { threshold: 0.18 });
+    items.forEach((el) => pathIo.observe(el));
+    pathMeasure();
+  });
+  addEventListener('scroll', () => { if (!pathTick) { pathTick = true; requestAnimationFrame(pathMeasure); } }, { passive: true });
+  addEventListener('resize', pathMeasure);
   if (!/^#\/goods/.test(location.hash)) render(false);   /* 굿즈 화면은 shop.js 가 바로 이어서 그린다 (시안 화면이 잠깐 보이지 않게) */
 })();

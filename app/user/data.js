@@ -72,5 +72,47 @@ window.DATA = {
     { id: 'window-lamp', item: 'changhojang', name: '살빛 SALBIT', hook: '대구 창호장이 손으로 짠 팔각 창살 벽 무드등', desc: '', images: ['goods/changhojang_lamp.webp', 'goods/changhojang_lamp_room.webp', 'goods/changhojang_lamp_wall.webp'] },
     { id: 'drum-speaker', item: 'daegojang', name: '둥 DOONG', hook: '큰북의 울림을 손바닥 위에', desc: '', images: ['goods/daegojang_speaker.webp', 'goods/daegojang_speaker_front.webp', 'goods/daegojang_speaker_angles.webp'] },
     { id: 'hahyang-set', item: 'hahyangju', name: '하향주 연꽃 선물세트', hook: '연꽃 향을 품은 대구의 전통 약주, 잔 두 개와 함께', desc: '', adult: true, images: ['goods/hahyangju_set.png', 'goods/hahyangju_gift_box.png'] }
+  ],
+
+  /* 홈 '장인이 걸어온 길' (킹 브랜치 v84 시안, 양유현). 내용은 국가유산포털·대구무형유산전수교육관·언론 보도에 공개된 것.
+     chain: [이름, 설명, 종류]와 선 종류('s' 이어짐 / 'd' 아직 안 이어짐 / 'g:글' 비어 있던 때)를 번갈아 적는다. me = 지금 보유자, none = 아직 없는 자리.
+     시안이라 실제로 올리기 전에 당사자와 전수교육관 확인이 필요하다. 장인 사진은 사용 허락이 없어 넣지 않는다 */
+  story: [
+    { item: 'mopiljang', kind: '대구광역시 무형유산', who: '이인훈',
+      big: '붓 한 자루에 백오십 번 넘게 손이 갑니다. 할아버지가 하던 일을, 이제 아들이 받고 있습니다.',
+      chain: [['이달호', '할아버지'], 's', ['이상재', '아버지'], 's', ['이인훈', '열여섯에 시작', 'me'], 's', ['이석현', '아들 · 전승교육사']],
+      num: '150여 번', cap: '붓 한 자루에 가는 손길',
+      say: ['붓은 만들수록 더 어려워져요.', '이인훈 · 매일신문 2010.08.12'],
+      src: ['매일신문 2010.08.12', 'https://www.imaeil.com/page/view/2010081209500832074'] },
+    { item: 'jogakjang', kind: '국가무형유산', who: '김용운',
+      big: '금속에 무늬 하나를 새겨 넣는 데, 짧으면 한두 달, 길면 한 해가 넘게 걸립니다.',
+      chain: [['송재환', '스승'], 's', ['김용운', '1973년 입문', 'me'], 's', ['두 자녀', '곁에서 기술을 받는 중']],
+      num: '1~3점', cap: '한 해에 완성하는 작품',
+      src: ['매일신문 2020.10.11', 'https://www.imaeil.com/page/view/2020101115413319072'] },
+    { item: 'somokjang', kind: '국가무형유산', who: '엄태조',
+      big: '먹감나무는 개흙에 삼 년을 묻고, 다시 사오 년을 말린 뒤에야 가구가 됩니다.',
+      chain: [['강대규', '스승'], 's', ['엄태조', '1944년생', 'me'], 's', ['엄동환', '아들 · 이수자']],
+      num: '7~8년', cap: '나무가 쓰이기까지 기다리는 시간',
+      src: ['월간원광 2021.10.13', 'http://www.m-wonkwang.org/news/articleView.html?idxno=5120'] },
+    { item: 'daegojang', kind: '대구광역시 무형유산', who: '김종문',
+      big: '북통이 될 나무는 두 해 넘게 볕에 말립니다. 그 북을 만드는 사람은 아흔을 넘겼습니다.',
+      chain: [['이수봉', ''], 's', ['이원석', '스승'], 's', ['김종문', '1947년 입문', 'me'], 's', ['김기웅 · 권태숙', '아들과 며느리 · 전승교육사']],
+      num: '1947년', cap: '북 만드는 일을 시작한 해',
+      src: ['대구무형유산전수교육관', 'https://dgmh.co.kr/~daegojang'] },
+    { item: 'dancheongjang', kind: '대구광역시 무형유산', who: '전연호',
+      big: '앞선 보유자가 세상을 떠난 뒤, 이 자리는 여덟 해 동안 비어 있었습니다.',
+      chain: [['조정우', '2012년 별세'], 'g:8년 동안 보유자 없음', ['전연호', '2020년 보유자 인정', 'me'], 's', ['박현수', '전승교육사']],
+      num: '8년', cap: '보유자 자리가 비어 있던 시간',
+      src: ['국가유산포털 전승자 정보', 'https://www.heritage.go.kr/heri/cul/selectJunsList.do?ccjuKdcd=22&ccjuAsno=0000140000000&ccjuCtcd=22'] },
+    { item: 'changhojang', kind: '대구광역시 무형유산', who: '이종한',
+      big: '열두세 살에 잡은 나무를 예순 해 가까이 놓지 않았습니다. 그 뒤를 맡을 사람은 아직 정해지지 않았습니다.',
+      chain: [['백상운', '스승 · 15년을 배움'], 's', ['이종한', '1963년 입문', 'me'], 'd', ['전승교육사 없음', '이수자 1명 · 전수생 3명', 'none']],
+      num: '0명', cap: '뒤를 이을 전승교육사',
+      src: ['대구무형유산전수교육관', 'https://dgmh.co.kr/~changhojang'] },
+    { item: 'hahyangju', kind: '대구광역시 무형유산', who: '박환희',
+      big: '한 병이 나오기까지 넉 달이 걸리는 술입니다. 2020년부터는 빚어지지 않고 있습니다.',
+      chain: [['김필순', '어머니 · 2008년 작고'], 's', ['박환희', '2010년 보유자 인정', 'me'], 'g:2020년 생산 중단 · 2022년 제조장 매각', ['다시 빚을 자리', '고령에서 준비 중', 'none']],
+      num: '120~130일', cap: '술 한 병이 나오는 데',
+      src: ['영남일보 2022.07.05', 'https://www.yeongnam.com/web/view.php?key=20220705010000510'] }
   ]
 };
