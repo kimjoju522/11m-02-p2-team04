@@ -6,7 +6,7 @@
   const $ = (s) => document.querySelector(s);
   const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
   const STATUS = { ordered: '주문 접수', paid: '결제 확인', preparing: '배송 준비', shipped: '발송', delivered: '배송 완료', canceled: '취소', refunded: '환불' };
-  let cfg = { url: '', key: '', ai: false }, external = {}, products = [], myOrders = null, myApps = null, myReviews = [], myProfile;   /* myProfile: undefined=아직 안 읽음, null=가입 마무리 전 */
+  let cfg = { url: '', key: '', ai: false }, external = {}, products = [], dbOk = false, myOrders = null, myApps = null, myReviews = [], myProfile;   /* myProfile: undefined=아직 안 읽음, null=가입 마무리 전 */
   const APPLY = { applied: '신청 접수', contacted: '연락드림', confirmed: '확정', attended: '참여 완료', canceled: '취소' };
   const ACTIVE_APP = ['applied', 'contacted', 'confirmed'];          // 아직 다녀오지 않은 신청
   const ACTIVE_ORDER = ['ordered', 'paid', 'preparing', 'shipped'];  // 아직 받지 않은 주문
@@ -66,7 +66,12 @@
   const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '' : '판매 중', kicker: `${esc(item(p.item_id).name)} 굿즈`, name: esc(p.title), price: esc(priceText(p)) });
 
   /* 종목 화면 '곁에 두기'에 쓰는 DB 상품 카드 */
-  G.goodsCards = (itemId) => products.filter((p) => p.item_id === itemId).map(card).join('');
+  /* 종목 화면·전생 결과의 굿즈 카드. DB를 읽었으면 DB에 게시된 것만 (내린 상품은 예전 시안 카드로도 안 보인다).
+     읽는 중이면 '불러오는 중', DB를 못 읽었을 때만 null 을 돌려 app.js 가 시안 카드를 쓴다 */
+  G.goodsCards = (itemId) => {
+    if (!goodsReady) return '<p class="empty" role="status">상품을 불러오는 중이에요…</p>';
+    return dbOk ? products.filter((p) => p.item_id === itemId).map(card).join('') : null;
+  };
 
   /* 상세페이지: DB 칸(Minji 설계, data/goods/README.md 2장 순서)을 그대로 그린다. 빈 칸은 건너뛴다 */
   const rowsOf = (v) => (Array.isArray(v) ? v : []).filter((r) => r && typeof r === 'object');
@@ -142,8 +147,9 @@
     if (!goodsReady) return `<div class="svc">${id ? back('#/goods', '굿즈샵') : G.head('굿즈샵')}<p class="empty" role="status">상품을 불러오는 중이에요…</p></div>`;
     const p = products.find((x) => x.id === id);
     if (p) return goodsDetail(p);
-    if (id) return base.goods(id);
-    return base.goods(undefined, products.map(card).join(''), { ids: products.map((x) => x.id), sample: products.length > 0 && products.every((x) => x.is_sample) });
+    if (id) return dbOk ? G.pages.missing() : base.goods(id);   /* DB에서 내린 상품은 예전 시안 상세로도 열리지 않게 */
+    const ids = products.map((x) => x.id).concat(dbOk ? D.products.map((x) => x.id) : []);   /* DB를 읽었으면 시안 카드는 하나도 안 붙인다 */
+    return base.goods(undefined, products.map(card).join(''), { ids, sample: products.length > 0 && products.every((x) => x.is_sample) });
   };
 
   const goodsPage = G.pages.goods;
@@ -415,7 +421,7 @@
   G.after.push((name) => { if (name === 'ask') fillAsks(); });
 
   async function loadProducts() {
-    try { products = await api('/rest/v1/products?status=eq.published&select=*&order=created_at.desc'); } catch (e) { products = []; }
+    try { products = await api('/rest/v1/products?status=eq.published&select=*&order=created_at.desc'); dbOk = true; } catch (e) { products = []; }
     /* 같은 때 올린 상품은 사용자 웹 시안 순서(data.js)대로, 새로 올린 상품은 맨 앞에 */
     const at = (p) => { const i = D.products.findIndex((x) => x.id === p.id); return i < 0 ? -1 : i; };
     products = products.map((p, i) => [p, i]).sort((a, b) => (a[0].created_at === b[0].created_at ? at(a[0]) - at(b[0]) : a[1] - b[1])).map(([p]) => p);
@@ -797,6 +803,6 @@
     goodsReady = true;   /* DB 주소가 없거나 못 읽었으면 예전 시안 화면으로 */
     G.render(false);
   }
-  if (/^#\/goods/.test(location.hash)) G.render(false);   /* app.js 가 먼저 그린 시안 화면을 바로 '불러오는 중'으로 */
+  if (/^#\/(goods|items|test\/result)/.test(location.hash)) G.render(false);   /* app.js 가 먼저 그린 시안 화면을 바로 '불러오는 중'으로 */
   start();
 })();

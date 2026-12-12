@@ -232,9 +232,9 @@
   /* 종목 하나에 직접 만들어 보는 클래스와 곁에 두는 굿즈를 붙인다 */
   function makeAndKeep(h) {
     const classes = D.classes.filter((c) => c.item === h.id);
-    /* DB 상품이 있으면 그 카드(shop.js), 없으면 data.js 시안 카드 */
-    const live = window.GM.goodsCards ? window.GM.goodsCards(h.id) : '';
-    const cards = live || D.products.filter((p) => p.item === h.id).map(goodsCard).join('');
+    /* DB를 읽었으면 DB 상품 카드만(shop.js, 없으면 '준비하고 있어요'), DB를 못 읽었을 때만 data.js 시안 카드 */
+    const live = window.GM.goodsCards ? window.GM.goodsCards(h.id) : null;
+    const cards = live != null ? live : D.products.filter((p) => p.item === h.id).map(goodsCard).join('');
     return `<section class="dt-sec" id="make"><h3>직접 만들어 보기 · 원데이 클래스</h3>${classes.length ? classList(classes) : '<p>클래스를 준비하고 있어요.</p>'}</section>
     <section class="dt-sec" id="keep"><h3>곁에 두기 · 굿즈</h3>${cards ? `<div class="shop">${cards}</div>` : `<div class="dt-wait"><b>${esc(h.keep)}</b>준비하고 있어요.</div>`}</section>`;
   }
