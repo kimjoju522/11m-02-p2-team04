@@ -1512,11 +1512,13 @@ function vHome(){
  const TT=[['class','클래스 신청','명','var(--k-class)'],['goods','굿즈 주문','건','var(--k-goods)'],...(live?[['quiz','테스트 참여','명','var(--k-quiz)']]:[])];
  const tk=TT.some(x=>x[0]===ui.ttab)?ui.ttab:'class';
  const trend=mkTrend({tabs:TT,tk,pr,act:'ttab',pts:tk==='class'?pApps.map(a=>[a.d,a.n]):tk==='goods'?pOrd.map(o=>[o.d,1]):qRows.filter(r=>inR(r.created_at)).map(r=>[r.created_at,1])});
- const perfHead=`<div class="perfh"><div><h2 style="margin:0">성과</h2><div class="note">${live?'사용자 웹에 들어온 실제 기록이에요.':'예시 숫자예요. 직원 계정으로 온라인 연결하면 실제 기록이 보여요.'}</div></div><div class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</div></div>`;
+ /* 온라인 연결이 있는데 아직 못 받았거나 실패했으면 예시 숫자를 보여 주지 않는다 (진짜 숫자로 착각하지 않게) */
+ const oWait=!!SBS&&(SB===undefined||(!!SB&&!ONLINE.loaded)),oErr=!!(SB&&SBS&&ONLINE.loaded&&ONLINE.err)?ONLINE.err:'';
+ const perfHead=`<div class="perfh"><div><h2 style="margin:0">성과</h2><div class="note">${live?'사용자 웹에 들어온 실제 기록이에요.':oWait?'사용자 웹의 실제 기록을 불러오는 중이에요…':oErr?'실제 기록을 불러오지 못했어요.':'예시 숫자예요. 직원 계정으로 온라인 연결하면 실제 기록이 보여요.'}</div></div><div class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</div></div>`;
  const wOpen=!!ui.workOpen;
  const workbar=`<div class="workbar"><b>지금 할 일</b><button class="cnt${nn?' hot':''}" data-act="nav" data-to="inbox">새 신청·주문 ${nn}</button><button class="cnt${late?' hot':''}" data-act="workopen">오늘 할 일 ${todo.length}${late?` (밀린 일 ${late})`:''}</button><button class="cnt" data-act="nav" data-to="review">확인할 홍보 ${ing.length}</button><button class="fold" data-act="workfold" aria-expanded="${wOpen}">${wOpen?'접어두기 ▴':'할 일·일정 펼치기 ▾'}</button></div>`;
  return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 원데이 클래스·굿즈·테스트 성과예요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ 전생 테스트 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+
- perfHead+kpis+trend+det+workbar+(wOpen?`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`:'');
+ perfHead+(oWait?'<div class="card" aria-busy="true"><div class="empty">실제 기록을 불러오는 중이에요…</div></div>':oErr?`<div class="card"><div class="err">${esc(oErr)}</div><div class="row mt2">${B('다시 불러오기','sbload',{},'sm')}</div></div>`:kpis+trend+det)+workbar+(wOpen?`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`:'');
 }
 /* ───────── API 연결 (총괄 관리자) ───────── */
 let CONN=[];const CONNMSG={};
