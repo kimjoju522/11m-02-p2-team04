@@ -89,18 +89,18 @@
     const o = list.find((x) => x['이름'] === saved.label) || list[0];
     return { o, text: o && o['입력'] ? saved.text || '' : '', agreed: !!(o && o['입력'] && saved.agreed) };
   };
-  function optionBox(p, qty) {
+  function optionBox(p) {
     const list = optList(p);
     if (!list.length) return '';
     const { o: on, text, agreed } = optPick(p);
     const need = on && on['입력'];
-    return `<fieldset class="optbox" data-id="${esc(p.id)}" data-price="${Number(p.price) || 0}" data-qty="${qty || 1}"><legend>구성 고르기</legend>
+    return `<fieldset class="optbox" data-id="${esc(p.id)}"><legend>구성 고르기</legend>
       ${list.map((o) => `<label class="opt-r"><input type="radio" name="option_label" value="${esc(o['이름'])}" data-extra="${o.extra}" data-need="${o['입력'] ? 1 : 0}"${on && o['이름'] === on['이름'] ? ' checked' : ''}>
         <span class="opt-n"><b>${tx(o['이름'])}</b>${o['설명'] ? `<small>${tx(o['설명'])}</small>` : ''}</span><span class="opt-p">${o.extra ? '+' + won(o.extra) : '기본'}</span></label>`).join('')}
       ${list.filter((o) => o['입력']).slice(0, 1).map((o) => `<div class="opt-in"${need ? '' : ' hidden'}>
         <label class="opt-t"><span>${tx(o['입력'])} <small>(8자까지)</small></span><input name="engrave_text" maxlength="8" placeholder="예: 김공명" autocomplete="off" value="${esc(text)}"${need ? ' required' : ''}></label>
         ${o['안내'] ? `<p class="opt-warn">${tx(o['안내'])}</p><label class="check"><input type="checkbox" name="option_agreed"${agreed ? ' checked' : ''}${need ? ' required' : ''}> 위 안내를 확인했어요</label>` : ''}</div>`).join('')}
-      ${p.price ? `<p class="opt-total">${p.is_sample ? '예정 합계' : '합계'} <b>${won(((Number(p.price) || 0) + (on ? on.extra : 0)) * (qty || 1))}</b></p>` : ''}</fieldset>`;
+</fieldset>`;
   }
   /* 구성을 바꾸거나 이름을 적으면 합계·입력칸을 바로 고치고 기억한다 */
   function optSync(box) {
@@ -112,16 +112,69 @@
       inBox.querySelectorAll('input').forEach((i) => { i.required = need; });
     }
     const t = box.querySelector('input[name="engrave_text"]'), c = box.querySelector('input[name="option_agreed"]');
-    const form = box.closest('form'), q = form && form.querySelector('input[name="qty"]');
-    const qty = Math.max(1, Number(q ? q.value : box.dataset.qty) || 1);
-    const total = box.querySelector('.opt-total b');
-    if (total) total.textContent = won((Number(box.dataset.price) + Number(r.dataset.extra || 0)) * qty);
-    store.set('opt_' + box.dataset.id, { label: r.value, text: t ? t.value : '', agreed: c ? c.checked : false });
+    store.set('opt_' + box.dataset.id, { ...store.get('opt_' + box.dataset.id, {}), label: r.value, text: t ? t.value : '', agreed: c ? c.checked : false });
+    buySync(box.dataset.id);
   }
   ['change', 'input'].forEach((ev) => document.addEventListener(ev, (e) => {
-    const box = e.target.closest && (e.target.closest('.optbox') || (e.target.name === 'qty' && e.target.form && e.target.form.querySelector('.optbox')));
+    const box = e.target.closest && e.target.closest('.optbox');
     if (box) optSync(box);
   }));
+
+  /* 고른 상품 줄(구성 · 새길 이름 · 수량 −/+ · 금액)과 총 금액. 네이버 쇼핑처럼 상세에서 다 고르고 주문서로 간다.
+     수량도 구성과 같이 상품마다 기억한다(1~10개, DB 규칙과 같음). */
+  const pick = (p) => ({ ...optPick(p), qty: Math.min(10, Math.max(1, Number(store.get('opt_' + p.id, {}).qty) || 1)) });
+  const lineSum = (p, o, qty) => ((Number(p.price) || 0) + (o ? o.extra : 0)) * qty;
+  const pickName = (o, text) => (o ? esc(o['이름']) + (o['입력'] && text ? ` · ${esc(text)}` : '') : '');
+  function buyBox(p) {
+    if (!p.price) return '';
+    const { o, text, qty } = pick(p), sum = won(lineSum(p, o, qty));
+    return `<div class="buybox" data-id="${esc(p.id)}"><div class="buy-line"><p class="buy-name">${pickName(o, text) || tx(p.title)}</p>
+      <div class="buy-row"><span class="qty" role="group" aria-label="수량"><button type="button" data-q="-1" aria-label="하나 빼기"${qty <= 1 ? ' disabled' : ''}>−</button><output aria-live="polite">${qty}</output><button type="button" data-q="1" aria-label="하나 더하기"${qty >= 10 ? ' disabled' : ''}>+</button></span><b class="buy-sum">${sum}</b></div></div>
+      <p class="buy-total"><span>${p.is_sample ? '총 예정 금액' : '총 상품 금액'}</span><b>${sum}</b></p></div>`;
+  }
+  function buySync(id) {
+    const p = products.find((x) => x.id === id);
+    if (!p) return;
+    const { o, text, qty } = pick(p), sum = won(lineSum(p, o, qty));
+    document.querySelectorAll(`.buybox[data-id="${CSS.escape(id)}"]`).forEach((b) => {
+      b.querySelector('.buy-name').innerHTML = pickName(o, text) || tx(p.title);
+      b.querySelector('output').textContent = qty;
+      b.querySelector('[data-q="-1"]').disabled = qty <= 1;
+      b.querySelector('[data-q="1"]').disabled = qty >= 10;
+      b.querySelectorAll('.buy-sum, .buy-total b').forEach((x) => { x.textContent = sum; });
+    });
+    document.querySelectorAll('.buybar b').forEach((x) => { x.textContent = sum; });
+  }
+  /* 구매하기 전에 새길 이름과 안내 확인을 먼저 챙긴다 (DB도 다시 막는다) */
+  function buyReady(id) {
+    const box = document.querySelector(`.panel .optbox[data-id="${CSS.escape(id)}"]`), r = box && box.querySelector('input[name="option_label"]:checked');
+    if (!r || r.dataset.need !== '1') return true;
+    const t = box.querySelector('input[name="engrave_text"]'), c = box.querySelector('input[name="option_agreed"]');
+    const miss = t && !t.value.trim() ? [t, '새길 이름을 적어 주세요'] : c && !c.checked ? [c, '각인 안내를 확인해 주세요'] : null;
+    if (!miss) return true;
+    toast(miss[1]);
+    miss[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    miss[0].focus({ preventScroll: true });
+    return false;
+  }
+  document.addEventListener('click', (e) => {
+    const q = e.target.closest('.buybox [data-q]');
+    if (q) {
+      const id = q.closest('.buybox').dataset.id, saved = store.get('opt_' + id, {});
+      store.set('opt_' + id, { ...saved, qty: Math.min(10, Math.max(1, (Number(saved.qty) || 1) + Number(q.dataset.q))) });
+      buySync(id);
+      return;
+    }
+    const go = e.target.closest('[data-buy]');
+    if (go && !buyReady(go.dataset.buy)) { e.preventDefault(); return; }
+    /* 휴대폰 아래 막대: 상세 글이 길어서 구매 상자까지 내려 준다 */
+    const bar = e.target.closest('[data-buyto]');
+    if (bar) {
+      const panel = document.querySelector('.dt-wrap>.panel .optbox') || document.querySelector('.dt-wrap>.panel .buybox') || document.querySelector('.dt-wrap>.panel');
+      if (panel) panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    if (e.target.closest('[data-mytab]')) mpTab = e.target.closest('[data-mytab]').dataset.mytab;
+  });
 
   function goodsDetail(p) {
     const h = item(p.item_id), cls = D.classes.find((c) => c.item === p.item_id);
@@ -159,13 +212,16 @@
       p.is_sample ? '<p class="gd-note">이 페이지는 공명 프로젝트의 기획 예시이며, 실제 판매 상품이 아닙니다.</p>' : '',
     ].join('');
     const buy = adult && !ok ? `<a class="cta" href="#/adult/${esc(p.id)}">성인 인증하고 구매하기</a>`
-      : can ? `<a class="cta" href="#/order/${esc(p.id)}">주문하기</a>` : '<button class="cta" disabled>구매 준비 중</button>';
+      : can ? `<a class="cta" href="#/order/${esc(p.id)}" data-buy="${esc(p.id)}">구매하기</a>` : '<button class="cta" disabled>구매 준비 중</button>';
+    const { o: on, qty } = pick(p);
     return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈샵')}<div class="gd">${parts}</div></article>
       <aside class="panel"><p class="dt-k">${esc(h.name)} · 굿즈</p><h2 class="pname">${tx(p.title)}</h2>${p.hook ? `<p class="plain">${tx(p.hook)}</p>` : ''}
       <p class="plain boxed"><b>${esc(priceText(p))}</b>${p.list_price && p.price && p.list_price > p.price ? ` <s>${won(p.list_price)}</s>` : ''}${shipLine(p) ? `<br>${tx(shipLine(p))}` : ''}${p.is_sample ? '<br>기획 예시라 아직 팔지 않아요.' : ''}</p>
-      ${optionBox(p)}
+      ${optionBox(p)}${buyBox(p)}
       ${adult ? `<p class="gd-adult small"><span class="gd-19" aria-label="19세 이상">19</span>${ok ? '성인 인증을 마쳤어요.' : '성인 인증 후 구매할 수 있어요. 19세 미만에게는 팔지 않아요.'}</p>` : ''}
-      <div class="btns"><button class="cta" data-act="like" data-id="${esc(p.id)}" aria-pressed="${liked}">${liked ? '♥ 찜했어요' : '♡ 찜하기'}</button>${buy}${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div></aside></div></div>`;
+      <div class="buy-btns"><button class="cta line like" data-act="like" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="${liked ? '찜 풀기' : '찜하기'}">${liked ? '♥' : '♡'}</button>${buy}</div>
+      <div class="btns">${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div></aside></div>
+      ${p.price ? `<div class="buybar"><p><span>${p.is_sample ? '예정 금액' : '총 금액'}</span><b>${won(lineSum(p, on, qty))}</b></p><button type="button" class="cta" data-buyto>${can || (adult && !ok) ? '구매하기' : '구매 준비 중'}</button></div>` : ''}</div>`;
   }
 
   const base = { goods: G.pages.goods, login: G.pages.login, home: G.pages.home, classes: G.pages.classes };
@@ -193,6 +249,7 @@
   const goodsPage = G.pages.goods;
   G.pages.goods = (id) => goodsPage(id) + (id ? related(id) : '');
 
+  const MEMO = ['문 앞에 놓아 주세요', '경비실에 맡겨 주세요', '택배함에 넣어 주세요', '배송 전에 연락 주세요'];
   G.pages.order = (id) => {
     const p = products.find((x) => x.id === id);
     if (!p || p.is_sample || !p.price) return G.pages.missing();
@@ -200,19 +257,100 @@
       store.set('after', '#/order/' + id);
       return `<div class="svc narrow">${G.head('로그인하면 주문할 수 있어요')}<div class="stack"><a class="cta" href="#/login">로그인 · 회원가입</a></div></div>`;
     }
-    const pf = myProfile || {};
-    return `<div class="svc narrow">${back('#/goods/' + esc(id), '상품')}${G.head('주문하기', `${esc(p.title)} · ${won(p.price)}`)}
-    <div class="panel"><form id="orderForm" class="form" data-id="${esc(p.id)}">
-      <label>수량<input name="qty" type="number" min="1" max="10" value="1" required></label>
-      ${optionBox(p, 1)}
-      <label>받는 분<input name="receiver" maxlength="40" autocomplete="name" required></label>
-      <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" value="${esc(pf.phone || '')}" required></label>
-      ${addrFields(pf, true)}
-      <label>메모 (선택)<input name="memo" maxlength="200"></label>
-      <p class="sub">주문 처리와 배송을 위해 이름·연락처·주소를 저장하고, 담당 직원만 봐요. 결제는 아직 연결 전이라 주문을 접수한 뒤 따로 안내해요.</p>
-      <label class="check"><input type="checkbox" required> 위 내용에 동의해요</label>
-      <button class="cta">주문 접수하기</button>
-    </form></div></div>`;
+    const pf = myProfile || {}, { o, text, qty } = pick(p), need = !!(o && o['입력']);
+    if (need && !text) return `<div class="svc narrow">${back('#/goods/' + esc(id), '상품')}${G.head('새길 이름을 먼저 적어 주세요', '상품 페이지에서 구성과 새길 이름을 고른 뒤 구매하기를 눌러 주세요.')}<div class="stack"><a class="cta" href="#/goods/${esc(id)}">상품으로 돌아가기</a></div></div>`;
+    const itemSum = (Number(p.price) || 0) * qty, extra = (o ? o.extra : 0) * qty, ship = Number(p.ship_fee) || 0, total = itemSum + extra + ship;
+    const hasAddr = /^[0-9]{5}$/.test(pf.zipcode || '') && (pf.address || '').length >= 5;
+    const row = (k, v, cls) => `<p class="o-row${cls ? ' ' + cls : ''}"><span>${k}</span><b>${v}</b></p>`;
+    return `<div class="svc">${back('#/goods/' + esc(id), '상품')}${G.head('주문서', '받는 곳과 금액을 확인하고 주문해 주세요.')}
+    <form id="orderForm" class="form order" data-id="${esc(p.id)}">
+      <input type="hidden" name="qty" value="${qty}">
+      ${o ? `<input type="hidden" name="option_label" value="${esc(o['이름'])}">${need ? `<input type="hidden" name="engrave_text" value="${esc(text)}">` : ''}` : ''}
+      <div class="o-main">
+        <section class="obox"><h3>배송지</h3>
+          <label>받는 분<input name="receiver" maxlength="40" autocomplete="name" value="${esc(pf.nickname || '')}" required></label>
+          <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" value="${esc(pf.phone || '')}" required></label>
+          ${hasAddr ? `<div class="addr-card"><p><small>내 정보에 저장한 주소</small>[${esc(pf.zipcode)}] ${esc(pf.address)}${pf.address_detail ? ' ' + esc(pf.address_detail) : ''}</p><button type="button" class="cta line" data-addr>변경</button></div>
+          <div class="addr-in" hidden>${addrFields(pf, true)}</div>` : addrFields(pf, true)}
+          <label>배송 요청사항<select name="memo_pick"><option value="">선택 안 함</option>${MEMO.map((m) => `<option>${m}</option>`).join('')}<option value="direct">직접 적기</option></select></label>
+          <label class="memo-in" hidden>요청사항 직접 적기<input name="memo" maxlength="200"></label>
+        </section>
+        <section class="obox"><h3>주문 상품</h3>
+          <div class="o-item">${p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="" loading="lazy">` : '<span class="o-thumb" aria-hidden="true"></span>'}
+            <div><b>${tx(p.title)}</b><p>${o ? pickName(o, text) + ' / ' : ''}${qty}개</p></div><b class="o-sum">${won(itemSum + extra)}</b></div>
+          <a class="o-change" href="#/goods/${esc(id)}">구성·수량 바꾸기</a>
+        </section>
+      </div>
+      <div class="o-side">
+        <section class="obox"><h3>결제 금액</h3>
+          ${row('상품 금액', won(itemSum))}${extra ? row(esc(o['이름']), '+' + won(extra)) : ''}${row('배송비', ship ? won(ship) : p.ship_fee === 0 ? '무료' : '별도 안내')}
+          ${row('최종 금액', won(total), 'o-total')}
+          <p class="sub">결제는 아직 연결 전이에요. 주문을 접수하면 담당자가 결제 방법을 따로 안내해요.</p>
+        </section>
+        <section class="obox o-agree">
+          <label class="check all"><input type="checkbox" data-agall> 전체 동의</label>
+          <label class="check"><input type="checkbox" data-ag required> 주문 상품과 금액을 확인했어요 (필수)</label>
+          <label class="check"><input type="checkbox" data-ag required> 개인정보 수집·이용 (필수)</label>
+          <p class="sub">주문 처리와 배송을 위해 받는 분·연락처·주소를 저장하고, 담당 직원만 봐요.</p>
+          ${need && o['안내'] ? `<label class="check"><input type="checkbox" name="option_agreed" data-ag required> 각인 상품 환불 안내 (필수)</label><p class="sub">${tx(o['안내'])}</p>` : ''}
+        </section>
+        <button class="cta o-go">${won(total)} 주문하기</button>
+      </div>
+    </form></div>`;
+  };
+  /* 주문서: 주소 '변경', 요청사항 '직접 적기', 전체 동의 */
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-addr]');
+    if (!b) return;
+    const box = b.closest('.obox').querySelector('.addr-in');
+    box.hidden = false;
+    b.closest('.addr-card').remove();
+    box.querySelector('input[name="address_detail"]').focus();
+  });
+  document.addEventListener('change', (e) => {
+    const f = e.target.form;
+    if (!f || f.id !== 'orderForm') return;
+    if (e.target.name === 'memo_pick') {
+      const m = f.querySelector('.memo-in');
+      m.hidden = e.target.value !== 'direct';
+      if (!m.hidden) m.querySelector('input').focus();
+    }
+    const ags = [...f.querySelectorAll('[data-ag]')], all = f.querySelector('[data-agall]');
+    if (e.target === all) ags.forEach((c) => { c.checked = all.checked; });
+    else if (e.target.matches('[data-ag]')) all.checked = ags.every((c) => c.checked);
+  });
+
+  /* 주문 진행 단계. 손으로 만드는 물건은 '제작 중'으로 보인다 */
+  const STEP = { ordered: 0, paid: 1, preparing: 1, shipped: 2, delivered: 3 };
+  function flowBar(o) {
+    if (!(o.status in STEP)) return '';
+    const p = products.find((x) => x.id === o.product_id), at = STEP[o.status];
+    return `<ol class="flow" aria-label="주문 진행">${['주문 접수', p && p.ship_type === '주문 제작' ? '제작 중' : '준비 중', '배송 중', '받음']
+      .map((t, i) => `<li class="${i <= at ? 'on' : ''}"${i === at ? ' aria-current="step"' : ''}>${t}</li>`).join('')}</ol>`;
+  }
+  const orderNo = (o) => 'GM-' + new Date(o.created_at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }).replace(/-/g, '') + '-' + String(o.id).slice(0, 4).toUpperCase();
+
+  /* 주문 완료: 주문번호, 금액, 구성, 받는 곳, 진행 단계 */
+  let lastOrder = null, doneMiss = null;
+  G.pages.done = (id) => {
+    if (!session.get()) return G.pages.login();
+    const o = lastOrder && lastOrder.id === id ? lastOrder : (myOrders || []).find((x) => x.id === id);
+    if (!o) {
+      if (doneMiss === id) return G.pages.missing();
+      api('/rest/v1/orders?select=*,products(title)&id=eq.' + encodeURIComponent(id), { auth: true })
+        .then((r) => { if (r && r[0]) lastOrder = r[0]; else doneMiss = id; })
+        .catch(() => { doneMiss = id; })
+        .then(() => { if (location.hash === '#/done/' + id) G.render(false); });
+      return '<div class="svc narrow">' + ulimiAlley.html('주문 내역을 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp') + '</div>';
+    }
+    const p = products.find((x) => x.id === o.product_id), title = (o.products && o.products.title) || (p && p.title) || '굿즈';
+    const row = (k, v) => `<p class="o-row"><span>${k}</span><b>${v}</b></p>`;
+    return `<div class="svc narrow"><div class="done">
+      <p class="done-ic" aria-hidden="true">✓</p><h2>주문이 접수됐어요</h2><p class="sub">주문번호 ${esc(orderNo(o))}</p>
+      <section class="obox">${row('상품', tx(title) + ` · ${o.qty}개`)}${o.option_label ? row('구성', esc(o.option_label) + (o.engrave_text ? ` · ${esc(o.engrave_text)}` : '')) : ''}${row('주문 금액', won(o.amount))}${row('받는 곳', esc(o.address))}</section>
+      <section class="obox"><h3>주문 진행</h3>${flowBar(o)}<p class="sub">담당자가 결제 방법을 안내드려요.${p && p.ship_type === '주문 제작' ? ' 장인이 만드는 동안 ‘제작 중’으로 보여요.' : ''}</p></section>
+      <div class="stack"><a class="cta" href="#/orders" data-mytab="order">내 주문 보기</a><a class="cta line" href="#/goods">굿즈 더 둘러보기</a></div>
+    </div></div>`;
   };
 
   /* 예전 '#/orders' 주소(로그인 뒤, 주문·신청 뒤)로 오면 처음 화면 위에 마이페이지 서랍을 연다 */
@@ -538,7 +676,7 @@
   function orderRec(o) {
     const gone = ['canceled', 'refunded'].includes(o.status);
     return `<div class="rec${gone ? ' gone' : ''}"><span class="k">굿즈 · ${md(o.created_at)} 주문</span><span class="st${o.status === 'delivered' ? ' on' : gone ? ' off' : ''}">${STATUS[o.status] || esc(o.status)}</span>
-      <h4>${esc((o.products && o.products.title) || '굿즈')}</h4><p>${o.option_label ? esc(o.option_label) + (o.engrave_text ? ` ‘${esc(o.engrave_text)}’` : '') + ' · ' : ''}${o.qty}개 · ${won(o.amount)}${o.tracking_no ? ' · ' + esc((o.courier || '') + ' ' + o.tracking_no) : ''}${o.status === 'ordered' ? ' · 담당자가 연락드려요' : ''}</p>
+      <h4>${esc((o.products && o.products.title) || '굿즈')}</h4><p>${o.option_label ? esc(o.option_label) + (o.engrave_text ? ` ‘${esc(o.engrave_text)}’` : '') + ' · ' : ''}${o.qty}개 · ${won(o.amount)}${o.tracking_no ? ' · ' + esc((o.courier || '') + ' ' + o.tracking_no) : ''}${o.status === 'ordered' ? ' · 담당자가 연락드려요' : ''}</p>${flowBar(o)}
       <div class="acts">${o.status === 'ordered' ? `<button type="button" data-mp="cancelOrder" data-id="${esc(o.id)}">주문 취소</button>` : ''}<a href="#/ask/shipping/${esc(o.id)}">이 주문 문의하기</a></div></div>`;
   }
   function paintMy() {
@@ -751,18 +889,21 @@
         button.disabled = false;
         fillAsks();
       } else {
-        await api('/rest/v1/orders', {
-          method: 'POST', auth: true, headers: { Prefer: 'return=minimal' },
+        const pickMemo = String(fd.get('memo_pick') || '');
+        const made = await api('/rest/v1/orders?select=*,products(title)', {
+          method: 'POST', auth: true, headers: { Prefer: 'return=representation' },
           body: {
             user_id: session.get().id, product_id: f.dataset.id, qty: Number(fd.get('qty')),
             receiver: String(fd.get('receiver')).trim(), phone: String(fd.get('phone')).trim(), zipcode: String(fd.get('zipcode')).trim(),
-            address: [fd.get('address'), fd.get('address_detail')].map((x) => String(x || '').trim()).filter(Boolean).join(' '), memo: String(fd.get('memo')).trim() || null,
+            address: [fd.get('address'), fd.get('address_detail')].map((x) => String(x || '').trim()).filter(Boolean).join(' '),
+            memo: (pickMemo === 'direct' ? String(fd.get('memo') || '').trim() : pickMemo) || null,
             ...(fd.get('option_label') ? { option_label: String(fd.get('option_label')), engrave_text: String(fd.get('engrave_text') || '').trim() || null, option_agreed: !!fd.get('option_agreed') } : {})
           }
         });
-        toast('주문이 접수됐어요');
         myOrders = null;
-        location.hash = '#/orders';
+        lastOrder = Array.isArray(made) && made[0] ? made[0] : null;
+        if (lastOrder) store.set('opt_' + f.dataset.id, {});   /* 다음 주문은 처음부터 고른다 */
+        location.hash = lastOrder ? '#/done/' + lastOrder.id : '#/orders';
       }
     } catch (err) {
       toast(err.message);
