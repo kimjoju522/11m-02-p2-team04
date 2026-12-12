@@ -477,6 +477,8 @@ button.ckr:hover>span:last-child{text-decoration:underline}
 .wv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:1100px){.wtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.wgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wgrid>.wbars{grid-column:1/-1}}
 @media(max-width:700px){.wgrid{grid-template-columns:minmax(0,1fr)}.wt b{font-size:28px}}
+.walert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:#fbf1dc;border:1px solid #e6c98a;color:#5c4207;font-size:13.5px;word-break:keep-all}.walert b{color:#a8720c}.walert span{flex:1;min-width:200px}
+tr.unsold td{background:#fdf0ee}
 </style>
 </head>
 <body>
@@ -638,7 +640,7 @@ function fixOldTasks(s){
 const NAV=[
  {g:'',s:'',items:[['home','홈']]},
  {g:'홍보 만들기',s:'AI가 초안을 써요',items:[['class','① 원데이 클래스 알리기'],['goods','② 굿즈 알리기'],['quiz','③ 전생 테스트 알리기']]},
- {g:'올리기 전 확인',s:'사람이 확인해요',items:[['review','홍보 확인·게시']]},
+ {g:'올리기 전 확인',s:'사람이 확인해요',items:[['review','홍보 확인·게시'],['shop','굿즈 판매 올리기']]},
  {g:'손님 응대',s:'답장이 필요해요',items:[['inbox','신청·주문·문의 답하기']]},
  {g:'부가 서비스',s:'필요할 때',items:[['tasks','일정·할 일']]},
  {g:'관리자 전용',s:'총괄 관리자',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
@@ -999,13 +1001,14 @@ const ICO={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 
  api:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
  sum:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
  tasks:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/>',
+ shop:'<path d="M3.5 12.5 11 5h7.5v7.5L11 20z"/><circle cx="15" cy="8.5" r="1.3"/>',
  chart:'<path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 16V5"/>'};
 const ico=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]||''}</svg>`;
 function renderSide(){
  /* 좁은 화면(900px 이하)에서는 메뉴를 접어 두고 '메뉴' 버튼으로 연다 (2026-12-11: 반응형) */
  let tot=0;
  const navHtml=NAV.filter(g=>g.g!=='관리자 전용'||isAdmin()).map(g=>(g.g?`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`:'')+g.items.map(([k,l])=>{
-  const n=k==='tasks'?openTasks().filter(x=>x.due<=today()).length:k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
+  const n=k==='shop'?unsoldGoods().length:k==='tasks'?openTasks().filter(x=>x.due<=today()).length:k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
   return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<span class="n">${tot}</span>`:''}</button></div>`+navHtml+
@@ -1300,7 +1303,7 @@ function render(){
  if(!sess)return;
  if((ui.route==='api'||ui.route==='monitor')&&!isAdmin())ui.route='home';
  renderSide();renderTop();
- const V={home:()=>vHome(),tasks:()=>vHome(true),class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
+ const V={home:()=>vHome(),tasks:()=>vHome(true),shop:vShop,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
  $('#view').innerHTML=(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
  paintTpl();drawTrend();
 }
@@ -1535,9 +1538,19 @@ async function saveAnswer(fd,id,seen,button){
   logAct('conflict','문의에 답하는 사이에 다른 사람이 먼저 답함','inquiry:'+id);toast('다른 사람이 먼저 답했어요. 새 내용을 확인해 주세요');
  }catch(e){if(button)button.disabled=false;logAct('error','문의 답변 실패: '+e.message,'inquiry:'+id);toast(e.message)}
 }
-/* 팀이 등록한 굿즈를 사용자 웹 굿즈샵에 올리거나 내린다 (신청·주문·문의 > 판매 굿즈) */
-const shopTable=()=>{const ps=S.products.filter(p=>mine(p.hid));return `<p class="small muted">‘굿즈 알리기’에서 등록한 굿즈를 사용자 웹 굿즈샵에 올리거나 내려요.</p>`+(ps.length?`<div class="tw"><table><tr><th>상품명</th><th>종목</th><th>가격</th><th>재고</th><th>온라인 굿즈샵</th></tr>${ps.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(heri(p.hid).name||'')}</td><td>${(+p.price||0).toLocaleString()}원</td><td>${+p.stock||0}개</td><td>${shopCell(p)}</td></tr>`).join('')}</table></div>`:'<div class="empty">등록한 굿즈가 없어요. ‘굿즈 알리기’에서 먼저 등록해요.</div>')};
-const shopCell=p=>{const cur=ONLINE.products.find(x=>x.id==='gm-'+p.id);return !SB?'<span class="small muted">연결 전</span>':!SBS?B('온라인 연결','nav',{to:'inbox'},'sm ghost'):cur&&cur.status==='published'?chip('온라인 게시 중','green')+' '+B('고치기','shopm',{id:p.id},'sm ghost')+' '+B('온라인 내리기','shopoff',{id:p.id},'sm ghost'):B('온라인에 올리기','shopm',{id:p.id},'sm')};
+/* 팀이 등록한 굿즈를 사용자 웹 굿즈샵에 올리거나 내린다 (올리기 전 확인 > 굿즈 판매 올리기) */
+/* 굿즈 판매: 홍보는 게시했는데 굿즈샵에 판매로 안 올린 굿즈를 찾는다 (온라인 연결 전에는 이 컴퓨터 기록으로) */
+const onSale=p=>ONLINE.loaded&&!ONLINE.err?(ONLINE.products||[]).some(x=>x.id==='gm-'+p.id&&x.status==='published'):!!p.live;
+const promoPub=p=>S.contents.some(b=>b.kind==='goods'&&b.refId===p.id&&b.status==='pub');
+const unsoldGoods=()=>S.products.filter(p=>mine(p.hid)&&HIDDB[p.hid]!=='hahyangju'&&promoPub(p)&&!onSale(p));
+const shopTable=()=>{const ps=S.products.filter(p=>mine(p.hid)),un=new Set(unsoldGoods().map(p=>p.id));
+ return (un.size?`<div class="walert" role="status"><b>▲ 판매 안 올린 굿즈 ${un.size}개</b> 홍보는 게시했는데 굿즈샵에는 아직 없어요. 빨간 줄의 ‘온라인에 올리기’를 눌러 주세요.</div>`:'')+
+ (ps.length?`<div class="tw"><table><tr><th>상품명</th><th>종목</th><th>가격</th><th>재고</th><th>홍보</th><th>굿즈샵 판매</th></tr>${ps.map(p=>`<tr${un.has(p.id)?' class="unsold"':''}><td>${esc(p.name)}</td><td>${esc(heri(p.hid).name||'')}</td><td>${(+p.price||0).toLocaleString()}원</td><td>${+p.stock||0}개</td><td>${promoPub(p)?chip('홍보 게시됨','green'):S.contents.some(b=>b.kind==='goods'&&b.refId===p.id)?chip('홍보 확인 중',''):'<span class="small muted">홍보 없음</span>'}</td><td>${un.has(p.id)?chip('판매 안 올림','red')+' ':''}${shopCell(p)}</td></tr>`).join('')}</table></div>`:'<div class="empty">등록한 굿즈가 없어요. ‘② 굿즈 알리기’에서 먼저 등록해요.</div>')};
+function vShop(){
+ return ph('올리기 전 확인','굿즈 판매 올리기','굿즈를 사용자 웹 굿즈샵에 판매로 올리거나 고치고 내려요. 홍보(카드뉴스)는 ‘홍보 확인·게시’에서, 판매(사진·가격·재고)는 여기에서 해요.')+
+ `<div class="banner">굿즈 하나를 알리려면 <b>① 홍보 게시</b>와 <b>② 판매 올리기</b> 둘 다 해야 손님이 보고 바로 살 수 있어요. 홍보에 ‘게시 승인’을 누르면 판매 올리기 창이 같이 떠요.</div>`+
+ (!SB||!SBS?vOnlineOrders():'')+`<div class="card mt">${shopTable()}</div>`}
+const shopCell=p=>{const cur=ONLINE.products.find(x=>x.id==='gm-'+p.id);return !SB?'<span class="small muted">연결 전</span>':!SBS?'<span class="small muted">위에서 온라인 연결</span>':cur&&cur.status==='published'?chip('온라인 게시 중','green')+' '+B('고치기','shopm',{id:p.id},'sm ghost')+' '+B('온라인 내리기','shopoff',{id:p.id},'sm ghost'):B('온라인에 올리기','shopm',{id:p.id},'sm')};
 
 /* ───────── 홈 ───────── */
 function vHome(only){
@@ -1641,6 +1654,7 @@ function vHome(only){
  const onA=(ONLINE.apps||[]).filter(a=>appMine(a)&&a.status!=='canceled'),onO=(ONLINE.orders||[]).filter(o=>onlineMine(o)&&!['canceled','refunded'].includes(o.status));
  const newAll=nn+appsNew().filter(appMine).length,askAll=ONLINE.asks||[],askN=asksOpen().length;
  const wt=(label,n,unit,st,sub,attrs)=>{const c=WS[st];return `<button class="wt" ${attrs} style="--c:${c[0]};--s:${c[1]}"><span class="wl">${label}</span><b>${n}<small>${unit}</small></b><span class="ws"><i aria-hidden="true">${c[2]}</i>${c[3]} · ${sub}</span></button>`};
+ const unsold=unsoldGoods();
  const tiles=`<div class="wtiles">`+
   wt('새 신청·주문',newAll,'건',newAll?'bad':'ok',newAll?'답장이 필요해요':'모두 확인했어요','data-act="nav" data-to="inbox"')+
   wt('오늘 할 일',todo.length,'개',late?'bad':todo.length?'warn':'ok',late?`밀린 일 ${late}개`:todo.length?'오늘 안에 끝내요':'할 일이 없어요','data-act="nav" data-to="tasks"')+
@@ -1656,7 +1670,7 @@ function vHome(only){
  const hOn=h=>onlineNew().filter(o=>DBHID[o.products?.item_id]===h).length+appsNew().filter(a=>DBHID[a.classes?.item_id]===h).length;
  const hr=S.heritage.filter(x=>mine(x.id)).map(x=>({id:x.id,name:x.name,t:nTasks(x.id),n:nNews(x.id)+hOn(x.id)})).sort((a,b)=>(b.t+b.n)-(a.t+a.n)),hMax=Math.max(1,...hr.map(r=>r.t+r.n));
  const bars=`<div class="card wbars"><h3>종목별 남은 일</h3><div class="wkey"><span style="--c:${JJ}"><i></i>할 일</span><span style="--c:${HT}"><i></i>새 신청·주문</span></div>${hr.some(r=>r.t+r.n)?hr.map(r=>`<button class="wrow" data-act="who" data-h="${r.id}" aria-label="${esc(r.name)}: 할 일 ${r.t}개, 새 신청·주문 ${r.n}건"><span class="wn">${esc(r.name)}</span><span class="wtrack">${r.t?`<i style="width:${r.t/hMax*100}%;background:${JJ}" data-tip="${esc(r.name)}|할 일|${r.t}개|${JJ}"></i>`:''}${r.n?`<i style="width:${r.n/hMax*100}%;background:${HT}" data-tip="${esc(r.name)}|새 신청·주문|${r.n}건|${HT}"></i>`:''}</span><span class="wv">${r.t+r.n?`${r.t} · ${r.n}`:'없음'}</span></button>`).join(''):'<div class="empty">모든 종목에 남은 일이 없어요.</div>'}<table class="srt"><caption>종목별 남은 일</caption><tr><th>종목</th><th>할 일</th><th>새 신청·주문</th></tr>${hr.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.t}</td><td>${r.n}</td></tr>`).join('')}</table></div>`;
- const work=`<section class="work" aria-label="업무 현황"><div class="workh"><h2>업무 현황</h2><span class="small muted">지금 처리할 일을 숫자와 그래프로 모았어요. 누르면 그 화면으로 가요.</span><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>${tiles}<div class="wgrid">${rings}${stages}${bars}</div></section>`;
+ const work=`<section class="work" aria-label="업무 현황"><div class="workh"><h2>업무 현황</h2><span class="small muted">지금 처리할 일을 숫자와 그래프로 모았어요. 누르면 그 화면으로 가요.</span><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>${tiles}${unsold.length?`<div class="walert" role="status"><b>▲ 판매 안 올린 굿즈 ${unsold.length}개</b><span>${unsold.slice(0,3).map(p=>esc(p.name)).join(', ')}${unsold.length>3?' 외':''} · 홍보는 게시했는데 굿즈샵에 없어서 손님이 살 수 없어요.</span>${B('굿즈 판매 올리기','nav',{to:'shop'},'sm ok')}</div>`:''}<div class="wgrid">${rings}${stages}${bars}</div></section>`;
  if(only)return `<div class="dhead"><div><h1>일정·할 일</h1><p class="sub">${mdk(t)} · 오늘 할 일, 다가오는 일정, 진행 중인 홍보를 모았어요. 홈에는 주요 기능 세 가지만 보여요.</p></div></div>`+`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`;
  return `<div class="dhead"><div><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p class="sub">${mdk(t)} · 주요 기능 세 가지(원데이 클래스·굿즈·전생 테스트)의 업무와 성과예요.</p></div><div class="row">${B('+ 클래스 알리기','nav',{to:'class'},'sm ai')}${B('+ 굿즈 알리기','nav',{to:'goods'},'sm ai')}${B('+ 전생 테스트 알리기','nav',{to:'quiz'},'sm ai')}</div></div>`+work+
  perfHead+(oWait?ulimiAlley.html('실제 기록을 가져오는 중이에요','울림이가 들고 오고 있어요…',UA_IMG):oErr?`<div class="card"><div class="err">${esc(oErr)}</div><div class="row mt2">${B('다시 불러오기','sbload',{},'sm')}</div></div>`:kpis+trend+det);
@@ -1685,7 +1699,7 @@ const ordHid=o=>prd(o.productId)?.hid||'';
 const openTasks=()=>S.tasks.filter(x=>!x.done&&mine(taskHid(x))).sort((a,b)=>a.due.localeCompare(b.due)||(a.time||'99').localeCompare(b.time||'99'));
 const nTasks=h=>S.tasks.filter(x=>!x.done&&taskHid(x)===h).length;
 const nNews=h=>S.applications.filter(a=>a.status==='new'&&appHid(a)===h).length+S.orders.filter(o=>o.status==='new'&&ordHid(o)===h).length;
-const WHOROUTES=['home','tasks','inbox','review'];
+const WHOROUTES=['home','tasks','inbox','review','shop'];
 const whoBar=()=>`<div class="whobar" role="group" aria-label="사람 골라 보기"><button class="${who()?'':'on'}" data-act="who" data-h="all">전체</button>${S.heritage.map(h=>{const n=nTasks(h.id)+nNews(h.id);return `<button class="${who()===h.id?'on':''}" data-act="who" data-h="${h.id}" aria-pressed="${who()===h.id}">${esc(h.name)}${n?`<em title="남은 할 일 ${nTasks(h.id)} · 새 신청·주문 ${nNews(h.id)}">${n}</em>`:''}</button>`}).join('')}</div>`;
 const whoChip=(h,t='')=>h&&!t.includes(heri(h).name)?`<span class="chip">${esc(heri(h).name)}</span> `:'';
 const when=x=>(x.due<today()&&!x.done?'밀림 · ':'')+mdk(x.due)+(x.time?' '+x.time:'');
@@ -2376,11 +2390,10 @@ function vInbox(){
  let body='';
  if(ui.itab==='apps')body=vOnlineApps()+`<h3 class="mt">이 컴퓨터의 예시 신청</h3>`+(apps.length?`<div class="tw"><table><tr><th>상태</th><th>클래스</th><th>신청자</th><th>연락처</th><th>인원</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${apps.map(a=>`<tr><td style="min-width:140px">${sel('applications',a.id,a.status,L)}</td><td>${esc(cls(a.classId)?.name||'')}</td><td>${esc(a.name)}</td><td>${esc(a.phone)}</td><td>${a.people}명</td><td>${a.at}</td><td>${nb('applications',a)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'a',id:a.id},'sm')}${B('선생님께 알릴 신청 소식','brief',{k:'a',id:a.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">예시 신청이 없어요.</div></div>');
  else if(ui.itab==='asks')body=vAsks();
- else if(ui.itab==='shop')body=shopTable();
  else body=vOnlineOrders()+`<h3 class="mt">이 컴퓨터의 예시 주문</h3>`+(ords.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>주문자</th><th>연락처</th><th>수량</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${ords.map(o=>`<tr><td style="min-width:140px">${sel('orders',o.id,o.status,O)}</td><td>${esc(prd(o.productId)?.name||'')}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${o.qty}개</td><td>${o.at}</td><td>${nb('orders',o)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'o',id:o.id},'sm')}${B('선생님께 알릴 신청 소식','brief',{k:'o',id:o.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">굿즈 주문이 아직 없어요.</div></div>');
  return ph('손님 응대','신청·주문·문의 답하기','새로 들어온 신청·주문·문의에 답해요. 사용자 웹에서 들어온 것들이에요. 상담 없이 신청·주문이 이뤄지고, 여기서 답하고, 들어온 신청 소식을 무형유산 보유자께 알려 드려요.')+
  `<div class="banner">사용자 웹의 클래스 신청과 굿즈 주문은 ‘온라인’ 칸에 들어와요. 결제 방식은 <b>아직 정하지 않았어요</b>. 답장 초안은 아직 정해 둔 예시 문구예요.</div>
- <div class="tabs">${tb('apps','클래스 신청',apps.filter(a=>a.status==='new').length+appsNew().filter(appMine).length)}${tb('orders','굿즈 주문',ords.filter(o=>o.status==='new').length+onlineNew().filter(onlineMine).length)}${tb('asks','문의',asksOpen().length)}${tb('shop','판매 굿즈')}</div>${body}`;
+ <div class="tabs">${tb('apps','클래스 신청',apps.filter(a=>a.status==='new').length+appsNew().filter(appMine).length)}${tb('orders','굿즈 주문',ords.filter(o=>o.status==='new').length+onlineNew().filter(onlineMine).length)}${tb('asks','문의',asksOpen().length)}</div>${body}`;
 }
 
 /* ───────── 모달 ───────── */
@@ -2487,9 +2500,9 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  close:closeModal,
  cost(){modal('AI 사용 기록',S.costLog.length?`<div class="tw"><table><tr><th>날짜</th><th>요청</th><th>꼼꼼한 AI</th><th>빠른 AI</th><th>AI</th></tr>${S.costLog.map(c=>`<tr><td>${c.at}</td><td>${esc(c.title)}</td><td>${c.high}회</td><td>${c.light}회</td><td class="muted">${esc(c.via||'예시 문구')}</td></tr>`).join('')}</table></div><p class="small muted mt2">어떤 모델을 몇 번 불렀는지만 기록해요. 내 계정은 구독 한도, 무료 API 는 무료 한도를 써서 금액은 따로 계산하지 않아요.</p>`:'<div class="empty">아직 만든 요청이 없어요.</div>')},
  who(d){S.who=d.h;if(d.h!=='all'){const e=S.elders.find(x=>x.hid===d.h);if(e)S.elderId=e.id}save();render()},
- itab(d){ui.itab=d.k;render()},qtab(d){ui.qtab=d.k;render()},qreload(){loadQuizData(true)},qrange(d){ui.qrange=d.k;render()},rtab(d){ui.rtab=d.k;render()},
+ itab(d){ui.itab=d.k==='shop'?'apps':d.k;if(d.k==='shop')go('shop');else render()},qtab(d){ui.qtab=d.k;render()},qreload(){loadQuizData(true)},qrange(d){ui.qrange=d.k;render()},rtab(d){ui.rtab=d.k;render()},
  sbload(){toast('새로 불러와요');loadOnline()},sbout(){setSbs(null);ONLINE={orders:[],products:[],role:'',err:'',loaded:false};render()},
- shopm(d){const p=prd(d.id);if(p&&SBS)shopModal(p)},
+ shopm(d){const p=prd(d.id);if(!p)return;if(SBS)shopModal(p);else{closeModal();go('shop');toast('먼저 직원 계정으로 온라인 연결해 주세요')}},
  asks(){ui.itab='asks';go('inbox')},apps(){ui.itab='apps';go('inbox')},askm(d){if(SBS)askModal(d.id)},
  async shopoff(d){try{await sb('/rest/v1/products?id=eq.'+encodeURIComponent('gm-'+d.id),{method:'PATCH',body:{status:'closed'},headers:{Prefer:'return=minimal'}});toast('온라인에서 내렸어요')}catch(e){toast(e.message)}await loadOnline()},
 
@@ -2530,7 +2543,8 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
   if(b.kind==='class'){const c=cls(b.refId);if(c){c.published=true;c.name=b.page.name}}
   if(b.kind==='goods'){const p=prd(b.refId);if(p)p.published=true}
   S.tasks.forEach(t=>{if(t.bid===b.id)t.done=true});
-  save();render();toast('게시했어요');syncWeb(b.id)},
+  save();render();toast('게시했어요');syncWeb(b.id);
+  if(b.kind==='goods'){const p=prd(b.refId);if(p&&HIDDB[p.hid]!=='hahyangju'&&!onSale(p))modal('굿즈샵에도 판매로 올릴까요?',`<div class="big-read">홍보 ‘${esc(b.title)}’을(를) 게시했어요.<br><b>‘${esc(p.name)}’</b>은(는) 아직 굿즈샵에 없어서 손님이 살 수 없어요.</div><p class="small muted mt2">사진·가격·재고를 확인하고 올려요. 나중에 하려면 닫고, ‘굿즈 판매 올리기’에서 언제든 올릴 수 있어요.</p>`,SBS?B('판매로 올리기','shopm',{id:p.id},'pri big'):B('굿즈 판매 올리기로 가기','nav',{to:'shop'},'pri big'))}},
  unpubb(d){const b=bk(d.id);b.status=b.kind==='quiz'?'mgr':'elder';b.log.push({at:today(),t:'게시 내림'});if(b.kind==='class'){const c=cls(b.refId);if(c)c.published=false}if(b.kind==='goods'){const p=prd(b.refId);if(p){p.published=false;shopDown(p.id)}}save();render();syncWeb(b.id)},
  async regen(d){
   const b=bk(d.id),h=heri(b.hid),agents=d.p==='check'?[4]:d.p==='page'?[2,4]:[3,4],ai=Object.fromEntries(agents.map(n=>[n,aiFor(n)]));if(busyRegen)return toast('다시 만드는 중이에요. 잠시만요');
