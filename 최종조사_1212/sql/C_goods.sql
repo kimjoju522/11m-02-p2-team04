@@ -1,4 +1,4 @@
--- C파트 SQL 초안 (C1 비교 상품 · C3 새김 · C4 배송·재고 · 살빛 보유자 디자인 기획)
+-- C파트 SQL (C1 비교 상품 · C3 새김 · C4 배송·재고 · 살빛 보유자 디자인 기획)
 -- 2026-12-12 · HYUNHEE · 근거: 조사결과_C.md
 -- 아직 실행하지 않았다. 실행 전에 확인할 것:
 --   1) migrations 20261212120000_products_detail_values.sql 까지 적용돼 cardcase·window-lamp 행이 있어야 한다(없으면 UPDATE 가 0행).
