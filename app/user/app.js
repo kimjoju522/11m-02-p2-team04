@@ -60,15 +60,15 @@
     const tag = c.example ? '예시' : isPast(c) ? '지난 회차' : '모집';
     const dt = c.startsAt
       ? `${seoul(c.startsAt, { month: 'numeric', day: 'numeric', weekday: 'short' })}<small>${seoul(c.startsAt, { hour: 'numeric', minute: '2-digit' })}</small>`
-      : esc(h.bok);
+      : esc(h.name);
     return `<li><a href="#/classes/${esc(c.id)}"${c.startsAt ? '' : ' class="soon"'}><span class="dt">${dt}</span>
-      <span class="nm"><b>${esc(c.name)}</b><span>${esc(h.bok)} 만들기</span></span><span class="pl">${esc(c.place || '')}</span>
+      <span class="nm"><b>${esc(c.name)}</b><span>${esc(h.one)}</span></span><span class="pl">${esc(c.place || '')}</span>
       <span class="seat">${c.capacity ? '정원 ' + c.capacity + '명' : ''}</span><span class="pr">${c.price != null ? won(c.price) : ''}</span><span class="go${tag === '모집' ? '' : ' off'}">${tag}</span></a></li>`;
   };
   const classList = (list) => `<ul class="cls">${list.map(classRow).join('')}</ul>`;
   /* 굿즈 한 칸. 사진이 없으면 종목의 선 무늬를 그린다 */
   const shopItem = (o) => `<a href="${o.href}"><div class="pic">${o.img ? `<img src="${o.img}" alt="${o.alt}">` : motif(o.id)}${o.tag ? `<span class="tag">${o.tag}</span>` : ''}</div><p class="n">${o.kicker}</p><h3>${o.name}</h3><p class="p">${o.price}</p></a>`;
-  const goodsCard = (p) => shopItem({ href: `#/goods/${p.id}`, img: p.images[0], alt: `${esc(p.name)} 시안`, id: p.item, tag: '시안', kicker: `${esc(item(p.item).bok)} 지니기`, name: esc(p.name), price: `${esc(item(p.item).name)} · 가격 미정` });
+  const goodsCard = (p) => shopItem({ href: `#/goods/${p.id}`, img: p.images[0], alt: `${esc(p.name)} 시안`, id: p.item, tag: '시안', kicker: `${esc(item(p.item).name)} 굿즈`, name: esc(p.name), price: '가격 미정' });
   const back = (href, label) => `<a class="back" href="${href}">‹ ${label}</a>`;
   const figure = (h) => `<figure class="dt-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>`;
 
@@ -105,11 +105,11 @@
       const past = D.past.filter((p) => p.item === id);
       return `<figure class="room-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>
       <div class="room-body"><article>
-        ${back('#/', '처음으로')}<p class="lead">${esc(h.bok)}</p><div class="room-head"><h2>${esc(h.name)}</h2><span class="hj">${ART[h.id].hj}</span></div><p class="room-k">${esc(h.one)}</p>
+        ${back('#/', '처음으로')}<p class="lead">대구 무형유산</p><div class="room-head"><h2>${esc(h.name)}</h2><span class="hj">${ART[h.id].hj}</span></div><p class="room-k">${esc(h.one)}</p>
         <p class="desc">${esc(h.desc)}</p>
         ${makeAndKeep(h)}
         ${past.length ? `<section class="dt-sec"><h3>2026년에 열린 체험</h3><p>${past.map((p) => `${day(p.date)} 대구무형유산전수교육관 토요 무료 체험 (2026년)`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section>` : ''}
-      </article><aside class="room-class"><button class="room-go" type="button" data-act="go" data-to="#/test">나는 어떤 복을 챙겨야 할까?</button>
+      </article><aside class="room-class"><button class="room-go" type="button" data-act="go" data-to="#/test">전생 테스트 해 보기</button>
         ${h.alcohol ? '<p class="fine">술이라서 휴대폰 본인인증으로 19세 이상임을 확인한 분만 살 수 있어요.</p>' : ''}</aside></div>`;
     },
 
@@ -121,7 +121,7 @@
         const facts = [['일정', c.startsAt && when(c.startsAt)], ['장소', c.place], ['걸리는 시간', c.minutes && c.minutes + '분'], ['정원', c.capacity && c.capacity + '명'], ['남은 자리', c.left != null && !isPast(c) && c.left + '명'], ['가격', c.price != null && won(c.price)], ['가져가는 것', c.takeaway]].filter((f) => f[1]);
         return `<div class="svc"><div class="dt-wrap"><article>
           ${back('#/classes', '원데이 클래스')}<p class="dt-k">${c.example ? '예시 클래스' : isPast(c) ? '지난 회차' : '모집'}</p>
-          <h2>${esc(h.bok)},<br>내 손으로 만들기</h2><p class="dt-lede"><b>${esc(c.name)}</b></p><p class="dt-lede">${esc(c.intro)}</p>
+          <h2>${esc(h.name)}의 솜씨,<br>내 손으로 만들기</h2><p class="dt-lede"><b>${esc(c.name)}</b></p><p class="dt-lede">${esc(c.intro)}</p>
           ${figure(h)}
           ${c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}
         </article><aside class="panel">${c.example ? '<p class="plain">일정·장소·정원·가격은 아직 정해지지 않았어요.</p>' : `<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
@@ -142,19 +142,19 @@
         const h = item(p.item), liked = store.get('likes', []).includes(p.id);
         const cls = D.classes.find((c) => c.item === h.id);
         return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈샵')}<div class="gallery">${p.images.map((src, i) => `<img src="${src}" alt="${esc(p.name)} 시안 ${i + 1}">`).join('')}</div></article>
-        <aside class="panel"><p class="dt-k">시안</p><p class="plain"><b>${esc(h.bok)} 지니기</b></p><h2 class="pname">${esc(p.name)}</h2><p class="plain"><b>${esc(p.hook)}</b><br>${esc(p.desc)}</p>
+        <aside class="panel"><p class="dt-k">시안</p><p class="plain"><b>${esc(h.name)} 굿즈</b></p><h2 class="pname">${esc(p.name)}</h2><p class="plain"><b>${esc(p.hook)}</b><br>${esc(p.desc)}</p>
         <p class="plain boxed"><b>가격 미정</b><br>실제 상품과 모습이 다를 수 있어요.<br>결제를 열면 이렇게 낼 수 있게 할 예정이에요.<br>네이버페이 · 토스페이 · 카카오페이 · 카드</p>
-        <div class="btns"><button class="cta" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${liked ? '♥ 내 복으로 담았어요' : '♡ 이 복 담아 두기'}</button>
+        <div class="btns"><button class="cta" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${liked ? '♥ 찜했어요' : '♡ 찜하기'}</button>
         <button class="cta" disabled>구매 준비 중</button>${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${p.id}">이 상품 문의하기</a></div></aside></div></div>`;
       }
       const rest = D.products.filter((p) => !(opt.ids || []).includes(p.id));
       const lead = '공명인의 무늬와 솜씨를 일상 물건으로 옮겼습니다.';
-      return `${live ? `<div class="svc">${head('굿즈샵', lead + (opt.sample ? ' 아직은 기획 예시라 팔지 않아요.' : ''))}<div class="shop">${live}</div>${rest.length ? '' : '<p class="svc-note">다른 복의 굿즈는 시안을 준비하고 있어요.</p>'}</div>` : ''}${rest.length ? `<div class="svc">${live ? '<h3 class="part">시안</h3>' : head('굿즈샵', lead + ' 아직은 시안이라 팔지 않아요.')}<div class="shop">${rest.map(goodsCard).join('')}</div>
-      <p class="svc-note">다른 복의 굿즈는 시안을 준비하고 있어요.</p></div>` : ''}`;
+      return `${live ? `<div class="svc">${head('굿즈샵', lead + (opt.sample ? ' 아직은 기획 예시라 팔지 않아요.' : ''))}<div class="shop">${live}</div>${rest.length ? '' : '<p class="svc-note">다른 종목의 굿즈는 시안을 준비하고 있어요.</p>'}</div>` : ''}${rest.length ? `<div class="svc">${live ? '<h3 class="part">시안</h3>' : head('굿즈샵', lead + ' 아직은 시안이라 팔지 않아요.')}<div class="shop">${rest.map(goodsCard).join('')}</div>
+      <p class="svc-note">다른 종목의 굿즈는 시안을 준비하고 있어요.</p></div>` : ''}`;
     },
 
     login() {
-      return `<div class="svc narrow">${head('로그인 · 회원가입', '내 복 확인과 둘러보기는 그냥 할 수 있어요. 로그인은 신청·구매·문의할 때만 하면 돼요.')}
+      return `<div class="svc narrow">${head('로그인 · 회원가입', '전생 테스트와 둘러보기는 그냥 할 수 있어요. 로그인은 신청·구매·문의할 때만 하면 돼요.')}
       <div class="panel"><div class="btns"><button class="cta line" disabled>카카오로 시작하기</button><button class="cta line" disabled>네이버로 시작하기</button><button class="cta line" disabled>이메일로 가입하기</button></div>
       <p class="fine">아직 연결 전이에요. 다음 단계에서 열려요.</p></div></div>`;
     },
@@ -228,12 +228,12 @@
       <div class="btns">${p.adult && !(window.GM.adultOk && window.GM.adultOk()) ? `<a class="cta" href="#/adult/${esc(p.id)}">성인 인증하고 구매하기</a>` : '<button class="cta" disabled>구매 준비 중</button>'}${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div></aside></div></div>`;
   }
 
-  /* 복 하나에 만들 것(클래스)과 지닐 것(굿즈)을 붙인다 */
+  /* 종목 하나에 직접 만들어 보는 클래스와 곁에 두는 굿즈를 붙인다 */
   function makeAndKeep(h) {
     const classes = D.classes.filter((c) => c.item === h.id);
     const goods = D.products.filter((p) => p.item === h.id);
-    return `<section class="dt-sec" id="make"><h3>${esc(h.bok)} 만들기</h3>${classes.length ? classList(classes) : '<p>클래스를 준비하고 있어요.</p>'}</section>
-    <section class="dt-sec" id="keep"><h3>${esc(h.bok)} 지니기</h3>${goods.length ? `<div class="shop">${goods.map(goodsCard).join('')}</div>` : `<div class="dt-wait"><b>${esc(h.keep)}</b>시안을 준비하고 있어요.</div>`}</section>`;
+    return `<section class="dt-sec" id="make"><h3>직접 만들어 보기 · 원데이 클래스</h3>${classes.length ? classList(classes) : '<p>클래스를 준비하고 있어요.</p>'}</section>
+    <section class="dt-sec" id="keep"><h3>곁에 두기 · 굿즈</h3>${goods.length ? `<div class="shop">${goods.map(goodsCard).join('')}</div>` : `<div class="dt-wait"><b>${esc(h.keep)}</b>시안을 준비하고 있어요.</div>`}</section>`;
   }
 
   function resultPage(code) {
