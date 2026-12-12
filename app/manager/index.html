@@ -836,7 +836,7 @@ function recheck(b){
  const found=[...new Set([...allText(b).matchAll(/(\d{1,3}(?:,\d{3})+|\d+)(원|명|자리|월|일)/g)].filter(m=>!allowed.has(parseInt(m[1].replace(/,/g,''),10))).map(m=>m[0]))];
  const old=Object.fromEntries(b.flags.filter(f=>f.type==='diff'&&!f.ai).map(f=>[f.id,f]));
  /* AI가 가끔 한자·일본 글자를 섞어 쓴다(예: 準비). 한글 글에 섞이면 표시한다 */
- const odd=[...new Set(allText(b).match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]+/g)||[])].filter(w=>w!=='孔明'&&w!=='共鳴');
+ const odd=[...new Set(allText(b).match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]+/g)||[])].filter(w=>w!=='共鳴');
  b.flags=b.flags.filter(f=>f.type!=='diff'||f.ai).concat(found.map(t=>old['d:'+t]||{id:'d:'+t,type:'diff',text:`‘${t}’ — 입력한 값에 없는 숫자예요. 입력 기록과 맞는지 확인해 주세요`,resolved:false}),
   odd.map(w=>old['h:'+w]||{id:'h:'+w,type:'diff',text:`‘${w}’ — 한자·일본 글자가 섞였어요. 한글로 고쳐 주세요`,resolved:false}));
  return found.length+odd.length;

@@ -357,7 +357,7 @@
     if (name === 'test') CRUMB.test[1] = a === 'result' ? '결과' : '진행 중';
     const crumb = CRUMB[name] && (a && CRUMB[name][1] ? `<a href="#/${name}">${CRUMB[name][0]}</a><span aria-hidden="true"> / </span>${CRUMB[name][1]}` : CRUMB[name][0]);
     $('#crumb-t').innerHTML = crumb || '';
-    document.title = (crumb ? (a && CRUMB[name][1] ? CRUMB[name][1] : CRUMB[name][0]) : '사라지기 전에, 알려지게') + ' — 공명:孔明';
+    document.title = (crumb ? (a && CRUMB[name][1] ? CRUMB[name][1] : CRUMB[name][0]) : '사라지기 전에, 알려지게') + ' — 공명:共鳴';
     document.querySelectorAll('.menu a').forEach((t) => (t.dataset.tab === name ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')));
     if (moved) { window.scrollTo({ top: 0, behavior: 'instant' }); view.focus({ preventScroll: true }); }
     window.GM.after.forEach((f) => f(name, a, b));

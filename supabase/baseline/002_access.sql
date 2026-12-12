@@ -1,4 +1,4 @@
--- 공명:孔明 — 누가 무엇을 읽고 쓸 수 있나 (RLS)
+-- 공명:共鳴 — 누가 무엇을 읽고 쓸 수 있나 (RLS)
 -- 모든 표에 RLS를 켠다. 정책이 없는 표(requests, contents, tasks, holder_calls)는
 -- 공개 키로는 아무것도 못 하고, 운영매니저 서버(DATABASE_URL)만 쓴다.
 
