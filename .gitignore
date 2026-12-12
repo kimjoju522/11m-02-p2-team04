@@ -11,3 +11,6 @@
 node_modules/
 dist/
 .next/
+
+# 파이썬 실행할 때 저절로 생기는 파일
+__pycache__/
