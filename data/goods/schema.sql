@@ -37,6 +37,7 @@ alter table public.products
   add column if not exists materials       text,
   add column if not exists package_items   text[] not null default '{}',
   add column if not exists install_steps   jsonb not null default '[]',          -- 순서/방법
+  add column if not exists box_contents    jsonb not null default '[]',          -- 순서/구성품/수량/설명 (상자를 열면)
   add column if not exists care            text,
   add column if not exists maker           text,
   add column if not exists origin_country  text,

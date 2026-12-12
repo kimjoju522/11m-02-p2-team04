@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const DATA = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // 굿즈 상품명 앞부분 → [products.id, item_id] (승희님 app/user/data.js의 id)
-const PRODUCT_ID = { 살빛: ['window-lamp', 'changhojang'], 새김: ['cardcase', 'jogakjang'] };
+const PRODUCT_ID = { 살빛: ['window-lamp', 'changhojang'], 새김: ['cardcase', 'jogakjang'], 하향주: ['hahyang-set', 'hahyangju'] };
 
 const sq = (s) => (s === undefined || s === null || s === '' ? 'null' : `'${String(s).replace(/'/g, "''")}'`);
 const jstr = (s) => `"${String(s ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
@@ -39,6 +39,8 @@ function goods(file, name) {
       while (!/^\|/.test(L[j])) j++;
       const h = cells(L[j]); j += 2; const rows = [];
       while (j < L.length && /^\|/.test(L[j])) { const c = cells(L[j]); const o = {}; h.forEach((k, x) => { o[k] = c[x] === undefined ? undefined : stripMd(c[x]); }); rows.push(o); j++; }
+      // 옵션: 빈 칸·'-' 칸은 키를 빼야 DB(fill_order)가 '입력'·'안내' 없는 구성으로 본다
+      if (fld === 'options') rows.forEach((o) => Object.keys(o).forEach((k) => { if (o[k] === undefined || o[k] === '' || o[k] === '-') delete o[k]; }));
       v[fld] = jarr(rows); continue;
     }
     m = l.match(/^\|[^|]*\| `products\.([^|]*)\| (기존|제안) \| (.*) \|$/);
@@ -54,7 +56,9 @@ function goods(file, name) {
     if (l === '```' && /notice/.test(L[i - 2] ?? '')) { let j = i + 1; while (L[j] !== '```') notice.push(L[j++]); i = j; }
   }
   const [id, item] = PRODUCT_ID[name.replace(/_.*/, '')];
-  const imgs = [...(v.images ?? '').matchAll(/\]\(([^)]*)\)/g)].map((x) => x[1].replace(/^\.\.\/\.\.\//, ''));
+  // 이미지: 백틱으로 쓴 웹 경로(goods/…)가 있으면 그것만, 없으면 링크 경로
+  const webImgs = [...(v.images ?? '').matchAll(/`(goods\/[^`]+)`/g)].map((x) => x[1]);
+  const imgs = webImgs.length ? webImgs : [...(v.images ?? '').matchAll(/\]\(([^)]*)\)/g)].map((x) => x[1].replace(/^\.\.\/\.\.\//, ''));
   const ship = v.ship_type ?? ''; const days = ship.match(/\d+/g) ?? [];
   const w = v.weight_g ?? ''; const kg = w.match(/([\d.]+)\s*kg/);
   const pkg = (v.package_items ?? '').replace(/\([^)]*\)/g, '').replace(/\.\s.*/, '').split(',').map((x) => x.trim());
@@ -70,7 +74,7 @@ function goods(file, name) {
     warranty: sq(v.warranty), shipping_info: sq(v.shipping_info), notice: arr(notice), specs: sq(jobj(specs)) + '::jsonb',
   };
   for (const t of ['intro_scene', 'story_tradition', 'story_maker']) c[t] = sq(v[t]);
-  for (const t of ['motifs', 'selling_points', 'process_steps', 'use_scenes', 'recommend_for', 'faq', 'product_details', 'install_steps']) c[t] = sq(v[t] ?? '[]') + '::jsonb';
+  for (const t of ['motifs', 'selling_points', 'process_steps', 'use_scenes', 'recommend_for', 'faq', 'product_details', 'install_steps', 'box_contents']) c[t] = sq(v[t] ?? '[]') + '::jsonb';
   const k = Object.keys(c).sort();
   return `insert into public.products (${k.join(', ')})\nvalues (\n  ${k.map((x) => c[x]).join(',\n  ')}\n)\non conflict (id) do update set\n  ${k.filter((x) => x !== 'id').map((x) => `${x} = excluded.${x}`).join(',\n  ')};\n`;
 }
@@ -162,7 +166,7 @@ const HEAD = {
     '-- 굿즈샵 상품 seed 초안 (Minji, 2026-12-11) — *_공개데이터.md에서 자동 생성. 직접 고치지 말고 md를 고친 뒤 다시 만든다.',
     '-- 다시 만들기: gongmyeong/에서 node data/tools/gen-seed.mjs',
     '-- 먼저 승희님 products 테이블(migrations 20261210120000) + 이 폴더 schema.sql이 적용돼 있어야 한다.',
-    '-- 상품 id는 승희님 data.js(window-lamp·cardcase)를 따른다. 있으면 덮어쓰고(on conflict) 없으면 새로 넣는다.',
+    '-- 상품 id는 승희님 data.js(window-lamp·cardcase·hahyang-set)를 따른다. 있으면 덮어쓰고(on conflict) 없으면 새로 넣는다.',
     '-- 이미지 경로는 지금 저장소 경로. Storage 등에 올리면 그 경로로 바꾼다. 아직 supabase/migrations·seed에 넣지 않음.',
   ],
   hand7: [
