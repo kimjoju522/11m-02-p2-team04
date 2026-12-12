@@ -1,4 +1,4 @@
-> ✅ 2026-12-13 측정값을 넣은 실제 파일: [스키마/H_time.sql](../스키마/H_time.sql) (PGlite에서 2번 실행 확인, 5행). 아래는 설계 기록이에요.
+> ✅ 2026-12-13 측정값을 넣은 실제 파일: [스키마/H_time.sql](../스키마/H_time.sql) (PGlite에서 2번 실행 확인, 6행). 실제 파일에서 바뀐 점: `method`에 `reference`(외부 참고값) 추가, `source_url` 칸 추가, 겹침 기준이 `(code, method, run_no, caught_field)`. 아래는 처음 설계 기록이에요.
 
 # H_time.sql 초안 (측정값이 나오면 스키마/H_time.sql 로 만들어요)
 > 팀 규칙: H는 측정값이 나온 뒤에 `H_time.sql` 파일을 만들어요. 아래는 그때 쓸 초안이에요.

@@ -1,23 +1,24 @@
 -- 공명 · H_time.sql · 시간 측정 (자료조사 H1~H3)
 -- 2026-12-13 · 근거: 자료조사/H파트/H1~H3 · 같은 입력: 자료조사/H파트/00_같은입력_조각장.md
--- H2·H3는 측정값, H1은 아직 측정 전이라 주석으로 둠.
+-- H2·H3는 측정값. H1은 외부 참고값 1행 + 실측 자리(주석).
 -- 실행 전에: baseline + migrations 20261210120000_staff_and_shop.sql (my_role) 이 적용돼 있어야 한다.
--- 다시 실행해도 안전: 같은 측정(code·회차·잡은 칸)은 덮어쓴다.
+-- 다시 실행해도 안전: 같은 측정(code·방법·회차·잡은 칸)은 덮어쓴다.
+-- H1은 실측 전까지 외부 조사 참고값(method = 'reference')만 들어 있다. 장표에 '우리 측정'으로 쓰지 않는다.
 --
 -- 장표 숫자 뽑기:
 --   -- H1 합계 vs H2 (생성 중간값 + 확인 중간값)
---   select code,
+--   select code, method,
 --          percentile_cont(0.5) within group (order by duration_sec) as 생성_또는_합계_초,
 --          percentile_cont(0.5) within group (order by review_sec)   as 확인_초,
 --          count(*) as 회차
---   from public.measurements where code in ('H1','H2') group by code;
+--   from public.measurements where code in ('H1','H2') group by code, method;   -- reference 행은 '참고'로 따로 보임
 
 begin;
 
 create table if not exists public.measurements (
   id            bigint generated always as identity primary key,
   code          text not null check (code in ('H1','H2','H3')),
-  method        text not null check (method in ('manual','agent')),
+  method        text not null check (method in ('manual','agent','reference')),   -- reference = 외부 조사 참고값 (우리 측정 아님)
   run_no        int  not null default 1 check (run_no between 1 and 9),   -- H2는 3번 재서 1~3
   target        text,                        -- 예: c-jogak 체험 소개 포스트 3종
   duration_sec  int check (duration_sec >= 0),  -- H1 = 합계, H2 = 생성 시간
@@ -30,7 +31,8 @@ create table if not exists public.measurements (
   measured_by   text,
   measured_at   timestamptz not null default now(),
   note          text,
-  unique nulls not distinct (code, run_no, caught_field)   -- 같은 측정을 다시 넣으면 덮어씀
+  source_url    text,                        -- reference 행의 출처
+  unique nulls not distinct (code, method, run_no, caught_field)   -- 같은 측정을 다시 넣으면 덮어씀
 );
 alter table public.measurements enable row level security;
 grant select on public.measurements to authenticated;
@@ -45,7 +47,7 @@ insert into public.measurements (code, method, run_no, target, duration_sec, rev
   ('H2', 'agent', 1, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', 24, null, null, '오민주', '2026-12-13 15:00+09', '24.0초 · 소개 9.5초·카드 9.0초 · 사실 확인 5개 · 로컬 매니저 웹(kimseunghee 032b73b) · AI 소개·카드뉴스·사실확인 모두 Claude(내 계정)'),
   ('H2', 'agent', 2, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', 22, null, null, '오민주', '2026-12-13 15:00+09', '21.6초 · 소개 8.4초·카드 9.2초 · 사실 확인 5개 · 로컬 매니저 웹(kimseunghee 032b73b) · AI 소개·카드뉴스·사실확인 모두 Claude(내 계정)'),
   ('H2', 'agent', 3, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', 18, null, null, '오민주', '2026-12-13 15:00+09', '17.8초 · 소개 8.3초·카드 8.8초 · 사실 확인 4개 · 로컬 매니저 웹(kimseunghee 032b73b) · AI 소개·카드뉴스·사실확인 모두 Claude(내 계정)')
-on conflict (code, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, measured_at = excluded.measured_at;
+on conflict (code, method, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, measured_at = excluded.measured_at;
 
 -- =====================================================
 -- H3 · 사실 확인 2건 (2026-12-13, 로컬 매니저 웹 · Claude)
@@ -61,15 +63,23 @@ insert into public.measurements (code, method, run_no, target, before_text, afte
    '국가무형유산 소목장 엄태조 보유자(대구)와 함께하는 원데이 클래스',
    'holder_status', false, '자료조사/H파트/캡처/h3_소목장_카드3_못잡음.jpg', '오민주', '2026-12-13 15:00+09',
    '못 잡음: 보유자 말씀 인용으로만 보고 ''보유자 확인 필요''로 표시. 지정 상태(2015.09.16 대구 해제)는 대조 값에 없음 → 다음 개선: 종목 지정 상태를 대조에 추가')
-on conflict (code, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, measured_at = excluded.measured_at;
+on conflict (code, method, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, measured_at = excluded.measured_at;
 
 -- =====================================================
--- H1 · 손으로 (아직 안 잼). 재면 주석을 풀고 ___ 를 채워 이 파일을 다시 실행해요.
---   결과물은 H2와 같은 양: 소개 페이지 + 카드뉴스 8장 + 본문·해시태그 (자료조사/H파트/H1_손으로_만든_시간.md)
+-- H1 · 손으로
+--   (1) 참고값: 외부 설문 (우리 측정 아님). 실측이 들어와도 지우지 않고 같이 둔다.
+--   (2) 실측: 자료조사/H파트/H1_랩타이머.html 을 열고 재면 아래 (2) 줄을 화면이 만들어 준다 → 주석 자리에 붙여 넣고 다시 실행.
+--       결과물은 H2와 같은 양: 소개 페이지 + 카드뉴스 8장 + 본문·해시태그
 -- =====================================================
--- H1 · 손으로 (분 × 60 = 초)
--- insert into public.measurements (code, method, run_no, target, duration_sec, review_sec, capture_path, measured_by, note)
--- values ('H1', 'manual', 1, 'c-jogak 체험 소개 포스트 3종', ___ * 60, ___ * 60, 'measurements/h1/___', '___', 'AI 도구 없이 · ① 글 ___분 · ② 디자인 ___분')
--- on conflict (code, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, measured_at = now();
+insert into public.measurements (code, method, run_no, target, duration_sec, review_sec, measured_by, measured_at, note, source_url) values
+  ('H1', 'reference', 1, '마케팅 콘텐츠 1건 (글·SNS·메일 등 전체)', 3600, null, 'coSchedule 설문 (MarketingProfs 2017 보도)', '2017-06-01 00:00+00',
+   '참고값 · 마케터 1,597명(83개국) 대부분이 콘텐츠 1건에 평균 1~6시간이라고 답함 → 하한 1시간(3600초)만 넣음. 카드뉴스만 잰 값 아님 · 2026-12-13 원문 확인',
+   'https://www.marketingprofs.com/charts/2017/33002/how-long-does-it-take-to-create-a-piece-of-content')
+on conflict (code, method, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, source_url = excluded.source_url, measured_at = excluded.measured_at;
+
+-- (2) 실측 (랩 타이머가 만든 줄을 여기에)
+-- insert into public.measurements (code, method, run_no, target, duration_sec, review_sec, measured_by, measured_at, note) values
+--   ('H1', 'manual', 1, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', ___, ___, '___', now(), 'AI 도구 없이 · ① 글 ___초 · ② 디자인 ___초 · ③ 검토 ___초')
+-- on conflict (code, method, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, source_url = excluded.source_url, measured_at = excluded.measured_at;
 
 commit;
