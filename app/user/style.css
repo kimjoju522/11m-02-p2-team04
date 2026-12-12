@@ -412,7 +412,7 @@ dl.gd-dl,.panel dl.gd-dl{margin:14px 0 0;padding:12px 0 0;border-top:1px solid r
 .cgrid a{display:block;text-decoration:none;color:var(--ink)}
 .cgrid a:focus-visible{outline:2px solid #000;outline-offset:4px}
 .cgrid .ph{position:relative;aspect-ratio:5/4;background:#fff var(--mesh);box-shadow:inset 0 0 0 1px #000;overflow:hidden}
-.cgrid .ph img{position:absolute;left:14%;top:11%;width:72%;height:78%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.22));transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.cgrid .ph img{position:absolute;left:14%;top:11%;width:72%;height:78%;object-fit:contain;filter:grayscale(1) contrast(1.06) drop-shadow(0 10px 12px rgba(0,0,0,.22));transition:transform .4s cubic-bezier(.16,1,.3,1)}
 .cgrid a:hover .ph img{transform:scale(1.05)}
 .cgrid .tag{position:absolute;left:0;top:0;padding:6px 10px;font-size:13px;font-weight:600;background:#000;color:#fff}
 .cgrid .tag.line{background:#fff;color:#000;box-shadow:inset 0 0 0 1px #000}

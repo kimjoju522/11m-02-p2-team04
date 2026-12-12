@@ -71,7 +71,8 @@
     else if (c.left === 0) { tag = '마감'; line = ' line'; off = true; }
     else if (c.left != null && c.left <= 3) tag = '마감 임박';
     const seat = !past && c.left != null ? (c.left > 0 ? ` · <b>남은 자리 ${c.left}</b>` : ' · 자리가 찼어요') : '';
-    const at = c.startsAt ? `${seoul(c.startsAt, { month: 'numeric', day: 'numeric', weekday: 'short' })} ${seoul(c.startsAt, { hour: 'numeric', minute: '2-digit' })}${seat}` : '날짜 미정 · 곧 열려요';
+    /* 킹 v85 표기: 1.17 (일) 14:00 */
+    const at = c.startsAt ? `${seoul(c.startsAt, { month: 'numeric' }).replace(/\D/g, '')}.${seoul(c.startsAt, { day: 'numeric' }).replace(/\D/g, '')} (${seoul(c.startsAt, { weekday: 'short' })}) ${seoul(c.startsAt, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}${seat}` : '날짜 미정 · 곧 열려요';
     return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph"><img src="${photo(h)}" alt="" loading="lazy">${tag ? `<span class="tag${line}">${tag}</span>` : ''}</div>
       <p class="k">원데이 · ${esc(h.name)}</p><h3>${esc(c.name)}</h3><p class="when">${at}</p><p class="pr">${c.price != null ? `${won(c.price)}<small>1명</small>` : '금액 미정'}</p></a>${heart(c.id, esc(c.name))}</li>`;
   };
@@ -126,14 +127,15 @@
     /* v48 처음 화면: 소개 · 일곱 종목 · 인스타 모아 보기 */
     home() {
       const tiles = (window.GM.instaTiles && window.GM.instaTiles()) || INSTA.map(([href, t, m, id]) => `<a href="${href}">${motif(id)}<span class="t">${t}</span><span class="m">${m}</span></a>`).join('');
-      return `<section class="home-sec about" aria-labelledby="about-h">
+      /* 킹 v85 순서: 첫 화면 → 이어지는 선 → 소개 → 인스타 */
+      return `${storyHtml()}
+      <section class="home-sec about" aria-labelledby="about-h">
         <div><h2 id="about-h">장인은 가까이 있고,<br>만날 길이 여기 있습니다</h2></div>
         <div class="tx">
           <p>공명은 대구에서 무형유산을 이어가는 사람, 무형유산 보유자의 공방으로 가는 길입니다. 반지 공방에 들르듯 가볍게 와서 한두 시간 동안 직접 만들어 보는 원데이 클래스를 엽니다. 날짜와 남은 자리를 한눈에 보고, 그 자리에서 신청합니다.</p>
           <p>공명인의 무늬와 솜씨를 옮긴 굿즈도 함께 둡니다. 둘러보는 데는 가입이 필요 없습니다. 로그인은 신청하거나 주문할 때만 합니다.</p>
           <p>다루는 종목은 조각장·소목장(국가무형유산), 창호장·단청장·대고장·모필장·하향주(대구광역시 무형유산) 일곱 가지입니다.</p>
         </div></section>
-      ${storyHtml()}
       <section class="home-sec" aria-labelledby="insta-h"><h2 id="insta-h">인스타 모아 보기</h2><p class="sub">매니저가 공명인에게 확인하고 올린 홍보물이 이곳에 모입니다.${window.GM.instaTiles && window.GM.instaTiles() ? '' : ' 지금 보이는 것은 자리를 잡아 둔 예시입니다.'}</p>
         <div class="insta">${tiles}</div></section>`;
     },
@@ -333,6 +335,22 @@
   window.addEventListener('hashchange', () => render(true));
   /* shop.js 가 화면과 동작을 더한다 */
   window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, after: [] };
+  /* 첫 화면 3D(design/hall85.js, 킹 v85)가 읽는 것: 일곱 종목의 이름·한자·작품 사진, 한 줄 설명. '자세히 보기'는 종목 화면으로 간다 */
+  Object.assign(window.GM, {
+    HALL: D.items.map((h) => ({ name: h.name, hj: ART[h.id].hj, img: photo(h), work: ART[h.id].work, from: ART[h.id].from, id: h.id })),
+    info: (i) => { const h = D.items[i]; return { desc: h.about || h.desc, k: `${h.kind || '무형유산'} · 대구 ${h.gu || ''}에서 전승` }; },
+    openRoom: (i) => { location.hash = '#/items/' + D.items[i].id; },
+    roomOpen: () => document.body.dataset.view !== 'home',
+    onState: () => {}
+  });
+  document.getElementById('h3-labels').innerHTML = window.GM.HALL.map((p, i) => `<button class="h3-label" type="button" data-i="${i}" aria-label="${p.name} 가까이 보기">${p.name}<span class="hj">${p.hj}</span></button>`).join('');
+  /* 3D를 못 쓰면(오프라인 등) 이름표 목록으로 대신한다 */
+  setTimeout(() => {
+    if (window.GM.ready3d) return;
+    const hero = document.getElementById('gate-hero');
+    hero.classList.add('no3d');
+    hero.querySelectorAll('.h3-label').forEach((b) => b.addEventListener('click', () => window.GM.openRoom(Number(b.dataset.i))));
+  }, 9000);
   let pathIo, pathTick = false;
   function pathMeasure() {
     pathTick = false;
