@@ -8,7 +8,7 @@
 -- 다시 실행해도 안전: 같은 측정(code·방법·회차·잡은 칸)은 덮어쓴다.
 -- H1은 실측 전까지 외부 조사 참고값(method = 'reference')만 들어 있다. 장표에 '우리 측정'으로 쓰지 않는다.
 --
--- 장표 숫자 뽑기:
+-- 장표 숫자 뽑기: 맨 아래 뷰 3개 (h_time_summary · h_check_results · h_time_ratio). 아래 쿼리는 같은 계산의 원형.
 --   -- H1 합계 vs H2 (생성 중간값 + 확인 중간값)
 --   select code, method,
 --          percentile_cont(0.5) within group (order by duration_sec) as 생성_또는_합계_초,
@@ -24,8 +24,8 @@ create table if not exists public.measurements (
   method        text not null check (method in ('manual','agent','reference','estimate')),   -- reference = 외부 조사 참고값 · estimate = 팀 경험값 (둘 다 타이머 실측 아님)
   run_no        int  not null default 1 check (run_no between 1 and 9),   -- H2는 3번 재서 1~3
   target        text,                        -- 예: c-jogak 체험 소개 포스트 3종
-  duration_sec  int check (duration_sec >= 0),  -- H1 = 합계, H2 = 생성 시간
-  review_sec    int check (review_sec >= 0),    -- H1 = ③ 검토 구간, H2 = 매니저 확인·수정
+  duration_sec  numeric(10,1) check (duration_sec >= 0),  -- H1 = 합계, H2 = 생성 시간
+  review_sec    numeric(10,1) check (review_sec >= 0),    -- H1 = ③ 검토 구간, H2 = 매니저 확인·수정
   before_text   text,                        -- H3 수정 전
   after_text    text,                        -- H3 수정 후
   caught_field  text,                        -- H3: price / date / capacity / holder_status
@@ -43,13 +43,13 @@ drop policy if exists "measurements_read_staff" on public.measurements;
 create policy "measurements_read_staff" on public.measurements for select to authenticated using (public.my_role() is not null);
 
 -- =====================================================
--- H2 · 에이전트로 3회 (2026-12-13 측정, [만들기 시작] → 사실 확인 끝, ms 단위 기록을 초로 반올림)
+-- H2 · 에이전트로 3회 (2026-12-13 측정, [만들기 시작] → 사실 확인 끝, ms 단위 기록을 0.1초로 반올림)
 --   결과물: 소개 페이지 1 + 카드뉴스 8장 + 본문·해시태그 · 매니저 확인·수정 시간은 안 잼(review_sec 비움)
 -- =====================================================
 insert into public.measurements (code, method, run_no, target, duration_sec, review_sec, capture_path, measured_by, measured_at, note) values
-  ('H2', 'agent', 1, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', 24, null, null, '오민주', '2026-12-13 15:00+09', '24.0초 · 소개 9.5초·카드 9.0초 · 사실 확인 5개 · 로컬 매니저 웹(kimseunghee 032b73b) · AI 소개·카드뉴스·사실확인 모두 Claude(내 계정)'),
-  ('H2', 'agent', 2, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', 22, null, null, '오민주', '2026-12-13 15:00+09', '21.6초 · 소개 8.4초·카드 9.2초 · 사실 확인 5개 · 로컬 매니저 웹(kimseunghee 032b73b) · AI 소개·카드뉴스·사실확인 모두 Claude(내 계정)'),
-  ('H2', 'agent', 3, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', 18, null, null, '오민주', '2026-12-13 15:00+09', '17.8초 · 소개 8.3초·카드 8.8초 · 사실 확인 4개 · 로컬 매니저 웹(kimseunghee 032b73b) · AI 소개·카드뉴스·사실확인 모두 Claude(내 계정)')
+  ('H2', 'agent', 1, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', 24.0, null, null, '오민주', '2026-12-13 15:00+09', '24.0초 · 소개 9.5초·카드 9.0초 · 사실 확인 5개 · 로컬 매니저 웹(kimseunghee 032b73b) · AI 소개·카드뉴스·사실확인 모두 Claude(내 계정)'),
+  ('H2', 'agent', 2, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', 21.6, null, null, '오민주', '2026-12-13 15:00+09', '21.6초 · 소개 8.4초·카드 9.2초 · 사실 확인 5개 · 로컬 매니저 웹(kimseunghee 032b73b) · AI 소개·카드뉴스·사실확인 모두 Claude(내 계정)'),
+  ('H2', 'agent', 3, 'c-jogak 소개 페이지 + 카드뉴스 8장 + 본문', 17.8, null, null, '오민주', '2026-12-13 15:00+09', '17.8초 · 소개 8.3초·카드 8.8초 · 사실 확인 4개 · 로컬 매니저 웹(kimseunghee 032b73b) · AI 소개·카드뉴스·사실확인 모두 Claude(내 계정)')
 on conflict (code, method, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, measured_at = excluded.measured_at;
 
 -- =====================================================
@@ -100,5 +100,38 @@ on conflict (code, method, run_no, caught_field) do update set duration_sec = ex
 -- on conflict (code, method, run_no, caught_field) do update set duration_sec = excluded.duration_sec, review_sec = excluded.review_sec, before_text = excluded.before_text, after_text = excluded.after_text, caught = excluded.caught, capture_path = excluded.capture_path, measured_by = excluded.measured_by, note = excluded.note, source_url = excluded.source_url, measured_at = excluded.measured_at;
 
 -- (3) H2 매니저 확인·수정 시간: 랩 타이머 아래쪽이 만든 update 줄을 여기에 (회차마다 1줄)
+
+-- =====================================================
+-- 장표용 요약 뷰 (H 결과 장표의 숫자를 여기서 그대로 뽑는다)
+--   security_invoker: 보는 사람의 권한(RLS)으로 읽는다 → staff만 보임
+-- =====================================================
+create or replace view public.h_time_summary with (security_invoker = true) as
+select code,
+       method,
+       case method when 'agent' then '실측' when 'manual' then '실측(손)' when 'estimate' then '팀 경험값' when 'reference' then '외부 참고' end as 종류,
+       count(*)                                                        as 회차,
+       percentile_cont(0.5) within group (order by duration_sec)       as 합계_초_중간값,
+       round((percentile_cont(0.5) within group (order by duration_sec) / 60.0)::numeric, 1) as 합계_분_중간값,
+       percentile_cont(0.5) within group (order by review_sec)         as 검토_초_중간값,
+       min(duration_sec) as 최소_초, max(duration_sec) as 최대_초,
+       string_agg(note, ' / ' order by run_no)                          as 메모
+from public.measurements
+where code in ('H1','H2')
+group by code, method;
+
+create or replace view public.h_check_results with (security_invoker = true) as
+select caught_field as 확인_칸, caught as 잡음, before_text as 수정_전, after_text as 수정_후, capture_path as 캡처, note as 메모
+from public.measurements
+where code = 'H3';
+
+-- 장표 큰 숫자: 손(팀 경험값) ÷ AI 사용(팀 경험값) ≈ 29배
+create or replace view public.h_time_ratio with (security_invoker = true) as
+select round((h1.합계_초_중간값 / nullif(h2.합계_초_중간값, 0))::numeric, 0) as 배수,
+       h1.합계_분_중간값 as 손_분, h2.합계_분_중간값 as ai_분, h1.종류 as 근거
+from public.h_time_summary h1
+join public.h_time_summary h2 on h2.code = 'H2' and h2.method = h1.method
+where h1.code = 'H1' and h1.method = 'estimate';
+
+grant select on public.h_time_summary, public.h_check_results, public.h_time_ratio to authenticated;
 
 commit;
