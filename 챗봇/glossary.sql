@@ -20,6 +20,7 @@ insert into public.chatbot_glossary (standard_term, old_terms, note) values
   ('무형유산',        array['무형문화재'],                       null),
   ('무형유산 보유자', array['인간문화재', '공명인'],             '인간문화재와 공명인은 같은 대상을 가리킴'),
   ('연합회',          array['보존회'],                           null),
+  ('(사)대구광역시무형유산연합회', array['대구광역시무형문화재연합회', '(사)대구광역시무형문화재연합회'], '연합회의 전체 명칭'),
   ('전생테스트',      array['MBTI 테스트', 'mbti 테스트'],       null)
 on conflict (standard_term) do update
   set old_terms  = excluded.old_terms,
