@@ -1,0 +1,35 @@
+{
+  "kind": "goods",
+  "craft": "소목장",
+  "craft_hanja": "小木匠",
+  "title": "짜맞춤 펜꽂이",
+  "subtitle": "못 없이 짜 맞춘 나무 펜꽂이",
+  "hand": {
+    "body": "못 없이 나무를 짜 맞추는 법은 책에 다 적을 수도, 상자에 담아 둘 수도 없습니다. 소목장의 손에서 손으로 건너왔습니다."
+  },
+  "detail": {
+    "caption": "살과 살이 서로 물려,\n못 하나 없이 섭니다."
+  },
+  "last": {
+    "body": "당신이 마칠 수 있도록. 마지막 한 조각은 끼우지 않고 보냅니다.",
+    "check": "장인 확인 필요"
+  },
+  "seat": {
+    "rows": [
+      {"label": "구성", "value": "펜꽂이 1개"},
+      {"label": "가격", "value": "26,000원"},
+      {"label": "펀딩 기간", "value": ""},
+      {"label": "공명자 증서", "value": "소목장 순번이 적힌 증서 1장"}
+    ]
+  },
+  "close": {
+    "how": "프로필 링크에서 펀딩에 참여할 수 있습니다."
+  },
+  "photos": {
+    "cover": "inputs/references/공명_굿즈_ref_01_목가구소나무.webp",
+    "hand": "inputs/references/공명_굿즈_ref_03_세피아정물.webp",
+    "detail": "inputs/references/공명_굿즈_ref_02_흑백달항아리.webp"
+  },
+  "caption": "",
+  "hashtags": []
+}

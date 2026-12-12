@@ -36,7 +36,7 @@ RULES = """\
    점수는 참고로만 쓰고, 한국어 상투 표현은 네가 직접 고친다.
 4. `~/.claude/instagram/` 경로(voice.md, log.md, swipe.md, plan.md)는 그대로 써도 된다. 없으면 없는 대로 진행.
 5. 아무것도 게시하지 않는다. 파일을 만들 뿐이다.
-6. 포스터는 render_poster 로 만든다(규격은 그 도구 설명). 카드뉴스 파일은 render_slides 로 만든다. 1080x1350, 본문 글자 32px 이상, 가장자리 120px 안쪽에 핵심 글자.
+6. 카드뉴스 파일은 render_slides 로 만든다. 1080x1350, 본문 글자 32px 이상, 가장자리 120px 안쪽에 핵심 글자.
    한국어 글꼴은 기본 지정돼 있다. 배경은 이 순서로 고른다:
    (1) 사용자가 inputs/ 에 넣은 그림이 있고 주제에 맞으면 그것을 background 로 쓴다(무료).
    (2) 사진·그림 느낌이 어울리면 make_background (실행당 장수 제한, 1~3장을 여러 장에 재사용). 꺼져 있다는 결과가 오면 다시 부르지 않는다.
@@ -132,7 +132,7 @@ class Agent:
         log(self.skill, f"시작 (백엔드: {self.backend.name}, 폴더: {self.run_dir.name})")
         from . import render
         imgs = render.list_input_images()
-        if {"render_slides", "render_poster", "render_design"} & set(tools.SKILL_TOOLS[self.skill]):
+        if {"render_slides"} & set(tools.SKILL_TOOLS[self.skill]):
             note = ("\n\n[환경 정보] inputs/ 에 있는 그림: " + (", ".join(imgs) if imgs else "없음")
                     + "\n[환경 정보] AI 배경(make_background): "
                     + (f"켜짐({config.resolve_image_provider()}), 이번 실행 최대 {config.MAX_AI_IMAGES}장"

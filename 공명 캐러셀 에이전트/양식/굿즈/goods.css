@@ -123,3 +123,8 @@ html:has(.slide:target) .slide:not(:target) { display: none; }
 .hand.no-photo .text { top: 400px; }
 .detail.no-photo .text { top: 470px; }
 .detail.no-photo .display.small { font-size: 78px; line-height: 1.32; }
+
+/* 표지 사진이 없을 때: 검은 바탕에 글자만 */
+.cover.no-photo { background: var(--ink); }
+/* 3장 사진이 흰 배경이어도 종이와 구분되도록 */
+.detail .photo, .hand .photo, .scene .photo { outline: 1px solid rgba(0, 0, 0, .12); outline-offset: -1px; }

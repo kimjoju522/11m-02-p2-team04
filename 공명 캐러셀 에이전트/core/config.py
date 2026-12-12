@@ -2,13 +2,13 @@
 import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent          # 이미지 에이전트/
+ROOT = Path(__file__).resolve().parent.parent          # 공명 캐러셀 에이전트/
 UPSTREAM = ROOT / "upstream"                            # 원본 스킬(수정하지 않음)
 SKILLS_DIR = UPSTREAM / "skills"
 DATA_DIR = ROOT / "data"                                # 원본의 ~/.claude/instagram/ 자리
 OUTPUTS_DIR = ROOT / "outputs"                          # 실행 결과
 INPUTS_DIR = ROOT / "inputs"                            # 사용자가 넣는 참고 자료
-LOCAL_SKILLS_DIR = ROOT / "skills_local"               # 우리가 만든 스킬 (poster 등)
+LOCAL_SKILLS_DIR = ROOT / "skills_local"               # 우리가 만든 지침 (gongmyeong-card)
 
 
 def _load_dotenv(path: Path) -> None:
@@ -101,7 +101,7 @@ def image_providers(stage: str = "final") -> list[str]:
     if AI_IMAGE_PROVIDER.lower() == "off" or MAX_AI_IMAGES <= 0:
         return []
     usable = {"gemini": bool(GEMINI_API_KEY), "openai": bool(OPENAI_API_KEY),
-              "canva": True, "pollinations": True}
+              "canva": False, "pollinations": True}   # 캔바 배경 연결은 공명판에서 뺐다
     order = [p for p in (AI_IMAGE_ORDER_DRAFT if stage == "draft" else AI_IMAGE_ORDER) if usable.get(p)]
     return list(dict.fromkeys(order)) or ["pollinations"]
 

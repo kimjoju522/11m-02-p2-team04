@@ -310,7 +310,8 @@ def build_html(body: str, css: str, bg: Path | None, title: str, page: dict | No
     )
 
 
-def _chrome(html_path: Path, extra: list[str], page: dict | None = None) -> subprocess.CompletedProcess:
+def _chrome(html_path: Path, extra: list[str], page: dict | None = None,
+            budget: int = 3000) -> subprocess.CompletedProcess:
     page = page or PAGES["slide"]
     profile = tempfile.mkdtemp(prefix="imgagent_chrome_")  # 켜져 있는 Chrome 과 분리
     cmd = [
@@ -318,7 +319,7 @@ def _chrome(html_path: Path, extra: list[str], page: dict | None = None) -> subp
         f"--force-device-scale-factor={page['scale']}", "--no-first-run", "--no-default-browser-check",
         "--allow-file-access-from-files", f"--user-data-dir={profile}",
         f"--window-size={page['w']},{page['h']}",
-        "--virtual-time-budget=3000", *extra,
+        f"--virtual-time-budget={budget}", *extra,
         html_path.resolve().as_uri(),
     ]
     try:
@@ -328,9 +329,9 @@ def _chrome(html_path: Path, extra: list[str], page: dict | None = None) -> subp
         shutil.rmtree(profile, ignore_errors=True)
 
 
-def check_layout(html_path: Path, page: dict | None = None) -> list[str]:
+def check_layout(html_path: Path, page: dict | None = None, budget: int = 3000) -> list[str]:
     """잘림·겹침·작은 글자·안전영역 침범을 브라우저에서 측정해 돌려준다."""
-    proc = _chrome(html_path, ["--dump-dom"], page)
+    proc = _chrome(html_path, ["--dump-dom"], page, budget)
     m = re.search(r"<title>LAYOUT:(.*?)</title>", proc.stdout, re.S)
     if not m:
         return ["(레이아웃 점검 실패)"]
@@ -340,9 +341,9 @@ def check_layout(html_path: Path, page: dict | None = None) -> list[str]:
         return ["(레이아웃 점검 결과 해석 실패)"]
 
 
-def screenshot(html_path: Path, png_path: Path, page: dict | None = None) -> None:
+def screenshot(html_path: Path, png_path: Path, page: dict | None = None, budget: int = 3000) -> None:
     png_path = png_path.resolve()
-    proc = _chrome(html_path, [f"--screenshot={png_path}"], page)
+    proc = _chrome(html_path, [f"--screenshot={png_path}"], page, budget)
     if not png_path.exists():
         raise RuntimeError(f"PNG 생성 실패: {png_path.name} {proc.stderr[-300:]}")
 
