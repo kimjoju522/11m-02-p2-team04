@@ -177,3 +177,5 @@ figure.gd-img .gd-cap{margin-top:8px!important}
   .w-cta{position:static;flex-direction:row;gap:6px;max-width:640px}
   .w-cta a{flex:1;min-height:46px;padding:0 4px;font-size:13.5px;text-align:center}
 }
+/* 종목 화면의 '전생 테스트 해 보기'는 past-life/ 로 가는 링크라서 버튼 모양을 맞춘다 */
+a.room-go{display:flex;align-items:center;justify-content:center;text-decoration:none}

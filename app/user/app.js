@@ -21,20 +21,6 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
   }
 
-  /* 같은 점수면 답을 늦게 고른 종목이 앞선다 */
-  function scoreOf(answers) {
-    const score = {}, last = {};
-    answers.forEach((choice, qi) => {
-      const opt = D.questions[qi] && D.questions[qi].a[choice];
-      if (!opt) return;
-      opt.s.forEach((id, rank) => {
-        score[id] = (score[id] || 0) + (rank ? 1 : 2);
-        last[id] = qi * 2 + (rank ? 0 : 1);
-      });
-    });
-    return Object.keys(score).sort((a, b) => score[b] - score[a] || last[b] - last[a])[0];
-  }
-
   /* 종목마다: 한자, 흑백 전시 사진, 선 무늬. 사진은 대구 공명인의 작품이 아니라 같은 종류의 '유형 예시'(e뮤지엄, 공공누리 제1유형) */
   const ART = {
     jogakjang: { img: 'jogak', hj: '彫刻匠', work: '청동 은입사 봉황문 향합', from: '국립중앙박물관', line: '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><path d="M50 12v14M50 74v14M12 50h14M74 50h14M23 23l10 10M67 67l10 10M77 23L67 33M33 67L23 77"/>' },
@@ -78,7 +64,7 @@
     ['#/items/changhojang', '살을 짜 맞춰 만드는 한 뼘 창살', '창호장 · 클래스 홍보', 'changhojang'],
     ['#/items/dancheongjang', '다섯 색 단청을 책상 위에', '단청장 · 굿즈 홍보', 'dancheongjang'],
     ['#/items/mopiljang', '털을 골라 매는 내 붓 한 자루', '모필장 · 클래스 홍보', 'mopiljang'],
-    ['#/test', '나와 닮은 무형유산은?', '전생 테스트 홍보', 'jogakjang'],
+    ['past-life/', '나와 닮은 무형유산은?', '전생 테스트 홍보', 'jogakjang'],
     ['#/items/daegojang', '북통에 가죽을 메우는 두 시간', '대고장 · 클래스 홍보', 'daegojang'],
     ['#/items/somokjang', '못 없이 짜 맞춘 펜꽂이', '소목장 · 굿즈 홍보', 'somokjang']
   ];
@@ -110,7 +96,7 @@
         <p class="desc">${esc(h.desc)}</p>
         ${makeAndKeep(h)}
         ${past.length ? `<section class="dt-sec"><h3>2026년에 열린 체험</h3><p>${past.map((p) => `${day(p.date)} 대구무형유산전수교육관 토요 무료 체험 (2026년)`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section>` : ''}
-      </article><aside class="room-class"><button class="room-go" type="button" data-act="go" data-to="#/test">전생 테스트 해 보기</button>
+      </article><aside class="room-class"><a class="room-go" href="past-life/">전생 테스트 해 보기</a>
         ${h.alcohol ? '<p class="fine">술이라서 휴대폰 본인인증으로 19세 이상임을 확인한 분만 살 수 있어요.</p>' : ''}</aside></div>`;
     },
 
@@ -160,27 +146,10 @@
       <p class="fine">아직 연결 전이에요. 다음 단계에서 열려요.</p></div></div>`;
     },
 
+    /* 전생 테스트는 past-life/ (오민주 테스트, 문항·결과는 Supabase quiz_types·quiz_questions). 예전 #/test 주소로 오면 그리로 보낸다 */
     test(step, code) {
-      if (step === 'result') return resultPage(code);
-      const answers = store.get('answers', []);
-      const total = D.questions.length;
-      const n = Math.min(Number(step) || 0, total + 1);
-      if (!n) {
-        const saved = store.get('result', null);
-        return `<div class="svc narrow">${head('전생 테스트', `나는 전생에 어떤 장인이었을까? 질문 ${total}개만 답하면 나와요. 3분, 로그인 없이.<br>재미로 보는 이야기예요.`)}
-        <div class="stack"><button class="cta" data-act="start">내 전생 알아보기</button>${saved && item(saved) ? `<a class="cta line" href="#/test/result/${saved}">지난번에 나온 내 전생</a>` : ''}</div></div>`;
-      }
-      if (n > answers.length + 1) { location.replace('#/test'); return ''; }
-      const bar = (i) => `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total + 1}" aria-valuenow="${i}"><i style="width:${(i / (total + 1)) * 100}%"></i></div>`;
-      if (n <= total) {
-        const q = D.questions[n - 1];
-        return `<div class="svc narrow">${back(n > 1 ? '#/test/' + (n - 1) : '#/test', '이전')}<p class="dt-k">내 전생 찾는 중 · ${n} / ${total + 1}</p>${bar(n - 1)}${head(esc(q.q))}
-        <div class="stack">${q.a.map((o, i) => `<button class="opt" data-act="answer" data-q="${n - 1}" data-i="${i}" aria-pressed="${answers[n - 1] === i}">${esc(o.t)}</button>`).join('')}</div></div>`;
-      }
-      const known = store.get('known', []);
-      return `<div class="svc narrow">${back('#/test/' + total, '이전')}<p class="dt-k">${total + 1} / ${total + 1}</p>${bar(total)}${head('들어 본 이름이 있나요?', '점수에는 들어가지 않아요. 없으면 바로 확인하세요.')}
-      <div class="chips">${D.items.map((h) => `<button class="opt" data-act="known" data-id="${h.id}" aria-pressed="${known.includes(h.id)}">${esc(h.name)}</button>`).join('')}</div>
-      <div class="stack"><button class="cta" data-act="finish">내 전생 보기</button></div></div>`;
+      location.replace('past-life/' + (step === 'result' && item(code) ? '#' + code : ''));
+      return '';
     },
 
     signup() { return pages.login(); },
@@ -239,114 +208,18 @@
     <section class="dt-sec" id="keep"><h3>곁에 두기 · 굿즈</h3>${cards ? `<div class="shop">${cards}</div>` : `<div class="dt-wait"><b>${esc(h.keep)}</b>준비하고 있어요.</div>`}</section>`;
   }
 
-  function resultPage(code) {
-    const h = item(code);
-    if (!h) return pages.missing();
-    return `<div class="svc narrow"><div class="done"><p class="dt-k">당신의 전생은</p><div class="seal" aria-hidden="true">${h.glyph}</div><h2 class="bok">${esc(h.who)}</h2>
-    <p class="dt-lede"><b>${esc(h.line)}</b></p><p class="dt-lede">${esc(h.story)}</p><p class="words">${h.words.map((w) => `<span>#${esc(w)}</span>`).join('')}</p><p>${esc(h.desc)}</p>
-    <p class="dt-note">종목과 성향의 연결은 재미로 붙인 이야기예요. 전통에서 정해진 뜻은 아니에요.</p></div>
-    <div id="aibox" data-code="${esc(code)}"></div>
-    <div class="two"><button class="cta" data-act="jump" data-to="make">전생의 솜씨 해 보기</button><button class="cta line" data-act="jump" data-to="keep">전생의 솜씨 곁에 두기</button></div>
-    <div class="stack"><button class="cta line" data-act="share" data-id="${code}">친구의 전생도 물어보기</button>
-    <button class="cta line" data-act="card" data-id="${code}">전생 카드 저장하기</button></div>
-    ${makeAndKeep(h)}
-    <div class="stack"><button class="cta line" data-act="start">다시 해 보기</button></div></div>`;
-  }
-
-  /* 인스타 스토리 크기(1080x1920) 결과 카드 */
-  function saveCard(h) {
-    const c = document.createElement('canvas');
-    c.width = 1080;
-    c.height = 1920;
-    const x = c.getContext('2d');
-    const font = '"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
-    const text = (t, y, size, color, weight) => {
-      x.fillStyle = color;
-      x.font = `${weight || 700} ${size}px ${font}`;
-      x.fillText(t, 540, y);
-    };
-    /* 검은 바탕에 흰 종이 한 장, 겹테두리 */
-    x.fillStyle = '#000';
-    x.fillRect(0, 0, 1080, 1920);
-    x.fillStyle = '#fff';
-    x.fillRect(90, 150, 900, 1500);
-    x.strokeStyle = '#000';
-    x.lineWidth = 14;
-    x.strokeRect(125, 185, 830, 1430);
-    x.lineWidth = 4;
-    x.strokeRect(150, 210, 780, 1380);
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    text('나의 전생은', 330, 52, '#555', 600);
-    text(h.who, 500, h.who.length > 3 ? 120 : 170, '#000', 500);
-    x.fillStyle = '#000';
-    x.beginPath();
-    x.arc(540, 870, 210, 0, Math.PI * 2);
-    x.fill();
-    text(h.glyph, 875, 230, '#fff', 500);
-    text(h.line, 1190, 56, '#000', 700);
-    text(h.words.map((w) => '#' + w).join('  '), 1300, 44, '#000', 600);
-    text(h.one, 1460, 42, '#555', 500);
-    text('너의 전생은?  · 공명', 1760, 44, '#fff', 600);
-    c.toBlob((blob) => {
-      if (!blob) return toast('카드를 만들지 못했어요');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `gongmyeong_jeonsaeng_${h.id}.png`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      toast('전생 카드를 저장했어요');
-    }, 'image/png');
-  }
-
-  async function share(h) {
-    const url = location.href.split('#')[0] + '#/test';
-    const textLine = `나 전생에 ${h.who}이었대. 너는? #공명전생테스트`;
-    try {
-      if (navigator.share) { await navigator.share({ title: '공명', text: textLine, url }); return; }
-      await navigator.clipboard.writeText(textLine + '\n' + url);
-      toast('초대 글과 링크를 복사했어요');
-    } catch (e) {
-      if (e.name !== 'AbortError') toast('공유하지 못했어요');
-    }
-  }
-
   const actions = {
     go(el) { location.hash = el.dataset.to; },
-    start() { store.set('answers', []); store.set('known', []); location.hash = '#/test/1'; },
-    answer(el) {
-      const answers = store.get('answers', []);
-      const q = Number(el.dataset.q);
-      answers[q] = Number(el.dataset.i);
-      store.set('answers', answers);
-      location.hash = '#/test/' + (q + 2);
-    },
-    known(el) {
-      const set = new Set(store.get('known', []));
-      set.has(el.dataset.id) ? set.delete(el.dataset.id) : set.add(el.dataset.id);
-      store.set('known', [...set]);
-      el.setAttribute('aria-pressed', set.has(el.dataset.id));
-    },
-    finish() {
-      const result = scoreOf(store.get('answers', []));
-      if (!result) { location.hash = '#/test'; return; }
-      store.set('result', result);
-      window.GM.logResult?.(result);
-      location.hash = '#/test/result/' + result;
-    },
     like(el) {
       const set = new Set(store.get('likes', []));
       set.has(el.dataset.id) ? set.delete(el.dataset.id) : set.add(el.dataset.id);
       store.set('likes', [...set]);
       render(false);
-    },
-    jump(el) { document.getElementById(el.dataset.to).scrollIntoView({ behavior: 'smooth' }); },
-    share(el) { share(item(el.dataset.id)); },
-    card(el) { saveCard(item(el.dataset.id)); }
+    }
   };
 
   /* 상단 '처음으로 / …' 줄에 쓰는 이름. 둘째 값은 상세 화면 이름 */
-  const CRUMB = { classes: ['원데이 클래스', '클래스 상세'], goods: ['굿즈샵', '상품 상세'], test: ['전생 테스트', '진행 중'], items: ['일곱 종목'], order: ['주문하기'], orders: ['마이'], login: ['로그인'], signup: ['회원가입'], forgot: ['비밀번호 찾기'], reset: ['새 비밀번호'], welcome: ['가입 마무리'], profile: ['내 정보'], ask: ['문의하기'], adult: ['성인 인증'], news: ['인스타 모아 보기'], apply: ['클래스 신청'] };
+  const CRUMB = { classes: ['원데이 클래스', '클래스 상세'], goods: ['굿즈샵', '상품 상세'], items: ['일곱 종목'], order: ['주문하기'], orders: ['마이'], login: ['로그인'], signup: ['회원가입'], forgot: ['비밀번호 찾기'], reset: ['새 비밀번호'], welcome: ['가입 마무리'], profile: ['내 정보'], ask: ['문의하기'], adult: ['성인 인증'], news: ['인스타 모아 보기'], apply: ['클래스 신청'] };
   function render(moved) {
     const [page = '', a, b] = location.hash.replace(/^#\/?/, '').split('/');
     const name = page || 'home';
@@ -354,7 +227,6 @@
     view.innerHTML = (Object.hasOwn(pages, name) ? pages[name] : pages.missing)(a, b);
     /* 한옥 그림은 처음 화면에서만 보인다 */
     document.body.dataset.view = name;
-    if (name === 'test') CRUMB.test[1] = a === 'result' ? '결과' : '진행 중';
     const crumb = CRUMB[name] && (a && CRUMB[name][1] ? `<a href="#/${name}">${CRUMB[name][0]}</a><span aria-hidden="true"> / </span>${CRUMB[name][1]}` : CRUMB[name][0]);
     $('#crumb-t').innerHTML = crumb || '';
     document.title = (crumb ? (a && CRUMB[name][1] ? CRUMB[name][1] : CRUMB[name][0]) : '사라지기 전에, 알려지게') + ' — 공명:共鳴';
@@ -368,7 +240,6 @@
     if (el && actions[el.dataset.act]) actions[el.dataset.act](el);
   });
   window.addEventListener('hashchange', () => render(true));
-  window.GONGMYEONG = { scoreOf };
   /* shop.js 가 화면과 동작을 더한다 */
   window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, after: [] };
   if (!/^#\/goods/.test(location.hash)) render(false);   /* 굿즈 화면은 shop.js 가 바로 이어서 그린다 (시안 화면이 잠깐 보이지 않게) */

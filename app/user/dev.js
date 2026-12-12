@@ -17,7 +17,7 @@ for (const file of [path.join(ROOT, '.env'), path.join(ROOT, '..', 'manager', '.
   } catch (e) { /* 파일이 없으면 지나간다 */ }
 }
 
-const API = { '/api/config': require('./api/config'), '/api/ai': require('./api/ai'), '/api/adult': require('./api/adult') };
+const API = { '/api/config': require('./api/config'), '/api/adult': require('./api/adult') };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 http.createServer((req, res) => {
@@ -33,7 +33,7 @@ http.createServer((req, res) => {
     });
     return;
   }
-  const name = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname).slice(1);
+  const name = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname).slice(1) + (url.pathname.endsWith('/') ? 'index.html' : '');   // past-life/ 같은 폴더 주소는 그 안의 index.html
   const file = path.resolve(ROOT, name);
   const hidden = !file.startsWith(ROOT + path.sep) || name.split('/').some((p) => p.startsWith('.')) || name.startsWith('api/') || name === 'dev.js';
   if (hidden || !TYPES[path.extname(file)] || !fs.existsSync(file)) { res.statusCode = 404; return res.end('not found'); }

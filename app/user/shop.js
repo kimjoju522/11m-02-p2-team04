@@ -1,4 +1,4 @@
-/* 공명 사용자 웹: 굿즈 주문·로그인·문의(Supabase)와 AI 전생 이야기(api/ai).
+/* 공명 사용자 웹: 굿즈 주문·로그인·문의(Supabase).
    api/config 가 값을 줄 때만 켜진다. 서버 없이 파일만 열면 app.js 의 둘러보기만 된다. */
 (function () {
   'use strict';
@@ -39,12 +39,6 @@
   async function token(grant, body) {
     keep(await api('/auth/v1/token?grant_type=' + grant, { method: 'POST', body }));
   }
-
-  /* 테스트 결과 종류만 남긴다(이름 없음). 통계용이라 실패해도 화면은 그대로 둔다. */
-  G.logResult = (type) => {
-    if (!cfg.url) return;
-    api('/rest/v1/quiz_logs', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: { result_type: type } }).catch(() => {});
-  };
 
   const here = () => location.origin + location.pathname;
 
@@ -624,37 +618,9 @@
       try { await api('/rest/v1/rpc/cancel_order', { method: 'POST', auth: true, body: { p_id: el.dataset.id } }); toast('주문을 취소했어요'); }
       catch (e) { toast(e.message); }
       loadMine();
-    },
-    async story(el) {
-      const box = $('#aibox'), code = box.dataset.code, note = ($('#ainote').value || '').trim();
-      const picked = store.get('answers', []).map((c, i) => D.questions[i] && D.questions[i].a[c] && D.questions[i].a[c].t).filter(Boolean);
-      el.disabled = true;
-      el.textContent = '이야기를 쓰는 중이에요…';
-      try {
-        const res = await fetch('api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, answers: picked, note }) });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.story) throw new Error(data.error || '지금은 쓰지 못했어요');
-        store.set('past_' + code, { story: data.story, tip: data.tip });
-        fillStory();
-      } catch (e) {
-        toast(e.message);
-        el.disabled = false;
-        el.textContent = 'AI에게 다시 부탁하기';
-      }
     }
   });
 
-  function fillStory() {
-    const box = $('#aibox');
-    if (!box || !cfg.ai) return;
-    const saved = store.get('past_' + box.dataset.code, null);
-    box.innerHTML = `<div class="box"><b>AI가 써 주는 내 전생 이야기</b>
-      ${saved ? `<p>${esc(saved.story)}</p><p class="lead">${esc(saved.tip)}</p>` : ''}
-      <label class="form">요즘 고민 한 줄 (선택)<input id="ainote" maxlength="60" placeholder="예: 새 일을 시작하고 싶어요"></label>
-      <div class="stack"><button class="cta line" data-act="story">${saved ? '다시 써 달라고 하기' : '내 이야기 받기'}</button></div>
-      <p class="sub">재미로 보는 글이에요. 무료 AI를 쓰니 이름·연락처는 적지 마세요.</p></div>`;
-  }
-  G.after.push(fillStory);
   /* 내 주문은 열 때마다 새로 받는다 (매니저가 바꾼 상태가 보이게) */
 
   document.addEventListener('submit', async (e) => {
@@ -803,6 +769,6 @@
     goodsReady = true;   /* DB 주소가 없거나 못 읽었으면 예전 시안 화면으로 */
     G.render(false);
   }
-  if (/^#\/(goods|items|test\/result)/.test(location.hash)) G.render(false);   /* app.js 가 먼저 그린 시안 화면을 바로 '불러오는 중'으로 */
+  if (/^#\/(goods|items)/.test(location.hash)) G.render(false);   /* app.js 가 먼저 그린 시안 화면을 바로 '불러오는 중'으로 */
   start();
 })();
