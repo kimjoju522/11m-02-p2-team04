@@ -60,11 +60,62 @@
   }
 
   /* ── 굿즈 ── */
-  const picture = (p) => (p.images && p.images.length
-    ? `<div class="gallery">${p.images.map((src) => `<img src="${esc(src)}" alt="${esc(p.title)}">`).join('')}</div>`
-    : `<div class="dt-ph">${G.motif(p.item_id)}</div>`);
-  const priceText = (p) => (p.is_sample ? '시안' : p.price ? won(p.price) : '가격 미정');
-  const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '시안' : '판매 중', kicker: '', name: esc(p.title), price: esc(priceText(p)) });
+  const tx = (v) => esc(v == null ? '' : String(v)).replace(/\n/g, '<br>');
+  const isLiquor = (p) => p.product_type === '술' || p.item_id === 'hahyangju';
+  const priceText = (p) => (p.is_sample ? (p.price ? '예정가 ' + won(p.price) : '판매 준비 중') : p.price ? won(p.price) : '가격 미정');
+  const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '시안' : '판매 중', kicker: `${esc(item(p.item_id).bok)} 지니기`, name: esc(p.title), price: `${esc(item(p.item_id).name)} · ${esc(priceText(p))}` });
+
+  /* 상세페이지: DB 칸(Minji 설계, data/goods/README.md 2장 순서)을 그대로 그린다. 빈 칸은 건너뛴다 */
+  const rowsOf = (v) => (Array.isArray(v) ? v : []).filter((r) => r && typeof r === 'object');
+  const sec = (title, body) => (body ? `<section class="gd-sec">${title ? `<h3 class="gd-t">${tx(title)}</h3>` : ''}${body}</section>` : '');
+  const para = (v) => (v ? `<p>${tx(v)}</p>` : '');
+  const table = (pairs) => {
+    const rows = pairs.filter(([, v]) => v != null && v !== '');
+    return rows.length ? `<table class="gd-table"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${tx(k)}</th><td>${tx(v)}</td></tr>`).join('')}</tbody></table>` : '';
+  };
+  const weight = (g) => (g ? (g >= 1000 ? `약 ${(g / 1000).toLocaleString('ko-KR')}kg` : `약 ${g}g`) : '');
+  const shipLine = (p) => [p.ship_fee === 0 ? '무료 배송' : p.ship_fee ? `배송비 ${won(p.ship_fee)}` : '',
+    p.lead_days ? (p.ship_type === '주문 제작' ? `주문 제작 · 주문 후 약 ${p.lead_days}일 안에 출고` : `결제 후 ${p.lead_days}일 안에 출고`) : p.ship_type || ''].filter(Boolean).join(' · ');
+  const noticeLine = (s) => (/^※ ?경고/.test(s) ? `<p class="gd-warn">${tx(s)}</p>`
+    : /^19세 미만/.test(s) ? `<p class="gd-adult"><span class="gd-19" aria-label="19세 이상">19</span>${tx(s)}</p>` : `<p>${tx(s)}</p>`);
+
+  function goodsDetail(p) {
+    const h = item(p.item_id), cls = D.classes.find((c) => c.item === p.item_id);
+    const known = D.products.some((x) => x.id === p.id), liked = store.get('likes', []).includes(p.id);
+    const adult = isLiquor(p), ok = adult && G.adultOk && G.adultOk();
+    const can = !p.is_sample && p.price && (!adult || ok);
+    const steps = (list, head, body) => (list.length ? `<ol class="gd-steps">${list.map((r) => `<li>${head && r[head] ? `<b>${tx(r[head])}</b>` : ''}${body && r[body] ? `<span>${tx(r[body])}</span>` : ''}</li>`).join('')}</ol>` : '');
+    const usage = rowsOf(p.install_steps);
+    const parts = [
+      `<header class="gd-top"><p>${esc(h.name)} × 공명</p><h2 class="gd-h">${tx(p.title)}</h2>${para(p.subtitle)}${p.hook ? `<p><b>${tx(p.hook)}</b></p>` : ''}</header>`,
+      p.images && p.images.length ? `<div class="gallery">${p.images.map((src, i) => `<img src="${esc(src)}" alt="${esc(p.title)} 사진 ${i + 1}">`).join('')}</div>` : '',
+      sec('', para(p.intro_scene) || para(p.description)),
+      sec('전통의 의미', para(p.story_tradition) + rowsOf(p.motifs).map((m) => `<div class="gd-motif"><h4>${tx(m['문양'])}</h4>${para(m['뜻'])}${m['바람'] ? `<p class="gd-wish">${tx(m['바람'])} 바라는 마음</p>` : ''}</div>`).join('')),
+      sec('이 물건만의 이야기', rowsOf(p.selling_points).map((r, i) => `<div class="gd-point"><p class="gd-k">POINT ${String(i + 1).padStart(2, '0')}</p><h4>${tx(r['제목'])}</h4>${para(r['설명'])}</div>`).join('')),
+      sec('만든 사람', (p.maker_photo ? `<figure class="gd-img"><img src="${esc(p.maker_photo)}" alt="${esc(h.name)} 보유자의 작업 모습" loading="lazy">${p.maker_photo_credit ? `<figcaption class="gd-cap">${tx(p.maker_photo_credit)}</figcaption>` : ''}</figure>` : '') + para(p.story_maker)),
+      sec('만드는 과정', steps(rowsOf(p.process_steps), '단계', '설명')),
+      sec('이럴 때 곁에', steps(rowsOf(p.use_scenes), '', '장면')),
+      sec('이런 분께 권해요', steps(rowsOf(p.recommend_for), '', '내용')),
+      sec('고를 수 있는 구성', table(rowsOf(p.options).map((o) => [o['이름'] || o['순서'] || '', Object.entries(o).filter(([k]) => !['순서', '이름'].includes(k)).map(([k, v]) => `${k}: ${v}`).join(' · ')]))),
+      sec('크기와 쓰는 법', (p.size_image ? `<div class="gd-img"><img src="${esc(p.size_image)}" alt="${esc(p.title)} 크기" loading="lazy"></div>` : '') + table(rowsOf(p.product_details).map((r) => [r['부분'], r['설명']]))),
+      sec('제품 정보', table([['크기', p.size], ['무게', weight(p.weight_g)], ['소재', p.materials],
+        ['구성', (p.package_items || []).join(', ')], ['만든 곳', p.maker], ['제조국', p.origin_country], ['품질 보증', p.warranty],
+        ...Object.entries(p.specs && typeof p.specs === 'object' ? p.specs : {})])
+        + (usage.length ? `<h4 class="gd-sub">사용 방법</h4><ol class="gd-steps">${usage.filter((r) => r['순서'] !== '-').map((r) => `<li><span>${tx(r['방법'])}</span></li>`).join('')}</ol>${usage.filter((r) => r['순서'] === '-').map((r) => `<p class="gd-note">${tx(r['방법'])}</p>`).join('')}` : '')
+        + (p.care ? `<h4 class="gd-sub">관리법</h4>${para(p.care)}` : '')),
+      sec('알아 두세요', (p.notice || []).map(noticeLine).join('')),
+      sec('배송·교환', (shipLine(p) ? `<p><b>${tx(shipLine(p))}</b></p>` : '') + para(p.shipping_info)),
+      sec('자주 묻는 질문', rowsOf(p.faq).map((r) => `<details class="gd-faq"><summary>${tx(r['질문'])}</summary>${para(r['답'])}</details>`).join('')),
+      p.is_sample ? '<p class="gd-note">이 페이지는 공명 프로젝트의 기획 예시이며, 실제 판매 상품이 아닙니다.</p>' : '',
+    ].join('');
+    const buy = adult && !ok ? `<a class="cta" href="#/adult/${esc(p.id)}">성인 인증하고 구매하기</a>`
+      : can ? `<a class="cta" href="#/order/${esc(p.id)}">주문하기</a>` : '<button class="cta" disabled>구매 준비 중</button>';
+    return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈샵')}<div class="gd">${parts}</div></article>
+      <aside class="panel"><p class="dt-k">${esc(h.name)} · 굿즈</p><h2 class="pname">${tx(p.title)}</h2>${p.hook ? `<p class="plain">${tx(p.hook)}</p>` : ''}
+      <p class="plain boxed"><b>${esc(priceText(p))}</b>${p.list_price && p.price && p.list_price > p.price ? ` <s>${won(p.list_price)}</s>` : ''}${shipLine(p) ? `<br>${tx(shipLine(p))}` : ''}${p.is_sample ? '<br>기획 예시라 아직 팔지 않아요.' : ''}</p>
+      ${adult ? `<p class="gd-adult small"><span class="gd-19" aria-label="19세 이상">19</span>${ok ? '성인 인증을 마쳤어요.' : '성인 인증 후 구매할 수 있어요. 19세 미만에게는 팔지 않아요.'}</p>` : ''}
+      <div class="btns">${known ? `<button class="cta" data-act="like" data-id="${esc(p.id)}" aria-pressed="${liked}">${liked ? '♥ 내 복으로 담았어요' : '♡ 이 복 담아 두기'}</button>` : ''}${buy}${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div></aside></div></div>`;
+  }
 
   const base = { goods: G.pages.goods, login: G.pages.login, home: G.pages.home, classes: G.pages.classes };
 
@@ -79,14 +130,9 @@
 
   G.pages.goods = (id) => {
     const p = products.find((x) => x.id === id);
-    if (p) {
-      const can = !p.is_sample && p.price;
-      return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈')}<h2>${esc(p.title)}</h2><p class="dt-lede">${esc(p.description)}</p>${picture(p)}</article>
-      <aside class="panel"><div class="sum first"><b>${esc(priceText(p))}</b></div>
-      <div class="btns">${can ? `<a class="cta" href="#/order/${esc(p.id)}">주문하기</a>` : '<button class="cta" disabled>구매 준비 중</button>'}<a class="cta line" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a></div></aside></div></div>`;
-    }
+    if (p) return goodsDetail(p);
     if (id) return base.goods(id);
-    return base.goods(undefined, products.map(card).join(''));
+    return base.goods(undefined, products.map(card).join(''), { ids: products.map((x) => x.id), sample: products.length > 0 && products.every((x) => x.is_sample) });
   };
 
   const goodsPage = G.pages.goods;
@@ -359,6 +405,9 @@
 
   async function loadProducts() {
     try { products = await api('/rest/v1/products?status=eq.published&select=*&order=created_at.desc'); } catch (e) { products = []; }
+    /* 같은 때 올린 상품은 사용자 웹 시안 순서(data.js)대로, 새로 올린 상품은 맨 앞에 */
+    const at = (p) => { const i = D.products.findIndex((x) => x.id === p.id); return i < 0 ? -1 : i; };
+    products = products.map((p, i) => [p, i]).sort((a, b) => (a[0].created_at === b[0].created_at ? at(a[0]) - at(b[0]) : a[1] - b[1])).map(([p]) => p);
   }
 
   /* ── 클래스·홍보물 ── 운영 매니저 웹에서 게시한 것만 보여 준다(id가 gm- 로 시작) */

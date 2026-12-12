@@ -133,8 +133,8 @@
       <p>${D.past.map((p) => `<a href="#/items/${p.item}">${day(p.date)} · <b>${esc(item(p.item).name)}</b></a>`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section></div>`;
     },
 
-    /* live 는 shop.js 가 넘기는 판매 중 상품 목록 */
-    goods(id, live) {
+    /* live 는 shop.js 가 넘기는 DB 상품 카드, opt.ids 는 그 상품 번호(같은 상품 시안 카드는 빼려고), opt.sample 은 모두 기획 예시인지 */
+    goods(id, live, opt = {}) {
       if (id) {
         const p = D.products.find((x) => x.id === id);
         if (!p) return pages.missing();
@@ -147,8 +147,10 @@
         <div class="btns"><button class="cta" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${liked ? '♥ 내 복으로 담았어요' : '♡ 이 복 담아 두기'}</button>
         <button class="cta" disabled>구매 준비 중</button>${cls ? `<a class="cta line" href="#/classes/${esc(cls.id)}">직접 만들어 보기</a>` : ''}<a class="cta line" href="#/ask/product/${p.id}">이 상품 문의하기</a></div></aside></div></div>`;
       }
-      return `${live ? `<div class="svc">${head('굿즈샵', '공명인의 무늬와 솜씨를 일상 물건으로 옮겼습니다.')}<div class="shop">${live}</div></div>` : ''}<div class="svc">${live ? '<h3 class="part">시안</h3>' : head('굿즈샵', '공명인의 무늬와 솜씨를 일상 물건으로 옮겼습니다. 아직은 시안이라 팔지 않아요.')}<div class="shop">${D.products.map(goodsCard).join('')}</div>
-      <p class="svc-note">다른 복의 굿즈는 시안을 준비하고 있어요.</p></div>`;
+      const rest = D.products.filter((p) => !(opt.ids || []).includes(p.id));
+      const lead = '공명인의 무늬와 솜씨를 일상 물건으로 옮겼습니다.';
+      return `${live ? `<div class="svc">${head('굿즈샵', lead + (opt.sample ? ' 아직은 기획 예시라 팔지 않아요.' : ''))}<div class="shop">${live}</div>${rest.length ? '' : '<p class="svc-note">다른 복의 굿즈는 시안을 준비하고 있어요.</p>'}</div>` : ''}${rest.length ? `<div class="svc">${live ? '<h3 class="part">시안</h3>' : head('굿즈샵', lead + ' 아직은 시안이라 팔지 않아요.')}<div class="shop">${rest.map(goodsCard).join('')}</div>
+      <p class="svc-note">다른 복의 굿즈는 시안을 준비하고 있어요.</p></div>` : ''}`;
     },
 
     login() {
