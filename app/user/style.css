@@ -201,3 +201,14 @@ a.room-go{display:flex;align-items:center;justify-content:center;text-decoration
 .opt-total b{font-size:18px}
 /* 오른쪽 상자가 화면보다 길어지면(구성 고르기를 펼쳤을 때) 상자 안에서 내려 볼 수 있게 */
 @media(min-width:901px){.dt-wrap>.panel{max-height:calc(100vh - var(--stick,150px) - 16px);overflow-y:auto;overscroll-behavior:contain}}
+
+/* 로딩: 울림이가 낮의 한옥 골목을 달려온다 (ulimi-alley.js) */
+.ua{position:relative;height:300px;border-radius:14px;overflow:hidden;background:#d6e8f2;isolation:isolate}
+.ua canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ua img{position:absolute;left:0;top:0;width:10px;height:10px;transform-origin:50% 100%;pointer-events:none;opacity:0;max-width:none}
+.ua-say{position:absolute;top:14px;left:16px;right:16px;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center;font-weight:700;font-size:14px;line-height:1.45;color:#1d1d22;background:rgba(255,255,255,.86);padding:7px 16px;border-radius:16px;word-break:keep-all;overflow-wrap:normal}
+.ua-say small{display:block;color:#5f5f6a;font-weight:500;font-size:12px}
+.ua-bar{position:absolute;left:24px;right:24px;bottom:12px;height:5px;border-radius:5px;background:rgba(255,255,255,.75)}
+.ua-bar b{display:block;height:100%;width:0;border-radius:5px;background:#9b5d55}
+.ua{grid-column:1/-1;margin:12px 0;border-radius:6px}
+.ua-bar b{background:#a3261c}

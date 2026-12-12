@@ -63,7 +63,7 @@
   /* 종목 화면·전생 결과의 굿즈 카드. DB를 읽었으면 DB에 게시된 것만 (내린 상품은 예전 시안 카드로도 안 보인다).
      읽는 중이면 '불러오는 중', DB를 못 읽었을 때만 null 을 돌려 app.js 가 시안 카드를 쓴다 */
   G.goodsCards = (itemId) => {
-    if (!goodsReady) return '<p class="empty" role="status">상품을 불러오는 중이에요…</p>';
+    if (!goodsReady) return ulimiAlley.html('상품을 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp');
     return dbOk ? products.filter((p) => p.item_id === itemId).map(card).join('') : null;
   };
 
@@ -182,7 +182,7 @@
   /* DB를 다 읽기 전에는 예전 시안 화면을 잠깐 보였다가 바꾸지 않고, 불러오는 중이라고만 보인다 */
   let goodsReady = false;
   G.pages.goods = (id) => {
-    if (!goodsReady) return `<div class="svc">${id ? back('#/goods', '굿즈샵') : G.head('굿즈샵')}<p class="empty" role="status">상품을 불러오는 중이에요…</p></div>`;
+    if (!goodsReady) return `<div class="svc">${id ? back('#/goods', '굿즈샵') : G.head('굿즈샵')}${ulimiAlley.html('상품을 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp')}</div>`;
     const p = products.find((x) => x.id === id);
     if (p) return goodsDetail(p);
     if (id) return dbOk ? G.pages.missing() : base.goods(id);   /* DB에서 내린 상품은 예전 시안 상세로도 열리지 않게 */
@@ -280,7 +280,7 @@
   const profilePage = (first) => {
     if (!cfg.url) return base.login();
     if (!session.get()) return G.pages.login();
-    if (myProfile === undefined) { loadProfile().then(() => G.render(false)); return '<div class="svc narrow"><p class="plain">불러오는 중이에요…</p></div>'; }
+    if (myProfile === undefined) { loadProfile().then(() => G.render(false)); return '<div class="svc narrow">' + ulimiAlley.html('내 정보를 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp') + '</div>'; }
     const pf = myProfile || {};
     return `<div class="svc narrow">${first ? '' : back('#/', '처음')}${G.head(first ? '가입을 마무리해요' : '내 정보', first ? '이메일 인증이 끝났어요. 공명에서 쓸 닉네임을 정해 주세요.' : esc(session.get().email || ''))}
     <div class="panel"><form id="profileForm" class="form" data-first="${first ? 1 : ''}">
@@ -549,7 +549,7 @@
     Object.keys(c).forEach((k) => { $('#c-' + k).textContent = c[k]; });
     d.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === mpTab)));
     $('#mp-who').textContent = (myProfile && myProfile.nickname ? myProfile.nickname + ' · ' : '') + ((session.get() || {}).email || '');
-    if (!myApps || !myOrders) { $('#mp-list').innerHTML = '<div class="mp-empty">불러오는 중이에요…</div>'; return; }
+    if (!myApps || !myOrders) { $('#mp-list').innerHTML = ulimiAlley.html('신청·주문 내역을 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp'); return; }
     const list = mpTab === 'order' ? orders.map(orderRec) : apps.filter((a) => (mpTab === 'attended') === (a.status === 'attended')).map(appRec);
     $('#mp-list').innerHTML = list.length ? list.join('') : `<div class="mp-empty">${EMPTY[mpTab]}</div>`;
   }
