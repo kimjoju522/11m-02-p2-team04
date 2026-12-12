@@ -455,6 +455,7 @@ button.ckr:hover>span:last-child{text-decoration:underline}
 .ua-say small{display:block;color:#5f5f6a;font-weight:500;font-size:12px}
 .ua-bar{position:absolute;left:24px;right:24px;bottom:12px;height:5px;border-radius:5px;background:rgba(255,255,255,.75)}
 .ua-bar b{display:block;height:100%;width:0;border-radius:5px;background:#9b5d55}
+.engr{margin-top:4px;display:inline-block;padding:3px 8px;border-radius:8px;background:#fff4d6;border:1px solid #e8c766;font-size:13px}.engr b{font-size:15px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -1383,11 +1384,19 @@ function shareBadge(){
 async function loadShop(){try{const r=await fetch('/api/supabase');const j=r.ok?await r.json():{};SB=j.url?j:null}catch(e){SB=null}if(SB&&SBS)await loadOnline();else render()}
 const onlineMine=o=>mine(DBHID[o.products?.item_id]||'');
 const onlineNew=()=>ONLINE.orders.filter(o=>o.status==='ordered');
+/* 굿즈 구성(옵션)과 새길 이름: 주문 표의 상품 칸 아래에 보인다 */
+function optCell(o){
+ if(!o.option_label&&!o.engrave_text)return '';
+ const extra=Number(o.option_extra)||0;
+ let h=`<div class="small mt2">구성: <b>${esc(o.option_label||'-')}</b>${extra?` (+${won(extra)})`:''}</div>`;
+ if(o.engrave_text)h+=`<div class="engr">새길 이름 <b>${esc(o.engrave_text)}</b></div><div class="small ${o.option_agreed?'muted':''}">${o.option_agreed?'각인 환불 안내에 동의했어요':'<b style="color:var(--red,#b3261e)">각인 환불 안내 동의 기록이 없어요</b>'}</div>`;
+ return h;
+}
 function vOnlineOrders(){
  if(!SB)return `<div class="card"><h3>온라인 주문 ${chip('연결 전','')}</h3><p class="small">사용자 웹의 주문·문의를 보려면 ${HOSTED?'서버 환경변수':'<code>app/manager/.env</code>'}에 <code>SUPABASE_URL</code>·<code>SUPABASE_ANON_KEY</code>를 넣어 주세요.</p>${isAdmin()?`<div class="mt2">${B('AI·인스타 연결 보기','nav',{to:'api'},'sm ghost')}</div>`:''}</div>`;
  if(!SBS)return `<div class="card" style="max-width:460px"><h3>온라인 연결 (주문·문의)</h3><p class="small muted">Supabase 에 직원으로 등록된 이메일 계정으로 한 번 로그인해요. 비밀번호는 저장하지 않아요.</p><form data-form="sblogin" class="mt2"><div class="f"><label for="sbm">이메일</label><input id="sbm" name="email" type="email" autocomplete="username" required></div><div class="f"><label for="sbp">비밀번호</label><input id="sbp" name="pw" type="password" autocomplete="current-password" required></div><button class="btn ok">연결하기</button></form></div>`;
  const list=ONLINE.orders.filter(onlineMine),edit=ONLINE.role==='admin'||ONLINE.role==='manager';
- const row=o=>`<tr><td style="min-width:130px">${edit&&o.status!=='canceled'?`<select data-change="ostat" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}">${Object.entries(OST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select>`:chip(OST[o.status]||o.status,'')}</td><td style="min-width:160px">${esc(o.products?.title||'')}</td><td>${o.qty}개<br><b>${won(o.amount)}</b></td><td>${esc(o.receiver)}<br><span class="small">${esc(o.phone)}</span></td><td style="min-width:200px">(${esc(o.zipcode)}) ${esc(o.address)}${o.memo?`<br><span class="small muted">메모: ${esc(o.memo)}</span>`:''}</td><td style="min-width:150px">${edit?`<input data-change="ocourier" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.courier||'')}" placeholder="택배사" aria-label="택배사"><input data-change="otrack" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.tracking_no||'')}" placeholder="송장 번호" aria-label="송장 번호" class="mt2">`:esc((o.courier||'')+' '+(o.tracking_no||''))}</td><td class="small">${esc(String(o.created_at).slice(0,10))}</td></tr>`;
+ const row=o=>`<tr><td style="min-width:130px">${edit&&o.status!=='canceled'?`<select data-change="ostat" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}">${Object.entries(OST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select>`:chip(OST[o.status]||o.status,'')}</td><td style="min-width:160px">${esc(o.products?.title||'')}${optCell(o)}</td><td>${o.qty}개<br><b>${won(o.amount)}</b></td><td>${esc(o.receiver)}<br><span class="small">${esc(o.phone)}</span></td><td style="min-width:200px">(${esc(o.zipcode)}) ${esc(o.address)}${o.memo?`<br><span class="small muted">메모: ${esc(o.memo)}</span>`:''}</td><td style="min-width:150px">${edit?`<input data-change="ocourier" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.courier||'')}" placeholder="택배사" aria-label="택배사"><input data-change="otrack" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.tracking_no||'')}" placeholder="송장 번호" aria-label="송장 번호" class="mt2">`:esc((o.courier||'')+' '+(o.tracking_no||''))}</td><td class="small">${esc(String(o.created_at).slice(0,10))}</td></tr>`;
  return `<div class="card"><h3>온라인 주문 (사용자 웹) <span class="row">${chip(onlineNew().filter(onlineMine).length+'건 새 주문',onlineNew().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err?`<div class="err">${esc(ONLINE.err)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>수량·금액</th><th>받는 분</th><th>주소</th><th>배송</th><th>받은 날</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?('아직 들어온 주문이 없어요. 30초마다 새로 확인해요.'):'불러오는 중이에요…'}</div>`}<p class="small muted mt2">결제는 아직 연결 전이라 '새 주문'은 주문 접수 상태예요. 입금을 확인하면 '결제 확인'으로 바꿔 주세요.</p></div>`;
 }
 /* 상품을 사용자 웹에 올리기 */
