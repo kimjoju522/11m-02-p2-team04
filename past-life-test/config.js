@@ -10,8 +10,7 @@ window.QUIZ_CONFIG = {
   // 사용자 웹의 화면 주소 (app/user/app.js 의 #/ 주소와 같음)
   links: {
     classFor: (id) => `#/items/${id}`,        // 대구에서 직접 이어 보기 → 종목 화면(클래스가 같이 보임)
-    goods: (productId) => `#/goods/${productId}`, // 굿즈 구경하러 가기 → 굿즈 상세
-    notify: (id) => `#/items/${id}`,          // 출시되면 알림 받기 → 아직 알림 기능이 없어 종목 화면으로 보냄
+    goods: (productId) => `#/goods/${productId}`, // 굿즈 구경하러 가기 → 굿즈샵 상품 상세
     item: (id) => `#/items/${id}`             // 하향주 이야기 보기
   },
 

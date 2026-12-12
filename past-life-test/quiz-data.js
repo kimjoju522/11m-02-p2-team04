@@ -16,7 +16,7 @@ window.QUIZ = {
       story: '정 끝을 은빛 표면에 대고, 망치로 톡, 톡.\n한 번에 한 줄씩, 꽃잎 하나가 천천히 피어나요.\n오랜 세월 그렇게 두드려 온 손이\n오늘도 작업대 앞에 앉아 있어요.',
       hook: '당신이 새기던 무늬,\n지금은 누가 이어 새기고 있을까요?',
       holders: 1,
-      goods: { name: '새김', what: '대나무·매화 무늬 금속 명함케이스', story: '전생에 새기던 꽃을, 이번 생엔 내 명함 위에.', onSale: true, productId: 'cardcase', img: 'img/goods/jogakjang_cardcase.webp', bg: 'linear-gradient(160deg,#eef1f4,#c7d0d8)' }
+      goods: { productId: 'cardcase', name: '새김 SAEGIM', what: '대구 조각장의 대나무·매화를 새긴 명함케이스', img: 'goods/jogakjang_cardcase.webp', price: 120000, sample: true, story: '전생에 새기던 꽃을, 이번 생엔 내 명함 위에.' }
     },
     somokjang: {
       craft: '소목장', level: '국가무형유산',
@@ -27,7 +27,7 @@ window.QUIZ = {
       story: '대패가 지나갈 때마다 나뭇결이 돌돌 말려 나와요.\n못 하나 없이, 홈과 촉을 맞춰 끼우면 딱.\n그렇게 짠 가구는 한 집에서 몇 대를 함께 살아요.\n오늘도 그 손은 나무를 맞추고 있어요.',
       hook: '못 하나 없이 짜던 그 손기술,\n아직 대구에 남아 있다는 걸 알았나요?',
       holders: 1,
-      goods: { name: '짜맞춤 열쇠걸이', what: '못 없이 끼워 늘리는 원목 모듈 (가칭)', story: '못 하나 없이 짜던 손기술을 우리 집 현관에.', onSale: false, icon: 'hanger', bg: 'linear-gradient(160deg,#f6ebdc,#dcc0a0)' }
+      goods: { productId: 'soban-tray', name: '짜임 JJAIM', what: '대구 소목장의 짜맞춤을 담은 미니 소반', img: 'goods/somokjang_soban.webp', price: null, sample: true, story: '못 하나 없이 짜 맞추던 손기술을, 이번 생엔 내 반지 자리로.' }
     },
     changhojang: {
       craft: '창호장', level: '대구시 무형유산',
@@ -38,7 +38,7 @@ window.QUIZ = {
       story: '가는 나무살을 하나하나 짜 맞춰요.\n해가 들면 창살 무늬가 방바닥에 그림자로 내려앉죠.\n빛이 어디로 들어올지까지 생각하며 만드는 일이에요.\n오늘도 그 손은 빛의 길을 내고 있어요.',
       hook: '당신이 내던 빛의 길,\n이제 아는 사람이 몇이나 남았을까요?',
       holders: 1,
-      goods: { name: '살빛', what: '창살 무늬 무드등', story: '전생에 내던 빛의 길을 이번 생엔 내 방 안에.', onSale: true, productId: 'window-lamp', img: 'img/goods/changhojang_lamp.webp', bg: 'linear-gradient(160deg,#fff3d6,#f2c779)' }
+      goods: { productId: 'window-lamp', name: '살빛 SALBIT', what: '대구 창호장의 팔각 창살을 담은 무드등', img: 'goods/changhojang_lamp.webp', price: 79000, sample: true, story: '전생에 내던 빛의 길을, 이번 생엔 내 방 안에.' }
     },
     dancheongjang: {
       craft: '단청장', level: '대구시 무형유산',
@@ -49,7 +49,7 @@ window.QUIZ = {
       story: '높은 처마 아래, 고개를 젖히고 붓을 들어요.\n정해진 무늬를 따라 색을 한 겹씩 올리면\n나무는 비바람을 견디고, 건물은 다시 숨을 쉬어요.\n오늘도 그 손은 색을 입히고 있어요.',
       hook: '당신이 입히던 색,\n다음엔 누가 입히게 될까요?',
       holders: 1,
-      goods: { name: '지켜주는 색', what: '단청 우산 · 노트북 파우치 (가칭)', story: '나무를 지키던 색이 이번 생엔 나를 지켜요.', onSale: false, icon: 'umb', bg: 'linear-gradient(160deg,#e3f1ea,#9fcbb6)' }
+      goods: { productId: 'lotus-bookmark', name: '연 YEON', what: '대구 단청장의 연꽃 무늬를 입힌 책갈피', img: 'goods/dancheongjang_bookmark.webp', price: null, sample: true, story: '전생에 입히던 색을, 이번 생엔 읽던 책 사이에.' }
     },
     daegojang: {
       craft: '대고장', level: '대구시 무형유산',
@@ -60,7 +60,7 @@ window.QUIZ = {
       story: '커다란 나무 통에 가죽을 씌우고, 당기고 또 당겨요.\n북채를 들어 한 번 울려 보면, 둥—\n소리가 맞을 때까지 몇 번이고 다시 고쳐요.\n오늘도 그 손은 소리를 다듬고 있어요.',
       hook: '당신이 울리던 북소리,\n다음 세대도 들을 수 있을까요?',
       holders: 1,
-      goods: { name: '둥', what: '블루투스 스피커', story: '전생에 울리던 소리를 이번 생엔 내 책상 위에서.', onSale: true, productId: 'drum-speaker', img: 'img/goods/daegojang_speaker.webp', bg: 'linear-gradient(160deg,#fde6df,#f2a593)' }
+      goods: null
     },
     mopiljang: {
       craft: '모필장', level: '대구시 무형유산',
@@ -71,7 +71,7 @@ window.QUIZ = {
       story: '짐승 털을 한 올 한 올 고르고, 빗질하고, 또 골라요.\n길이를 맞추고 단단히 묶어야 비로소 붓 한 자루.\n글씨 쓰는 사람은 몰라도, 붓은 그 정성을 기억해요.\n오늘도 그 손은 붓을 매고 있어요.',
       hook: '당신이 매던 붓,\n지금은 누가 매고 있는지 알고 있나요?',
       holders: 1,
-      goods: { name: '장원 붓 키링', what: '진짜 붓모를 넣은 미니 붓 키링 (가칭)', story: '전생에 매던 붓을 이번 생엔 가방에 달고 다녀요.', onSale: false, icon: 'brush', bg: 'linear-gradient(160deg,#e6eaf3,#aab6cf)' }
+      goods: { productId: 'brush-keyring', name: '한 올 HANOL', what: '대구 모필장의 붓을 작게 줄인 키링', img: 'goods/mopiljang_keyring.webp', price: null, sample: true, story: '전생에 매던 붓을, 이번 생엔 가방에 달고 다녀요.' }
     },
     hahyangju: {
       craft: '하향주', level: '대구시 무형유산',
@@ -83,10 +83,17 @@ window.QUIZ = {
       hook: '당신이 빚던 술의 향,\n기억하는 사람이 남아 있을까요?',
       holders: 1,
       holderLabel: '지금 대구에서 하향주 빚는 법을 지닌 보유자',
-      introOnly: true,   // 술이라 굿즈 카드 없이 소개만 (결정 D-04)
-      goods: null
+      introOnly: true,   // 버튼 1을 '하향주 이야기 보기'로
+      goods: { productId: 'hahyang-set', name: '하향주 연꽃 선물세트', what: '대구광역시 무형유산 하향주와 연꽃 잔 두 개', img: 'goods/hahyangju_set.png', price: null, sample: true, story: '전생에 빚던 술의 향을, 이번 생엔 좋은 사람과 나눠요.' }
     }
   },
+
+  /* 굿즈 카드 (goods)
+     - 화면은 Supabase products 표(사용자 웹 굿즈샵과 같은 표)에서 종목별 게시 상품을 읽어 이름·설명·사진·가격 표시를 그대로 씁니다.
+       그래서 굿즈샵에서 상품이나 사진을 바꾸면 여기도 자동으로 바뀝니다.
+     - 위 goods 값은 DB를 못 읽을 때만 쓰는 예비 값입니다 (굿즈샵 2026-12-12 기준). story(한 줄 이야기)는 항상 여기 값을 씁니다.
+     - img 는 사용자 웹 기준 경로라 사진도 사용자 웹에서 불러옵니다.
+     - goods: null 이면 굿즈 카드를 숨깁니다 (대고장: 굿즈샵에 게시된 상품 없음). */
 
   // 보유자 수 출처 (화면 숫자 아래 작게 표시)
   holdersSource: '국가유산청 자료 기준 · 공명 조사 2026.12',
