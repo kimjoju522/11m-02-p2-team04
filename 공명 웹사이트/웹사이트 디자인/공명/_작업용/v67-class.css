@@ -1,0 +1,28 @@
+
+  /* v67) 01 원데이 클래스 목록: 종목 탭 + 사진 카드 격자 (사진 · 딱지 · 종목 · 이름 · 날짜와 남은 자리 · 금액) */
+  .cls-tabs { display: flex; gap: clamp(18px, 2.2vw, 34px); margin: 0 0 clamp(20px, 2.6vw, 36px); border-bottom: 1px solid rgba(0,0,0,.16); overflow-x: auto; scrollbar-width: none; }
+  .cls-tabs::-webkit-scrollbar { display: none; }
+  .cls-tabs button { flex: none; margin: 0 0 -1px; padding: 12px 2px 12px; background: none; border: 0; border-bottom: 3px solid transparent; font: inherit; font-size: clamp(16px, 1.2vw, 19px); letter-spacing: -.02em; color: var(--muted); white-space: nowrap; cursor: pointer; }
+  .cls-tabs button:hover { color: #000; }
+  .cls-tabs button[aria-pressed="true"] { color: #000; font-weight: 700; border-bottom-color: #000; }
+  .cls-tabs button:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
+  .cgrid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(26px, 3vw, 44px) clamp(12px, 1.6vw, 24px); }
+  @media (min-width: 760px) { .cgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1180px) { .cgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .cgrid a { display: block; text-decoration: none; color: var(--ink); }
+  .cgrid a:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
+  .cgrid .ph { position: relative; aspect-ratio: 5 / 4; background: #fff var(--mesh); box-shadow: inset 0 0 0 1px #000; display: grid; place-items: center; overflow: hidden; }
+  .cgrid .ph img { position: absolute; left: 14%; top: 11%; width: 72%; height: 78%; object-fit: contain; filter: grayscale(1) contrast(1.06) drop-shadow(0 10px 12px rgba(0,0,0,.22)); transition: transform .4s cubic-bezier(.16,1,.3,1); }
+  .cgrid a:hover .ph img { transform: scale(1.05); }
+  .cgrid .tag { position: absolute; left: 0; top: 0; padding: 6px 10px; font-size: 13px; font-weight: 600; background: #000; color: #fff; }
+  .cgrid .tag.line { background: #fff; color: #000; box-shadow: inset 0 0 0 1px #000; }
+  .cgrid .k { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+  .cgrid h3 { margin: 4px 0 0; font-size: clamp(16px, 1.15vw, 19px); font-weight: 600; letter-spacing: -.02em; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cgrid .when { margin: 6px 0 0; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .cgrid .when b { font-weight: 700; }
+  .cgrid .pr { margin: 6px 0 0; font-size: clamp(17px, 1.25vw, 20px); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cgrid .pr small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--muted); }
+  .cgrid a.off .ph img { opacity: .35; } .cgrid a.off h3, .cgrid a.off .pr, .cgrid a.off .when { color: var(--muted); }
+  .cgrid .none { grid-column: 1 / -1; padding: 40px 0; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .cgrid .ph img { transition: none; } }
+  @media (max-width: 720px) { .topbar .menu a[aria-current] { color: #fff; } .topbar .menu a[aria-current] .mi { color: rgba(255,255,255,.6); } }

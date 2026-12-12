@@ -1,0 +1,12 @@
+
+  /* v68) 찜: 카드 사진 오른쪽 위 하트, 마이페이지 "찜한 클래스" 칸 */
+  .cgrid li { position: relative; }
+  .cgrid .like { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: #000; cursor: pointer; }
+  .cgrid .like svg { width: 24px; height: 24px; fill: #fff; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: transform .18s ease; }
+  .cgrid .like:hover svg { transform: scale(1.12); }
+  .cgrid .like[aria-pressed="true"] svg { fill: #000; }
+  .cgrid .like:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
+  .mp-sum { grid-template-columns: repeat(4, 1fr); }
+  .mp-sum span { display: block; word-break: keep-all; line-height: 1.35; }
+  .rec .acts a { font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; padding: 2px 0; }
+  @media (prefers-reduced-motion: reduce) { .cgrid .like svg { transition: none; } }

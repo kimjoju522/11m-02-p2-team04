@@ -1,0 +1,9 @@
+
+  /* v76) 굿즈샵 카드에도 찜 하트 */
+  .shop .sitem { position: relative; }
+  .shop .like { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: #000; cursor: pointer; }
+  .shop .like svg { width: 24px; height: 24px; fill: #fff; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: transform .18s ease; }
+  .shop .like:hover svg { transform: scale(1.12); }
+  .shop .like[aria-pressed="true"] svg { fill: #000; }
+  .shop .like:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
+  @media (prefers-reduced-motion: reduce) { .shop .like svg { transition: none; } }
