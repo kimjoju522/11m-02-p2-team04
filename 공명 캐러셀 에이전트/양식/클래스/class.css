@@ -1,0 +1,48 @@
+/* 공명 원데이 클래스 카드뉴스 양식 (견본 v3, 8장)
+   흐름: 1 표지 → 2 공감 → 3 종목·장인 → 4 하는 일 → 5 클래스 정보 → 6 현장 분위기 → 7 공명자 → 8 혜택·안내
+   굿즈 양식과 같은 뼈대(색·글꼴·줄·표지)를 쓰고, 클래스에만 있는 장을 더한다. */
+@import url("../굿즈/goods.css");
+
+/* ── 2 공감: 보는 사람의 마음을 두 마디로 짚는다 ── */
+.empathy .text { position: absolute; left: var(--pad); top: 150px; width: 860px; }
+.empathy .display + .display { margin-top: 72px; }
+.empathy .body { position: absolute; left: var(--pad); top: 920px; }
+.empathy .hanja-v { position: absolute; right: var(--pad); top: var(--pad); color: var(--muted); }
+
+/* ── 3 종목·장인: 굿즈 양식의 '손' 장(.hand)을 그대로 쓴다 ── */
+
+/* ── 4 하는 일: 실제 차례라 번호를 붙인다 ── */
+.intro .text { position: absolute; left: var(--pad); top: 120px; width: 900px; }
+.intro .body { margin-top: 24px; }
+.intro ol { position: absolute; left: var(--pad); right: var(--pad); top: 430px; list-style: none; border-top: var(--hair) solid; counter-reset: step; }
+.intro li {
+  counter-increment: step; display: flex; align-items: baseline; padding: 44px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, .25);
+  font-family: var(--serif); font-size: 46px; line-height: 1.4;
+}
+.intro li::before { content: counter(step); width: 120px; flex: none; font-family: var(--sans); font-size: 30px; color: var(--muted); }
+
+/* ── 5 클래스 정보: 시간·난이도·정원·준비물·결과물 ── */
+.facts .text { position: absolute; left: var(--pad); top: 120px; }
+.facts .spec { top: 480px; }
+.facts .spec div { padding: 28px 0; }
+
+/* ── 6 현장 분위기: 과정·완성작 사진 두 컷을 어긋나게 놓는다 ── */
+.scene .photo.a { left: var(--pad); top: var(--pad); width: 540px; height: 700px; }
+.scene .photo.b { right: var(--pad); top: 420px; width: 320px; height: 400px; }
+.scene .text { position: absolute; left: var(--pad); right: var(--pad); top: 900px; }
+.scene .quote { margin-top: 28px; font-size: 30px; line-height: 1.6; color: var(--muted); }
+.scene.one .photo.a { width: auto; right: var(--pad); }      /* 사진이 한 컷뿐일 때 */
+.scene.one .photo.b { display: none; }
+
+/* ── 7 공명자: 굿즈 양식의 줄과 칸(.seat .chain)을 쓰고, 아래에 받는 것을 적는다 ── */
+.seat .note { position: absolute; left: var(--pad); right: var(--pad); top: 640px; padding-top: 56px; border-top: var(--hair) solid; }
+.seat .note .body { margin-top: 28px; }
+
+/* ── 8 혜택·안내 (맺음) ── */
+.info .text { position: absolute; left: var(--pad); top: 120px; }
+.info .spec { top: 420px; }
+.info .spec div { padding: 30px 0; }
+.info .ask { position: absolute; left: var(--pad); top: 960px; }
+.dark .spec div { border-bottom-color: rgba(255, 255, 255, .3); }
+.dark .spec dt { color: rgba(255, 255, 255, .6); }
