@@ -686,10 +686,10 @@ const chip=(t,c='')=>`<span class="chip ${c}">${esc(t)}</span>`;
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)};
 async function copy(text){try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}toast('복사했어요')}
 
-const AG={1:{n:'질문지·기획',m:'상위',d:'요청을 나누고 질문지와 기본 기획을 만들어요'},2:{n:'소개 페이지 쓰기',m:'경량',d:'2030에게 보일 이름·소개·상세 페이지'},3:{n:'카드뉴스 쓰기',m:'경량+이미지',d:'인스타 여러 장 게시물·본문·해시태그'},4:{n:'사실 확인',m:'경량',d:'날짜·금액·인원이 입력한 값과 맞는지 대조'}};
+const AG={1:{n:'질문지·기획',m:'상위',d:'요청을 나누고 질문지와 기본 기획을 만들어요'},2:{n:'소개 페이지 쓰기',m:'경량',d:'2030에게 보일 이름·소개·상세 페이지'},3:{n:'카드뉴스 쓰기',m:'경량+이미지',d:'인스타 여러 장 게시물·본문·해시태그'},4:{n:'사실 확인',m:'경량',d:'날짜·금액·인원이 입력한 값과 맞는지 대조'},7:{n:'개설 기획안',m:'상위',d:'넣은 정보로 기획 의도·시간표·역할·안전을 짜요'},10:{n:'신청 상세페이지',m:'상위',d:'기획안으로 사용자 웹 신청 상세 글을 써요'}};
 const MLABEL={'상위':'꼼꼼한 AI','경량':'빠른 AI','경량+이미지':'빠른 AI + 그림'};
 const agNames=seq=>seq.map(s=>s.map(n=>AG[n].n).join(' + ')).join(' → ');
-const SEQ={class:[2,3,4],goods:[3,4],quiz:[3,4],notice:[3,4]};   /* 1(질문지·기획)은 빼서 기다리는 단계를 줄인다 */
+const SEQ={class:[7,2,3,10,4],goods:[3,4],quiz:[3,4],notice:[3,4]};   /* 1(질문지·기획)은 빼서 기다리는 단계를 줄인다 */
 const KIND={class:'클래스',goods:'굿즈',quiz:'전생 테스트',notice:'기타 공지'};
 const STAGES=[['draft','초안'],['mgr','매니저 확인'],['elder','무형유산 보유자 확인'],['pub','게시']];
 /* 홍보물의 '다음 할 일'. 상태(draft·mgr·elder·pub)는 그대로 두고, 화면에 보일 말만 정한다.
@@ -1059,12 +1059,14 @@ async function callAgent(ai,n,data){
 const FIXED_NOTES=['신청은 사용자 웹 01 원데이 클래스(프로필 링크)에서 받고, 신청하면 이틀 안에 연락한다','굿즈는 사용자 웹 02 굿즈샵(프로필 링크)에서 주문한다','input.story 는 담당 무형유산 보유자가 직접 한 말이고, 무형유산 보유자를 선생님이라고 부른다'];
 const EDITABLE={class:(i,b)=>isTpl(b)?i===1||i===3:i<2,goods:(i,b)=>isTpl(b)?i===3:i<2,quiz:i=>i!==2&&i!==3,notice:i=>i<2};
 function agentData(n,b,h,p){
- const base={kind:KIND[b.kind],종목:b.kind==='quiz'?S.heritage.map(x=>x.name):b.kind==='notice'?{name:'공명 기타 공지',설명:'대구 무형유산 연합회·공명의 행사와 소식 안내'}:{name:h.name,설명:h.easy},input:b.input,product:p?{name:p.name,motif:p.motif,comp:p.comp,price:p.price}:undefined};
+ const base={kind:KIND[b.kind],종목:b.kind==='quiz'?S.heritage.map(x=>x.name):b.kind==='notice'?{name:'공명 기타 공지',설명:'대구 무형유산 연합회·공명의 행사와 소식 안내'}:{name:h.name,설명:h.easy},input:b.input,product:p?{name:p.name,motif:p.motif,comp:p.comp,price:p.price}:undefined,...(b.fixNote?{보유자_고칠_점:b.fixNote}:{})};
  if(n===4)return{kind:base.kind,facts:b.facts,source:{종목:base.종목,input:b.input,product:base.product,고정_안내:FIXED_NOTES},content:{page:b.page,slides:b.slides,body:b.post}};
  return{...base,plan:b.plan,page:b.page?{name:b.page.name,intro:b.page.intro,points:b.page.points}:undefined,slides:n===3?b.slides.map((x,i)=>({i,h:x.h,t:x.t,editable:EDITABLE[b.kind](i,b)})):undefined};
 }
 function applyAgent(n,b,o){
  if(n===1){b.plan=o;return}
+ if(n===7){b.ai7=o;b.ai7warn=ttWarn(opOf(b),o);return}
+ if(n===10){b.cdet={...o,at:today()};return}
  if(n===2){
   const old=b.page.name,name=o.name.trim()||old;
   b.page.name=name;b.page.intro=o.intro||b.page.intro;if(o.points.length)b.page.points=o.points;b.title=name;
@@ -1081,7 +1083,7 @@ function applyAgent(n,b,o){
 }
 async function runAgent(ai,n,b,h,p){applyAgent(n,b,await callAgent(ai,n,agentData(n,b,h,p)))}
 /* 사실 확인(에이전트 4): 글 속 날짜·금액·인원이 입력 기록에 있는 숫자인지 실제로 대조 */
-function allText(b){const p=b.page;return [p?[p.name,p.intro,...p.points,...p.info.map(r=>r[1])].join(' '):'',b.slides.map(s=>s.h+' '+s.t).join(' '),b.post].join(' ')}
+function allText(b){const p=b.page,d=b.cdet;return [p?[p.name,p.intro,...p.points,...p.info.map(r=>r[1])].join(' '):'',b.slides.map(s=>s.h+' '+s.t).join(' '),b.post,d?[...(d.intro||[]),...(d.me||[]),...(d.help||[]),...(d.safe||[]),...(d.after||[]),...(d.diff||[]).map(x=>x.title+' '+x.text),...(d.faq||[]).map(x=>x.q+' '+x.a)].join(' '):''].join(' ')}
 function recheck(b){
  const allowed=new Set(b.facts.flatMap(f=>[...String(f[1]).matchAll(/\d+/g)].map(m=>+m[0])));
  const found=[...new Set([...allText(b).matchAll(/(\d{1,3}(?:,\d{3})+|\d+)(원|명|자리|월|일)/g)].filter(m=>!allowed.has(parseInt(m[1].replace(/,/g,''),10))).map(m=>m[0]))];
@@ -2149,7 +2151,7 @@ const when=x=>(x.due<today()&&!x.done?'밀림 · ':'')+mdk(x.due)+(x.time?' '+x.
 
 /* ───────── 만들기 마법사 (클래스 · 굿즈 · 전생 테스트) ───────── */
 const WIZ={
- class:{title:'클래스 알리기',sub:'이미 있는 체험을 2030이 찾고 신청하게 알려요. 무형유산 보유자 이야기를 적고, 체험 정보를 넣고, 질문에 답하면 AI가 소개·상세 페이지와 인스타 홍보물을 만들어요.',steps:[['req','요청 기록'],['info','체험 정보'],['q','질문에 답하기'],['run','만들기']]},
+ class:{title:'클래스 알리기',sub:'이미 있는 체험을 2030이 찾고 신청하게 알려요. 무형유산 보유자 이야기를 적고, 체험 정보를 넣고, 질문에 답하면 AI가 개설 기획안 → 신청 상세페이지·소개 글·인스타 카드뉴스 → 사실 확인까지 차례로 만들어요.',steps:[['req','요청 기록'],['info','체험 정보'],['q','질문에 답하기'],['run','만들기']]},
  goods:{title:'굿즈 알리기',sub:'팀이 만든 굿즈 시안·상품 상세를 등록하고, 홍보물을 만들어요. 시안과 상품 상세는 AI가 아니라 팀이 만든 것을 그대로 써요.',steps:[['req','요청 기록'],['prd','상품 등록·고르기'],['q','질문에 답하기'],['run','만들기']]},
  notice:{title:'기타 공지 홍보',sub:'행사·소식처럼 클래스·굿즈가 아닌 공지를 인스타 카드뉴스로 알려요. 날짜·장소는 담당자가 넣은 값 그대로 써요.',steps:[['ninfo','공지 정보'],['run','만들기']]},
  quiz:{title:'전생 테스트 홍보',sub:'‘나는 전생에 무엇이었을까?’ 전생 테스트를 알리는 인스타 여러 장 게시물과 결과 유형별 공유 카드를 만들어요.',steps:[['pick','홍보 고르기'],['q','질문에 답하기'],['run','만들기']]}
@@ -2191,7 +2193,8 @@ function sInfo(W){
  const f=(p,l,o)=>wf(W,p,l,o);
  const cs=S.classes.filter(c=>c.hid===elder().hid);
  const pick=cs.length?`<div class="banner" style="margin-bottom:12px"><label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700">이미 연 클래스에서 불러오기 <select data-change="wcls" aria-label="이미 연 클래스 고르기"><option value="">새로 적기</option>${cs.map(c=>`<option value="${c.id}" ${W.d.cid===c.id?'selected':''}>${esc(c.name)} · ${esc(c.date||'')}</option>`).join('')}</select></label><span class="small">확정된 날짜·장소·정원·가격을 그대로 가져와 카드뉴스에 써요.</span></div>`:'';
- return `<div class="card" style="max-width:820px">${pick}<div class="ct"><span>이미 하고 있는 체험 정보를 적어 주세요</span>${B('예시로 채우기','fillex',{},'sm ghost')}</div>
+ const pf=pastPerf(elder().hid),pfl=pf.length?`<p class="small" style="margin:0 0 12px">지난 클래스 성과 · ${pf.map(x=>`${esc(x.클래스)} ${x.신청}/${x.정원||'?'}명`).join(' · ')} <span class="muted">— AI가 기획안을 쓸 때 참고해요</span></p>`:'';
+ return `<div class="card" style="max-width:820px">${pick}${pfl}<div class="ct"><span>이미 하고 있는 체험 정보를 적어 주세요</span>${B('예시로 채우기','fillex',{},'sm ghost')}</div>
  <div class="fg">${f('date','날짜',{type:'date',req:1})}${f('time','시간',{type:'time',req:1})}${f('place','장소',{req:1,ph:'예: 전수교육관'})}${f('duration','걸리는 시간',{req:1,ph:'예: 2시간'})}${f('cap','정원 (명)',{type:'number',req:1,min:1})}${f('price','가격 (원)',{type:'number',req:1,min:0})}</div>
  ${f('output','결과물',{req:1,ph:'예: 나무 소품, 작은 함'})}<div class="fg">${f('ready','준비물',{hint:'없으면 비워 두세요',ph:'예: 편한 옷'})}${f('level','난이도',{ph:'예: 입문'})}</div>
  ${f('steps','진행 순서',{type:'area',hint:'한 줄에 하나 · 4개까지 · 카드뉴스 4번째 장에 들어가요',ph:'예: 살대를 순서대로 끼워 맞추기'})}
@@ -2262,11 +2265,11 @@ function genNotice(I){
 }
 function sRun(t,W){
  const seq=SEQ[t],R=W.run;
- const chips=Object.keys(AG).map(Number).filter(n=>seq.includes(n)).map(n=>{const use=seq.includes(n);const st=R?.state?.[n];const c=!use?'skip':st==='run'?'run':st==='done'?'done':'';return `<div class="${c}"><b>${n} · ${AG[n].n}</b>${AG[n].d}<br><span class="chip ${AG[n].m==='상위'?'red':'blue'}">${MLABEL[AG[n].m]||AG[n].m}</span> ${!use?'<span class="small muted">이번엔 안 써요</span>':st==='run'?'<b>만드는 중…</b>':st==='done'?'<b>끝났어요 ✓</b>':st==='fail'?'<b>실패</b>':''}</div>`}).join('<div class="ar">→</div>');
+ const chips=STAGE[t].flat().filter(n=>seq.includes(n)).map(n=>{const use=seq.includes(n);const st=R?.state?.[n];const c=!use?'skip':st==='run'?'run':st==='done'?'done':'';return `<div class="${c}"><b>${n} · ${AG[n].n}</b>${AG[n].d}<br><span class="chip ${AG[n].m==='상위'?'red':'blue'}">${MLABEL[AG[n].m]||AG[n].m}</span> ${!use?'<span class="small muted">이번엔 안 써요</span>':st==='run'?'<b>만드는 중…</b>':st==='done'?'<b>끝났어요 ✓</b>':st==='fail'?'<b>실패</b>':''}</div>`}).join('<div class="ar">→</div>');
  let after='';
  if(R?.done){const b=bk(R.bid);after=`<div class="card mt" style="max-width:900px;border-color:var(--green)"><h3>${chip('끝났어요','green')} ${esc(b.title)}</h3>${pickedLine(b)}${R.failed?.length?`<p class="small muted">답을 받지 못한 AI: ${R.failed.join(', ')}</p>`:''}<p class="small">초안이 만들어졌어요. 사실 확인에서 <b>${b.flags.filter(f=>f.type!=='note').length}개</b>를 표시했어요. 확인·게시에서 미리 보고, 고치고, ${noEl(t)?'게시 승인해요':'무형유산 보유자 확인을 받아 게시해요'}.</p><div class="row mt2">${B('확인·게시에서 열기','openb',{id:b.id},'ok big')}${B('하나 더 만들기','wreset',{t},'ghost')}</div></div>`}
  return `<div class="card" style="max-width:900px"><h3>AI가 하는 순서 · ${agNames(STAGE[t])} (+ 는 동시에)</h3><div class="ag">${chips}</div>
- <p class="small muted mt2">${(()=>{const ids=seq.map(n=>R?R.ai[n]:aiFor(n));return ids.every(i=>i==='none')?'AI 없이, 입력한 값으로 예시 문구를 만들어요.':`<b>${aiNames(ids)}</b>로 만들어요. 보통 30초 안팎 걸려요.${(()=>{const m=R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[];return m.length>1?` 인스타 글은 <b>${m.map(i=>AINAME[i]).join('·')}</b>가 동시에 쓰고 가장 좋은 안을 골라요.`:''})()} 일정·장소·가격·무형유산 보유자 말씀은 입력한 그대로 붙여요.`})()} 날짜·금액·인원은 글과 입력값을 한 번 더 대조해요.</p>
+ <p class="small muted mt2">${(()=>{const ids=seq.map(n=>R?R.ai[n]:aiFor(n));return ids.every(i=>i==='none')?'AI 없이, 입력한 값으로 예시 문구를 만들어요.':`<b>${aiNames(ids)}</b>로 만들어요. ${t==='class'?'기획안·신청 상세페이지까지 써서 1~2분 걸려요.':'보통 30초 안팎 걸려요.'}${(()=>{const m=R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[];return m.length>1?` 인스타 글은 <b>${m.map(i=>AINAME[i]).join('·')}</b>가 동시에 쓰고 가장 좋은 안을 골라요.`:''})()} 일정·장소·가격·무형유산 보유자 말씀은 입력한 그대로 붙여요.`})()} 날짜·금액·인원은 글과 입력값을 한 번 더 대조해요.</p>
  ${[...seq.map(n=>R?R.ai[n]:aiFor(n)),...(R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[])].includes('free')?'<p class="small">무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요. 질문 답에 이름·연락처를 적지 마세요 (전화번호·이메일은 자동으로 가려요).</p>':''}
  ${R&&R.err?`<div class="err mt">${esc(R.err)}</div><div class="row mt2">${B('다시 시도','wrun',{t},'ai big')}${B('AI 없이 예시 문구로 만들기','wrunnone',{t},'ghost')}${B('이전으로','wback',{t},'ghost')}</div>`:''}
  ${R?'':`<div class="mt">${B('만들기 시작','wrun',{t},'ai big')}</div>`}${R&&!R.done&&!R.err?'<div class="mt">'+ulimiAlley.html('AI가 만드는 중이에요','이 화면을 닫지 말고 잠시만 기다려 주세요',UA_IMG)+'</div>':''}</div>${after}${R?'':`<div class="nav2">${B('이전','wprev',{},'ghost')}<span></span></div>`}`;
@@ -2283,7 +2286,7 @@ function wizValidate(t,W){
  return '';
 }
 /* 서로 기다릴 필요가 없는 에이전트는 같은 묶음에서 동시에 부른다 */
-const STAGE={class:[[2,3],[4]],goods:[[3],[4]],quiz:[[3],[4]],notice:[[3],[4]]};
+const STAGE={class:[[7],[2,3,10],[4]],goods:[[3],[4]],quiz:[[3],[4]],notice:[[3],[4]]};
 const compareOn=()=>aiPref().compare===true;   /* 가장 느린 AI를 기다리게 돼서 기본은 끈다 */
 const readyAis=()=>aiChoices().filter(p=>p.ready).map(p=>p.id);
 /* 여러 AI 를 동시에 부른다. 첫 답이 온 뒤에는 grace 만 더 기다린다 */
@@ -2309,25 +2312,31 @@ async function wizRun(t,forced){
  const write=async n=>{
   if(ai[n]==='none'){await sleep(300);return null}
   if(n===3&&many.length>1){best=await writeBest(many,b,h,p,ai[3],chk?ai[4]:ai[3]);return best.o}
+  if(n===7)return callAgent(ai[7],7,agent7Data(b));
+  if(n===10)return callAgent(ai[10],10,cdetData(b));
   return callAgent(ai[n],n,agentData(n,b,h,p));
  };
  const lane=async n=>{
   st(n,'run');let o;
   try{o=await write(n)}catch(err){st(n,'fail');throw err}
   st(n,'done');
-  if(chk){const c=structuredClone(b);if(o)applyAgent(n,c,o);if(W.run.state[4]!=='run')st(4,'run');
+  if(chk&&(n===2||n===3)){const c=structuredClone(b);if(o)applyAgent(n,c,o);if(W.run.state[4]!=='run')st(4,'run');
    const q=callAgent(ai[4],4,{...agentData(4,c,h,p),content:n===2?{page:c.page}:{slides:c.slides,body:c.post}}).then(r=>r.flags);q.catch(()=>{});checks.push(q)}
   return{n,o};
  };
- let outs;
- try{outs=await Promise.all(seq.filter(n=>n!==4).map(lane))}catch(err){W.run.err=err.message;render();return}
+ let outs;const soft=[];
+ /* 아키텍처 ② 순서: 개설 기획안(7)을 먼저 쓰고, 그 기획안으로 신청 상세페이지(10)를 쓴다. 이 둘은 실패해도 초안은 만들고 나중에 탭에서 다시 쓴다 */
+ if(seq.includes(7)){try{const r=await lane(7);if(r.o)applyAgent(7,b,r.o)}catch(err){soft.push('개설 기획안')}}
+ try{outs=await Promise.all(seq.filter(n=>n!==4&&n!==7).map(n=>n===10?lane(10).catch(()=>{soft.push('신청 상세페이지');return{n:10,o:null}}):lane(n)))}catch(err){W.run.err=err.message;render();return}
  let flags=[];
  if(chk){try{flags=(await Promise.all(checks)).flat();st(4,'done')}catch(err){st(4,'fail');W.run.err=err.message;render();return}}
  else{st(4,'run');await sleep(300);st(4,'done')}
  outs.sort((x,y)=>x.n-y.n).forEach(r=>{if(r.o)applyAgent(r.n,b,r.o)});
+ if(seq.includes(10)){if(b.cdet)b.cdet.by=ai[10];else if(ai[10]==='none')b.cdet={...cdetSample(b),by:'none',at:today()}}
  if(chk)applyAgent(4,b,{flags});
  if(!sess)return;
  const used=seq.map(n=>ai[n]);if(best){used.push(...best.alts.map(x=>x.ai));if(best.alts.length>1){b.alts=best.alts;b.pick=best.pick;b.why=best.why}W.run.failed=best.failed}
+ if(soft.length)W.run.failed=[...(W.run.failed||[]),...soft.map(x=>x+' (탭에서 다시 쓰기)')];
  const via=aiNames(used);
  add();recheck(b);
  b.log.push({at:today(),t:'초안 만들어짐 ('+agNames(STAGE[t])+' · '+via+')'});
@@ -2837,12 +2846,18 @@ function ttWarn(o,A){
  (A.roleSuggestions||[]).forEach(r=>{if(r.who&&!people.includes(r.who))w.push(`역할 분담의 ‘${r.who}’는 입력에 없는 사람임 확인 필요`)});
  return [...new Set(w)];
 }
+/* 같은 종목에서 이미 끝난 클래스의 신청 수·정원 (아키텍처: 성과 → 다음 클래스 기획) */
+function pastPerf(hid){
+ const t=today(),live=!!(SB&&SBS)&&ONLINE.loaded&&!ONLINE.err;
+ return S.classes.filter(c=>c.hid===hid&&c.date&&c.date<t).sort((a,b)=>b.date<a.date?-1:1).slice(0,3).map(c=>({클래스:c.name,날짜:c.date,정원:+c.cap||null,
+  신청:live?(ONLINE.apps||[]).filter(a=>a.status!=='canceled'&&a.classes?.title===c.name).reduce((s,a)=>s+(+a.people||1),0):S.applications.filter(a=>a.classId===c.id&&a.status!=='canceled').reduce((s,a)=>s+(+a.people||1),0)}));
+}
 function agent7Data(b){
- const o=opOf(b),h=heri(b.hid)||{};
+ const o=opOf(b),h=heri(b.hid)||{},pf=pastPerf(b.hid);
  return{heritage:{category:o.category,masterName:o.masterName,masterTitle:o.masterTitle,설명:h.easy||''},class:{title:o.title,product:o.product,level:o.level,targetAge:o.targetAge,minPeople:numv(o.minPeople),maxPeople:numv(o.maxPeople)},
   schedule:{date:o.date,startTime:o.startTime,endTime:o.endTime},place:{name:o.place,address:o.address},fee:{amount:numv(o.fee),materialsIncluded:!!o.materialsIncluded},
   materials:{providedByHost:o.host,broughtByParticipant:o.bring},recruit:{method:o.method,deadline:o.deadline,refundPolicy:o.refund},staff:o.staff,masterMessage:o.masterMessage,safetyNotes:o.safety,
-  기획_방향:b.plan?{message:b.plan.message,points:b.plan.points}:undefined};
+  기획_방향:b.plan?{message:b.plan.message,points:b.plan.points}:undefined,...(pf.length?{지난_성과:pf}:{}),...(b.fixNote?{보유자_고칠_점:b.fixNote}:{})};
 }
 let busyPlan=false;
 async function runPlanAgent(b){
@@ -2871,13 +2886,14 @@ function cdetSample(b){
  return{intro:[f.기획_의도||f.소개].filter(Boolean),me:f.진행_순서_메모.length?f.진행_순서_메모:f.시간표.filter(r=>r.stage==='실습').map(r=>r.content),help:f.역할.filter(r=>r.who===f.무형유산_보유자).map(r=>r.task),
   diff:f.차별점.map(x=>({title:String(x).split(/[,.·]/)[0].slice(0,16),text:x})),safe:[...f.안전,...f.안전_제안],after:[],faq:[],needsCheck:['AI 없이 기획안 값만 옮겼어요. AI를 켜고 다시 쓰거나 직접 고쳐 주세요']};
 }
+const cdetData=b=>{const h=heri(b.hid)||{};return{plan:planFacts(b),종목:{name:h.name,설명:h.easy||''},template:tplBody('class'),...(b.fixNote?{보유자_고칠_점:b.fixNote}:{})}};
 let busyCdet=false;
 async function runCdet(b){
  if(busyCdet)return toast('상세페이지를 쓰는 중이에요');
  const ai=aiFor(10),h=heri(b.hid)||{};busyCdet=true;ui.cdBusy=true;render();
  try{
-  const o=ai==='none'?cdetSample(b):await callAgent(ai,10,{plan:planFacts(b),종목:{name:h.name,설명:h.easy||''},template:tplBody('class')});
-  b.cdet={...o,by:ai,at:today()};b.log.push({at:today(),t:'신청 상세페이지 '+(ai==='none'?'예시 문구로 채움':'작성 (AI · '+AINAME[ai]+')')});
+  const o=ai==='none'?cdetSample(b):await callAgent(ai,10,cdetData(b));
+  b.cdet={...o,by:ai,at:today()};recheck(b);b.log.push({at:today(),t:'신청 상세페이지 '+(ai==='none'?'예시 문구로 채움':'작성 (AI · '+AINAME[ai]+')')});
   if(ai!=='none')S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title+' · 신청 상세페이지',kind:'class',at:today(),via:AINAME[ai],high:1,light:0});
   save();toast(ai==='none'?'AI 없이 기획안 값으로 채웠어요':'신청 상세페이지를 썼어요. 읽고 고쳐 주세요');
  }catch(e){toast(e.message)}finally{busyCdet=false;ui.cdBusy=false;render()}
@@ -2920,6 +2936,29 @@ function elderPaperLines(b){
   b.slides?.length?`인스타 카드뉴스 ${b.slides.length}장 · 첫 장 ‘${b.slides[0].h}’`:''].filter(Boolean);
 }
 const elderNeeds=b=>[...b.flags.filter(f=>f.type==='elder').map(f=>f.text),...(b.kind==='class'?[...(b.ai7?.needsCheck||[]),...(b.cdet?.needsCheck||[])].filter(x=>!/AI 없이/.test(x)):[])];
+/* 아키텍처 루프: 보유자가 '고쳐 주세요' → 고른 초안만 그 말씀대로 다시 쓴다 → 매니저 확인 → 보유자께 다시 여쭙기 */
+function elderFixModal(b){
+ const P=b.kind==='class'?[['plan','개설 기획안'],['cdet','신청 상세페이지'],['page','소개 글'],['cards','인스타 카드뉴스']]:[...(b.page?[['page','소개 글']]:[]),['cards','인스타 카드뉴스']];
+ modal('무형유산 보유자 요청 — 고칠 곳만 다시 쓰기',`<form id="eff" data-form="elderfix" data-id="${b.id}"><p class="small muted">보유자께서 말씀하신 것을 적고, 고칠 초안만 골라요. 고르지 않은 초안은 그대로 둬요. 다시 쓴 뒤에는 매니저 확인 → 보유자 확인을 한 번 더 해요.</p>
+ <div class="f"><label for="effm">보유자 말씀 (고쳐 달라고 하신 것)</label><textarea id="effm" name="memo" rows="3" maxlength="600" required placeholder="예: 시간을 2시간 반으로, 마지막에 차 한 잔 나누는 시간을 넣어 달라고 하심">${esc(b.fixNote||'')}</textarea></div>
+ <fieldset class="f" style="border:0;padding:0"><legend>다시 쓸 초안</legend>${P.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" name="part" value="${k}"> ${l}</label>`).join('')}</fieldset></form>`,
+ '<button class="btn ai" form="eff">고른 초안만 다시 쓰기</button>');
+}
+let busyFix=false;
+async function elderRedo(b,parts,memo){
+ if(busyFix)return toast('다시 쓰는 중이에요');busyFix=true;
+ b.fixNote=memo;b.log.push({at:today(),t:'무형유산 보유자 수정 요청: '+memo});closeModal();save();render();toast('보유자 말씀대로 고른 초안만 다시 써요… 1~2분 걸려요');
+ try{
+  if(parts.includes('plan')){const ai=aiFor(7);if(ai!=='none'){const A=await callAgent(ai,7,agent7Data(b));b.ai7=A;b.ai7warn=ttWarn(opOf(b),A);b.log.push({at:today(),t:'개설 기획안 다시 씀 (보유자 요청 · '+AINAME[ai]+')'});save()}}
+  if(parts.includes('cdet'))await runCdet(b);
+  if(parts.includes('page'))await ACT.regen({id:b.id,p:'page'});
+  if(parts.includes('cards'))await ACT.regen({id:b.id,p:'cards'});
+ }catch(e){toast(e.message)}finally{busyFix=false}
+ if(b.status!=='draft'&&b.status!=='pub'){b.status='draft';b.log.push({at:today(),t:'보유자 요청으로 고쳐서 초안으로 돌아감'})}
+ const e=S.elders.find(x=>x.id===b.elderId)||{};
+ S.tasks.push({id:uid('t'),text:`${e.name||'무형유산 보유자'} 선생님께 고친 내용 다시 여쭙기 — ${b.title}`,due:day(2),done:false,ref:KIND[b.kind],bid:b.id,hid:b.hid,time:''});
+ save();render();toast('고친 초안이 나왔어요. 매니저 확인 뒤 보유자께 다시 여쭤요');
+}
 function elderPrint(b){
  const e=S.elders.find(x=>x.id===b.elderId)||{},lines=elderPaperLines(b)||[],need=[...new Set(elderNeeds(b))];
  const w=window.open('','_blank');if(!w)return toast('새 창이 막혔어요. 팝업을 허용해 주세요');
@@ -2980,7 +3019,7 @@ function elderModal(b){
  modal(b.kind==='class'?'무형유산 보유자 확인 — 기획안·신청 페이지·카드뉴스 한 번에':'무형유산 보유자 확인 — 읽어 드릴 홍보 내용',`<div class="big-read"><b>${esc(e.name)}</b> · ${esc(h.name)}<ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${need.length?`<b>확인해 주실 것</b><ul>${need.map(f=>`<li>${esc(f.text)}</li>`).join('')}</ul>`:''}</div>
  <p class="small muted mt2">무형유산 보유자는 화면을 쓰지 않아요. 만나거나 전화로 이 내용을 읽어 드리고 ‘무형유산 보유자가 확인했어요’를 눌러요. 문자로 여쭤볼 때는 아래 문구를 복사해 보내면, 답이 올 때까지 홈에 ‘기다리는 중’으로 보여요. (이 웹은 문자를 직접 보내지 않아요.)</p>
  <div class="pre mt2">${esc(tmp.sms)}</div>`,
- `${B('소리 내어 읽기','speak',{},'')}${b.kind==='class'?B('확인 종이 인쇄','elderprint',{id:b.id},''):''}${B('확인 문자 문구 복사','copysms',{},'')}${B('무형유산 보유자가 확인했어요','elderok',{id:b.id},'pri')}`);
+ `${B('소리 내어 읽기','speak',{},'')}${b.kind==='class'?B('확인 종이 인쇄','elderprint',{id:b.id},''):''}${B('고쳐 주세요','elderfix',{id:b.id},'')}${B('확인 문자 문구 복사','copysms',{},'')}${B('무형유산 보유자가 확인했어요','elderok',{id:b.id},'pri')}`);
 }
 
 /* ───────── 이벤트 ───────── */
@@ -3071,7 +3110,8 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  recgo(d){if(d.k==='class'&&cls(d.cid)){const c=cls(d.cid),e=S.elders.find(x=>x.hid===c.hid);if(e)S.elderId=e.id;const W=ui.wiz.class=newWiz();fillFromClass(W,c);W.d.consent=true}if(d.k==='goods'&&prd(d.pid)){const p=prd(d.pid),e=S.elders.find(x=>x.hid===p.hid);if(e)S.elderId=e.id;const W=ui.wiz.goods=newWiz();W.d.pid=p.id}go(d.k)},
  cdetai(d){const b=bk(d.id);if(!b)return;if(b.cdet&&!confirm('AI로 다시 쓰면 지금 고친 글이 새 초안으로 바뀌어요. 다시 쓸까요?'))return;runCdet(b)},
  clsupb(d){const b=bk(d.id),c=b&&cls(b.refId);if(c)clsUp(c)},
- elderprint(d){const b=bk(d.id);if(b)elderPrint(b)},gnew(){gnewModal()},
+ elderprint(d){const b=bk(d.id);if(b)elderPrint(b)},
+ elderfix(d){const b=bk(d.id);if(b)elderFixModal(b)},gnew(){gnewModal()},
  gphdel(d){const f=$('form[data-form=gdet]'),p=f&&prd(f.dataset.id);if(!p)return;const g=gdetRead(f,p);g.photos.splice(+d.i,1);save();render()},
  gphfirst(d){const f=$('form[data-form=gdet]'),p=f&&prd(f.dataset.id);if(!p)return;const g=gdetRead(f,p),[x]=g.photos.splice(+d.i,1);g.photos.unshift(x);save();render()},
  ordersgo(){ui.itab='orders';go('inbox')},dtab(d){ui.dtab=d.k;render()},
@@ -3106,7 +3146,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  elderm(d){const b=bk(d.id);if(b.flags.some(f=>f.type==='diff'&&!f.resolved)){toast('‘입력과 다름’을 먼저 확인해 주세요');ui.rtab='fact';render();return}elderModal(b)},
  speak(){if(!('speechSynthesis' in window)){toast('이 브라우저는 읽어 주기를 지원하지 않아요');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(tmp.speak);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)},
  copysms(){copy(tmp.sms);const b=bk(tmp.smsBid);if(b&&b.status==='mgr'){b.askedAt=today();b.log.push({at:today(),t:'무형유산 보유자께 확인 문자 문구 복사 → 답 기다리는 중'});save();render();toast('문구를 복사했어요. 문자로 보내 주세요. 홈에 ‘무형유산 보유자 답 기다리는 중’으로 보여요')}},
- elderok(d){const b=bk(d.id);b.flags.forEach(f=>{if(f.type==='elder')f.resolved=true});b.status='elder';b.log.push({at:today(),t:'무형유산 보유자 확인 받음'});if('speechSynthesis' in window)speechSynthesis.cancel();S.tasks.forEach(t=>{if(t.bid===b.id&&!t.done)t.done=true});save();closeModal();render();toast('무형유산 보유자 확인을 기록했어요')},
+ elderok(d){const b=bk(d.id);b.flags.forEach(f=>{if(f.type==='elder')f.resolved=true});b.status='elder';delete b.fixNote;b.log.push({at:today(),t:'무형유산 보유자 확인 받음'});if('speechSynthesis' in window)speechSynthesis.cancel();S.tasks.forEach(t=>{if(t.bid===b.id&&!t.done)t.done=true});save();closeModal();render();toast('무형유산 보유자 확인을 기록했어요')},
  publish(d){const b=bk(d.id);if(b.flags.some(f=>f.type==='diff'&&!f.resolved)){toast('‘입력과 다름’이 남아 있어요');ui.rtab='fact';render();return}
   modal('사용자 웹에 공개할까요?',`<div class="big-read">‘${esc(b.title)}’을(를) 게시하면 <b>2030 사용자 웹에 바로 보여요.</b><br><span style="font-size:15px">게시한 뒤에도 ‘게시 내리기’로 내릴 수 있어요.</span></div>`,B('게시하기','publishgo',{id:b.id},'pri big'))},
  publishgo(d){closeModal();const b=bk(d.id);
@@ -3226,7 +3266,8 @@ document.addEventListener('submit',e=>{
  if(f.dataset.form==='shop'){saveShop(fd,f.dataset.id,f.dataset.v||'');return}
  if(f.dataset.form==='gdet'){const p=prd(f.dataset.id);if(!p)return;gdetRead(f,p);const g=e.submitter?.value;if(g==='ai'){if(gdet(p).ai&&!confirm('AI로 다시 쓰면 지금 고친 글이 새 초안으로 바뀌어요. 다시 쓸까요?'))return;save();gdetAi(p);return}if(g==='up'){save();gdetUp(p);return}save();render();toast('저장했어요');return}
  if(f.dataset.form==='tpl'){saveTpl(fd);return}
- if(f.dataset.form==='cdet'){const b=bk(f.dataset.id);if(!b)return;readCdet(f,b);save();render();toast('신청 상세페이지를 저장했어요'+(cls(b.refId)&&clsOnWeb(cls(b.refId))?' · 사용자 웹에는 ‘다시 올리기’를 눌러야 바뀌어요':''));return}
+ if(f.dataset.form==='elderfix'){const b=bk(f.dataset.id),parts=fd.getAll('part'),memo=String(fd.get('memo')||'').trim();if(!b)return;if(!memo)return toast('보유자 말씀을 적어 주세요');if(!parts.length)return toast('다시 쓸 초안을 하나 이상 골라 주세요');elderRedo(b,parts,memo);return}
+ if(f.dataset.form==='cdet'){const b=bk(f.dataset.id);if(!b)return;readCdet(f,b);recheck(b);save();render();toast('신청 상세페이지를 저장했어요'+(cls(b.refId)&&clsOnWeb(cls(b.refId))?' · 사용자 웹에는 ‘다시 올리기’를 눌러야 바뀌어요':''));return}
  if(f.dataset.form==='gnew'){gnewSave(fd);return}
  if(f.dataset.form==='cls'){saveCls(fd,f.dataset.id,e.submitter?.value==='up');return}
  if(f.dataset.form==='edit'){const b=bk(f.dataset.id);b.title=String(fd.get('title'));if(b.page&&fd.get('intro')!=null){b.page.intro=String(fd.get('intro'));b.page.name=b.title}b.slides.forEach((s,i)=>{s.h=String(fd.get('sh'+i));s.t=String(fd.get('st'+i))});b.post=String(fd.get('post'));if(fd.get('tags')!=null)b.tags=[...new Set(String(fd.get('tags')).split(/\s+/).map(t=>t.trim()).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t))].slice(0,5);
