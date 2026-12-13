@@ -1112,7 +1112,7 @@ function renderDock(){
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}" title="AI 선택: ${esc(aiLabel())}"><span class="ail">AI 선택: ${esc(aiLabel())}</span><span aria-hidden="true">${ui.aiOpen?'▲':'▼'}</span></button>`;
 }
 async function callAgent(ai,n,data){
- let r;try{r=await api('/api/agent',{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1'},body:JSON.stringify({provider:ai,agent:n,data})})}catch(e){throw new Error('서버에 연결하지 못했어요.'+(HOSTED?' 인터넷을 확인해 주세요.':' server.py 가 켜져 있는지 확인해 주세요.'))}
+ let r;try{r=await api('/api/agent',{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1',...(!HOSTED&&SBS?{'X-Ref-Token':'Bearer '+SBS.access}:{})},body:JSON.stringify({provider:ai,agent:n,data})})}catch(e){throw new Error('서버에 연결하지 못했어요.'+(HOSTED?' 인터넷을 확인해 주세요.':' server.py 가 켜져 있는지 확인해 주세요.'))}
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.result)throw new Error(j.error||'AI 호출에 실패했어요.');return j.result
 }
 const FIXED_NOTES=['신청은 사용자 웹 01 원데이 클래스(프로필 링크)에서 받고, 신청하면 이틀 안에 연락한다','굿즈는 사용자 웹 02 굿즈샵(프로필 링크)에서 주문한다','input.story 는 담당 무형유산 보유자가 직접 한 말이고, 무형유산 보유자를 선생님이라고 부른다'];

@@ -612,14 +612,76 @@ def check(value, schema):
     return value[:2000]
 
 
-def call_agent(provider, agent, data):
+# ───── 참고 자료 (ref_cases·ref_benchmarks) ─────
+# 직원만 읽는 표라서 요청한 직원의 로그인 토큰으로 읽는다(비밀 키 없이 RLS 가 막아 준다). 10분 동안 기억해 둔다.
+# 글쓰기 방법을 배우는 재료일 뿐이라 사실 확인(4)·심사(6)·도움 봇(8)·인스타(3)에는 주지 않는다.
+REF_AGENTS = {1: ('cases',), 2: ('cases',), 7: ('cases', 'class'), 9: ('cases', 'goods'), 10: ('cases',)}
+REF_CACHE = {'at': 0, 'cases': [], 'bench': []}
+REF_LOCK = threading.Lock()
+TOKEN_OK = re.compile(r'[A-Za-z0-9._~+/=-]{3,4000}')
+
+
+def clip(value, n=140):
+    return str(value).strip()[:n] if value not in (None, '') else None
+
+
+def ref_tables(token):
+    """직원 토큰으로 참고 자료 두 표를 읽는다. 못 읽으면 빈 목록(에이전트는 참고 없이 쓴다)."""
+    now = time.time()
+    with REF_LOCK:
+        if now - REF_CACHE['at'] < 600 and (REF_CACHE['cases'] or REF_CACHE['bench']):
+            return REF_CACHE['cases'], REF_CACHE['bench']
+    pub = supabase_public()
+    if not pub or not TOKEN_OK.fullmatch(token or ''):
+        return [], []
+    head = {'apikey': pub['key'], 'Authorization': 'Bearer ' + token}
+    try:
+        cases = fetch_json(pub['url'] + '/rest/v1/ref_cases?select=name,scope,form,what,result,pattern,year,check_status&order=id&limit=60', head, None, 10)
+        bench = fetch_json(pub['url'] + '/rest/v1/ref_benchmarks?select=kind,name,field,price_min,price_max,duration_min,capacity,fee_rate,takeaway,basis,check_status&order=id&limit=80', head, None, 10)
+    except AIError:
+        return [], []
+    if not isinstance(cases, list) or not isinstance(bench, list):
+        return [], []
+    cases = [{k: clip(v) for k, v in r.items() if clip(v)} for r in cases if isinstance(r, dict)]
+    bench = [{k: (v if isinstance(v, (int, float)) else clip(v)) for k, v in r.items() if v not in (None, '')} for r in bench if isinstance(r, dict)]
+    with REF_LOCK:
+        REF_CACHE.update(at=now, cases=cases, bench=bench)
+    return cases, bench
+
+
+def ref_for(agent, token):
+    """에이전트 번호에 맞는 참고 자료만 골라 입력에 붙일 모양으로 돌려준다. 없으면 None."""
+    want = REF_AGENTS.get(agent)
+    if not want:
+        return None
+    cases, bench = ref_tables(token)
+    out = {}
+    if 'cases' in want and cases:
+        out['잘된_사례'] = cases[:15]
+    for kind in ('class', 'goods'):
+        if kind in want and bench:
+            rows = [r for r in bench if r.get('kind') == kind]
+            if rows:
+                out['다른_곳_가격_운영_참고'] = rows[:16]
+    if not out:
+        return None
+    out['안내'] = ('다른 곳의 사례와 값이다. 공명의 사실이 아니다. 글의 짜임·말투·강조할 점을 배우는 데만 쓰고, '
+                  '이름·성과·가격·인원을 공명 것처럼 쓰거나 그대로 옮기지 않는다. check_status 가 미검증인 숫자는 글에 쓰지 않는다.')
+    return out
+
+
+def call_agent(provider, agent, data, token=None):
     spec = prompts.AGENTS.get(agent)
     if spec is None or provider not in ASK:
         raise AIError('요청이 올바르지 않아요.')
     if not any(p['id'] == provider and p['ready'] for p in providers()):
         raise AIError('%s 가 아직 연결되지 않았어요.' % LABEL[provider])
     system = prompts.COMMON + '\n\n' + spec['task']
-    user = json.dumps(redact(data), ensure_ascii=False)
+    data = redact(data)
+    ref = ref_for(agent, token)
+    if ref and isinstance(data, dict):
+        data = dict(data, 참고_자료=ref)
+    user = json.dumps(data, ensure_ascii=False)
     gate = GATES[provider]
     if not gate.acquire(timeout=120):
         raise AIError('다른 만들기가 너무 많아요. 끝난 뒤에 다시 해 주세요.')
@@ -751,7 +813,8 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, KeyError, TypeError, AttributeError):
             return self.reply(400, {'error': '요청이 올바르지 않아요.'})
         try:
-            return self.reply(200, {'result': call_agent(provider, agent, data)})
+            kind, _, tok = (self.headers.get('Authorization') or self.headers.get('X-Ref-Token') or '').partition(' ')
+            return self.reply(200, {'result': call_agent(provider, agent, data, tok if kind == 'Bearer' else None)})
         except AIError as e:
             return self.reply(502, {'error': str(e)})
 
