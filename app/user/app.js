@@ -32,9 +32,10 @@
     hahyangju: { img: 'hahyang', hj: '荷香酒', work: '술춘 (술 담는 그릇)', from: '울주민속박물관', line: '<path d="M40 8h20v10c16 8 24 22 24 38c0 22-14 36-34 36S16 78 16 56c0-16 8-30 24-38z"/><path d="M40 18h20M22 48h56"/>' }
   };
   const photo = (h) => `design/${ART[h.id].img}.webp`;
-  /* 원데이 클래스 사진: 종목마다 무형유산 보유자가 작업하는 사진(대구무형유산전수교육관 프로필, 시연용·실제 운영 전 이용 허락 필요). 설명에는 출처 없이 이름만 */
-  const holderPhoto = (h) => `goods/${h.id}_artisan.webp`;
-  const holderName = (h) => `${h.name}${h.who ? ' ' + h.who : ''} 무형유산 보유자`;
+  /* 원데이 클래스 사진: 팀이 만든 클래스 예시 이미지(03_디자인/ 원데이클래스 이미지 → images/class/<종목>.webp).
+     이미지가 아직 없는 종목은 예전처럼 종목 유물 사진을 쓴다. 새 종목 이미지를 넣으면 CLASS_PIC 에 이름만 더한다 */
+  const CLASS_PIC = ['jogakjang', 'dancheongjang', 'mopiljang', 'hahyangju'];
+  const classPic = (h) => (CLASS_PIC.includes(h.id) ? `images/class/${h.id}.webp` : '');
   const credit = (h) => `유형 예시 · ${ART[h.id].work} · ${ART[h.id].from} 소장 · 공공누리 제1유형`;
   const motif = (id) => `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">${(ART[id] || {}).line || ''}</svg>`;
   const glyph = (h, big) => `<span class="glyph${big ? ' big' : ''}" aria-hidden="true">${h.glyph}</span>`;
@@ -76,7 +77,7 @@
     const seat = !past && c.left != null ? (c.left > 0 ? ` · <b>남은 자리 ${c.left}</b>` : ' · 자리가 찼어요') : '';
     /* 킹 v85 표기: 1.17 (일) 14:00 */
     const at = c.startsAt ? `${seoul(c.startsAt, { month: 'numeric' }).replace(/\D/g, '')}.${seoul(c.startsAt, { day: 'numeric' }).replace(/\D/g, '')} (${seoul(c.startsAt, { weekday: 'short' })}) ${seoul(c.startsAt, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}${seat}` : '날짜 미정 · 곧 열려요';
-    return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph pic"><img src="${holderPhoto(h)}" alt="${esc(holderName(h))}의 작업 모습" loading="lazy">${tag ? `<span class="tag${line}">${tag}</span>` : ''}</div>
+    return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph${classPic(h) ? ' pic' : ''}"><img src="${classPic(h) || photo(h)}" alt="${classPic(h) ? esc(c.name) + ' 예시 이미지' : ''}" loading="lazy">${tag ? `<span class="tag${line}">${tag}</span>` : ''}</div>
       <p class="k">원데이 · ${esc(h.name)}</p><h3>${esc(c.name)}</h3><p class="when">${at}</p><p class="pr">${c.price != null ? `${won(c.price)}<small>1명</small>` : '금액 미정'}</p></a>${heart(c.id, esc(c.name))}</li>`;
   };
   const classGrid = (list) => {
@@ -184,7 +185,7 @@
         return `<div class="svc"><div class="dt-wrap"><article>
           ${back('#/classes', '원데이 클래스')}<p class="dt-k">${esc(h.name)} · ${esc(h.kind || '무형유산')} · 원데이 클래스${c.example ? ' · 예시' : isPast(c) ? ' · 지난 회차' : ''}</p>
           <h2>${esc(c.name)}</h2><p class="dt-lede">${esc(c.intro)}</p>
-          <figure class="dt-fig cls-fig"><img src="${holderPhoto(h)}" alt="${esc(holderName(h))}의 작업 모습"><figcaption>${esc(holderName(h))}</figcaption></figure>
+          ${classPic(h) ? `<figure class="dt-fig cls-fig"><img src="${classPic(h)}" alt="${esc(c.name)} 예시 이미지"><figcaption>클래스 예시 이미지예요. 실제 수업 모습과 다를 수 있어요.</figcaption></figure>` : figure(h)}
           ${classMore(c, h, x, steps, give, bring)}
         </article><aside class="panel">${c.example ? '<p class="plain">날짜·금액·정원은 임시값이에요. 신청은 아직 받지 않아요.</p>' : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
           <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' + (window.GM.alertBtn ? window.GM.alertBtn(h.id) : '') : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
