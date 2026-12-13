@@ -604,8 +604,13 @@
     if (!session.get()) return G.pages.login();
     if (myProfile === undefined) { loadProfile().then(() => G.render(false)); return '<div class="svc narrow">' + ulimiAlley.html('내 정보를 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp') + '</div>'; }
     const pf = myProfile || {};
-    return `<div class="svc narrow">${first ? '' : back('#/', '처음')}${G.head(first ? '가입을 마무리해요' : '내 정보', first ? '이메일 인증이 끝났어요. 공명에서 쓸 닉네임을 정해 주세요.' : esc(session.get().email || ''))}
+    /* 간편 로그인(구글 등)으로 처음 들어온 사람은 가입 화면의 동의 칸을 거치지 않았으니 여기서 받는다 */
+    const prov = session.get().prov, social = first && prov && prov !== 'email';
+    const SNS = { google: '구글', kakao: '카카오', 'custom:naver': '네이버' };
+    const lead = !first ? esc(session.get().email || '') : social ? `${SNS[prov] || '간편 로그인'} 계정으로 들어왔어요. 약관에 동의하고 공명에서 쓸 닉네임을 정해 주세요.` : '이메일 인증이 끝났어요. 공명에서 쓸 닉네임을 정해 주세요.';
+    return `<div class="svc narrow">${first ? '' : back('#/', '처음')}${G.head(first ? '가입을 마무리해요' : '내 정보', lead)}
     <div class="panel"><form id="profileForm" class="form" data-first="${first ? 1 : ''}">
+      ${social ? joinAgree().replace(/ form="loginForm"/g, '') : ''}
       <label>닉네임 (1~20자)<input name="nickname" maxlength="20" autocomplete="nickname" value="${esc(myProfile ? pf.nickname : '')}" required></label>
       <p class="sub">아래는 적지 않아도 돼요. 적어 두면 굿즈 주문서와 클래스 신청서에 미리 채워져요.</p>
       <label>연락처 (선택)<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" value="${esc(pf.phone || '')}"></label>
@@ -1143,7 +1148,7 @@
     session.set({ access: q.get('access_token'), refresh: q.get('refresh_token') });
     try {
       const user = await api('/auth/v1/user', { auth: true });
-      session.set({ ...session.get(), id: user.id, email: user.email });
+      session.set({ ...session.get(), id: user.id, email: user.email, prov: (user.app_metadata && user.app_metadata.provider) || 'email' });
     } catch (e) { session.set(null); toast('로그인하지 못했어요'); return false; }
     if (q.get('type') === 'recovery') store.set('after', '#/reset');   /* 비밀번호 찾기 메일의 링크 */
     return true;
