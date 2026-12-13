@@ -231,6 +231,9 @@ body.rhome #view{max-width:none;padding:12px 20px 12px}
  .d3{grid-template-columns:1fr}.dcard:not(.cur){display:none}.detc{flex-wrap:wrap}.detc .lk{white-space:normal}
 }
 
+/* 마케팅 캐러셀 주제 고르기 */
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}.topic{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;font:inherit;color:inherit;word-break:keep-all}.topic:hover{border-color:var(--ink2,#555)}.topic b{font-size:15.5px}
+.prow2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);word-break:keep-all}.prow2:first-of-type{border-top:0}
 /* 굿즈 상세페이지 만들기·올리기 */
 .gtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}.gpick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gpick label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px}.gpick select{max-width:min(420px,70vw)}
 .gtpl{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
@@ -686,8 +689,8 @@ async function copy(text){try{await navigator.clipboard.writeText(text)}catch(e)
 const AG={1:{n:'질문지·기획',m:'상위',d:'요청을 나누고 질문지와 기본 기획을 만들어요'},2:{n:'소개 페이지 쓰기',m:'경량',d:'2030에게 보일 이름·소개·상세 페이지'},3:{n:'카드뉴스 쓰기',m:'경량+이미지',d:'인스타 여러 장 게시물·본문·해시태그'},4:{n:'사실 확인',m:'경량',d:'날짜·금액·인원이 입력한 값과 맞는지 대조'}};
 const MLABEL={'상위':'꼼꼼한 AI','경량':'빠른 AI','경량+이미지':'빠른 AI + 그림'};
 const agNames=seq=>seq.map(s=>s.map(n=>AG[n].n).join(' + ')).join(' → ');
-const SEQ={class:[2,3,4],goods:[3,4],quiz:[3,4]};   /* 1(질문지·기획)은 빼서 기다리는 단계를 줄인다 */
-const KIND={class:'클래스',goods:'굿즈',quiz:'전생 테스트'};
+const SEQ={class:[2,3,4],goods:[3,4],quiz:[3,4],notice:[3,4]};   /* 1(질문지·기획)은 빼서 기다리는 단계를 줄인다 */
+const KIND={class:'클래스',goods:'굿즈',quiz:'전생 테스트',notice:'기타 공지'};
 const STAGES=[['draft','초안'],['mgr','매니저 확인'],['elder','무형유산 보유자 확인'],['pub','게시']];
 /* 홍보물의 '다음 할 일'. 상태(draft·mgr·elder·pub)는 그대로 두고, 화면에 보일 말만 정한다.
    무형유산 보유자께 확인 문자를 보낸 날은 b.askedAt 에 둔다 (팀 저장으로 함께 보인다). */
@@ -697,7 +700,7 @@ const waitTxt=b=>{const n=waitDays(b);return n?n+'일째':'오늘 여쭘'};
 function nextOf(b){
  if(b.status==='pub')return {who:'done',step:'게시됨',t:'게시됐어요. 사용자 웹에 보여요.',btn:'보기'};
  if(b.status==='draft')return {who:'me',step:'미리 보고 고치기',t:'미리 보기와 카드뉴스를 훑어보고, 고칠 곳이 없으면 ‘매니저 확인 완료’를 눌러요.',btn:'확인하러 가기'};
- if(b.status==='elder'||(b.status==='mgr'&&b.kind==='quiz'))return {who:'me',step:'게시하기',t:b.kind==='quiz'?'카드와 글을 확인했으면 게시해요.':'무형유산 보유자가 확인했어요. 게시하면 사용자 웹에 바로 보여요.',btn:'게시하러 가기'};
+ if(b.status==='elder'||(b.status==='mgr'&&noEl(b.kind)))return {who:'me',step:'게시하기',t:noEl(b.kind)?'카드와 글을 확인했으면 게시해요.':'무형유산 보유자가 확인했어요. 게시하면 사용자 웹에 바로 보여요.',btn:'게시하러 가기'};
  if(b.askedAt)return {who:'wait',step:'무형유산 보유자 답 기다리는 중 · '+waitTxt(b),t:'무형유산 보유자께 확인 문자를 보냈어요. 답이 오면 ‘무형유산 보유자 확인 받기’에서 ‘무형유산 보유자가 확인했어요’를 눌러요.',btn:'열기'};
  return {who:'me',step:'무형유산 보유자 확인 받기',t:'무형유산 보유자께 홍보 내용을 읽어 드리거나 문자로 보내고, 올려도 되는지 확인받아요.',btn:'확인 받으러 가기'};
 }
@@ -705,7 +708,7 @@ const WHOCHIP={me:['내 차례','red'],wait:['기다리는 중','gold'],done:['�
 const nextChip=b=>{const [l,c]=WHOCHIP[nextOf(b).who];return `<span class="chip ${c}">${l}</span>`};
 /* 할 일 문구: 누구에게 · 무엇을 · 어떻게 되면 끝 */
 const teacherOf=(s,hid)=>{const n=((s.heritage||[]).find(h=>h.id===hid)||{}).name,e=((s.elders||[]).find(x=>x.hid===hid)||{}).name||'';return n?n+' '+(/선생님$/.test(e)?e:'선생님')+'께':'무형유산 보유자께'};
-const taskTextFor=(kind,b,s=S)=>kind==='quiz'?`‘${b.title.slice(0,24)}’ 홍보물을 확인하고 인스타에 올리기`:`${teacherOf(s,b.hid)} ‘${b.title.slice(0,24)}’ 홍보 내용을 읽어 드리고, 올려도 되는지 확인받기`;
+const taskTextFor=(kind,b,s=S)=>noEl(kind)?`‘${b.title.slice(0,24)}’ 홍보물을 확인하고 인스타에 올리기`:`${teacherOf(s,b.hid)} ‘${b.title.slice(0,24)}’ 홍보 내용을 읽어 드리고, 올려도 되는지 확인받기`;
 const OLDTASK={'조각장 선생님께 요약 읽어 드리기':'조각장 선생님께 ‘조각장과 보내는 하루’ 홍보 내용을 읽어 드리고 확인받기','단청 파우치 시안 사진 확인':'단청 파우치 디자인 사진 확인'};
 /* 7종목 보유자 이름 (2026-12-11 김승희: A~G 로 쓰지 말고 실제 이름으로).
    출처: 사용자 웹 굿즈 상세(김용운·이종한·김종문·박환희), 한국민족문화대백과(소목장 엄태조),
@@ -737,11 +740,11 @@ function fixOldTasks(s){
 /* 메뉴: 하는 일 순서대로 (만들기 → 올리기 전 확인 → 손님 응대), 이름은 화면의 버튼 말과 같게 */
 const NAV=[
  {g:'',s:'',items:[['home','홈']]},
- {g:'마케팅 캐러셀',s:'인스타 카드뉴스 · AI 초안',items:[['class','원데이 클래스 홍보'],['goods','굿즈 홍보'],['quiz','전생 테스트 홍보'],['review','확인·인스타 올리기']]},
+ {g:'마케팅 캐러셀',s:'인스타 카드뉴스 · AI 초안',items:[['carousel','주제 고르기·만들기'],['review','확인·인스타 올리기']]},
  {g:'원데이 클래스',s:'사용자 웹 클래스',items:[['classes','클래스 개설·올리기']]},
  {g:'굿즈',s:'사용자 웹 굿즈샵',items:[['gpage','상세페이지 만들기·올리기'],['shop','판매 관리']]},
  {g:'손님 응대',s:'답장이 필요해요',items:[['inbox','신청·주문·문의 답하기']]},
- {g:'일정·성과',s:'필요할 때',items:[['tasks','일정·할 일']]},
+ {g:'일정·성과',s:'필요할 때',items:[['tasks','일정·할 일'],['stats','성과·통계']]},
  {g:'설정',s:'총괄 관리자',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
 ];
 const WHO=['처음 해 보는 분','친구·연인과','혼자 조용히','사진 남기고 싶은 분'];
@@ -907,11 +910,11 @@ async function loadProviders(){try{const r=await api('/api/providers');if(r.ok)P
 const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free'||p.id==='groq');
 /* 하는 일마다 AI 하나. 정보 글은 Claude, 창의적인 글·그림은 GPT (2026-12-11 김승희 결정).
    Vercel 에서는 Claude·GPT 가 돌지 않아 무료 API 를 쓴다. */
-const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분',[7]],['help','도움 봇',[8]],['gdet','굿즈 상세페이지',[9]]];
-const ROLE_DEF={page:'claude',write:'gpt',check:'claude',plan:'claude',todo:'claude',help:'claude',gdet:'claude'};
-const HOSTED_DEF={page:'free',write:'free',check:'free',plan:'free',todo:'groq',help:'free',gdet:'free'};
+const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분',[7]],['help','도움 봇',[8]],['gdet','굿즈 상세페이지',[9]],['cdet','클래스 신청 상세페이지',[10]]];
+const ROLE_DEF={page:'claude',write:'gpt',check:'claude',plan:'claude',todo:'claude',help:'claude',gdet:'claude',cdet:'claude'};
+const HOSTED_DEF={page:'free',write:'free',check:'free',plan:'free',todo:'groq',help:'free',gdet:'free',cdet:'free'};
 const imgAi=()=>aiPref().image!=='cf'&&!HOSTED&&aiReady('gpt')?'gpt':'cf';
-const AIROUTES=['class','goods','quiz','review'];
+const AIROUTES=['class','goods','quiz','notice','review','gpage'];
 const aiPref=()=>{try{const v=JSON.parse(localStorage.getItem(AIKEY+':'+(sess&&sess.id)));return v&&typeof v==='object'?v:{}}catch(e){return{}}};
 const setAiPref=v=>{try{localStorage.setItem(AIKEY+':'+sess.id,JSON.stringify(v))}catch(e){}};
 const aiReady=id=>aiChoices().some(p=>p.id===id&&p.ready);
@@ -923,11 +926,14 @@ function aiLabel(){const ids=[2,3,4].map(aiFor);if(ids.every(i=>i==='none'))retu
    매니저가 일하다 헷갈릴 때 묻는다. 지금 화면과 '지금 해야 할 일'을 같이 보내서 그에 맞게 답한다.
    이 컴퓨터는 Claude 빠른 모델, Vercel 은 Gemini. AI가 없거나 실패하면 정해 둔 안내로 바로 답한다. */
 const HELPQ=['지금 뭐부터 해야 해?','이 화면은 뭐 하는 곳이야?','무형유산 보유자 확인은 어떻게 받아?','인스타에는 어떻게 올려?'];
-const ROUTE_NAME=Object.fromEntries(NAV.flatMap(g=>g.items));
+const ROUTE_NAME={...Object.fromEntries(NAV.flatMap(g=>g.items)),class:'원데이 클래스 카드뉴스',goods:'굿즈 카드뉴스',quiz:'전생 테스트 카드뉴스',notice:'기타 공지 카드뉴스'};
 const SCREEN_HELP={
  home:'홈은 한 화면에 다 보여요. 맨 위 ‘일하는 순서’ 4칸(알리기 → 확인하기 → 올리기 → 손님 응대)에 남은 일 수가 나와요.\n아래 세 칸(마케팅 캐러셀·원데이 클래스·굿즈)은 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서예요. 빨간 ‘여기부터’부터 누르면 돼요.\n처음이면 ‘울림이와 1분 둘러보기’를 눌러 보세요.',
  class:'4단계예요.\n① 요청 기록: 무형유산 보유자가 하신 말씀 적기\n② 체험 정보 넣기\n③ 질문에 답하기\n④ ‘만들기 시작’: AI가 30초 안팎에 소개 페이지와 카드뉴스를 만들어요. 다 되면 ‘확인·게시’로 가요.',
  goods:'팀이 만든 굿즈 시안과 상품 정보를 등록하고 홍보물을 만들어요.',
+ carousel:'인스타 카드뉴스 주제를 골라요.\n① 위 ‘성과를 보고 고르기’에 신청이 적은 클래스·재고가 많은 굿즈가 먼저 나와요\n② 주제(원데이 클래스·굿즈·전생 테스트·기타 공지)를 누르면 AI가 카드뉴스 초안을 써요\n③ 만든 것은 ‘확인·인스타 올리기’에 모여요',
+ notice:'기타 공지 카드뉴스예요.\n공지 제목·날짜·장소·내용을 넣으면 AI가 카드뉴스를 써요. 날짜·장소는 그대로 들어가요. 보유자 확인 없이 게시 승인만 해요.',
+ stats:'성과·통계예요.\n클래스 신청·굿즈 주문·전생 테스트 참여 숫자와, 그 숫자로 고른 ‘다음 홍보’ 추천이 나와요. 추천을 누르면 바로 카드뉴스를 만들어요.',
  gpage:'굿즈샵 상세페이지를 만들어요.\n① 사진과 가격·구성·크기·배송 같은 정할 값을 넣어요\n② ‘AI 초안 쓰기’: AI가 양식대로 글 칸만 써요 (빈칸은 지어내지 않아요)\n③ 고치고, 붙일 규정을 골라요\n④ ‘굿즈샵에 올리기’: 사용자 웹 상세페이지에 바로 보여요',
  quiz:'전생 테스트 홍보물을 만들고, ‘테스트 내용’에서 문항과 결과를, ‘통계’에서 참여 수와 많이 나온 유형을 봐요.',
  review:'만든 홍보물이 모이는 곳이에요.\n① 미리 보고 고친 뒤 ‘매니저 확인 완료’\n② ‘무형유산 보유자 확인 받기’ → ‘확인 문자 문구 복사’로 읽어 드리거나 문자 보내기 → 괜찮다고 하시면 ‘무형유산 보유자가 확인했어요’\n③ ‘게시 승인’을 누르면 사용자 웹에 보여요. 인스타에는 ‘인스타에 올리기’로 올려요.',
@@ -1051,9 +1057,9 @@ async function callAgent(ai,n,data){
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.result)throw new Error(j.error||'AI 호출에 실패했어요.');return j.result
 }
 const FIXED_NOTES=['신청은 사용자 웹 01 원데이 클래스(프로필 링크)에서 받고, 신청하면 이틀 안에 연락한다','굿즈는 사용자 웹 02 굿즈샵(프로필 링크)에서 주문한다','input.story 는 담당 무형유산 보유자가 직접 한 말이고, 무형유산 보유자를 선생님이라고 부른다'];
-const EDITABLE={class:(i,b)=>isTpl(b)?i===1||i===3:i<2,goods:(i,b)=>isTpl(b)?i===3:i<2,quiz:i=>i!==2&&i!==3};
+const EDITABLE={class:(i,b)=>isTpl(b)?i===1||i===3:i<2,goods:(i,b)=>isTpl(b)?i===3:i<2,quiz:i=>i!==2&&i!==3,notice:i=>i<2};
 function agentData(n,b,h,p){
- const base={kind:KIND[b.kind],종목:b.kind==='quiz'?S.heritage.map(x=>x.name):{name:h.name,설명:h.easy},input:b.input,product:p?{name:p.name,motif:p.motif,comp:p.comp,price:p.price}:undefined};
+ const base={kind:KIND[b.kind],종목:b.kind==='quiz'?S.heritage.map(x=>x.name):b.kind==='notice'?{name:'공명 기타 공지',설명:'대구 무형유산 연합회·공명의 행사와 소식 안내'}:{name:h.name,설명:h.easy},input:b.input,product:p?{name:p.name,motif:p.motif,comp:p.comp,price:p.price}:undefined};
  if(n===4)return{kind:base.kind,facts:b.facts,source:{종목:base.종목,input:b.input,product:base.product,고정_안내:FIXED_NOTES},content:{page:b.page,slides:b.slides,body:b.post}};
  return{...base,plan:b.plan,page:b.page?{name:b.page.name,intro:b.page.intro,points:b.page.points}:undefined,slides:n===3?b.slides.map((x,i)=>({i,h:x.h,t:x.t,editable:EDITABLE[b.kind](i,b)})):undefined};
 }
@@ -1067,7 +1073,8 @@ function applyAgent(n,b,o){
   o.slides.forEach(x=>{if(b.slides[x.i]&&EDITABLE[b.kind](x.i,b)&&x.t.trim())b.slides[x.i].t=x.t});
   const body=o.body.trim();
   if(body){
-   if(b.kind==='quiz')b.post=body+'\n\n'+(b.input.link||'[참여 링크 입력 필요]');
+   if(b.kind==='notice')b.post=b.input.title+'\n\n'+body+'\n\n'+noticeTail(b.input);
+   else if(b.kind==='quiz')b.post=body+'\n\n'+(b.input.link||'[참여 링크 입력 필요]');
    else{const mark=b.kind==='class'?'\n\n일정 ':'\n\n구성 ',at=b.post.lastIndexOf(mark);b.post=b.title.replace(/ · 굿즈 홍보$/,'')+'\n\n'+body+(at<0?'':b.post.slice(at))}}
   const tags=o.tags.map(t=>t.replace(/\s+/g,'')).filter(t=>t.startsWith('#'));if(tags.length)b.tags=[...new Set(['#공명',...tags])].slice(0,5);return}
  b.flags=b.flags.filter(f=>!f.ai).concat(o.flags.map((f,k)=>({id:'ai:'+Date.now().toString(36)+k,type:f.type,text:f.text,resolved:false,ai:true})));
@@ -1120,7 +1127,7 @@ const ICO={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 
  shop:'<path d="M3.5 12.5 11 5h7.5v7.5L11 20z"/><circle cx="15" cy="8.5" r="1.3"/>',
  classes:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
  chart:'<path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 16V5"/>'};
-ICO.gpage=ICO.gpage||ICO.shop;
+ICO.gpage=ICO.gpage||ICO.shop;ICO.carousel=ICO.carousel||ICO.class;ICO.stats=ICO.stats||ICO.chart||ICO.monitor;
 const ico=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]||''}</svg>`;
 /* 새 신청·주문·문의가 있으면 휴대폰 위쪽 울림이 얼굴에 빨간 점을 띄운다 */
 function hbNews(){try{return newCount()+onlineNew().length+appsNew().length+asksOpen().length}catch(e){return 0}}
@@ -1129,7 +1136,7 @@ function renderSide(){
  let tot=0;
  const navHtml=NAV.filter(g=>g.g!=='설정'||isAdmin()).map(g=>(g.g?`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`:'')+g.items.map(([k,l])=>{
   const n=k==='shop'?unsoldGoods().length:k==='classes'?unlistedClasses().length:k==='tasks'?openTasks().filter(x=>x.due<=today()).length:k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
-  return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
+  return `<button class="nav ${ui.route===k||(k==='carousel'&&TOPICS.includes(ui.route))?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="hbface ${ui.helpOpen?'on':''}" data-act="helptoggle" aria-expanded="${!!ui.helpOpen}" aria-label="${ui.helpOpen?'울림이 닫기':'도움 봇 울림이 열기'}" title="울림이에게 물어보기"><span class="hbchar" aria-hidden="true"></span>${hbNews()&&!ui.helpOpen?'<i class="hbdot" aria-hidden="true"></i>':''}</button><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<span class="n">${tot}</span>`:''}</button></div>`+navHtml+
  `<div id="hbslot" class="hbslot"></div><div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
@@ -1368,7 +1375,7 @@ function vMonitor(){
  <div class="card mt"><h3>한 일${AUD.who?' · '+esc(AUD.who):''}</h3>${list.length?`<div class="tw"><table><tr><th>시각</th><th>누가</th><th>구분</th><th>무엇을</th></tr>${list.map(r=>`<tr><td>${whenOf(r.at)}</td><td>${esc(r.name)}</td><td>${chip(...AUDK[r.kind]||[r.kind,''])}</td><td>${esc(r.summary)}</td></tr>`).join('')}</table></div>`:'<div class="empty">이 기간에는 기록이 없어요.</div>'}
  <p class="small muted mt2">같이 쓰는 자료(온라인 주문·상품·문의)에서 겹침을 확인해요. 클래스·할 일·홍보물은 컴퓨터마다 따로 저장돼서 다른 컴퓨터끼리는 부딪히지 않아요.</p></div>`;
 }
-const KICK={'보기·관리':'홈','만들기':'홍보 만들기','확인·처리':'확인·응대','올리기 전 확인':'사용자 웹에 올리기','사용자 웹에 올리기':'사용자 웹에 올리기','손님 응대':'손님 응대','설정':'관리자 전용'};
+const KICK={'보기·관리':'홈','만들기':'마케팅 캐러셀','확인·처리':'확인·응대','올리기 전 확인':'사용자 웹에 올리기','사용자 웹에 올리기':'사용자 웹에 올리기','손님 응대':'손님 응대','설정':'관리자 전용'};
 const ph=(k,t,s)=>`<div class="kick">${(k=>KICK[k]||k)(String(k).replace(/\s*·\s*AI (사용|없음)$/,''))}</div><h1>${t}</h1><p class="sub">${s||''}</p>`;
 let TREND=null,TRO=0;
 /* 기간 추이 카드 (홈·테스트 통계가 함께 씀). pts=[[날짜, 수]], pr=month|week|all, tabs=[[키, 이름, 단위, 색]] */
@@ -1425,7 +1432,7 @@ function render(){
  if(!sess)return;
  if((ui.route==='api'||ui.route==='monitor')&&!isAdmin())ui.route='home';
  document.body.classList.toggle('rhome',ui.route==='home');renderSide();renderTop();
- const V={home:()=>vHome(),gpage:vGpage,tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
+ const V={home:()=>vHome(),gpage:vGpage,carousel:vCarousel,notice:()=>vWiz('notice'),stats:()=>vHome('stats'),tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:()=>tplCard()+vApi(),monitor:vMonitor};
  $('#view').innerHTML=(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
  paintTpl();drawTrend();
 }
@@ -1579,7 +1586,9 @@ async function saveShop(fd,pid,seen){
    사용자 웹은 DB의 클래스 중 'gm-'로 시작하는 것만 보여 준다. */
 const webWant=b=>b.status==='pub'&&(b.kind!=='class'||!!cls(b.refId)?.published);
 const durMin=v=>{const h=/(\d+(?:\.\d+)?)\s*시간/.exec(v||''),m=/(\d+)\s*분/.exec(v||'');return Math.round((h?h[1]*60:0)+(m?+m[1]:0))||null};
-const classRow=(c,b)=>({id:'gm-'+c.id,item_id:HIDDB[c.hid],title:c.name,activity:b.page.intro,takeaway:c.output||null,note:b.page.points.join('\n'),starts_at:c.date?`${c.date}T${c.time||'00:00'}:00+09:00`:null,duration_min:durMin(c.duration),place:c.place||null,price:c.price>=0?c.price:null,capacity:c.cap>0?c.cap:null,status:'published',published_at:new Date().toISOString()});
+const classRow=(c,b)=>{const o=opOf(b),tt=b.ai7?.timetable||[],ln=[...b.page.points,o.bring.length?'준비물: '+o.bring.join(', '):'',o.safety?.length?'안전: '+o.safety.join(' · '):'',o.refund?'환불: '+o.refund:''].filter(Boolean);
+ return {...classRow0(c,b),note:ln.join('\n'),...(tt.length?{steps:ttSteps(tt)}:{}),...(o.host?.length?{materials:o.host.map(String).slice(0,20)}:{}),...(o.level?{level:String(o.level).slice(0,20)}:{}),...(o.targetAge?{target:String(o.targetAge).slice(0,40)}:{}),...(numv(o.minPeople)?{min_people:numv(o.minPeople)}:{}),...(b.cdet?{detail:cdetRow(b.cdet)}:{})}};
+const classRow0=(c,b)=>({id:'gm-'+c.id,item_id:HIDDB[c.hid],title:c.name,activity:b.page.intro,takeaway:c.output||null,note:b.page.points.join('\n'),starts_at:c.date?`${c.date}T${c.time||'00:00'}:00+09:00`:null,duration_min:durMin(c.duration),place:c.place||null,price:c.price>=0?c.price:null,capacity:c.cap>0?c.cap:null,status:'published',published_at:new Date().toISOString()});
 const postRow=b=>({id:b.dbid,kind:'carousel',status:'published',updated_at:new Date().toISOString(),body:{type:b.kind,title:b.title,item:HIDDB[b.hid]||'',ref:b.refId?'gm-'+b.refId:'',slides:b.slides.map(x=>({h:x.h,t:x.t})),post:b.post,tags:b.tags}});
 async function syncWeb(bid){
  const b=bk(bid);if(!b)return;
@@ -1678,8 +1687,15 @@ const shopCell=p=>{const cur=ONLINE.products.find(x=>x.id==='gm-'+p.id);return !
    ① 담당자: 사진과 정해야 하는 사실 값(가격·구성·크기·배송 등)을 넣는다
    ② AI(9번): 총괄 관리자가 넣은 양식(page_templates)에 맞춰 '글로 쓰는 칸'만 쓴다. 사실 값은 쓰지 않고, 빈칸은 지어내지 않는다
    ③ 담당자: 고치고, 붙일 규정(policies)을 고른다  ④ 굿즈샵에 올린다 → 사용자 웹 상세페이지(shop.js goodsDetail)가 이 칸을 그대로 그린다 */
-let TPL={body:'',at:'',loaded:false},POL=null;
-async function loadTpl(){if(TPL.loading)return;TPL.loading=true;try{if(SB&&SBS){const r=await sb('/rest/v1/page_templates?kind=eq.goods&select=body,updated_at');TPL={body:r?.[0]?.body||'',at:r?.[0]?.updated_at||'',loaded:true,online:true}}else TPL={body:S.tplGoods||'',at:'',loaded:true}}catch(e){TPL={body:S.tplGoods||'',at:'',loaded:true,err:e.message}}render()}
+/* 양식 두 가지: goods(팀 틀 v1) · class(PM 추천 틀). DB page_templates 가 기준이고, 온라인 연결 전에는 이 컴퓨터에 둔 것 → 기본 양식 순서로 쓴다 */
+const TPL_DEF={goods:'굿즈 상세페이지 기본 양식 (팀 틀 v1)\n칸 순서: 부제 → 한 줄 → 짧은 소개 → 공감(오늘→옛 장면→오늘) → 전통의 의미 → 문양(문양·뜻·바람) → 셀링 포인트 3개(제목 10자 안팎) → 만든 사람의 이야기(장면 하나로 시작) → 만들어지기까지 → 사용 장면 → 이런 분께 3개 → 자주 묻는 질문 → 한눈에 보는 제품\n말투: 본문은 감성 문장, 한눈에 보는 제품·질문은 사실 정보. 공장 상품이면 손으로 만든 듯한 표현 금지. 만든 사람 칸에 보유자 이름을 붙이지 않음',
+ class:'원데이 클래스 신청 상세페이지 기본 양식 (PM 추천 틀)\n화면 순서: 사진 → 한 줄 소개 → 일정·장소·정원·참가비 → 이 클래스는 → 진행 순서 → 누가 무엇을 하나요 → 다른 점 → 준비물 → 안전 → 가져간 뒤에 → 신청과 환불 → 자주 묻는 것 → 신청 버튼\n말투: 해요체, 과장 금지, 기획안에 없는 사실을 지어내지 않음'};
+let TPL={goods:{body:'',at:''},class:{body:'',at:''},loaded:false},POL=null;
+const tplBody=k=>TPL[k]?.body||(S.tpl||{})[k]||TPL_DEF[k];
+async function loadTpl(){if(TPL.loading)return;TPL.loading=true;const loc=S.tpl||{};
+ try{if(SB&&SBS){const r=await sb('/rest/v1/page_templates?select=kind,body,updated_at');const g=k=>{const x=(r||[]).find(y=>y.kind===k);return{body:x?.body||'',at:x?.updated_at||''}};TPL={goods:g('goods'),class:g('class'),loaded:true,online:true}}
+  else TPL={goods:{body:loc.goods||'',at:''},class:{body:loc.class||'',at:''},loaded:true}}
+ catch(e){TPL={goods:{body:loc.goods||'',at:''},class:{body:loc.class||'',at:''},loaded:true,err:e.message}}render()}
 const POL_FB={refund_goods:['굿즈 교환·환불','받은 날부터 7일 안에 교환·환불할 수 있어요. 단순 변심이면 반품 배송비는 내가 내요. 받은 물건이 설명과 다르면 3개월 안에(안 날부터 30일) 무를 수 있고, 배송비는 공명이 내요.'],refund_custom:['주문 제작 굿즈 환불 제한','이 상품은 주문을 받고 하나씩 만들어서, 만들기 시작한 뒤에는 단순 변심으로 무를 수 없어요. 주문 전에 동의를 받아요.'],kc_salbit:['살빛 KC 인증','전기안전·전자파 인증 대상이 아니에요 (USB 5V 전원, 켜기·끄기·밝기 조절만 있는 조명). 어댑터는 들어 있지 않아요. KC 인증 어댑터를 써 주세요.'],radio_dung:['둥 전파 인증','전파 인증을 받은 제품이에요 (인증번호 R-R-○○○).'],liquor:['전통주 판매','공명에서는 술을 팔지 않아요. 술의 이야기와 빚는 법, 빚는 곳만 소개해요.']};
 const GPOL=Object.keys(POL_FB);
 async function loadPol(){if(POL||!SB)return;POL={};try{(await sb('/rest/v1/policies?select=id,title,screen_text')).forEach(r=>POL[r.id]=[r.title,r.screen_text])}catch(e){}render()}
@@ -1693,7 +1709,7 @@ function gdet(p){
   pack:(cur?.package_items||[]).join(', ')||p.comp||'',care:cur?.care||'',maker:cur?.maker||'',origin:cur?.origin_country||'',ptype:cur?.product_type||(HIDDB[p.hid]==='hahyangju'?'술':''),memo:'',sample:cur?!!cur.is_sample:/시안/.test(p.name),
   pols:HIDDB[p.hid]==='hahyangju'?['liquor']:['refund_goods'],ai:null,stage:'input'};
  if(cur&&(cur.subtitle||cur.hook||cur.intro_scene||cur.description)){d.ai={subtitle:cur.subtitle||'',hook:cur.hook||'',intro_scene:cur.intro_scene||cur.description||'',story_tradition:cur.story_tradition||'',story_maker:cur.story_maker||'',
-  points:gL(cur.selling_points).map(r=>({title:r['제목']||'',text:r['설명']||''})),scenes:gL(cur.use_scenes).map(r=>r['장면']||''),recommend:gL(cur.recommend_for).map(r=>r['내용']||''),faq:gL(cur.faq).map(r=>({q:r['질문']||'',a:r['답']||''})),motifs:gL(cur.motifs).map(r=>({name:r['문양']||'',meaning:r['뜻']||''})),needsCheck:[]};d.stage=cur.status==='published'?'live':'draft';d.webAt=cur.updated_at||''}
+  points:gL(cur.selling_points).map(r=>({title:r['제목']||'',text:r['설명']||''})),scenes:gL(cur.use_scenes).map(r=>r['장면']||''),recommend:gL(cur.recommend_for).map(r=>r['내용']||''),faq:gL(cur.faq).map(r=>({q:r['질문']||'',a:r['답']||''})),motifs:gL(cur.motifs).map(r=>({name:r['문양']||'',meaning:r['뜻']||'',wish:r['바람']||''})),description:cur.description||'',process:gL(cur.process_steps).map(r=>({step:r['단계']||'',text:r['설명']||''})),details:gL(cur.product_details).map(r=>({part:r['부분']||'',text:r['설명']||''})),needsCheck:[]};d.stage=cur.status==='published'?'live':'draft';d.webAt=cur.updated_at||''}
  return p.det=d;
 }
 const GF=['title','price','list_price','stock','options','ship_fee','ship_type','lead_days','size','weight_g','materials','pack','care','maker','origin','ptype','memo'];
@@ -1702,9 +1718,10 @@ function gdetRead(f,p){
  GF.forEach(k=>{if(fd.has(k))d[k]=String(fd.get(k)).trim()});d.sample=fd.get('sample')==='on';d.pols=GPOL.filter(id=>fd.get('pol_'+id)==='on');
  if(d.ai){
   const lines=k=>String(fd.get(k)||'').split('\n').map(x=>x.trim()).filter(Boolean),pairs=(k,a,b)=>lines(k).map(x=>{const [l,...r]=x.split('|');return{[a]:l.trim(),[b]:r.join('|').trim()}});
-  ['subtitle','hook','intro_scene','story_tradition','story_maker'].forEach(k=>{if(fd.has('ai_'+k))d.ai[k]=String(fd.get('ai_'+k)).trim()});
+  ['subtitle','hook','description','intro_scene','story_tradition','story_maker'].forEach(k=>{if(fd.has('ai_'+k))d.ai[k]=String(fd.get('ai_'+k)).trim()});
   if(fd.has('ai_points'))d.ai.points=pairs('ai_points','title','text');if(fd.has('ai_scenes'))d.ai.scenes=lines('ai_scenes');if(fd.has('ai_recommend'))d.ai.recommend=lines('ai_recommend');
-  if(fd.has('ai_faq'))d.ai.faq=pairs('ai_faq','q','a');if(fd.has('ai_motifs'))d.ai.motifs=pairs('ai_motifs','name','meaning');
+  if(fd.has('ai_faq'))d.ai.faq=pairs('ai_faq','q','a');if(fd.has('ai_motifs'))d.ai.motifs=lines('ai_motifs').map(x=>{const [n,m,...w]=x.split('|').map(y=>y.trim());return{name:n||'',meaning:m||'',wish:w.join(' ')}});
+  if(fd.has('ai_process'))d.ai.process=pairs('ai_process','step','text');if(fd.has('ai_details'))d.ai.details=pairs('ai_details','part','text');
   if(d.stage==='live')d.stage='draft';
  }
  if(d.title)p.name=d.title;if(+d.price>0)p.price=+d.price;if(d.stock!=='')p.stock=+d.stock||0;if(d.pack)p.comp=d.pack;
@@ -1713,13 +1730,13 @@ function gdetRead(f,p){
 const GNEED=[['photos','사진'],['title','상품 이름'],['price','가격'],['pack','구성품'],['size','크기'],['materials','소재'],['ship_fee','배송비'],['ship_type','배송 방식'],['lead_days','출고까지 걸리는 날']];
 const gMiss=(d,p)=>GNEED.filter(([k])=>k==='photos'?!d.photos.length:k==='price'&&HIDDB[p.hid]==='hahyangju'?false:d[k]===''||d[k]==null).map(x=>x[1]);
 /* AI 를 쓰지 않을 때: 입력값과 종목 설명만으로 만든 예시 문구 (지어내는 사실 없이) */
-const gdetSample=(d,h)=>({subtitle:`${h.name}의 ${h.motif||'무늬'}를 담은 ${d.title}`.slice(0,40),hook:`${h.motif||h.name}, 곁에 두는 무형유산`.slice(0,40),
+const gdetSample=(d,h)=>({description:`${h.name}의 ${h.motif||'무늬'}를 담은 ${d.title}이에요.`,process:[],details:[d.size&&{part:'크기',text:d.size},d.materials&&{part:'소재',text:d.materials}].filter(Boolean),subtitle:`${h.name}의 ${h.motif||'무늬'}를 담은 ${d.title}`.slice(0,40),hook:`${h.motif||h.name}, 곁에 두는 무형유산`.slice(0,40),
  intro_scene:`${d.memo?d.memo.split(/[.\n]/)[0].trim()+'. ':''}매일 손이 가는 물건에 ${h.name}의 이야기를 담았어요.`,story_tradition:`${jo(h.name,'은','는')} ${h.easy}이에요.${h.motif?` 이 굿즈에는 ${jo(h.motif,'을','를')} 담았어요.`:''}`,story_maker:'',
  points:[{title:'무형유산의 무늬',text:`${h.name}의 ${h.motif||'무늬'}를 옮겼어요.`},{title:'매일 쓰는 물건',text:'일상에서 자주 손이 가는 모양이에요.'}],scenes:['책상 위에 두고 볼 때','소중한 사람에게 선물할 때'],recommend:['무형유산을 가까이 두고 싶은 분','의미 있는 선물을 찾는 분'],
  faq:d.lead_days!==''?[{q:'언제 받을 수 있나요?',a:`${d.ship_type==='주문 제작'?'주문을 받고 만들어서 ':''}약 ${d.lead_days}일 안에 보내 드려요.`}]:[],motifs:[],needsCheck:['AI 없이 만든 예시 문구예요. AI를 켜고 다시 쓰거나 직접 고쳐 주세요']});
 async function gdetAi(p){
  const d=gdet(p),h=heri(p.hid),ai=aiFor(9),N=x=>x===''?null:+x;
- const data={종목:{name:h.name,설명:h.easy,motif:h.motif||''},product:{name:d.title,price:N(d.price),list_price:N(d.list_price),options:d.options,구성:d.pack,size:d.size,weight_g:N(d.weight_g),materials:d.materials,care:d.care,maker:d.maker,origin_country:d.origin,ship_fee:N(d.ship_fee),ship_type:d.ship_type,lead_days:N(d.lead_days),product_type:d.ptype},memo:d.memo,photos:d.photos.length,template:TPL.body||''};
+ const data={종목:{name:h.name,설명:h.easy,motif:h.motif||''},product:{name:d.title,price:N(d.price),list_price:N(d.list_price),options:d.options,구성:d.pack,size:d.size,weight_g:N(d.weight_g),materials:d.materials,care:d.care,maker:d.maker,origin_country:d.origin,ship_fee:N(d.ship_fee),ship_type:d.ship_type,lead_days:N(d.lead_days),product_type:d.ptype},memo:d.memo,photos:d.photos.length,template:tplBody('goods')};
  ui.gBusy=true;render();
  try{
   const o=ai==='none'?gdetSample(d,h):await callAgent(ai,9,data);
@@ -1744,11 +1761,11 @@ async function gdetUp(p){
  const d=gdet(p),a=d.ai||{},alc=HIDDB[p.hid]==='hahyangju',pos=v=>{const n=Math.round(+v);return v!==''&&n>0?n:null},zero=v=>v===''||v==null||isNaN(+v)?null:Math.max(0,Math.round(+v));
  if(!d.title)return toast('상품 이름을 적어 주세요');
  const opts=String(d.options||'').split('\n').map(x=>x.trim()).filter(Boolean).map((x,i)=>{const [nm,ex,...ds]=x.split('|').map(s=>s.trim());const o={'순서':i+1,'이름':nm||'','추가 금액':+String(ex||'').replace(/[^\d-]/g,'')||0};if(ds.join(' | '))o['설명']=ds.join(' | ');return o}).filter(o=>o['이름']);
- const row={id:'gm-'+p.id,item_id:HIDDB[p.hid],title:d.title.slice(0,60),description:(a.intro_scene||'').slice(0,2000),price:alc?null:pos(d.price),list_price:alc?null:pos(d.list_price),stock:zero(d.stock),options:opts,
+ const row={id:'gm-'+p.id,item_id:HIDDB[p.hid],title:d.title.slice(0,60),description:(a.description||a.intro_scene||'').slice(0,2000),price:alc?null:pos(d.price),list_price:alc?null:pos(d.list_price),stock:zero(d.stock),options:opts,
   ship_fee:zero(d.ship_fee),ship_type:d.ship_type||null,lead_days:zero(d.lead_days),size:d.size||null,weight_g:pos(d.weight_g),materials:d.materials||null,package_items:d.pack?d.pack.split(/\s*[,·]\s*/).filter(Boolean):[],care:d.care||null,maker:d.maker||null,origin_country:d.origin||null,product_type:d.ptype||null,
   subtitle:a.subtitle||null,hook:a.hook||null,intro_scene:a.intro_scene||null,story_tradition:a.story_tradition||null,story_maker:a.story_maker||null,
   selling_points:gRows((a.points||[]).filter(x=>x.title||x.text),x=>({'제목':x.title,'설명':x.text})),use_scenes:gRows((a.scenes||[]).filter(Boolean),x=>({'장면':x})),recommend_for:gRows((a.recommend||[]).filter(Boolean),x=>({'내용':x})),
-  faq:gRows((a.faq||[]).filter(x=>x.q&&x.a),x=>({'질문':x.q,'답':x.a})),motifs:gRows((a.motifs||[]).filter(x=>x.name),x=>({'문양':x.name,'뜻':x.meaning})),
+  faq:gRows((a.faq||[]).filter(x=>x.q&&x.a),x=>({'질문':x.q,'답':x.a})),motifs:gRows((a.motifs||[]).filter(x=>x.name),x=>({'문양':x.name,'뜻':x.meaning,...(x.wish?{'바람':x.wish}:{})})),process_steps:gRows((a.process||[]).filter(x=>x.step),x=>({'단계':x.step,'설명':x.text})),product_details:gRows((a.details||[]).filter(x=>x.part),x=>({'부분':x.part,'설명':x.text})),
   notice:d.pols.filter(id=>id!=='refund_goods').map(id=>pol(id)?.[1]).filter(Boolean),warranty:d.pols.includes('refund_goods')?pol('refund_goods')[1]:null,
   images:d.photos,is_sample:!!d.sample,status:'published',published_at:new Date().toISOString()};
  try{
@@ -1760,15 +1777,17 @@ async function gdetUp(p){
   logAct('change',`굿즈 ‘${d.title}’ 상세페이지를 굿즈샵에 올림`,'product:'+row.id);save();await loadOnline();toast('굿즈샵에 올렸어요 · 사용자 웹 상세페이지에 바로 보여요');
  }catch(e){logAct('error',`굿즈 ‘${d.title}’ 올리기 실패: `+e.message,'product:'+row.id);save();render();toast('올리기 실패: '+e.message)}
 }
-function tplModal(){
- const ro=!isAdmin();
- modal('굿즈 상세페이지 양식',`<form id="tplf" data-form="tpl"><p class="small muted">이 양식대로 AI가 ‘AI 작성’ 칸의 말투·길이·순서를 맞춰요. 가격·배송·환불 같은 사실 칸은 양식에 있어도 AI가 쓰지 않아요.${ro?' 양식은 총괄 관리자만 고쳐요.':''}</p><div class="f"><label for="tplb">양식</label><textarea id="tplb" name="body" rows="14" maxlength="20000" ${ro?'readonly':''} placeholder="예: 한 줄 끌림은 질문으로 시작해요. 공감 글은 3문장, 마지막 문장은 무형유산 보유자 이야기로 끝내요…">${esc(TPL.body)}</textarea></div></form>`,ro?'':'<button class="btn pri" form="tplf">양식 저장</button>');
+function tplModal(k='goods'){
+ const ro=!isAdmin(),nm=k==='class'?'원데이 클래스 신청 상세페이지':'굿즈 상세페이지',cur=TPL[k]?.body||(S.tpl||{})[k]||'';
+ if(!TPL.loaded)loadTpl();
+ modal(nm+' 양식',`<form id="tplf" data-form="tpl"><input type="hidden" name="kind" value="${k}"><p class="small muted">이 양식대로 AI가 ‘AI 작성’ 칸의 말투·길이·순서를 맞춰요. ${k==='class'?'날짜·장소·정원·참가비·시간표·준비물·환불은':'가격·배송·환불 같은 사실 칸은'} 양식에 있어도 AI가 쓰지 않아요.${ro?' 양식은 총괄 관리자만 고쳐요.':''}${cur?'':' 지금은 비어 있어서 기본 양식으로 써요.'}</p><div class="f"><label for="tplb">양식</label><textarea id="tplb" name="body" rows="16" maxlength="20000" ${ro?'readonly':''} placeholder="${esc(TPL_DEF[k])}">${esc(cur)}</textarea></div></form>`,ro?'':'<button class="btn pri" form="tplf">양식 저장</button>');
 }
+const tplCard=()=>`<div class="card"><h3>상세페이지 양식 <span class="tag t-auto">설정</span></h3><p class="small muted">AI가 상세페이지를 쓸 때 따르는 틀이에요. 사실 값(가격·날짜 등)은 양식과 상관없이 담당자가 넣은 값 그대로 써요.</p><div class="row">${B('굿즈 상세페이지 양식','tplm',{k:'goods'},'sm')}${B('클래스 신청 상세페이지 양식','tplm',{k:'class'},'sm')}</div></div>`;
 async function saveTpl(fd){
- if(!isAdmin())return;const body=String(fd.get('body')||'').trim();
- try{if(SB&&SBS){const r=await sb('/rest/v1/page_templates?on_conflict=kind',{method:'POST',body:{kind:'goods',body},headers:{Prefer:'resolution=merge-duplicates,return=representation'}});TPL={body,at:r?.[0]?.updated_at||'',loaded:true,online:true}}
-  else{S.tplGoods=body;TPL={body,at:'',loaded:true}}
-  logAct('change','굿즈 상세페이지 양식을 바꿈','template:goods');save();closeModal();render();toast('양식을 저장했어요')}catch(e){toast('양식 저장 실패: '+e.message)}
+ if(!isAdmin())return;const body=String(fd.get('body')||'').trim(),k=fd.get('kind')==='class'?'class':'goods';
+ try{if(SB&&SBS){const r=await sb('/rest/v1/page_templates?on_conflict=kind',{method:'POST',body:{kind:k,body},headers:{Prefer:'resolution=merge-duplicates,return=representation'}});TPL[k]={body,at:r?.[0]?.updated_at||''}}
+  else{S.tpl={...(S.tpl||{}),[k]:body};TPL[k]={body,at:''}}
+  logAct('change',(k==='class'?'클래스':'굿즈')+' 상세페이지 양식을 바꿈','template:'+k);save();closeModal();render();toast('양식을 저장했어요')}catch(e){toast('양식 저장 실패: '+e.message)}
 }
 function gnewModal(){
  const hs=S.heritage.filter(h=>mine(h.id));
@@ -1789,13 +1808,13 @@ function gPreview(p,d){
  ${d.photos[0]?`<img class="gpv-img" src="${esc(d.photos[0])}" alt="${esc(d.title)} 대표 사진">`:`<div class="gpv-noimg">${M('대표 사진')}</div>`}
  <div class="gpv-b"><p class="small muted">${esc(h.name)} × 공명</p><h3>${esc(d.title)||M('상품 이름')}</h3>${a.subtitle?`<p>${esc(a.subtitle)}</p>`:''}
  <p class="gpv-price">${alc?'판매하지 않아요':+d.price>0?won(+d.price):M('가격')}</p><p class="small">${ship?esc(ship):M('배송')}</p>${d.sample?'<p class="small muted">시안이라 주문 버튼이 막혀 있어요</p>':''}
- ${a.hook?`<p class="gpv-hook">${esc(a.hook)}</p>`:''}
+ ${a.hook?`<p class="gpv-hook">${esc(a.hook)}</p>`:''}${a.description?`<p>${esc(a.description)}</p>`:''}
  ${sec('공감',a.intro_scene?`<p>${esc(a.intro_scene)}</p>`:'')}${sec('전통의 의미',a.story_tradition?`<p>${esc(a.story_tradition)}</p>`:'')}
- ${sec('이 물건만의 이야기',(a.points||[]).map((x,i)=>`<p><b>POINT ${String(i+1).padStart(2,'0')} · ${esc(x.title)}</b><br>${esc(x.text)}</p>`).join(''))}
- ${sec('담긴 무늬와 뜻',(a.motifs||[]).filter(x=>x.name).map(x=>`<p><b>${esc(x.name)}</b> ${esc(x.meaning)}</p>`).join(''))}${sec('만든 사람',a.story_maker?`<p>${esc(a.story_maker)}</p>`:'')}
+ ${sec('셀링 포인트',(a.points||[]).map((x,i)=>`<p><b>POINT ${String(i+1).padStart(2,'0')} · ${esc(x.title)}</b><br>${esc(x.text)}</p>`).join(''))}
+ ${sec('담긴 무늬와 뜻',(a.motifs||[]).filter(x=>x.name).map(x=>`<p><b>${esc(x.name)}</b> ${esc(x.meaning)}${x.wish?`<br><span class="muted">바람 · ${esc(x.wish)}</span>`:''}</p>`).join(''))}${sec('만들어지기까지',(a.process||[]).filter(x=>x.step).map((x,i)=>`<p><b>${i+1}. ${esc(x.step)}</b> ${esc(x.text)}</p>`).join(''))}${sec('만든 사람',a.story_maker?`<p>${esc(a.story_maker)}</p>`:'')}
  ${sec('이럴 때 곁에',ul(a.scenes))}${sec('이런 분께 권해요',ul(a.recommend))}
  ${sec('고를 수 있는 구성',ul(String(d.options||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [n,e,...r]=x.split('|').map(s=>s.trim());return n+(+e?' · +'+won(+e):'')+(r.join(' ')?' · '+r.join(' '):'')})))}
- <section><h4>제품 정보</h4><table class="gpv-t">${spec.map(([k,v])=>`<tr><th>${k}</th><td>${v?esc(v):M(k)}</td></tr>`).join('')}</table></section>
+ ${sec('한눈에 보는 제품',(a.details||[]).filter(x=>x.part).map(x=>`<p><b>${esc(x.part)}</b> ${esc(x.text)}</p>`).join(''))}<section><h4>제품 정보</h4><table class="gpv-t">${spec.map(([k,v])=>`<tr><th>${k}</th><td>${v?esc(v):M(k)}</td></tr>`).join('')}</table></section>
  ${sec('알아 두세요',d.pols.filter(id=>id!=='refund_goods').map(id=>`<p class="small">${esc(pol(id)?.[1]||'')}</p>`).join(''))}
  ${sec('자주 묻는 질문',(a.faq||[]).filter(x=>x.q).map(x=>`<p><b>Q. ${esc(x.q)}</b><br>${esc(x.a)}</p>`).join(''))}${sec('교환·환불',d.pols.includes('refund_goods')?`<p class="small">${esc(pol('refund_goods')[1])}</p>`:'')}
  ${d.ai?'':'<p class="small muted mt2">AI 초안을 쓰면 공감 글·이야기·추천·자주 묻는 질문이 여기에 채워져요.</p>'}</div></div>`;
@@ -1804,7 +1823,7 @@ function vGpage(){
  if(!TPL.loaded&&!TPL.loading)setTimeout(loadTpl,0);if(SB&&!POL)setTimeout(loadPol,0);
  const ps=S.products.filter(p=>mine(p.hid));let p=prd(ui.gpid);if(!p||!mine(p.hid))p=ps[0];
  const head=ph('굿즈','상세페이지 만들기·올리기','사진과 담당자가 정할 값을 넣으면, AI가 양식에 맞춰 글 칸만 써요. 고친 뒤 굿즈샵에 올리면 사용자 웹 상세페이지에 바로 보여요.');
- const tpl=`<div class="banner gtpl"><span><b>양식</b> · ${TPL.body?`총괄 관리자가 넣은 양식대로 써요${TPL.at?' ('+dayOf(TPL.at)+' 저장)':''}`:'아직 넣은 양식이 없어서 기본 구성(지금 굿즈샵 상세페이지 순서)으로 써요'}</span>${isAdmin()?B(TPL.body?'양식 고치기':'양식 넣기','tplm',{},'sm ghost'):TPL.body?B('양식 보기','tplm',{},'sm ghost'):''}</div>`;
+ const tg=TPL.goods,tpl=`<div class="banner gtpl"><span><b>양식</b> · ${tg.body?`넣어 둔 양식(팀 틀)대로 써요${tg.at?' ('+dayOf(tg.at)+' 저장)':''}`:'기본 양식(팀 틀 v1)으로 써요'}</span>${B(isAdmin()?'양식 고치기':'양식 보기','tplm',{k:'goods'},'sm ghost')}</div>`;
  const pick=`<div class="gpick"><label>상품 <select data-change="gpid" aria-label="상품 고르기">${ps.map(x=>`<option value="${x.id}" ${x===p?'selected':''}>${esc(x.name)} · ${esc(heri(x.hid).name)}${onSale(x)?' · 판매 중':''}</option>`).join('')}</select></label>${B('+ 새 굿즈','gnew',{},'sm')}</div>`;
  if(!p)return head+tpl+pick+'<div class="empty">굿즈가 없어요. ‘+ 새 굿즈’로 만들어요.</div>';
  ui.gpid=p.id;const d=gdet(p),miss=gMiss(d,p),a=d.ai,alc=HIDDB[p.hid]==='hahyangju',on=!!(SB&&SBS),live=d.stage==='live'&&onSale(p);
@@ -1825,10 +1844,10 @@ function vGpage(){
   <label class="aioff"><input type="checkbox" name="sample" ${d.sample?'checked':''}> 시안이에요 (굿즈샵에서 주문 버튼을 막아요)</label></div>`;
  const ta=(k,l,v,o={})=>`<div class="f"><label for="ga_${k}">${l} <span class="tag t-ai">AI 작성</span>${o.hint?` <small>${o.hint}</small>`:''}</label><textarea id="ga_${k}" name="ai_${k}" rows="${o.rows||2}">${esc(v||'')}</textarea></div>`;
  const aiSec=`<div class="card"><h3>3. AI가 쓰는 것 <span class="tag t-ai">AI</span></h3>${a?`${a.needsCheck?.length?`<div class="walert" role="status"><b>▲ 확인 필요 ${a.needsCheck.length}개</b><span>${a.needsCheck.map(esc).join(' · ')}</span></div>`:''}
-  <div class="fg">${ta('subtitle','부제',a.subtitle)}${ta('hook','한 줄 끌림',a.hook)}</div>${ta('intro_scene','공감 글',a.intro_scene,{rows:3})}${ta('story_tradition','전통의 의미',a.story_tradition,{rows:3})}${ta('story_maker','만든 사람',a.story_maker,{hint:'입력에 없으면 비워 둬요'})}
-  ${ta('points','이 물건만의 이야기',(a.points||[]).map(x=>x.title+' | '+x.text).join('\n'),{rows:4,hint:'한 줄에 하나 · 제목 | 설명'})}
+  <div class="fg">${ta('subtitle','부제',a.subtitle)}${ta('hook','한 줄',a.hook)}</div>${ta('description','짧은 소개',a.description,{rows:2,hint:'굿즈 목록·검색에 보여요'})}${ta('intro_scene','공감 글',a.intro_scene,{rows:3})}${ta('story_tradition','전통의 의미',a.story_tradition,{rows:3})}${ta('story_maker','만든 사람',a.story_maker,{hint:'입력에 없으면 비워 둬요'})}
+  ${ta('points','셀링 포인트',(a.points||[]).map(x=>x.title+' | '+x.text).join('\n'),{rows:4,hint:'3개 · 한 줄에 하나 · 제목 | 설명'})}${ta('process','만들어지기까지',(a.process||[]).map(x=>x.step+' | '+x.text).join('\n'),{rows:3,hint:'선택 · 단계 | 설명'})}
   <div class="fg">${ta('scenes','이럴 때 곁에',(a.scenes||[]).join('\n'),{rows:3,hint:'한 줄에 하나'})}${ta('recommend','이런 분께 권해요',(a.recommend||[]).join('\n'),{rows:3,hint:'한 줄에 하나'})}</div>
-  ${ta('faq','자주 묻는 질문',(a.faq||[]).map(x=>x.q+' | '+x.a).join('\n'),{rows:3,hint:'질문 | 답'})}${ta('motifs','담긴 무늬와 뜻',(a.motifs||[]).map(x=>x.name+' | '+x.meaning).join('\n'),{rows:2,hint:'문양 | 뜻'})}
+  ${ta('faq','자주 묻는 질문',(a.faq||[]).map(x=>x.q+' | '+x.a).join('\n'),{rows:3,hint:'질문 | 답'})}${ta('motifs','담긴 무늬와 뜻',(a.motifs||[]).map(x=>[x.name,x.meaning,x.wish].filter(Boolean).join(' | ')).join('\n'),{rows:2,hint:'문양 | 뜻 | 바람'})}${ta('details','한눈에 보는 제품',(a.details||[]).map(x=>x.part+' | '+x.text).join('\n'),{rows:3,hint:'부분 | 설명 · 숫자는 담당자 칸과 같아야 해요'})}
   <p class="small muted">${d.aiBy?esc(AINAME[d.aiBy]||'')+'로 썼어요 · ':''}고친 글은 ‘저장’이나 ‘굿즈샵에 올리기’를 누르면 남아요.</p>`:`<div class="empty">아직 초안이 없어요. 위 칸을 채우고 아래 ‘AI 초안 쓰기’를 눌러요.${miss.length?`<br><span class="small">비어 있는 칸(${miss.map(esc).join(', ')})은 AI가 지어내지 않고 비워 둬요.</span>`:''}</div>`}</div>`;
  const pols=`<div class="card"><h3>4. 자동으로 붙는 규정 <span class="tag t-auto">자동</span></h3><p class="small muted">공명이 원문으로 확인한 문구예요. 이 상품에 맞는 것만 고르면 상세페이지에 그대로 붙어요.</p>${GPOL.map(id=>{const x=pol(id);return `<label class="gpol"><input type="checkbox" name="pol_${id}" ${d.pols.includes(id)?'checked':''}><span><b>${esc(x[0])}</b>${esc(x[1])}</span></label>`}).join('')}</div>`;
  const bar=`<div class="gbar">${miss.length?`<span class="gmiss">담당자 칸 미입력 ${miss.length}개</span>`:'<span class="small" style="color:var(--green);font-weight:700">✓ 담당자 칸을 다 채웠어요</span>'}<span class="sp"></span><button class="btn ghost" name="go" value="save">저장</button><button class="btn ai" name="go" value="ai" ${ui.gBusy?'disabled':''}>${ui.gBusy?'AI가 쓰는 중…':a?'AI로 다시 쓰기':'AI 초안 쓰기'}</button><button class="btn pri" name="go" value="up" ${a&&!ui.gBusy?'':'disabled'} title="${a?'':'AI 초안을 먼저 써요'}">${live?'고친 내용 다시 올리기':'굿즈샵에 올리기'}</button></div>`;
@@ -1910,7 +1929,7 @@ function vDash(x){
  const T={
   class:[newApps&&{c:'r',t:`새 신청 ${newApps}건에 답장하기`,go:'답장',a:'apps',d:{}},meOf('class')&&{c:'y',t:`확인할 홍보 ${meOf('class')}개 살펴보기`,go:'보기',a:'nav',d:{to:'review'}},unlisted.length&&{c:'y',t:`사용자 웹에 안 올린 회차 ${unlisted.length}개`,go:'올리기',a:'nav',d:{to:'classes'}}].filter(Boolean),
   goods:[newOrds&&{c:'r',t:`새 주문 ${newOrds}건 확인하기`,go:'주문',a:'ordersgo',d:{}},meOf('goods')&&{c:'y',t:`확인할 홍보 ${meOf('goods')}개 살펴보기`,go:'보기',a:'nav',d:{to:'review'}},unsold.length&&{c:'y',t:`판매 안 올린 굿즈 ${unsold.length}개 올리기`,go:'올리기',a:'nav',d:{to:'gpage'}}].filter(Boolean),
-  quiz:[meOf('quiz')&&{c:'y',t:`확인할 홍보 ${meOf('quiz')}개 살펴보기`,go:'보기',a:'nav',d:{to:'review'}}].filter(Boolean)};
+  quiz:[(meOf('quiz')+meOf('notice'))&&{c:'y',t:`확인할 홍보 ${meOf('quiz')+meOf('notice')}개 살펴보기`,go:'보기',a:'nav',d:{to:'review'}}].filter(Boolean)};
  ['quiz','class','goods'].forEach(k=>{const w=waitOf(k);if(w)T[k].push({c:'ok',t:`보유자 답 기다리는 홍보 ${w}개`,go:'보기',a:'nav',d:{to:'review'}})});
  /* 가장 급한 일 하나에 '여기부터' */
  let first=null;for(const c of ['r','y'])for(const k of ['quiz','class','goods']){if(first)break;const it=T[k].find(v=>v.c===c);if(it)first=it}
@@ -1931,7 +1950,7 @@ function vDash(x){
  const btns={
   class:B('+ 클래스 개설','clsnew',{},'k')+B('홍보 만들기','nav',{to:'class'})+B('신청 보기','apps',{}),
   goods:B('상세페이지 만들기','nav',{to:'gpage'},'k')+B('판매 관리','nav',{to:'shop'})+B('주문 보기','ordersgo',{}),
-  quiz:B('인스타 올리기','nav',{to:'review'},'k')+B('전생 테스트 홍보','nav',{to:'quiz'})+B('통계 보기','quizstat',{})};
+  quiz:B('인스타 올리기','nav',{to:'review'},'k')+B('주제 고르기','nav',{to:'carousel'})+B('통계 보기','quizstat',{})};
  const meta={class:['🛠','보유자와 함께하는 체험 수업'],goods:['🎁','무형유산을 담은 상품 판매'],quiz:['📣','인스타 카드뉴스 · 전생 테스트 통계']};
  const tab=ui.dtab||'quiz';
  const card=k=>`<section class="dcard dk-${k} ${tab===k?'cur':''}" aria-label="${KS[k]}"><div class="dch"><span class="dic" aria-hidden="true">${meta[k][0]}</span><div><b>${KS[k]}</b><small>${meta[k][1]}</small></div></div><div class="dcb">${todoBox(k)}${steps(k)}${perf[k]}<div class="dfa">${btns[k]}</div></div></section>`;
@@ -1939,7 +1958,7 @@ function vDash(x){
  const nDraft=mineC.filter(b=>b.status==='draft').length,nCheck=ing.filter(b=>b.status!=='draft').length,nUp=unsold.length+unlisted.length,nCus=newApps+newOrds+askN;
  const fs=(no,title,sub,n,unit,st,act,d)=>`<button class="dfs ${st}" data-act="${act}" ${da(d)}><span class="no">${no}</span><span class="dfx"><b>${title}</b><small>${sub}</small></span><span class="dfn">${n?n+unit:'없음'}</span></button>`;
  const flow=`<div class="dflow" role="group" aria-label="일하는 순서">`+
-  fs(1,'알리기','AI가 홍보 초안을 써요',nDraft,'개 초안',nDraft?'warn':'',  'nav',{to:'class'})+
+  fs(1,'알리기','AI가 홍보 초안을 써요',nDraft,'개 초안',nDraft?'warn':'',  'nav',{to:'carousel'})+
   fs(2,'확인하기','내가 고치고 보유자께 확인',nCheck,'개',nCheck?'warn':'','nav',{to:'review'})+
   fs(3,'올리기','사용자 웹·굿즈샵·인스타',nUp,'개',nUp?'warn':'','nav',{to:unlisted.length?'classes':'gpage'})+
   fs(4,'손님 응대','신청·주문·문의에 답장',nCus,'건',nCus?'hot':'','nav',{to:'inbox'})+
@@ -2071,6 +2090,7 @@ function vHome(only){
  const oWait=!!SBS&&(SB===undefined||(!!SB&&!ONLINE.loaded)),oErr=!!(SB&&SBS&&ONLINE.loaded&&ONLINE.err)?ONLINE.err:'';
  const perfHead=`<div class="perfh"><div><h2 style="margin:0">성과</h2><div class="note">${live?'사용자 웹에 들어온 실제 기록이에요.':oWait?'사용자 웹의 실제 기록을 불러오는 중이에요…':oErr?'실제 기록을 불러오지 못했어요.':'예시 숫자예요. 직원 계정으로 온라인 연결하면 실제 기록이 보여요.'}</div></div><div class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</div></div>`;
 
+ if(only==='stats')return ph('일정·성과','성과·통계','사용자 웹에 들어온 신청·주문·테스트 결과예요. 아래 ‘다음 홍보’는 이 숫자로 고른 추천이에요.')+recsHtml().replace('성과를 보고 고르기','다음 홍보로 이어 가기')+perfHead+kpis+det+trend;
  /* ── 업무 현황: 지금 처리할 숫자 · 처리율 원형 · 홍보 단계 · 종목별 남은 일
     전통색: 쪽빛(할 일·처리율) · 황토(신청·주문) · 쪽빛 단계(홍보) / 상태는 다홍·치자·녹 + 기호·글자 */
  const JJ='#2f5597',HT='#b8743a',SR=['#9cb2da','#6e8ec6','#4a6fae','#2a4a80'];
@@ -2131,10 +2151,11 @@ const when=x=>(x.due<today()&&!x.done?'밀림 · ':'')+mdk(x.due)+(x.time?' '+x.
 const WIZ={
  class:{title:'클래스 알리기',sub:'이미 있는 체험을 2030이 찾고 신청하게 알려요. 무형유산 보유자 이야기를 적고, 체험 정보를 넣고, 질문에 답하면 AI가 소개·상세 페이지와 인스타 홍보물을 만들어요.',steps:[['req','요청 기록'],['info','체험 정보'],['q','질문에 답하기'],['run','만들기']]},
  goods:{title:'굿즈 알리기',sub:'팀이 만든 굿즈 시안·상품 상세를 등록하고, 홍보물을 만들어요. 시안과 상품 상세는 AI가 아니라 팀이 만든 것을 그대로 써요.',steps:[['req','요청 기록'],['prd','상품 등록·고르기'],['q','질문에 답하기'],['run','만들기']]},
+ notice:{title:'기타 공지 홍보',sub:'행사·소식처럼 클래스·굿즈가 아닌 공지를 인스타 카드뉴스로 알려요. 날짜·장소는 담당자가 넣은 값 그대로 써요.',steps:[['ninfo','공지 정보'],['run','만들기']]},
  quiz:{title:'전생 테스트 홍보',sub:'‘나는 전생에 무엇이었을까?’ 전생 테스트를 알리는 인스타 여러 장 게시물과 결과 유형별 공유 카드를 만들어요.',steps:[['pick','홍보 고르기'],['q','질문에 답하기'],['run','만들기']]}
 };
 function newWiz(){
- return{step:0,qi:0,err:'',files:[],run:null,d:{say:'',date:day(14),time:'14:00',place:'',cap:'',price:'',duration:'',output:'',ready:'',level:'',steps:'',consent:false,pid:'',np:{name:'',price:'',stock:'',comp:'',motif:''},kinds:{intro:true,types:true},types:S.heritage.map(h=>h.id),ans:{who:[]}}};
+ return{step:0,qi:0,err:'',files:[],run:null,d:{say:'',date:day(14),time:'14:00',place:'',cap:'',price:'',duration:'',output:'',ready:'',level:'',steps:'',consent:false,pid:'',cid:'',ntitle:'',ndate:'',nplace:'',nbody:'',nlink:'',np:{name:'',price:'',stock:'',comp:'',motif:''},kinds:{intro:true,types:true},types:S.heritage.map(h=>h.id),ans:{who:[]}}};
 }
 const getp=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
 const setp=(o,p,v)=>{const ks=p.split('.');const l=ks.pop();ks.reduce((a,k)=>a[k],o)[l]=v};
@@ -2143,16 +2164,17 @@ function vWiz(t){
  const e=elder(),h=heri(e.hid);
  const head=ph('만들기 · AI 사용',C.title,C.sub)+
  `<div class="steps">${C.steps.map((s,i)=>`<div class="${i===W.step?'on':i<W.step?'ok':''}"><i>${i<W.step?'✓':i+1}</i>${s[1]}</div>`).join('')}</div>`;
- const who=t==='quiz'?'':`<div class="banner" style="background:#fff;border-color:var(--line)"><b>${esc(e.name)}</b> · ${esc(h.name)} (${esc(h.level)}) — 담당 무형유산 보유자는 위쪽에서 바꿀 수 있어요</div>`;
+ const who=noEl(t)?'':`<div class="banner" style="background:#fff;border-color:var(--line)"><b>${esc(e.name)}</b> · ${esc(h.name)} (${esc(h.level)}) — 담당 무형유산 보유자는 위쪽에서 바꿀 수 있어요</div>`;
  let body='';
  if(key==='req')body=sReq(t,W,h);
  if(key==='info')body=sInfo(W);
  if(key==='prd')body=sPrd(W,h);
  if(key==='pick')body=sPick(W);
+ if(key==='ninfo')body=sNotice(W);
  if(key==='q')body=sQ(t,W);
  if(key==='run')body=sRun(t,W);
- const COL={class:['var(--k-class)','var(--k-class-s)'],goods:['var(--k-goods)','var(--k-goods-s)'],quiz:['var(--k-quiz)','var(--k-quiz-s)']}[t];
- const tip={req:'무형유산 보유자가 전화·만남에서 하신 말씀을 적어 주세요. 비워 두고 넘어가도 돼요.',info:'이미 하고 있는 체험 정보를 채워 주세요. 별표(*) 칸은 꼭 필요해요. 급하면 ‘예시로 채우기’를 눌러요.',prd:'홍보할 굿즈를 고르거나, 팀이 만든 새 상품을 등록해요.',pick:'이번에 만들 홍보물을 골라요.',q:'한 문항씩 답해 주세요. 무형유산 보유자가 하신 말씀 그대로 적으면 돼요. 글을 쓰는 칸에서는 Enter로 다음으로 넘어가요.',run:'파란 ‘만들기 시작’을 누르면 AI가 차례로 만들어요. 끝나면 확인·게시로 가요.'}[key];
+ const COL={class:['var(--k-class)','var(--k-class-s)'],goods:['var(--k-goods)','var(--k-goods-s)'],quiz:['var(--k-quiz)','var(--k-quiz-s)'],notice:['var(--k-quiz)','var(--k-quiz-s)']}[t];
+ const tip={ninfo:'공지 제목·날짜·장소·내용을 적어 주세요. 날짜·장소는 AI가 바꾸지 않아요.',req:'무형유산 보유자가 전화·만남에서 하신 말씀을 적어 주세요. 비워 두고 넘어가도 돼요.',info:'이미 하고 있는 체험 정보를 채워 주세요. 별표(*) 칸은 꼭 필요해요. 급하면 ‘예시로 채우기’를 눌러요.',prd:'홍보할 굿즈를 고르거나, 팀이 만든 새 상품을 등록해요.',pick:'이번에 만들 홍보물을 골라요.',q:'한 문항씩 답해 주세요. 무형유산 보유자가 하신 말씀 그대로 적으면 돼요. 글을 쓰는 칸에서는 Enter로 다음으로 넘어가요.',run:'파란 ‘만들기 시작’을 누르면 AI가 차례로 만들어요. 끝나면 확인·게시로 가요.'}[key];
  return `<div style="--wc:${COL[0]};--ws:${COL[1]}">${head}<div class="nextbar"><b>지금 할 일</b> ${tip}</div>${who}${body}</div>`;
 }
 const wf=(W,p,label,o={})=>{const v=getp(W.d,p);const ty=o.type||'text';
@@ -2167,7 +2189,9 @@ function sReq(t,W,h){
 }
 function sInfo(W){
  const f=(p,l,o)=>wf(W,p,l,o);
- return `<div class="card" style="max-width:820px"><div class="ct"><span>이미 하고 있는 체험 정보를 적어 주세요</span>${B('예시로 채우기','fillex',{},'sm ghost')}</div>
+ const cs=S.classes.filter(c=>c.hid===elder().hid);
+ const pick=cs.length?`<div class="banner" style="margin-bottom:12px"><label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700">이미 연 클래스에서 불러오기 <select data-change="wcls" aria-label="이미 연 클래스 고르기"><option value="">새로 적기</option>${cs.map(c=>`<option value="${c.id}" ${W.d.cid===c.id?'selected':''}>${esc(c.name)} · ${esc(c.date||'')}</option>`).join('')}</select></label><span class="small">확정된 날짜·장소·정원·가격을 그대로 가져와 카드뉴스에 써요.</span></div>`:'';
+ return `<div class="card" style="max-width:820px">${pick}<div class="ct"><span>이미 하고 있는 체험 정보를 적어 주세요</span>${B('예시로 채우기','fillex',{},'sm ghost')}</div>
  <div class="fg">${f('date','날짜',{type:'date',req:1})}${f('time','시간',{type:'time',req:1})}${f('place','장소',{req:1,ph:'예: 전수교육관'})}${f('duration','걸리는 시간',{req:1,ph:'예: 2시간'})}${f('cap','정원 (명)',{type:'number',req:1,min:1})}${f('price','가격 (원)',{type:'number',req:1,min:0})}</div>
  ${f('output','결과물',{req:1,ph:'예: 나무 소품, 작은 함'})}<div class="fg">${f('ready','준비물',{hint:'없으면 비워 두세요',ph:'예: 편한 옷'})}${f('level','난이도',{ph:'예: 입문'})}</div>
  ${f('steps','진행 순서',{type:'area',hint:'한 줄에 하나 · 4개까지 · 카드뉴스 4번째 장에 들어가요',ph:'예: 살대를 순서대로 끼워 맞추기'})}
@@ -2199,11 +2223,48 @@ function sQ(t,W){
  return `<div class="qcard"><div class="qn">문항 ${W.qi+1} / ${qs.length}${q.opt?' · 건너뛰어도 돼요':''}</div><h2>${q.q}</h2>${inp}</div>${W.err?`<div class="err" style="max-width:760px">${W.err}</div>`:''}
  <div class="nav2">${B('이전','wprev',{},'ghost')}${B(W.qi<qs.length-1?'다음 문항':'질문 끝내기','wnext',{},'ok big')}</div>`;
 }
+/* ───────── 마케팅 캐러셀: 알릴 주제 고르기 ─────────
+   아키텍처 ②: 주제(원데이 클래스·굿즈·전생 테스트·기타 공지)를 고르면 AI가 카드뉴스 여러 장·본문·해시태그를 쓴다.
+   보완 6: 성과를 보고 다음 주제를 고르게 '신청이 적은 클래스', '재고가 많은 굿즈'를 먼저 띄운다 (AI 아님, 규칙). */
+const TOPICS=['class','goods','quiz','notice'];
+const noEl=k=>k==='quiz'||k==='notice';
+function nextRecs(){
+ const t=today(),live=!!(SB&&SBS)&&ONLINE.loaded&&!ONLINE.err,out=[];
+ S.classes.filter(c=>mine(c.hid)&&c.date>=t&&(c.published||c.live)).forEach(c=>{
+  const n=live?(ONLINE.apps||[]).filter(a=>a.status!=='canceled'&&a.classes?.title===c.name).reduce((s,a)=>s+(+a.people||1),0)
+   :S.applications.filter(a=>a.classId===c.id&&a.status!=='canceled').reduce((s,a)=>s+(+a.people||1),0),cap=+c.cap||0;
+  if(cap&&n/cap<0.5)out.push({k:'class',t:`신청이 적은 클래스 · ${c.name}`,v:`${n}/${cap}명 · ${c.date}`,cid:c.id,sc:1-n/cap});
+ });
+ const ps=live?(ONLINE.products||[]).filter(x=>x.status==='published'&&mine(DBHID[x.item_id]||'')).map(x=>({name:x.title,stock:+x.stock||0,pid:String(x.id).startsWith('gm-')&&prd(x.id.slice(3))?x.id.slice(3):''}))
+  :S.products.filter(x=>x.published&&mine(x.hid)).map(x=>({name:x.name,stock:+x.stock||0,pid:x.id}));
+ ps.filter(x=>x.stock>=10).sort((a,b)=>b.stock-a.stock).slice(0,2).forEach(x=>out.push({k:'goods',t:`재고가 많은 굿즈 · ${x.name}`,v:`${x.stock}개 남음`,pid:x.pid,sc:.5}));
+ return out.sort((a,b)=>b.sc-a.sc).slice(0,4);
+}
+const recsHtml=()=>{const r=nextRecs();return `<div class="card"><h3>성과를 보고 고르기 <span class="tag t-auto">규칙</span></h3>${r.length?r.map(x=>`<div class="prow2"><span>${chip(KIND[x.k],kc(x.k))} ${esc(x.t)} <span class="muted small">${esc(x.v)}</span></span>${B('이 주제로 만들기','recgo',{k:x.k,cid:x.cid||'',pid:x.pid||''},'sm ai')}</div>`).join(''):'<div class="empty">지금은 먼저 알릴 것이 없어요. 아래에서 주제를 골라요.</div>'}<p class="small muted mt2">신청이 정원의 절반보다 적은 다가오는 클래스, 재고가 10개 넘게 남은 굿즈를 먼저 보여 줘요.</p></div>`};
+function vCarousel(){
+ const T=[['class','원데이 클래스','열려 있는 클래스의 날짜·장소·참가비를 그대로 가져와 신청을 모아요','보유자 확인 있음'],['goods','굿즈','굿즈샵에 올린 상품의 가격·구성을 그대로 가져와 알려요','보유자 확인 있음'],['quiz','전생 테스트','테스트 참여를 늘리는 카드뉴스와 결과 유형 공유 카드를 만들어요','승인만'],['notice','기타 공지','행사·소식처럼 원본 값이 없는 공지예요. 날짜·장소를 담당자가 직접 넣어요','승인만']];
+ return ph('마케팅 캐러셀','알릴 주제 고르기','주제를 고르면 AI가 인스타 카드뉴스 여러 장·본문·해시태그 초안을 써요. 날짜·금액·정원은 사실 확인을 거치고, 사람이 확인한 뒤에 올려요.')+recsHtml()+
+ `<div class="topics">${T.map(([k,n,d,c])=>`<button class="topic" data-act="nav" data-to="${k}"><span class="chip ${kc(k)}">${n}</span><b>${n} 카드뉴스 만들기</b><span class="small">${d}</span><span class="small muted">${c}</span></button>`).join('')}</div>`+
+ `<p class="small muted mt2">만든 카드뉴스는 ‘확인·인스타 올리기’에 모여요. 클래스·굿즈 주제도 날짜·금액·정원이 입력값과 맞는지 따로 대조해요.</p>`;
+}
+/* 기타 공지: 맞춰 볼 원본 값이 DB에 없으니 날짜·장소를 담당자가 칸에 넣는다 (보완 4) */
+function sNotice(W){
+ const f=(p,l,o)=>wf(W,p,l,o);
+ return `<div class="card" style="max-width:820px"><div class="ct"><span>알릴 공지를 적어 주세요</span></div>${f('ntitle','공지 제목',{req:1,ph:'예: 연말 무형유산 장터가 열려요'})}
+ <div class="fg">${f('ndate','날짜·시간',{req:1,ph:'예: 12월 20일(토) 오후 2시'})}${f('nplace','장소',{req:1,ph:'예: 대구 무형유산 전수교육관'})}</div>
+ ${f('nbody','알릴 내용',{type:'area',req:1,ph:'예: 일곱 종목 보유자를 한자리에서 만나고, 체험 부스도 열려요'})}${f('nlink','자세히 보는 곳',{hint:'없으면 비워 두세요',ph:'예: 공명 프로필 링크'})}
+ <p class="small muted">날짜·장소는 AI가 바꾸지 않고 카드에 그대로 들어가요. 사실 확인도 이 값과 맞는지 봐요.</p></div>${W.err?`<div class="err" style="max-width:820px">${W.err}</div>`:''}${nav2(W,'다음: 만들기',true)}`;
+}
+const noticeTail=I=>[`일시 ${I.date}`,`장소 ${I.place}`,I.link?`자세히 ${I.link}`:''].filter(Boolean).join('\n');
+function genNotice(I){
+ const slides=[{h:I.title,t:I.body.split(/[.\n]/)[0].trim().slice(0,40)||I.title},{h:'무엇을 하나요',t:I.body},{h:'언제·어디서',t:`${I.date}\n${I.place}`},{h:'자세히 보기',t:I.link||'공명 프로필 링크'}];
+ return{title:I.title+' · 공지',slides,post:I.title+'\n\n'+I.body+'\n\n'+noticeTail(I),tags:['#공명','#대구무형유산','#무형유산','#공지'],facts:[['일시',I.date],['장소',I.place]],flags:[]};
+}
 function sRun(t,W){
  const seq=SEQ[t],R=W.run;
  const chips=Object.keys(AG).map(Number).filter(n=>seq.includes(n)).map(n=>{const use=seq.includes(n);const st=R?.state?.[n];const c=!use?'skip':st==='run'?'run':st==='done'?'done':'';return `<div class="${c}"><b>${n} · ${AG[n].n}</b>${AG[n].d}<br><span class="chip ${AG[n].m==='상위'?'red':'blue'}">${MLABEL[AG[n].m]||AG[n].m}</span> ${!use?'<span class="small muted">이번엔 안 써요</span>':st==='run'?'<b>만드는 중…</b>':st==='done'?'<b>끝났어요 ✓</b>':st==='fail'?'<b>실패</b>':''}</div>`}).join('<div class="ar">→</div>');
  let after='';
- if(R?.done){const b=bk(R.bid);after=`<div class="card mt" style="max-width:900px;border-color:var(--green)"><h3>${chip('끝났어요','green')} ${esc(b.title)}</h3>${pickedLine(b)}${R.failed?.length?`<p class="small muted">답을 받지 못한 AI: ${R.failed.join(', ')}</p>`:''}<p class="small">초안이 만들어졌어요. 사실 확인에서 <b>${b.flags.filter(f=>f.type!=='note').length}개</b>를 표시했어요. 확인·게시에서 미리 보고, 고치고, 무형유산 보유자 확인을 받아 게시해요.</p><div class="row mt2">${B('확인·게시에서 열기','openb',{id:b.id},'ok big')}${B('하나 더 만들기','wreset',{t},'ghost')}</div></div>`}
+ if(R?.done){const b=bk(R.bid);after=`<div class="card mt" style="max-width:900px;border-color:var(--green)"><h3>${chip('끝났어요','green')} ${esc(b.title)}</h3>${pickedLine(b)}${R.failed?.length?`<p class="small muted">답을 받지 못한 AI: ${R.failed.join(', ')}</p>`:''}<p class="small">초안이 만들어졌어요. 사실 확인에서 <b>${b.flags.filter(f=>f.type!=='note').length}개</b>를 표시했어요. 확인·게시에서 미리 보고, 고치고, ${noEl(t)?'게시 승인해요':'무형유산 보유자 확인을 받아 게시해요'}.</p><div class="row mt2">${B('확인·게시에서 열기','openb',{id:b.id},'ok big')}${B('하나 더 만들기','wreset',{t},'ghost')}</div></div>`}
  return `<div class="card" style="max-width:900px"><h3>AI가 하는 순서 · ${agNames(STAGE[t])} (+ 는 동시에)</h3><div class="ag">${chips}</div>
  <p class="small muted mt2">${(()=>{const ids=seq.map(n=>R?R.ai[n]:aiFor(n));return ids.every(i=>i==='none')?'AI 없이, 입력한 값으로 예시 문구를 만들어요.':`<b>${aiNames(ids)}</b>로 만들어요. 보통 30초 안팎 걸려요.${(()=>{const m=R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[];return m.length>1?` 인스타 글은 <b>${m.map(i=>AINAME[i]).join('·')}</b>가 동시에 쓰고 가장 좋은 안을 골라요.`:''})()} 일정·장소·가격·무형유산 보유자 말씀은 입력한 그대로 붙여요.`})()} 날짜·금액·인원은 글과 입력값을 한 번 더 대조해요.</p>
  ${[...seq.map(n=>R?R.ai[n]:aiFor(n)),...(R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[])].includes('free')?'<p class="small">무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요. 질문 답에 이름·연락처를 적지 마세요 (전화번호·이메일은 자동으로 가려요).</p>':''}
@@ -2212,15 +2273,17 @@ function sRun(t,W){
 }
 function nav2(W,next,first){return `<div class="nav2">${first&&W.step===0?'<span></span>':B('이전','wprev',{},'ghost')}${B(next,'wnext',{},'ok big')}</div>`}
 
+function fillFromClass(W,c){Object.assign(W.d,{cid:c.id,date:c.date||'',time:c.time||'',place:c.place||'',duration:c.duration||'',cap:c.cap??'',price:c.price??'',output:c.output||'',ready:c.ready||'',level:c.level||'',steps:Array.isArray(c.steps)?c.steps.join('\n'):(c.steps||'')})}
 function wizValidate(t,W){
  const key=WIZ[t].steps[W.step][0],d=W.d;
  if(key==='info'){const L={date:'날짜',time:'시간',place:'장소',duration:'걸리는 시간',cap:'정원',price:'가격',output:'결과물'};const m=Object.keys(L).filter(k=>String(d[k]).trim()==='').map(k=>L[k]);if(!d.consent)m.push('공개 동의');return m.length?`빠진 정보가 있어요: <b>${m.join(', ')}</b>`:''}
  if(key==='prd'){if(!d.pid)return '굿즈를 고르거나 새 상품을 등록해 주세요.';if(d.pid==='new'){const m=[],n=d.np;if(!n.name.trim())m.push('상품명');if(!n.comp.trim())m.push('구성');if(n.price==='')m.push('가격');if(n.stock==='')m.push('재고');if(!n.motif.trim())m.push('모티프');return m.length?`빠진 정보가 있어요: <b>${m.join(', ')}</b>`:''}return ''}
+ if(key==='ninfo'){const L={ntitle:'공지 제목',ndate:'날짜·시간',nplace:'장소',nbody:'알릴 내용'};const m=Object.keys(L).filter(k=>!String(d[k]||'').trim()).map(k=>L[k]);return m.length?'빠진 정보가 있어요: '+m.join(', '):''}
  if(key==='pick'){if(!d.kinds.intro&&!d.kinds.types)return '만들 홍보물을 하나 이상 골라 주세요.';if(d.kinds.types&&!d.types.length)return '공유 카드를 만들 결과 유형을 하나 이상 골라 주세요.';return ''}
  return '';
 }
 /* 서로 기다릴 필요가 없는 에이전트는 같은 묶음에서 동시에 부른다 */
-const STAGE={class:[[2,3],[4]],goods:[[3],[4]],quiz:[[3],[4]]};
+const STAGE={class:[[2,3],[4]],goods:[[3],[4]],quiz:[[3],[4]],notice:[[3],[4]]};
 const compareOn=()=>aiPref().compare===true;   /* 가장 느린 AI를 기다리게 돼서 기본은 끈다 */
 const readyAis=()=>aiChoices().filter(p=>p.ready).map(p=>p.id);
 /* 여러 AI 를 동시에 부른다. 첫 답이 온 뒤에는 grace 만 더 기다린다 */
@@ -2270,7 +2333,7 @@ async function wizRun(t,forced){
  b.log.push({at:today(),t:'초안 만들어짐 ('+agNames(STAGE[t])+' · '+via+')'});
  S.contents.unshift(b);
  S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title,kind:t,at:today(),via,high:seq.filter(n=>ai[n]!=='none'&&AG[n].m==='상위').length,light:seq.filter(n=>ai[n]!=='none'&&AG[n].m!=='상위').length+(best?best.alts.length:0)});
- S.tasks.push({id:uid('t'),text:taskTextFor(t,b),due:day(t==='quiz'?1:3),done:false,ref:KIND[t],bid:b.id,hid:b.hid,time:''});
+ S.tasks.push({id:uid('t'),text:taskTextFor(t,b),due:day(noEl(t)?1:3),done:false,ref:KIND[t],bid:b.id,hid:b.hid,time:''});
  save();W.run.done=true;W.run.bid=b.id;render();
 }
 const pickedLine=b=>b.alts?`<p class="small"><b>${b.alts.map(x=>AINAME[x.ai]).join('·')}</b>가 동시에 쓰고 <b>${AINAME[b.alts[b.pick].ai]}</b> 안을 골랐어요${b.why?' — '+esc(b.why):''}</p>`:'';
@@ -2279,8 +2342,8 @@ function buildBundle(t,W,e,h){
  if(t==='class'){
   const inp={...d.ans,who:d.ans.who||[],avoid:d.ans.avoid||'',date:d.date,time:d.time,place:d.place.trim(),cap:Number(d.cap),price:Number(d.price),duration:d.duration.trim(),output:d.output.trim(),ready:d.ready.trim(),level:(d.level||'').trim(),steps:(d.steps||'').trim(),say:d.say};
   const g=genClass(inp,h,0,0);
-  const cid=uid('c'),b={...base,refId:cid,title:g.page.name,page:g.page,slides:g.slides,post:g.post,tags:g.tags,facts:g.facts,flags:g.flags,input:inp};
-  return{b,add:()=>S.classes.push({id:cid,hid:h.id,name:b.page.name,date:inp.date,time:inp.time,place:inp.place,cap:inp.cap,price:inp.price,duration:inp.duration,output:inp.output,ready:inp.ready,level:inp.level,steps:inp.steps,published:false})};
+  const cid=d.cid&&cls(d.cid)?d.cid:uid('c'),b={...base,refId:cid,title:g.page.name,page:g.page,slides:g.slides,post:g.post,tags:g.tags,facts:g.facts,flags:g.flags,input:inp};
+  return{b,add:()=>cls(cid)||S.classes.push({id:cid,hid:h.id,name:b.page.name,date:inp.date,time:inp.time,place:inp.place,cap:inp.cap,price:inp.price,duration:inp.duration,output:inp.output,ready:inp.ready,level:inp.level,steps:inp.steps,published:false})};
  }
  if(t==='goods'){
   let p;if(d.pid==='new'){const n=d.np;p={id:uid('p'),hid:h.id,name:n.name.trim(),price:Number(n.price),stock:Number(n.stock),comp:n.comp.trim(),motif:n.motif.trim(),published:false}}else p=prd(d.pid);
@@ -2288,6 +2351,8 @@ function buildBundle(t,W,e,h){
   const g=genGoods(inp,h,p,0,0);
   return{p,b:{...base,refId:p.id,title:p.name+' · 굿즈 홍보',page:null,slides:g.slides,post:g.post,tags:g.tags,facts:g.facts,flags:g.flags,input:inp},add:()=>{if(d.pid==='new')S.products.push(p)}};
  }
+ if(t==='notice'){const I={title:d.ntitle.trim(),date:d.ndate.trim(),place:d.nplace.trim(),body:d.nbody.trim(),link:(d.nlink||'').trim()},g=genNotice(I);
+  return{b:{...base,hid:'',elderId:'',refId:'',title:g.title,page:null,slides:g.slides,post:g.post,tags:g.tags,facts:g.facts,flags:g.flags,input:I},add:()=>{}}}
  const inp={msg:d.ans.msg,channel:d.ans.channel,link:d.ans.link||'',types:d.kinds.types?d.types:[],intro:d.kinds.intro};
  const g=genQuiz(inp,S.heritage,0,0);
  return{b:{...base,hid:'',elderId:'',refId:'',title:g.title,page:null,slides:g.slides,post:g.post,tags:g.tags,facts:[],flags:g.flags,input:inp},add:()=>{}};
@@ -2376,12 +2441,12 @@ function vReview(){
  (list.length?`<div class="rv"><div class="rl">${list.map(x=>`<button class="ri ${x.id===ui.sel?'on':''}" data-act="openb" data-id="${x.id}"><span class="row" style="gap:6px">${chip(KIND[x.kind],kc(x.kind))}${nextChip(x)}</span><b>${esc(x.title)}</b><span class="small">${x.status==='pub'?'게시됨':'다음: '+esc(nextOf(x).step)}</span><span class="small muted">${x.at}${openFlags(x)?` · 확인할 표시 ${openFlags(x)}개`:''}</span></button>`).join('')}</div>${b?vDetail(b):''}</div>`:'<div class="card"><div class="empty">아직 만든 기획안이 없어요. ‘만들기’ 메뉴에서 시작해요.</div></div>');
 }
 function vDetail(b){
- const tabs=[['prev','미리 보기'],...(b.kind==='class'?[['plan','기획안']]:[]),['cards','카드뉴스'],['post','본문·해시태그'],['fact','사실 확인'],['rec','입력 기록']];
+ const tabs=[['prev','미리 보기'],...(b.kind==='class'?[['plan','기획안'],['cdet','신청 상세페이지']]:[]),['cards','카드뉴스'],['post','본문·해시태그'],['fact','사실 확인'],['rec','입력 기록']];
  const si=STAGES.findIndex(s=>s[0]===b.status);
  const open=b.flags.filter(f=>f.type==='diff'&&!f.resolved).length;
  let act='';
  if(b.status==='draft')act=B('매니저 확인 완료','stage',{id:b.id,to:'mgr'},'ok big');
- if(b.status==='mgr')act=b.kind==='quiz'?B('게시 승인','publish',{id:b.id},'pri big'):B('무형유산 보유자 확인 받기','elderm',{id:b.id},'ok big');
+ if(b.status==='mgr')act=noEl(b.kind)?B('게시 승인','publish',{id:b.id},'pri big'):B('무형유산 보유자 확인 받기','elderm',{id:b.id},'ok big');
  if(b.status==='elder')act=B('게시 승인','publish',{id:b.id},'pri big');
  const msg=b.status==='draft'&&open?`<span style="color:var(--red);font-weight:700">붉은 ‘입력과 다름’ ${open}개</span>를 먼저 풀어 주세요 (사실 확인 탭에서 확인함을 체크해요).`:b.status!=='pub'?esc(nextOf(b).t):'게시됐어요. 카드뉴스 탭에서 이미지를 저장하고, 본문 탭에서 글을 복사해 인스타에 올려요.';
  if(b.status==='pub')act=`<span class="chip green">게시 승인됨</span>`+B('게시 내리기','unpubb',{id:b.id},'ghost sm');
@@ -2389,6 +2454,7 @@ function vDetail(b){
  if(ui.rtab==='prev')body=vPrev(b);
  if(ui.rtab==='cards')body=vCards(b);
  if(ui.rtab==='plan'&&b.kind==='class')body=vPlanDoc(b);
+ if(ui.rtab==='cdet'&&b.kind==='class')body=vClsDet(b);
  if(ui.rtab==='post')body=`<div class="pre">${esc(b.post)}</div><div class="row mt2">${B('본문 복사','copypost',{id:b.id},'sm')}${B('해시태그 복사','copytags',{id:b.id},'sm')}</div><div class="mt2">${b.tags.map(t=>chip(t,'blue')).join(' ')}</div><p class="small muted mt2">카드뉴스·포스트는 저장하고, 본문 글은 복사해서 인스타에 직접 올려요.</p>`;
  if(ui.rtab==='fact')body=vFact(b);
  if(ui.rtab==='rec')body=`<div class="pre">${esc(Object.entries(b.input).map(([k,v])=>k+': '+(Array.isArray(v)?v.join(', '):v)).join('\n'))}</div><h3 class="mt">처리 기록</h3>${b.log.map(l=>`<div class="small">${l.at} · ${esc(l.t)}</div>`).join('')}`;
@@ -2789,6 +2855,77 @@ async function runPlanAgent(b){
  catch(e){toast(e.message)}
  busyPlan=false;
 }
+/* ───────── 기획안 → 클래스 신청 상세페이지 (홍보 확인 > 신청 상세페이지 탭) ─────────
+   아키텍처 3→4: 확정한 기획안을 넣으면 AI(10번)가 양식(page_templates.class)에 맞춰 글 칸만 쓴다.
+   날짜·장소·정원·참가비·시간표·준비물·환불은 기획안 값 그대로 화면에 들어간다. 게시 승인 → 회차 올리기 때 classes.detail 로 함께 올라가 사용자 웹 클래스 상세가 그린다. */
+function planFacts(b){
+ const o=opOf(b),A=b.ai7||{},I=b.input||{};
+ return{클래스명:o.title,종목:o.category,무형유산_보유자:o.masterName,완성품:o.product,난이도:o.level||I.level||'',대상:o.targetAge,최소_인원:numv(o.minPeople),정원:numv(o.maxPeople),
+  날짜:o.date,시작:o.startTime,끝:o.endTime,장소:o.place,참가비:numv(o.fee),재료비_포함:!!o.materialsIncluded,주최_준비물:o.host,참가자_준비물:o.bring,안전:o.safety,환불:o.refund,신청_방법:o.method,
+  소개:(b.page||{}).intro||'',좋은_점:(b.page||{}).points||[],진행_순서_메모:String(I.steps||'').split('\n').map(x=>x.trim()).filter(Boolean),보유자_말씀:I.story||I.say||'',
+  한줄_소개:A.oneLine||'',기획_의도:A.intent||'',목표:A.goals||[],추천_대상:A.targetDescription||'',시간표:A.timetable||[],안전_제안:A.safetySuggestions||[],역할:A.roleSuggestions||[],차별점:A.differentiators||[]};
+}
+/* AI 를 쓰지 않을 때: 기획안에 있는 것만 옮겨 담는다 (지어내는 말 없이) */
+function cdetSample(b){
+ const f=planFacts(b);
+ return{intro:[f.기획_의도||f.소개].filter(Boolean),me:f.진행_순서_메모.length?f.진행_순서_메모:f.시간표.filter(r=>r.stage==='실습').map(r=>r.content),help:f.역할.filter(r=>r.who===f.무형유산_보유자).map(r=>r.task),
+  diff:f.차별점.map(x=>({title:String(x).split(/[,.·]/)[0].slice(0,16),text:x})),safe:[...f.안전,...f.안전_제안],after:[],faq:[],needsCheck:['AI 없이 기획안 값만 옮겼어요. AI를 켜고 다시 쓰거나 직접 고쳐 주세요']};
+}
+let busyCdet=false;
+async function runCdet(b){
+ if(busyCdet)return toast('상세페이지를 쓰는 중이에요');
+ const ai=aiFor(10),h=heri(b.hid)||{};busyCdet=true;ui.cdBusy=true;render();
+ try{
+  const o=ai==='none'?cdetSample(b):await callAgent(ai,10,{plan:planFacts(b),종목:{name:h.name,설명:h.easy||''},template:tplBody('class')});
+  b.cdet={...o,by:ai,at:today()};b.log.push({at:today(),t:'신청 상세페이지 '+(ai==='none'?'예시 문구로 채움':'작성 (AI · '+AINAME[ai]+')')});
+  if(ai!=='none')S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title+' · 신청 상세페이지',kind:'class',at:today(),via:AINAME[ai],high:1,light:0});
+  save();toast(ai==='none'?'AI 없이 기획안 값으로 채웠어요':'신청 상세페이지를 썼어요. 읽고 고쳐 주세요');
+ }catch(e){toast(e.message)}finally{busyCdet=false;ui.cdBusy=false;render()}
+}
+function readCdet(f,b){
+ const fd=new FormData(f),L=k=>String(fd.get(k)||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12),P=(k,a,c)=>L(k).map(x=>{const [l,...r]=x.split('|');return{[a]:l.trim(),[c]:r.join('|').trim()}}).filter(x=>x[a]);
+ b.cdet={...(b.cdet||{}),intro:L('cd_intro'),me:L('cd_me'),help:L('cd_help'),diff:P('cd_diff','title','text'),safe:L('cd_safe'),after:L('cd_after'),faq:P('cd_faq','q','a').filter(x=>x.a)};
+ b.log.push({at:today(),t:'신청 상세페이지 고침'});
+}
+/* 사용자 웹 classes.detail 모양: {intro,me,help,diff:[[제목,설명]],safe,after,faq:[[질문,답]]} */
+const cdetRow=d=>d?{intro:d.intro||[],me:d.me||[],help:d.help||[],diff:(d.diff||[]).map(x=>[x.title,x.text]),safe:d.safe||[],after:d.after||[],faq:(d.faq||[]).map(x=>[x.q,x.a])}:undefined;
+const ttSteps=tt=>(tt||[]).map(r=>({stage:r.stage,minutes:Math.max(0,(toMin(r.end)??0)-(toMin(r.start)??0))||null,content:r.content}));
+function vClsDet(b){
+ const d=b.cdet,f=planFacts(b),c=cls(b.refId),tt=f.시간표,L=a=>(a||[]).join('\n'),P=(a,x,y)=>(a||[]).map(r=>r[x]+' | '+r[y]).join('\n');
+ const ta=(k,l,v,o={})=>`<div class="f"><label for="${k}">${l} <span class="tag t-ai">AI 작성</span>${o.hint?` <small>${o.hint}</small>`:''}</label><textarea id="${k}" name="${k}" rows="${o.rows||3}">${esc(v)}</textarea></div>`;
+ const facts=[['날짜',f.날짜&&`${f.날짜} ${f.시작}${f.끝?'~'+f.끝:''}`],['장소',f.장소],['정원',f.정원&&`${f.최소_인원?f.최소_인원+'~':''}${f.정원}명`],['참가비',f.참가비!=null&&won(f.참가비)+(f.재료비_포함?' · 재료비 포함':'')],['준비물',[...f.주최_준비물.map(x=>'드림 '+x),...f.참가자_준비물.map(x=>'가져올 것 '+x)].join(', ')],['환불',f.환불]];
+ const sec=(t,body)=>body?`<section><h4>${t}</h4>${body}</section>`:'',ul=a=>(a||[]).length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+ const prev=`<div class="gprev"><div class="gpv-hd">사용자 웹 · 원데이 클래스 신청 상세 미리 보기</div><div class="gpv-b"><p class="small muted">${esc(f.종목)} · 원데이 클래스</p><h3>${esc(f.클래스명)}</h3><p>${esc(f.소개)}</p>
+  <table class="gpv-t">${facts.map(([k,v])=>`<tr><th>${k}</th><td>${v?esc(v):'<span class="gmiss">미입력</span>'}</td></tr>`).join('')}</table>
+  ${d?sec('이 클래스는',(d.intro||[]).map(x=>`<p>${esc(x)}</p>`).join('')):''}${sec('진행 순서',tt.length?`<ol>${tt.map(r=>`<li><b>${esc(r.start)}~${esc(r.end)} ${esc(r.stage)}</b> ${esc(r.content)}</li>`).join('')}</ol>`:'')}
+  ${d?sec('누가 무엇을 하나요',(d.me||[]).length||(d.help||[]).length?`<p><b>내가 직접 하는 것</b></p>${ul(d.me)}<p><b>보유자가 맡는 것</b></p>${ul(d.help)}`:'')+sec('이 클래스가 다른 점',(d.diff||[]).map(x=>`<p><b>${esc(x.title)}</b> ${esc(x.text)}</p>`).join(''))+sec('안전하게 하려면',ul(d.safe))+sec('가져간 뒤에',ul(d.after))+sec('자주 묻는 것',(d.faq||[]).map(x=>`<p><b>Q. ${esc(x.q)}</b><br>${esc(x.a)}</p>`).join('')):'<p class="small muted mt2">‘AI로 상세페이지 쓰기’를 누르면 이 클래스는·누가 무엇을 하나요·다른 점·안전·자주 묻는 것이 채워져요.</p>'}
+  <button class="btn pri cta" disabled>신청하기</button></div></div>`;
+ const form=d?`<form data-form="cdet" data-id="${b.id}">${d.needsCheck?.length?`<div class="walert" role="status"><b>▲ 확인 필요 ${d.needsCheck.length}개</b><span>${d.needsCheck.map(esc).join(' · ')}</span></div>`:''}
+  ${ta('cd_intro','이 클래스는',L(d.intro),{hint:'한 줄이 한 문단'})}<div class="fg">${ta('cd_me','내가 직접 하는 것',L(d.me),{hint:'한 줄에 하나'})}${ta('cd_help','보유자가 맡는 것',L(d.help),{hint:'한 줄에 하나'})}</div>
+  ${ta('cd_diff','이 클래스가 다른 점',P(d.diff,'title','text'),{hint:'제목 | 설명'})}<div class="fg">${ta('cd_safe','안전하게 하려면',L(d.safe),{hint:'한 줄에 하나'})}${ta('cd_after','가져간 뒤에',L(d.after),{hint:'한 줄에 하나'})}</div>
+  ${ta('cd_faq','자주 묻는 것',P(d.faq,'q','a'),{hint:'질문 | 답'})}<div class="row"><button class="btn ok">고친 내용 저장</button><span class="small muted">${d.by?esc(AINAME[d.by]||'')+' · '+esc(d.at||''):''}</span></div></form>`
+  :`<div class="empty">아직 신청 상세페이지가 없어요. ${b.ai7?'':'기획안 탭에서 ‘기획 부분 AI로 쓰기’를 먼저 하면 더 정확해요. '}아래 버튼을 눌러요.</div>`;
+ const live=c&&clsOnWeb(c);
+ return `<p class="small muted">기획안을 넣으면 사용자가 보고 신청할 상세페이지가 나와요. 날짜·장소·정원·참가비·시간표·준비물·환불은 <b>기획안 값 그대로</b> 들어가고, AI는 글 칸만 써요 (양식: ${TPL.class.body?'넣어 둔 클래스 양식':'기본 틀'} · ${B('양식 보기','tplm',{k:'class'},'sm ghost')}).</p>
+ <div class="row mt2">${B(ui.cdBusy?'쓰는 중…':d?'AI로 다시 쓰기':'AI로 상세페이지 쓰기','cdetai',{id:b.id},'sm ai')}${live?B('사용자 웹에 다시 올리기','clsupb',{id:b.id},'sm ok'):'<span class="small muted">게시 승인하고 회차를 올리면 사용자 웹 클래스 상세에 함께 올라가요.</span>'}</div>
+ <div class="gwrap mt2"><div class="gform">${form}</div><aside class="gside">${prev}</aside></div>`;
+}
+/* 무형유산 보유자 확인 종이 한 장: 기획안 + 신청 상세페이지 + 카드뉴스를 한 번에 (같은 날짜·가격을 두 번 묻지 않게) */
+function elderPaperLines(b){
+ if(b.kind!=='class')return null;
+ const f=planFacts(b),p=b.page||{},d=b.cdet,tt=f.시간표;
+ return[`체험 이름: ${p.name||f.클래스명}`,(p.info||[]).map(r=>r[0]+' '+r[1]).join(' / '),`소개 한 줄: ${f.한줄_소개||p.intro||''}`,
+  tt.length?`진행 순서: ${tt.map(r=>`${r.start} ${r.stage}`).join(' → ')}`:'',f.주최_준비물.length||f.참가자_준비물.length?`준비물: ${[...f.주최_준비물,...f.참가자_준비물].join(', ')}`:'',
+  d?.intro?.[0]?`상세페이지 소개: ${d.intro[0]}`:'',d?.help?.length?`보유자께서 맡으실 것: ${d.help.join(', ')}`:'',
+  b.slides?.length?`인스타 카드뉴스 ${b.slides.length}장 · 첫 장 ‘${b.slides[0].h}’`:''].filter(Boolean);
+}
+const elderNeeds=b=>[...b.flags.filter(f=>f.type==='elder').map(f=>f.text),...(b.kind==='class'?[...(b.ai7?.needsCheck||[]),...(b.cdet?.needsCheck||[])].filter(x=>!/AI 없이/.test(x)):[])];
+function elderPrint(b){
+ const e=S.elders.find(x=>x.id===b.elderId)||{},lines=elderPaperLines(b)||[],need=[...new Set(elderNeeds(b))];
+ const w=window.open('','_blank');if(!w)return toast('새 창이 막혔어요. 팝업을 허용해 주세요');
+ w.document.write(`<!doctype html><meta charset="utf-8"><title>확인 종이</title><style>body{font:20px/1.7 system-ui,sans-serif;margin:32px;word-break:keep-all}h1{font-size:26px}li{margin:6px 0}.box{border:2px solid #333;padding:14px 18px;margin-top:22px}</style><h1>${esc(e.name||'')} 보유자님께 · 공명 확인 종이</h1><p>이번에 올릴 원데이 클래스 기획안·신청 페이지·인스타 홍보를 한 장에 모았어요.</p><ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${need.length?`<h2>확인해 주실 것</h2><ol>${need.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}<div class="box">□ 이대로 올려도 돼요 &nbsp;&nbsp; □ 고칠 곳이 있어요: ____________________<br><br>확인한 날: ______ &nbsp; 서명: ______</div>`);
+ w.document.close();setTimeout(()=>w.print(),300);
+}
 function vPrev(b){
  if(b.kind==='class'){const p=b.page;return `<div class="pg"><div class="hd"><span>사용자 웹 · 01 원데이 클래스</span><span>미리 보기</span></div><div class="bd"><h2>${esc(p.name)}</h2><p>${esc(p.intro)}</p><ul>${p.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><dl>${p.info.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><button class="btn pri cta" disabled>신청하기</button></div></div>`}
  if(b.kind==='goods'){const p=prd(b.refId);if(!p)return '<div class="empty">상품 정보가 없어요.</div>';return `<div class="pg"><div class="hd"><span>사용자 웹 · 02 굿즈샵</span><span>팀이 등록한 상품 상세</span></div><div class="bd"><h2>${esc(p.name)}</h2><dl><dt>가격</dt><dd>${won(p.price)}</dd><dt>구성</dt><dd>${esc(p.comp)}</dd><dt>모티프</dt><dd>${esc(p.motif)}</dd></dl><button class="btn pri cta" disabled>주문하기</button></div></div><p class="small muted mt2">굿즈 시안·상품 상세는 AI가 아니라 팀이 등록한 내용이에요. AI는 홍보물(카드뉴스·본문)만 만들어요.</p>`}
@@ -2835,15 +2972,15 @@ function editModal(b){
 }
 function elderModal(b){
  const e=S.elders.find(x=>x.id===b.elderId),h=heri(b.hid),p=b.page,pr=prd(b.refId)||{};
- const lines=b.kind==='class'?[`체험 이름: ${p.name}`,p.info.map(r=>r[0]+' '+r[1]).join(' / '),`소개 한 줄: ${p.intro}`]:[`굿즈 이름: ${pr.name||''}`,`가격 ${won(pr.price||0)} / 구성 ${pr.comp||''}`,`홍보 한 줄: ${(b.slides.find(x=>x.lay==='grid')||b.slides[1])?.t||''}`];
- const need=b.flags.filter(f=>f.type==='elder');
+ const lines=b.kind==='class'?elderPaperLines(b):[`굿즈 이름: ${pr.name||''}`,`가격 ${won(pr.price||0)} / 구성 ${pr.comp||''}`,`홍보 한 줄: ${(b.slides.find(x=>x.lay==='grid')||b.slides[1])?.t||''}`];
+ const need=[...new Set(elderNeeds(b))].map(text=>({text}));
  tmp.speak=`${e.name}, 안녕하세요. 공명입니다. 이번에 올릴 내용을 읽어 드릴게요. ${lines.join('. ')}. 확인해 주실 것은 ${need.length?need.map(f=>f.text).join('. '):'없어요'}. 괜찮으시면 확인한다고 말씀해 주세요.`;
  tmp.smsBid=b.id;
  tmp.sms=`[공명] ${e.name}, 아래 내용으로 올려도 될까요?\n${lines.join('\n')}\n괜찮으시면 ‘확인’이라고 답해 주세요.`;
- modal('무형유산 보유자 확인 — 읽어 드릴 홍보 내용',`<div class="big-read"><b>${esc(e.name)}</b> · ${esc(h.name)}<ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${need.length?`<b>확인해 주실 것</b><ul>${need.map(f=>`<li>${esc(f.text)}</li>`).join('')}</ul>`:''}</div>
+ modal(b.kind==='class'?'무형유산 보유자 확인 — 기획안·신청 페이지·카드뉴스 한 번에':'무형유산 보유자 확인 — 읽어 드릴 홍보 내용',`<div class="big-read"><b>${esc(e.name)}</b> · ${esc(h.name)}<ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${need.length?`<b>확인해 주실 것</b><ul>${need.map(f=>`<li>${esc(f.text)}</li>`).join('')}</ul>`:''}</div>
  <p class="small muted mt2">무형유산 보유자는 화면을 쓰지 않아요. 만나거나 전화로 이 내용을 읽어 드리고 ‘무형유산 보유자가 확인했어요’를 눌러요. 문자로 여쭤볼 때는 아래 문구를 복사해 보내면, 답이 올 때까지 홈에 ‘기다리는 중’으로 보여요. (이 웹은 문자를 직접 보내지 않아요.)</p>
  <div class="pre mt2">${esc(tmp.sms)}</div>`,
- `${B('소리 내어 읽기','speak',{},'')}${B('확인 문자 문구 복사','copysms',{},'')}${B('무형유산 보유자가 확인했어요','elderok',{id:b.id},'pri')}`);
+ `${B('소리 내어 읽기','speak',{},'')}${b.kind==='class'?B('확인 종이 인쇄','elderprint',{id:b.id},''):''}${B('확인 문자 문구 복사','copysms',{},'')}${B('무형유산 보유자가 확인했어요','elderok',{id:b.id},'pri')}`);
 }
 
 /* ───────── 이벤트 ───────── */
@@ -2930,7 +3067,11 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  async shopoff(d){try{await sb('/rest/v1/products?id=eq.'+encodeURIComponent('gm-'+d.id),{method:'PATCH',body:{status:'closed'},headers:{Prefer:'return=minimal'}});toast('온라인에서 내렸어요')}catch(e){toast(e.message)}await loadOnline()},
 
  websync(d){syncWeb(d.id)},
- tplm(){tplModal()},gnew(){gnewModal()},
+ tplm(d){tplModal(d.k||'goods')},
+ recgo(d){if(d.k==='class'&&cls(d.cid)){const c=cls(d.cid),e=S.elders.find(x=>x.hid===c.hid);if(e)S.elderId=e.id;const W=ui.wiz.class=newWiz();fillFromClass(W,c);W.d.consent=true}if(d.k==='goods'&&prd(d.pid)){const p=prd(d.pid),e=S.elders.find(x=>x.hid===p.hid);if(e)S.elderId=e.id;const W=ui.wiz.goods=newWiz();W.d.pid=p.id}go(d.k)},
+ cdetai(d){const b=bk(d.id);if(!b)return;if(b.cdet&&!confirm('AI로 다시 쓰면 지금 고친 글이 새 초안으로 바뀌어요. 다시 쓸까요?'))return;runCdet(b)},
+ clsupb(d){const b=bk(d.id),c=b&&cls(b.refId);if(c)clsUp(c)},
+ elderprint(d){const b=bk(d.id);if(b)elderPrint(b)},gnew(){gnewModal()},
  gphdel(d){const f=$('form[data-form=gdet]'),p=f&&prd(f.dataset.id);if(!p)return;const g=gdetRead(f,p);g.photos.splice(+d.i,1);save();render()},
  gphfirst(d){const f=$('form[data-form=gdet]'),p=f&&prd(f.dataset.id);if(!p)return;const g=gdetRead(f,p),[x]=g.photos.splice(+d.i,1);g.photos.unshift(x);save();render()},
  ordersgo(){ui.itab='orders';go('inbox')},dtab(d){ui.dtab=d.k;render()},
@@ -2975,7 +3116,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
   S.tasks.forEach(t=>{if(t.bid===b.id)t.done=true});
   save();render();toast('게시했어요');syncWeb(b.id);
   if(b.kind==='goods'){const p=prd(b.refId);if(p&&HIDDB[p.hid]!=='hahyangju'&&!onSale(p))modal('굿즈샵에도 판매로 올릴까요?',`<div class="big-read">홍보 ‘${esc(b.title)}’을(를) 게시했어요.<br><b>‘${esc(p.name)}’</b>은(는) 아직 굿즈샵에 없어서 손님이 살 수 없어요.</div><p class="small muted mt2">사진·가격·재고를 확인하고 올려요. 나중에 하려면 닫고, ‘굿즈 판매 올리기’에서 언제든 올릴 수 있어요.</p>`,SBS?B('판매로 올리기','shopm',{id:p.id},'pri big'):B('굿즈 판매 올리기로 가기','nav',{to:'shop'},'pri big'))}},
- unpubb(d){const b=bk(d.id);b.status=b.kind==='quiz'?'mgr':'elder';b.log.push({at:today(),t:'게시 내림'});if(b.kind==='class'){const c=cls(b.refId);if(c)c.published=false}if(b.kind==='goods'){const p=prd(b.refId);if(p){p.published=false;shopDown(p.id)}}save();render();syncWeb(b.id)},
+ unpubb(d){const b=bk(d.id);b.status=noEl(b.kind)?'mgr':'elder';b.log.push({at:today(),t:'게시 내림'});if(b.kind==='class'){const c=cls(b.refId);if(c)c.published=false}if(b.kind==='goods'){const p=prd(b.refId);if(p){p.published=false;shopDown(p.id)}}save();render();syncWeb(b.id)},
  async regen(d){
   const b=bk(d.id),h=heri(b.hid),agents=d.p==='check'?[4]:d.p==='page'?[2,4]:[3,4],ai=Object.fromEntries(agents.map(n=>[n,aiFor(n)]));if(busyRegen)return toast('다시 만드는 중이에요. 잠시만요');
   const label=d.p==='check'?'사실 다시 확인':(d.p==='page'?'소개 페이지 다시 쓰기':'카드뉴스 다시 쓰기')+' → 사실 확인';
@@ -3057,6 +3198,7 @@ document.addEventListener('change',e=>{
  if(D.change==='aicompare'){setAiPref({...aiPref(),compare:el.checked});render();return}
  if(D.change==='aioff'){setAiPref({...aiPref(),off:el.checked});render();return}
  if(D.change==='elder'){S.elderId=el.value;save();render();return}
+ if(D.change==='wcls'){const W=ui.wiz.class,c=cls(el.value);if(!W)return;if(c)fillFromClass(W,c);else W.d.cid='';render();return}
  if(D.change==='gpid'){const f=$('form[data-form=gdet]'),cp=f&&prd(f.dataset.id);if(cp){gdetRead(f,cp);save()}ui.gpid=el.value;render();return}
  if(D.change==='gphoto'){const f=el.closest('form'),p=f&&prd(f.dataset.id);if(!p)return;gdetRead(f,p);gPhotos(p,el.files);return}
  if(D.change==='whosel'){ACT.who({h:el.value});return}
@@ -3084,6 +3226,7 @@ document.addEventListener('submit',e=>{
  if(f.dataset.form==='shop'){saveShop(fd,f.dataset.id,f.dataset.v||'');return}
  if(f.dataset.form==='gdet'){const p=prd(f.dataset.id);if(!p)return;gdetRead(f,p);const g=e.submitter?.value;if(g==='ai'){if(gdet(p).ai&&!confirm('AI로 다시 쓰면 지금 고친 글이 새 초안으로 바뀌어요. 다시 쓸까요?'))return;save();gdetAi(p);return}if(g==='up'){save();gdetUp(p);return}save();render();toast('저장했어요');return}
  if(f.dataset.form==='tpl'){saveTpl(fd);return}
+ if(f.dataset.form==='cdet'){const b=bk(f.dataset.id);if(!b)return;readCdet(f,b);save();render();toast('신청 상세페이지를 저장했어요'+(cls(b.refId)&&clsOnWeb(cls(b.refId))?' · 사용자 웹에는 ‘다시 올리기’를 눌러야 바뀌어요':''));return}
  if(f.dataset.form==='gnew'){gnewSave(fd);return}
  if(f.dataset.form==='cls'){saveCls(fd,f.dataset.id,e.submitter?.value==='up');return}
  if(f.dataset.form==='edit'){const b=bk(f.dataset.id);b.title=String(fd.get('title'));if(b.page&&fd.get('intro')!=null){b.page.intro=String(fd.get('intro'));b.page.name=b.title}b.slides.forEach((s,i)=>{s.h=String(fd.get('sh'+i));s.t=String(fd.get('st'+i))});b.post=String(fd.get('post'));if(fd.get('tags')!=null)b.tags=[...new Set(String(fd.get('tags')).split(/\s+/).map(t=>t.trim()).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t))].slice(0,5);
