@@ -1,0 +1,161 @@
+-- 원데이 클래스 에이전트 참고 표 (초안)
+-- 2026-12-13 · HYUNHEE · 설명: one-day-class/db/표_구성안.md
+-- 아직 실행하지 않았다. 구성은 승희 님이 확인함(2026-12-13). HYUNHEE가 supabase/migrations 에 넣는다.
+--
+-- 먼저 적용돼 있어야 하는 것:
+--   baseline(heritage_items), 20261210120000_staff_and_shop.sql(my_role, is_editor), 20261212100300_agent_reference.sql(ref_benchmarks)
+-- 여러 번 돌려도 같은 결과가 나온다. 기존 표와 행은 지우거나 바꾸지 않는다(ref_benchmarks 는 빈칸 허용 칸만 더한다).
+-- 손님 화면에는 안 나가고, 직원과 서버의 에이전트만 읽는다.
+
+begin;
+
+-- ===== 1. ref_benchmarks 칸 추가 (비교 사례: 종목·갈래 등) =====
+alter table public.ref_benchmarks
+  add column if not exists item_id    text references public.heritage_items (id),
+  add column if not exists tier       text check (tier in ('A', 'B', 'C', 'D', 'E', 'F', 'G')),
+  add column if not exists org        text,                                   -- 운영처
+  add column if not exists instructor text,                                   -- 대구장인, 타지역장인, 이수자, 업자, 미확인
+  add column if not exists format     text,                                   -- 행사, 박물관초청, 상설유료, 정기강습환산, 기타
+  add column if not exists target_age text,                                   -- 원문 그대로
+  add column if not exists use_for    text[] not null default '{}',           -- duration, capacity, price 중 추천 계산에 쓸 칸
+  add column if not exists unverified text[] not null default '{}';           -- 원문 재확인이 필요한 칸 이름
+
+create index if not exists ref_benchmarks_item_tier_idx on public.ref_benchmarks (item_id, tier);
+
+-- ===== 2. 클래스 틀 =====
+create table if not exists public.oneday_templates (
+  id            text primary key,                                           -- ot-jogakjang-1
+  item_id       text not null references public.heritage_items (id),
+  product       text not null,                                              -- 완성품
+  level         text check (level in ('입문', '초급', '중급')),               -- 입력 규격과 같음. 클래스마다 다름
+  target_age    text,
+  tools_method  text,                                                       -- 참가자가 쓰는 도구와 작업 방식
+  sort_order    int not null default 0,
+  basis         text,
+  source_url    text,
+  check_status  text not null default '미검증' check (check_status in ('원문 확인', '미검증')),
+  note          text,
+  updated_at    timestamptz not null default now()
+);
+create index if not exists oneday_templates_item_idx on public.oneday_templates (item_id, sort_order);
+
+-- ===== 3. 진행 순서 =====
+create table if not exists public.oneday_template_steps (
+  template_id   text not null references public.oneday_templates (id) on delete cascade,
+  step_no       int  not null check (step_no > 0),
+  stage         text not null check (stage in ('도입', '시연', '실습', '휴식', '마무리')),  -- output.schema.json 과 같음
+  content       text not null,
+  minutes       int check (minutes > 0),                                    -- 참고 시간
+  basis         text,
+  source_url    text,
+  check_status  text not null default '미검증' check (check_status in ('원문 확인', '미검증')),
+  note          text,
+  updated_at    timestamptz not null default now(),
+  primary key (template_id, step_no)
+);
+
+-- ===== 4. 준비물·안전·차별화·기대효과 후보 =====
+create table if not exists public.oneday_template_notes (
+  id                 text primary key,                                      -- on-001
+  template_id        text not null references public.oneday_templates (id) on delete cascade,
+  kind               text not null check (kind in ('host_supply', 'participant_supply', 'safety', 'differentiation', 'effect')),
+  body               text not null,
+  needs_holder_check boolean not null default false,
+  sort_order         int not null default 0,
+  basis              text,
+  source_url         text,
+  check_status       text not null default '미검증' check (check_status in ('원문 확인', '미검증')),
+  note               text,
+  updated_at         timestamptz not null default now()
+);
+create index if not exists oneday_template_notes_tpl_idx on public.oneday_template_notes (template_id, kind, sort_order);
+
+-- ===== 5. 비용 (1인당 실비·회당 실비) =====
+create table if not exists public.oneday_costs (
+  id            text primary key,                                           -- oc-001
+  item_id       text references public.heritage_items (id),                 -- 빈칸 = 모든 종목 공통
+  template_id   text references public.oneday_templates (id) on delete cascade,  -- 빈칸 = 종목 공통
+  scope         text not null check (scope in ('per_person', 'per_session')),
+  name          text not null,
+  amount        int  not null check (amount >= 0),                          -- 계산에 쓰는 금액(원), 범위면 중간값
+  amount_low    int  check (amount_low >= 0),
+  amount_high   int  check (amount_high >= 0),
+  qty_note      text,                                                       -- 1인 사용량
+  vendor        text,
+  is_estimate   boolean not null default false,                             -- 사용량·규격으로 계산한 추정값
+  basis         text,
+  source_url    text,
+  check_status  text not null default '미검증' check (check_status in ('원문 확인', '미검증')),
+  note          text,
+  updated_at    timestamptz not null default now(),
+  check (amount_low is null or amount_high is null or amount_low <= amount_high)
+);
+create index if not exists oneday_costs_item_idx on public.oneday_costs (item_id, template_id, scope);
+
+-- ===== 6. 보유자의 말 후보 =====
+create table if not exists public.holder_quotes (
+  id               text primary key,                                        -- hq-001
+  item_id          text not null references public.heritage_items (id),
+  holder_name      text not null,
+  quote            text not null,                                           -- 원문 그대로
+  quote_type       text not null check (quote_type in ('직접 인용', '문답 답변')),
+  topic            text,
+  media            text,
+  published        text,                                                    -- 날짜를 모르는 기사도 있어 글로 둔다
+  holder_confirmed boolean not null default false,                          -- 본인이 사용을 확인했나
+  source_url       text,
+  note             text,
+  updated_at       timestamptz not null default now()
+);
+create index if not exists holder_quotes_item_idx on public.holder_quotes (item_id);
+
+-- ===== 7. 종목별 사람 (보유자, 당일 운영 인원 기본값) =====
+create table if not exists public.item_people (
+  item_id     text not null references public.heritage_items (id),
+  name        text not null,
+  role_title  text not null,                                               -- 보유자, 전승교육사, 이수자 등
+  is_holder   boolean not null default false,                              -- 기획안의 강사(보유자)
+  on_site     boolean not null default false,                              -- 당일 운영 인원 기본값
+  sort_order  int not null default 0,
+  source_url  text,
+  note        text,
+  updated_at  timestamptz not null default now(),
+  primary key (item_id, name)
+);
+
+-- ===== 8. 팀 공통 설정 =====
+create table if not exists public.oneday_settings (
+  key         text primary key,                                             -- platform_fee_rate 등
+  value       jsonb not null,
+  label       text not null,                                                -- 화면에 보일 이름
+  note        text,
+  updated_at  timestamptz not null default now()
+);
+
+-- ===== 9. 권한: 직원만 읽기, 총괄 관리자·운영 매니저만 쓰기 =====
+do $$
+declare t text;
+begin
+  foreach t in array array['oneday_templates', 'oneday_template_steps', 'oneday_template_notes',
+                           'oneday_costs', 'holder_quotes', 'item_people', 'oneday_settings']
+  loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+    execute format('drop policy if exists staff_read on public.%I', t);
+    execute format('create policy staff_read on public.%I for select to authenticated using (public.my_role() is not null)', t);
+    execute format('drop policy if exists editor_write on public.%I', t);
+    execute format('create policy editor_write on public.%I for all to authenticated using (public.is_editor()) with check (public.is_editor())', t);
+  end loop;
+end $$;
+
+commit;
+
+-- 실행 뒤 확인: 새 표 7개와 ref_benchmarks 추가 칸
+select table_name from information_schema.tables
+ where table_schema = 'public'
+   and table_name in ('oneday_templates', 'oneday_template_steps', 'oneday_template_notes',
+                      'oneday_costs', 'holder_quotes', 'item_people', 'oneday_settings')
+ order by 1;
+select column_name from information_schema.columns
+ where table_schema = 'public' and table_name = 'ref_benchmarks'
+   and column_name in ('item_id', 'tier', 'org', 'instructor', 'format', 'target_age', 'use_for', 'unverified');
