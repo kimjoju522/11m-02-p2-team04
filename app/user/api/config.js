@@ -19,5 +19,9 @@ module.exports = (req, res) => {
   /* 휴대폰 본인인증(PortOne): 상점 아이디와 채널 키는 공개 값. 서버 쪽 비밀 키까지 있어야 켠다 */
   const store = (process.env.PORTONE_STORE_ID || '').trim(), channel = (process.env.PORTONE_CHANNEL_KEY || '').trim();
   const portone = store && channel && process.env.PORTONE_API_SECRET && process.env.SUPABASE_SERVICE_ROLE_KEY ? { storeId: store, channelKey: channel } : null;
-  res.status(200).json({ ...(shop ? { url, key } : {}), ai: !!(process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY), ...(portone ? { portone } : {}) });
+  /* 카드 결제(PortOne): 결제용 채널 키도 공개 값. 결제 확인(api/pay)에 쓰는 비밀 키까지 있어야 켠다.
+     PORTONE_PAY_LIVE=1 을 넣기 전까지는 시험 결제로 보고, 화면에 '실제로 청구되지 않아요'를 적는다 */
+  const payKey = (process.env.PORTONE_PAY_CHANNEL_KEY || '').trim();
+  const pay = store && payKey && process.env.PORTONE_API_SECRET && process.env.SUPABASE_SERVICE_ROLE_KEY ? { storeId: store, channelKey: payKey, test: process.env.PORTONE_PAY_LIVE !== '1' } : null;
+  res.status(200).json({ ...(shop ? { url, key } : {}), ai: !!(process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY), ...(portone ? { portone } : {}), ...(pay ? { pay } : {}) });
 };

@@ -56,6 +56,8 @@
   /* ── 굿즈 ── */
   const tx = (v) => esc(v == null ? '' : String(v)).replace(/\n/g, '<br>');
   const isLiquor = (p) => p.product_type === '술' || p.item_id === 'hahyangju';
+  /* 견본(기획 예시) 상품은 주문서·결제 수단까지 미리 보여 주고, 마지막 결제는 막는다. 정식 판매(is_sample 해제) 뒤에만 실제 주문·결제. 술은 미리보기도 하지 않는다 */
+  const demoBuy = (p) => !!(p && p.is_sample && p.price && !isLiquor(p));
   const priceText = (p) => (p.is_sample ? (p.price ? '예정가 ' + won(p.price) : '판매 준비 중') : p.price ? won(p.price) : '가격 미정');
   const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '' : '판매 중', kicker: `${esc(item(p.item_id).name)} 굿즈`, name: esc(p.title), price: esc(priceText(p)), like: p.id });
 
@@ -274,7 +276,7 @@
     const h = item(p.item_id), cls = D.classes.find((c) => c.item === p.item_id);
     const liked = store.get('likes', []).includes(p.id);
     const adult = isLiquor(p), ok = adult && G.adultOk && G.adultOk();
-    const can = !p.is_sample && p.price && (!adult || ok);
+    const can = (!p.is_sample && p.price && (!adult || ok)) || demoBuy(p);
     const X = extraOf(p);
     const steps = (list, head, body) => (list.length ? `<ol class="gd-steps">${list.map((r) => `<li>${head && r[head] ? `<b>${tx(r[head])}</b>` : ''}${body && r[body] ? `<span>${tx(r[body])}</span>` : ''}</li>`).join('')}</ol>` : '');
     const cards = (list, key) => (list.length ? `<ul class="gd-cards">${list.map((r) => `<li>${tx(r[key])}</li>`).join('')}</ul>` : '');
@@ -385,8 +387,9 @@
   const MEMO = ['문 앞에 놓아 주세요', '경비실에 맡겨 주세요', '택배함에 넣어 주세요', '배송 전에 연락 주세요'];
   G.pages.order = (id) => {
     const p = products.find((x) => x.id === id);
-    if (!p || p.is_sample || !p.price) return G.pages.missing();
-    if (!session.get()) {
+    const demo = demoBuy(p);
+    if (!p || (p.is_sample && !demo) || !p.price) return G.pages.missing();
+    if (!session.get() && !demo) {
       store.set('after', '#/order/' + id);
       return `<div class="svc narrow">${G.head('로그인하면 주문할 수 있어요')}<div class="stack"><a class="cta" href="#/login">로그인 · 회원가입</a></div></div>`;
     }
@@ -396,8 +399,8 @@
     const itemSum = (Number(p.price) || 0) * qty, extra = (o ? o.extra : 0) * qty, ship = Number(p.ship_fee) || 0, total = itemSum + extra + ship;
     const hasAddr = /^[0-9]{5}$/.test(pf.zipcode || '') && (pf.address || '').length >= 5;
     const row = (k, v, cls) => `<p class="o-row${cls ? ' ' + cls : ''}"><span>${k}</span><b>${v}</b></p>`;
-    return `<div class="svc">${back('#/goods/' + esc(id), '상품')}${G.head('주문서', '받는 곳과 금액을 확인하고 주문해 주세요.')}
-    <form id="orderForm" class="form order" data-id="${esc(p.id)}">
+    return `<div class="svc">${back('#/goods/' + esc(id), '상품')}${G.head('주문서', demo ? '견본 상품이라 주문·결제 화면을 미리 보여 드려요. 실제로 주문되거나 결제되지 않아요.' : '받는 곳과 금액을 확인하고 주문해 주세요.')}
+    <form id="orderForm" class="form order" data-id="${esc(p.id)}"${demo ? ' data-demo="1"' : ''}>
       <input type="hidden" name="qty" value="${qty}">
       ${o ? `<input type="hidden" name="option_label" value="${esc(o['이름'])}">${need ? `<input type="hidden" name="engrave_text" value="${esc(text)}">` : ''}` : ''}
       <div class="o-main">
@@ -421,8 +424,10 @@
           ${row('최종 금액', won(total), 'o-total')}
         </section>
         <section class="obox o-pay"><h3>결제 수단</h3>
-          <label class="check"><input type="radio" name="pay" value="bank" checked> 계좌이체 <small>주문을 접수하면 담당자가 입금 계좌를 안내해요</small></label>
-          <label class="check off"><input type="radio" name="pay" disabled> 카드 · 간편결제 <small>준비 중</small></label>
+          ${demo ? `<label class="check"><input type="radio" name="pay" value="card" checked> 카드 결제 <small>토스페이먼츠 결제창에서 카드·간편결제로 결제해요</small></label>
+          <label class="check"><input type="radio" name="pay" value="bank"> 계좌이체 <small>주문을 접수하면 담당자가 입금 계좌를 안내해요</small></label>` : `${cfg.pay ? `<label class="check"><input type="radio" name="pay" value="card" checked> 카드 결제 <small>${cfg.pay.test ? '시험 결제예요. 결제창은 진짜처럼 뜨지만 실제로 청구되지 않아요' : '토스페이먼츠 결제창에서 결제해요'}</small></label>` : ''}
+          <label class="check"><input type="radio" name="pay" value="bank"${cfg.pay ? '' : ' checked'}> 계좌이체 <small>주문을 접수하면 담당자가 입금 계좌를 안내해요</small></label>
+          ${cfg.pay ? '' : '<label class="check off"><input type="radio" name="pay" disabled> 카드 결제 <small>준비 중</small></label>'}`}
         </section>
         <section class="obox o-agree">
           <label class="check all"><input type="checkbox" data-agall> 전체 동의</label>
@@ -432,7 +437,8 @@
           <p class="sub">주문 처리와 배송을 위해 받는 분·연락처·주소를 저장하고, 담당 직원만 봐요.</p>
           ${need && o['안내'] ? `<label class="check"><input type="checkbox" name="option_agreed" data-ag required> 각인 상품 환불 안내 (필수)</label><p class="sub">${tx(o['안내'])}</p>` : ''}
         </section>
-        <button class="cta o-go">${won(total)} 주문하기</button>
+        <button class="cta o-go" data-won="${won(total)}">${won(total)} ${cfg.pay || demo ? '결제하기' : '주문하기'}</button>
+        ${demo ? '<p class="o-demo">미리보기예요. 눌러도 주문·결제되지 않아요.</p>' : ''}
       </div>
     </form></div>`;
   };
@@ -448,6 +454,10 @@
   document.addEventListener('change', (e) => {
     const f = e.target.form;
     if (!f || f.id !== 'orderForm') return;
+    if (e.target.name === 'pay') {
+      const go = f.querySelector('.o-go');
+      go.textContent = go.dataset.won + (e.target.value === 'card' ? ' 결제하기' : ' 주문하기');
+    }
     if (e.target.name === 'memo_pick') {
       const m = f.querySelector('.memo-in');
       m.hidden = e.target.value !== 'direct';
@@ -515,10 +525,10 @@
     const p = products.find((x) => x.id === o.product_id), title = (o.products && o.products.title) || (p && p.title) || '굿즈';
     const row = (k, v) => `<p class="o-row"><span>${k}</span><b>${v}</b></p>`;
     return `<div class="svc narrow"><div class="done">
-      <p class="done-ic" aria-hidden="true">✓</p><h2>주문이 접수됐어요</h2><p class="sub">주문번호 ${esc(orderNo(o))}</p>
+      <p class="done-ic" aria-hidden="true">✓</p><h2>${o.status === 'paid' ? '결제가 끝났어요' : '주문이 접수됐어요'}</h2><p class="sub">주문번호 ${esc(orderNo(o))}</p>
       <section class="obox">${row('상품', tx(title) + ` · ${o.qty}개`)}${o.option_label ? row('구성', esc(o.option_label) + (o.engrave_text ? ` · ${esc(o.engrave_text)}` : '')) : ''}${row('주문 금액', won(o.amount))}${row('받는 곳', esc(o.address))}</section>
       ${maekLine(o)}
-      <section class="obox"><h3>주문 진행</h3>${flowBar(o)}<p class="sub">담당자가 결제 방법을 안내드려요.${p && p.ship_type === '주문 제작' ? ' 장인이 만드는 동안 ‘제작 중’으로 보여요.' : ''}</p></section>
+      <section class="obox"><h3>주문 진행</h3>${flowBar(o)}<p class="sub">${o.status === 'paid' ? '결제를 확인했어요.' + (cfg.pay && cfg.pay.test ? ' 시험 결제라 실제로 청구되지 않았어요.' : '') : '담당자가 결제 방법을 안내드려요.'}${p && p.ship_type === '주문 제작' ? ' 장인이 만드는 동안 ‘제작 중’으로 보여요.' : ''}</p></section>
       <div class="stack"><a class="cta" href="#/orders" data-mytab="order">내 주문 보기</a><a class="cta line" href="#/goods">굿즈 더 둘러보기</a></div>
     </div></div>`;
   };
@@ -532,8 +542,14 @@
 
   /* 간편 로그인. 카카오·구글은 Supabase 기본 제공, 네이버는 Supabase 의 사용자 지정 공급자(custom:naver).
      카카오·구글은 Supabase 설정에서 켜면 버튼이 저절로 살아난다. 네이버는 설정 목록에 안 보여서 NAVER_ON 으로 켠다. */
-  const NAVER_ON = false;
+  const NAVER_ON = true;
   const SOCIAL = [['kakao', '카카오'], ['custom:naver', '네이버'], ['google', '구글']];
+  /* 간편 로그인 버튼 앞 로고 — 각 회사 안내서의 모양과 색을 그대로 쓴다 */
+  const SNS_ICON = {
+    kakao: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3.2c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1.1 4c-.1.3.3.6.6.4l4.7-3.1c.3 0 .6.1.9.1 5.2 0 9.4-3.3 9.4-7.5S17.2 3.2 12 3.2z"/></svg>',
+    naver: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M15.6 12.8 8.2 2H2v20h6.4V11.2L15.8 22H22V2h-6.4z"/></svg>',
+    google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.6 5.9c4.4-4.1 6.7-10.1 6.7-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.2 1.5-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>',
+  };
   const isOn = (id) => (id === 'custom:naver' ? NAVER_ON : !!external[id]);
 
   /* 약관 화면(policy.js) 링크. 가입 동의는 간편 가입 버튼과 이메일 가입에 함께 걸린다 (form="loginForm") */
@@ -556,7 +572,8 @@
     if (session.get()) return G.pages.orders();
     const social = SOCIAL.map(([id, name]) => {
       const on = isOn(id);
-      return `<button type="button" class="cta line sns sns-${id.replace('custom:', '')}" data-act="oauth" data-provider="${id}" ${on ? '' : 'disabled'}>${name}로 ${join ? '가입하기' : '로그인'}${on ? '' : ' (준비 중)'}</button>`;
+      const k = id.replace('custom:', '');
+      return `<button type="button" class="cta line sns sns-${k}" data-act="oauth" data-provider="${id}" ${on ? '' : 'disabled'}><i class="sns-ic">${SNS_ICON[k] || ''}</i><span>${name}로 ${join ? '가입하기' : '로그인'}${on ? '' : ' (준비 중)'}</span></button>`;
     }).join('');
     return `<div class="svc narrow">${G.head(join ? '회원가입' : '로그인', '둘러보기와 전생 테스트는 그냥 할 수 있어요. 로그인은 살 때와 문의할 때만 하면 돼요.')}
     <div class="panel">${join ? joinAgree() : ''}<div class="btns">${social}</div><p class="or"><span>또는 이메일로</span></p>
@@ -773,6 +790,50 @@
       location.hash = backTo(ref);
     } catch (e) { toast(e.message); el.disabled = false; }
   };
+  /* ── 카드 결제 ── 주문(금액은 DB 가 정함)을 먼저 만들고 PortOne 결제창을 연다.
+     끝나면 주문 번호만 api/pay 로 보내고, 서버가 PortOne 에 직접 물어 금액이 맞으면 '결제 확인'으로 바꾼다. */
+  async function askPay(o) {
+    const p = products.find((x) => x.id === o.product_id);
+    try {
+      const PortOne = await loadSdk();
+      /* 휴대폰에서는 창 대신 페이지가 넘어갔다가 redirectUrl 로 돌아온다(start 에서 마무리) */
+      const r = await PortOne.requestPayment({
+        storeId: cfg.pay.storeId, channelKey: cfg.pay.channelKey, paymentId: 'pay-' + o.id,
+        orderName: ((o.products && o.products.title) || (p && p.title) || '공명 굿즈') + (o.option_label ? ' · ' + o.option_label : ''),
+        totalAmount: Number(o.amount) + (Number(p && p.ship_fee) || 0), currency: 'CURRENCY_KRW', payMethod: 'CARD',
+        customer: { fullName: o.receiver, phoneNumber: String(o.phone || '').replace(/\D/g, '') },
+        redirectUrl: here() + '?pay_order=' + o.id
+      });
+      return !r || r.code ? (r && r.message) || '결제를 마치지 않았어요.' : '';
+    } catch (e) { return e.message; }
+  }
+  async function finishPay(id) {
+    await api('/auth/v1/user', { auth: true });   /* 로그인 토큰이 낡았으면 여기서 새로 받는다 */
+    const res = await fetch('api/pay', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.get().access }, body: JSON.stringify({ orderId: id }) });
+    const data = await res.json().catch(() => ({}));
+    myOrders = null;
+    if (!res.ok) throw new Error(data.error || '결제를 확인하지 못했어요. 문의를 남겨 주세요.');
+    if (lastOrder && lastOrder.id === id) lastOrder = { ...lastOrder, status: 'paid', payment_ref: 'pay-' + id };
+    toast('결제를 마쳤어요');
+  }
+  /* 카드 결제에서 페이지째 돌아온 경우 */
+  async function fromPayRedirect() {
+    const q = new URLSearchParams(location.search);
+    const id = q.get('pay_order');
+    if (!id || !q.get('paymentId')) return;
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (q.get('code')) {
+      await api('/rest/v1/rpc/cancel_order', { method: 'POST', auth: true, body: { p_id: id } }).catch(() => {});
+      myOrders = null;
+      toast((q.get('message') || '결제를 마치지 않았어요.') + ' 주문은 취소했어요.');
+      location.hash = '#/goods';
+      return;
+    }
+    await finishPay(id).catch((e) => toast(e.message));
+    lastOrder = null;
+    location.hash = '#/done/' + id;
+  }
+
   /* 휴대폰 본인인증에서 페이지째 돌아온 경우 */
   async function fromAdultRedirect() {
     const q = new URLSearchParams(location.search);
@@ -1032,6 +1093,10 @@
     const f = e.target;
     if (!['orderForm', 'loginForm', 'askForm', 'applyForm', 'forgotForm', 'resetForm', 'profileForm'].includes(f.id)) return;
     e.preventDefault();
+    if (f.dataset.demo) {   /* 견본 상품 주문서: 결제 흐름만 보여 주고 주문·결제는 하지 않는다 */
+      toast(f.pay && f.pay.value === 'bank' ? '정식 판매 때는 여기서 주문이 접수되고, 담당자가 입금 계좌를 안내해요. 지금은 견본이라 주문되지 않았어요.' : '정식 판매 때는 여기서 토스페이먼츠 결제창이 열려요. 지금은 견본이라 결제되지 않았어요.');
+      return;
+    }
     const fd = new FormData(f);
     const button = e.submitter || f.querySelector('button');
     button.disabled = true;
@@ -1125,6 +1190,15 @@
         myOrders = null;
         lastOrder = Array.isArray(made) && made[0] ? made[0] : null;
         if (lastOrder) store.set('opt_' + f.dataset.id, {});   /* 다음 주문은 처음부터 고른다 */
+        if (lastOrder && cfg.pay && fd.get('pay') === 'card') {
+          const why = await askPay(lastOrder);
+          if (why) {   /* 결제창을 닫았거나 실패하면 방금 만든 주문은 취소해 재고를 돌려놓는다 */
+            await api('/rest/v1/rpc/cancel_order', { method: 'POST', auth: true, body: { p_id: lastOrder.id } }).catch(() => {});
+            lastOrder = null;
+            throw new Error(why + ' 주문은 취소했어요.');
+          }
+          await finishPay(lastOrder.id).catch((e) => toast(e.message));
+        }
         location.hash = lastOrder ? '#/done/' + lastOrder.id : '#/orders';
       }
     } catch (err) {
@@ -1174,6 +1248,7 @@
       loadMine();   /* 오른쪽 위 숫자 */
       await loadAdult();
       if (session.get()) await fromAdultRedirect();
+      if (session.get()) await fromPayRedirect();
     }
     goodsReady = true;   /* DB 주소가 없거나 못 읽었으면 예전 시안 화면으로 */
     G.render(false);
