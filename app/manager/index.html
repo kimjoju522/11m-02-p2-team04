@@ -883,10 +883,10 @@ function genClass(inp,h,pv=0,sv=0){
   {lay:'table',h:`${inp.duration},\n${one}.`,t:'',rows:[['소요 시간',inp.duration],['난이도',inp.level||'확인 필요'],['정원',`${inp.cap}명`],['준비물',inp.ready||'없음'],['결과물',out]]},
   {lay:'photos',h:`공방의 ${jo(ampm,'은','는')}\n이렇게 흘러갑니다.`,t:'',ph:[nth(ph,1),nth(ph,2)]},
   {lay:'line',h:'그 줄 끝에,\n한 칸을 더.',h2:'수업을 마치면\n공명자가 됩니다.',t:`울림을 이어 갈 사람이라는 뜻입니다. ${h.name} 순번이 적힌 증서를 드립니다.`},
-  {lay:'cta',h:'줄 끝에 당신 자리를\n비워 두었습니다.',t:'함께해 주세요.',rows:[['일시',`${mdk(inp.date)} ${inp.time}`],['위치·주차',inp.place],['참가비',won(inp.price)],['예약','프로필 링크에서 신청']]}];
+  {lay:'cta',h:'줄 끝에 당신 자리를\n비워 두었습니다.',t:'함께해 주세요.',rows:[['일시',`${mdk(inp.date)} ${inp.time}`],['장소',inp.place],['참가비',won(inp.price)],['예약','프로필 링크에서 신청']]}];
  const post=`${name}\n\n${intro}\n\n일정 ${mdk(inp.date)} ${inp.time}\n장소 ${inp.place}\n정원 ${inp.cap}명\n가격 ${won(inp.price)}\n\n신청은 프로필 링크의 ‘원데이 클래스’에서 받습니다.`;
  const tags=['#공명','#대구무형유산','#'+h.name,'#원데이클래스',h.id==='h7'?'#전통주':'#전통공예'];   /* 인스타는 5개까지 */
- const facts=[['일정',inp.date+' '+inp.time],['장소',inp.place],['정원',String(inp.cap)],['가격',String(inp.price)],['소요 시간',inp.duration],['준비물',inp.ready||'']].filter(f=>f[1]);
+ const facts=[['일정',inp.date+' '+inp.time],['장소',inp.place],['정원',String(inp.cap)],['최소 인원',inp.minPeople?String(inp.minPeople):''],['가격',String(inp.price)],['소요 시간',inp.duration],['결과물(집에 가져감)',out],['강사',`${h.name} ${ELDER_NAME[h.id]||''} 무형유산 보유자 (보유자가 직접 가르침)`],['난이도',inp.level||''],['준비물',inp.ready||'']].filter(f=>f[1]);
  const flags=[{id:'story',type:'elder',text:`3번째 장의 ${h.name} 소개 글과 무형유산 보유자 이름·소개는 무형유산 보유자 확인이 필요해요`,resolved:false}];
  if(h.id==='h7')flags.push({id:'age',type:'elder',text:'하향주는 술이라 연령 제한·시음 안내 문구를 확인해야 해요 (세부지침안에서 정함)',resolved:false});
  flags.push({id:'her',type:'note',text:`종목 설명(“${h.easy}”)은 사용자 웹과 같은 문장이에요. 무형유산 보유자 말씀과 다르면 알려 주세요`,resolved:false});
@@ -979,14 +979,23 @@ const SCREEN_HELP={
 const canGo=r=>!!ROUTE_NAME[r]&&!((r==='api'||r==='monitor')&&!isAdmin());
 function helpNext(){
  const t=today(),out=[],seen=new Set();   /* 할 일과 홍보물이 같은 것이면 한 번만 */
+ /* 손님이 기다리는 일(홈의 빨간 '여기부터')이 가장 먼저 */
+ try{const na=S.applications.filter(a=>a.status==='new'&&mine(appHid(a))).length+appsNew().filter(appMine).length,no=S.orders.filter(o=>o.status==='new'&&mine(ordHid(o))).length+onlineNew().filter(onlineMine).length,nq=asksOpen().length;
+  if(na)out.push(`손님이 기다림: 새 클래스 신청 ${na}건에 답장하기 (‘신청·주문·문의 답하기’)`);if(no)out.push(`손님이 기다림: 새 굿즈 주문 ${no}건 확인하기 (‘신청·주문·문의 답하기’)`);if(nq)out.push(`손님이 기다림: 답 안 한 문의 ${nq}건 (‘신청·주문·문의 답하기’)`)}catch(e){}
  openTasks().filter(x=>x.due<=t).forEach(x=>{if(x.bid)seen.add(x.bid);out.push((x.due<t?'밀린 일: ':'오늘: ')+x.text)});
  S.contents.filter(b=>mine(b.hid)&&b.status!=='pub'&&!seen.has(b.id)).forEach(b=>{const n=nextOf(b);if(n.who==='me')out.push(`‘${b.title}’ 홍보물: ${n.step}`)});
  return out.slice(0,6);
 }
+/* 울림이가 '은반지'·'둥' 같은 이름을 종목과 이어 알아듣게: 지금 있는 클래스·굿즈 이름을 종목별로 */
+function helpKnown(){const o={};const add=(hid,k,v)=>{const n=heri(hid)?.name;if(!n||!v)return;(o[n]=o[n]||{클래스:[],굿즈:[]})[k].includes(v)||o[n][k].push(String(v).slice(0,40))};
+ S.classes.forEach(c=>{add(c.hid,'클래스',c.name);if(c.output)add(c.hid,'클래스',c.output)});S.products.forEach(p=>add(p.hid,'굿즈',p.name));
+ (ONLINE.products||[]).forEach(p=>add(DBHID[p.item_id],'굿즈',p.title));Object.entries(CLASS_SEED).forEach(([n,s])=>{const hid=Object.keys(HIDDB).find(k=>heri(k)?.name===n);if(hid&&s.product)add(hid,'클래스',s.product)});
+ return o}
 function helpLocal(q){
  const has=r=>r.test(q);
  if(has(/뭐부터|먼저|할 ?일|오늘|급한|밀린|뭐 해야|뭘 해야/)){const n=helpNext();return {answer:n.length?'지금 할 일이에요. 위에서부터 하나씩 하면 돼요.\n'+n.slice(0,4).map((x,i)=>`${i+1}. ${x}`).join('\n'):'지금 급한 일은 없어요.\n‘홈’에서 새 신청·주문이 있는지만 봐 주세요.',go:'home'}}
  if(has(/이 ?화면|여기|뭐 하는 ?곳|뭐하는 ?곳/))return {answer:`지금은 ‘${ROUTE_NAME[ui.route]||'홈'}’ 화면이에요.\n${SCREEN_HELP[ui.route]||SCREEN_HELP.home}`,go:''};
+ if(has(/환불|취소|반품|교환/))return {answer:`규정부터 확인해요.\n· 클래스: ${OP_DEF.refund}\n· 굿즈: ${(POL_FB.refund_goods||[])[1]||''}\n‘신청·주문·문의 답하기’에서 그 신청·주문의 상태를 ‘취소’나 ‘환불’로 바꾸고, ‘문자 문구’로 손님께 안내해요. 결제한 돈을 돌려주는 일은 총괄 관리자에게 알려 주세요.`,go:'inbox'};
  if(has(/AI|에이아이|느려|느림|오래 걸/i))return {answer:'왼쪽 아래 ‘AI 선택’에서 하는 일마다 쓸 AI를 골라요.\n홍보물 하나는 보통 30초 안팎 걸려요. 시안 그림은 1분쯤 걸려요.',go:''};
 const R=[[/개설|회차|클래스.{0,8}(열|올리|날짜|정원|일정)|(열|올리).{0,8}클래스/,'classes'],[/판매|굿즈샵|재고/,'shop'],[/공명인|보유자|확인 ?받|문자|여쭤|승인|게시|인스타|올리/,'review'],[/클래스|원데이|체험/,'class'],[/굿즈|상품/,'goods'],[/전생|MBTI|테스트|통계/i,'quiz'],[/신청|주문|문의|답장/,'inbox'],[/연결|모니터링|기록/,'api']];
  const hit=R.find(([r])=>has(r));
@@ -1031,9 +1040,12 @@ async function helpAsk(q){
  q=String(q||'').trim().slice(0,300);if(!q||ui.helpBusy)return;
  ui.help=ui.help||[];ui.helpThread=ui.helpThread||newThread();const mq={role:'me',text:q};ui.help.push(mq);helpSave(mq);ui.helpBusy=true;ui.helpDraft='';renderHelp();
  const ai=aiPick('help');let ans=null,via='기본 안내';
- if(ai!=='none'){
+ /* 바로 해 줄 수 있는 요청: 글씨 크기는 울림이가 직접 바꾼다 */
+ if(/글씨|글자/.test(q)&&/(크게|키워|키우|크게)|(작게|줄여|원래|돌려)/.test(q)){const want=/(작게|줄여|원래|돌려)/.test(q)?false:true,cur=document.documentElement.classList.contains('big');
+  if(cur!==want)ACT.fontbig();ans={answer:want?(cur?'이미 글씨를 크게 해 두었어요.':'글씨를 크게 바꿨어요.')+'\n다시 작게 하려면 ‘글씨 작게 해 줘’라고 하거나, 위쪽 ‘내 계정 ▾’에서 바꿔요.':(cur?'글씨를 원래 크기로 바꿨어요.':'지금 글씨가 원래 크기예요.'),go:''};via='울림이가 바로 했어요'}
+ if(!ans&&ai!=='none'){
   const t0=performance.now();
-  try{const o=await callAgent(ai,8,{question:q,screen:ROUTE_NAME[ui.route]||'',role:isAdmin()?'총괄 관리자':'운영 매니저',next:helpNext(),
+  try{const o=await callAgent(ai,8,{question:q,screen:ROUTE_NAME[ui.route]||'',role:isAdmin()?'총괄 관리자':'운영 매니저',next:helpNext(),known:helpKnown(),rules:{클래스_환불:OP_DEF.refund||'',굿즈_교환환불:(POL_FB.refund_goods||[])[1]||''},
     history:ui.help.slice(-7,-1).map(m=>(m.role==='me'?'매니저: ':'봇: ')+m.text.slice(0,200)),today:today()});
    if(o&&o.answer&&o.answer.trim()){ans={answer:o.answer.trim(),go:o.go};via=AINAME[ai]+' · '+Math.max(1,Math.round((performance.now()-t0)/1000))+'초'}}
   catch(e){via='AI가 답하지 못해서 기본 안내로 답했어요'}
@@ -1124,7 +1136,7 @@ async function callAgent(ai,n,data){
  let r;try{r=await api('/api/agent',{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1',...(!HOSTED&&SBS?{'X-Ref-Token':'Bearer '+SBS.access}:{})},body:JSON.stringify({provider:ai,agent:n,data})})}catch(e){throw new Error('서버에 연결하지 못했어요.'+(HOSTED?' 인터넷을 확인해 주세요.':' server.py 가 켜져 있는지 확인해 주세요.'))}
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.result)throw new Error(j.error||'AI 호출에 실패했어요.');return j.result
 }
-const FIXED_NOTES=['신청은 사용자 웹 01 원데이 클래스(프로필 링크)에서 받고, 신청하면 이틀 안에 연락한다','굿즈는 사용자 웹 02 굿즈샵(프로필 링크)에서 주문한다','input.story 는 담당 무형유산 보유자가 직접 한 말이고, 무형유산 보유자를 선생님이라고 부른다'];
+const FIXED_NOTES=['팀 카드뉴스 양식의 고정 문장(사실 주장이 아닌 표현): “주말에 뭘 할지 고민될 때”, “○○의 공방에 당신 자리를 비워 두었습니다”(공방은 무형유산 보유자가 일하는 자리를 부르는 말로, 장소 입력과 달라도 된다), “한 사람의 손에서, 다음 사람의 손으로”, “공방의 오전/오후는 이렇게 흘러갑니다”, “그 줄 끝에, 한 칸을 더”, “수업을 마치면 공명자가 됩니다”, “○○ 순번이 적힌 증서를 드립니다”, 굿즈 카드의 ‘공명자 증서: ○○ 순번이 적힌 증서 1장’(굿즈를 사도 증서를 준다는 공명의 약속), “줄 끝에 당신 자리를 비워 두었습니다. 함께해 주세요”, “보유자가 마지막 한 번을 남겨 두었습니다”, “기술은 보유자가 잇고, 울림은 당신이 잇습니다”, “사라지기 전에, 알려지게”. 공명자·증서는 공명이 정한 약속이라 따로 메모가 붙는다','신청은 사용자 웹 01 원데이 클래스(프로필 링크)에서 받고, 신청하면 이틀 안에 연락한다','굿즈는 사용자 웹 02 굿즈샵(프로필 링크)에서 주문한다','input.story 는 담당 무형유산 보유자가 직접 한 말이고, 무형유산 보유자를 선생님이라고 부른다'];
 /* 팀 캐러셀 양식(king · 공명 캐러셀 에이전트)에서 AI가 쓰는 자리: [h=큰 글 | t=작은 글, 길이·형식] */
 const SLOT={class:{0:['h','표지 한마디. 공방의 시간을 떠올리게 · 10자 안팎 · 클래스 이름을 되풀이하지 않음'],1:['h','보는 사람의 마음 두 마디. "~할 때." 꼴 2개 · 각 2줄, 줄당 9자 안 · 두 마디 사이는 빈 줄(\\n\\n)'],2:['t','이 종목이 무엇을 만드는 일인지, 누구의 손에 있는지 · 2~3문장, 75자 안'],3:['t','수업에서 만드는 것 한 문장 · 30자 안'],5:['h','현장 사진 아래 한 문장 · 2줄, 줄당 11자 안']},
  goods:{1:['t','이 기법이 왜 손에서 손으로만 건너오는지. 종목에 맞게 · 2~3문장, 70자 안'],2:['h','물건의 무늬·짜임·재료를 한 문장으로 · 2줄, 줄당 13자 안'],3:['t','무형유산 보유자가 남겨 둔 마지막 손길이 무엇인지 · 2문장, 50자 안 · 입력에 없으면 "당신이 마칠 수 있도록." 한 문장만']}};
