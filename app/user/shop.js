@@ -6,7 +6,7 @@
   const $ = (s) => document.querySelector(s);
   const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
   const STATUS = { ordered: '주문 접수', paid: '결제 확인', preparing: '배송 준비', shipped: '발송', delivered: '배송 완료', canceled: '취소', refunded: '환불' };
-  let cfg = { url: '', key: '', ai: false }, external = {}, products = [], dbOk = false, myOrders = null, myApps = null, myReviews = [], myProfile;   /* myProfile: undefined=아직 안 읽음, null=가입 마무리 전 */
+  let policyText = {}, cfg = { url: '', key: '', ai: false }, external = {}, products = [], dbOk = false, myOrders = null, myApps = null, myReviews = [], myProfile;   /* myProfile: undefined=아직 안 읽음, null=가입 마무리 전 */
   const APPLY = { applied: '신청 접수', contacted: '연락드림', confirmed: '확정', attended: '참여 완료', canceled: '취소' };
   const ACTIVE_APP = ['applied', 'contacted', 'confirmed'];          // 아직 다녀오지 않은 신청
   const ACTIVE_ORDER = ['ordered', 'paid', 'preparing', 'shipped'];  // 아직 받지 않은 주문
@@ -16,6 +16,8 @@
     set: (v) => { store.set('session', v); header(); }
   };
 
+  /* 무형유산 보유자 사진이 있는 종목 (goods/<종목>_artisan.webp) */
+  const HOLDER_PIC = ['jogakjang', 'somokjang', 'changhojang', 'daegojang', 'dancheongjang', 'mopiljang', 'hahyangju'];
   async function api(path, { method = 'GET', body, auth = false, headers = {}, retry = true } = {}) {
     const s = session.get();
     const res = await fetch(cfg.url + path, {
@@ -258,6 +260,22 @@
     const i = Math.round(g.scrollLeft / Math.max(1, g.firstElementChild.getBoundingClientRect().width + 12));
     g.parentElement.querySelectorAll('.g-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
   }, true);
+  /* 종목 화면 '만드는 과정': Supabase heritage_steps(누구나 읽기)를 그린 뒤 채운다. 못 읽거나 비어 있으면 칸을 숨긴 채 둔다.
+     사진은 images/heritage/<종목>-<번호>.jpg|png 에 있는 것만 보이고(없으면 글만), 출처·이용허락을 사진 밑에 적는다. */
+  G.after.push(async (name) => {
+    if (name !== 'items') return;
+    const box = document.getElementById('room-steps');
+    if (!box) return;
+    const id = box.dataset.item;
+    let rows = [];
+    try { rows = await api('/rest/v1/heritage_steps?select=*&item_id=eq.' + encodeURIComponent(id) + '&order=step_no'); } catch (e) { return; }
+    if (!rows.length || !document.body.contains(box)) return;
+    const e = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const photo = (r) => (r.image_path && r.image_path.startsWith('data/hand7/')
+      ? `<figure><img src="images/heritage/${e(id)}-${r.step_no}.jpg" alt="${e(r.image_alt)}" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='images/heritage/${e(id)}-${r.step_no}.png'}else{this.closest('figure').remove()}"><figcaption>${e(r.image_credit)}${r.image_license ? ' · ' + e(r.image_license) : ''}</figcaption></figure>` : '');
+    box.innerHTML = `<h3>만드는 과정</h3><ol class="dt-steps">${rows.map((r) => `<li><div><b>${e(r.easy_title)}${r.term ? ` <small>(${e(r.term)})</small>` : ''}</b><p>${e(r.body)}</p>${photo(r)}</div></li>`).join('')}</ol>`;
+    box.hidden = false;
+  });
   /* 탭이 머리줄 바로 밑에 붙도록 머리줄 높이를 잰다 */
   G.after.push((name) => {
     if (name !== 'goods') return;
@@ -272,8 +290,22 @@
      맨 위 사진 → 이름·가격·배송 → 공감 → 전통의 의미 → 대표 사진 → 셀링 포인트(사진과 함께) → 문양·모양 → 만든 사람 → 과정
      → 사용 장면 → 이런 분께 → 상자를 열면 → 한눈에 보는 제품 → 사용 방법 / 상품정보 / 문의 / 배송·교환.
      칸마다 작은 제목·두 줄 제목·사진은 page_extra 에서 가져오고, 없으면 기본 제목을 쓴다. 빈 칸은 건너뛴다 */
+  /* 상품별로 붙는 규정 문구 (policies.id). 식품(하향주)은 일반 교환·환불 문구를 빼고 주류 문구를 붙인다.
+     radio_dung(인증번호 미확정)·refund_custom(주문 제작)은 해당 상품이 올라올 때 이 표에 넣는다 */
+  const POLICY_OF = { 'window-lamp': ['refund_goods', 'kc_salbit'], 'hahyang-set': ['liquor'] };
+  function autoPolicies(p) {
+    const keys = POLICY_OF[p.id] || ['refund_goods'];
+    const rows = keys.map((k) => policyText[k]).filter(Boolean);
+    return rows.length ? `<h4 class="gd-sub">공명이 안내하는 규정</h4>${rows.map((x) => `<p>${tx(x)}</p>`).join('')}` : '';
+  }
+
   function goodsDetail(p) {
     const h = item(p.item_id), cls = D.classes.find((c) => c.item === p.item_id);
+    /* '만든 사람' 사진은 그 종목의 무형유산 보유자 사진(Minji 브랜치 data/goods/사진 → goods/<종목>_artisan.webp)을 먼저 쓴다.
+       DB maker_photo 가 아직 예전 사진이어도(배포 때 바뀜) 보유자 사진이 보이게. 사진이 없는 종목만 DB 값을 쓴다 */
+    const maker = HOLDER_PIC.includes(p.item_id)
+      ? { src: `goods/${p.item_id}_artisan.webp`, alt: `${h.name} ${h.who || ''} 무형유산 보유자`.replace(/\s+/g, ' '), cap: `${h.name} ${h.who || ''} 무형유산 보유자`.replace(/\s+/g, ' ') }
+      : { src: p.maker_photo || '', alt: `${h.name} 보유자의 작업 모습`, cap: p.maker_photo_credit || '' };
     const liked = store.get('likes', []).includes(p.id);
     const adult = isLiquor(p), ok = adult && G.adultOk && G.adultOk();
     const can = (!p.is_sample && p.price && (!adult || ok)) || demoBuy(p);
@@ -318,7 +350,7 @@
       X['보여 주기 사진'] ? figure(X['보여 주기 사진']) : pic(),
       block('포인트', '이 물건만의 이야기', points + (swatch ? `<ul class="gd-swatch">${swatch}</ul>` : '')), pic(),
       block('문양', '담긴 무늬와 뜻', motifs, 'cream'),
-      block('만든 사람', '만든 사람', (p.maker_photo ? `<figure class="gd-img"><img src="${esc(p.maker_photo)}" alt="${esc(h.name)} 보유자의 작업 모습" loading="lazy">${p.maker_photo_credit ? `<figcaption class="gd-cap">${tx(p.maker_photo_credit)}</figcaption>` : ''}</figure>` : '') + para(p.story_maker)),
+      block('만든 사람', '만든 사람', (maker.src ? `<figure class="gd-img"><img src="${esc(maker.src)}" alt="${esc(maker.alt)}" loading="lazy">${maker.cap ? `<figcaption class="gd-cap">${tx(maker.cap)}</figcaption>` : ''}</figure>` : '') + para(p.story_maker)),
       block('과정', '만드는 과정', steps(rowsOf(p.process_steps), '단계', '설명')),
       block('사용 장면', '이럴 때 곁에', cards(rowsOf(p.use_scenes), '장면'), 'cream'), pic(),
       block('추천', '이런 분께 권해요', cards(rowsOf(p.recommend_for), '내용')),
@@ -338,7 +370,7 @@
       sec('자주 묻는 질문', rowsOf(p.faq).map((r) => `<details class="gd-faq"><summary>${tx(r['질문'])}</summary>${para(r['답'])}</details>`).join('')),
       `<a class="cta line gd-ask" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a>`,
       '</div><div class="gd-pane" id="gd-ship">',
-      sec('배송·교환', (shipLine(p) ? `<p><b>${tx(shipLine(p))}</b></p>` : '') + para(p.shipping_info) + (p.warranty ? `<h4 class="gd-sub">교환·환불·A/S</h4>${para(p.warranty)}` : '')),
+      sec('배송·교환', (shipLine(p) ? `<p><b>${tx(shipLine(p))}</b></p>` : '') + para(p.shipping_info) + (p.warranty ? `<h4 class="gd-sub">교환·환불·A/S</h4>${para(p.warranty)}` : '') + autoPolicies(p)),
       '</div>',
       p.is_sample ? '<p class="gd-note">이 페이지는 공명 프로젝트의 기획 예시이며, 실제 판매 상품이 아닙니다.</p>' : '',
     ].join('');
@@ -731,12 +763,13 @@
       store.set('after', '#/adult/' + ref);
       return `<div class="svc narrow">${G.head('성인 인증', '술은 성인 인증을 마친 회원만 살 수 있어요. 먼저 로그인해 주세요.')}<div class="stack"><a class="cta" href="#/login">로그인</a><a class="cta line" href="#/signup">회원가입</a></div></div>`;
     }
-    if (G.adultOk()) return `<div class="svc narrow">${G.head('성인 인증을 마쳤어요', '1년 동안 다시 인증하지 않아도 돼요.')}<div class="stack"><a class="cta" href="${backTo(ref)}">상품으로 돌아가기</a></div></div>`;
+    const trial = !!(cfg.portone && cfg.portone.test);   /* 무료 테스트 채널: 실제 성인 확인으로 믿지 않는다 */
+    if (G.adultOk()) return `<div class="svc narrow">${G.head('성인 인증을 마쳤어요', '1년 동안 다시 인증하지 않아도 돼요.' + (trial ? ' 지금은 시험 중인 인증이에요.' : ''))}<div class="stack"><a class="cta" href="${backTo(ref)}">상품으로 돌아가기</a></div></div>`;
     const real = !!cfg.portone;
     return `<div class="svc narrow">${back(backTo(ref), '상품')}${G.head('성인 인증', '하향주는 술이라 19세 이상만 살 수 있어요. 한 번 인증하면 1년 동안 유지돼요.')}
     <div class="panel"><p class="gd-adult small"><span class="gd-19" aria-label="19세 이상">19</span>19세 미만 미성년자에게 판매할 수 없습니다.</p>
       <div class="btns"><button class="cta" data-act="adultPass" data-ref="${esc(ref)}" ${real ? '' : 'disabled'}>휴대폰 본인인증${real ? '하기' : ' · 연결 준비 중'}</button></div>
-      ${real ? '<p class="fine">통신사 본인확인(PASS·문자)으로 생년월일만 확인해요. 이름·전화번호·생년월일은 저장하지 않고, 인증한 날짜만 남겨요.</p>' : `
+      ${real ? `${trial ? '<p class="adult-trial">시험 중인 인증이에요. 정식 계약 전 무료 테스트 연결이라, 실제 성인 확인으로 쓰지 않아요.</p>' : ''}<p class="fine">통신사 본인확인(PASS·문자)으로 생년월일만 확인해요. 이름·전화번호·생년월일은 저장하지 않고, 인증한 날짜만 남겨요.</p>` : `
       <p class="or"><span>시연용 확인</span></p>
       <form id="adultForm" class="form" data-ref="${esc(ref)}">
         <label>생년월일<input name="birth" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0, 10)}" required></label>
@@ -773,7 +806,7 @@
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || '성인 인증을 마치지 못했어요');
     await loadAdult();
-    toast('성인 인증을 마쳤어요');
+    toast(cfg.portone && cfg.portone.test ? '성인 인증을 마쳤어요 (시험 인증)' : '성인 인증을 마쳤어요');
   }
   G.actions.adultPass = async (el) => {
     const ref = el.dataset.ref || '';
@@ -849,6 +882,8 @@
 
   async function loadProducts() {
     try { products = await api('/rest/v1/products?status=eq.published&select=*&order=created_at.desc'); dbOk = true; } catch (e) { products = []; }
+    /* 기획안 5-6 ③ '규정은 자동으로': 환불·KC·주류 문구는 DB policies 표의 screen_text 를 그대로 붙인다. 못 읽으면 붙이지 않는다 */
+    try { policyText = Object.fromEntries((await api('/rest/v1/policies?select=id,screen_text')).map((r) => [r.id, r.screen_text])); } catch (e) { policyText = {}; }
     /* 같은 때 올린 상품은 사용자 웹 시안 순서(data.js)대로, 새로 올린 상품은 맨 앞에 */
     const at = (p) => { const i = D.products.findIndex((x) => x.id === p.id); return i < 0 ? -1 : i; };
     products = products.map((p, i) => [p, i]).sort((a, b) => (a[0].created_at === b[0].created_at ? at(a[0]) - at(b[0]) : a[1] - b[1])).map(([p]) => p);
@@ -857,11 +892,13 @@
   /* ── 클래스·홍보물 ── 운영 매니저 웹에서 게시한 것(id가 gm- 로 시작)과, 아래 SHOW_CLASSES 에 적은 DB 클래스만 보여 준다 */
   let posts = [];
   const examples = D.classes;
-  const SHOW_CLASSES = ['c-jogak']; /* 시연 클래스 '나만의 은반지 만들기' (2026-12-12 사용자 요청) */
+  /* 시연 클래스 '나만의 은반지 만들기'(c-jogak)는 2026-12-13 사용자 요청으로 내림. 다시 보이려면 id 를 넣는다 */
+  const SHOW_CLASSES = [];
   async function loadClasses() {
     let rows = [];
     const taken = {};
-    try { rows = await api(`/rest/v1/classes?status=eq.published&or=(id.like.gm-*,id.in.(${SHOW_CLASSES.join(',')}))&select=*&order=starts_at`); } catch (e) { /* 못 받으면 예시만 */ }
+    const which = SHOW_CLASSES.length ? `or=(id.like.gm-*,id.in.(${SHOW_CLASSES.join(',')}))` : 'id=like.gm-*';
+    try { rows = await api(`/rest/v1/classes?status=eq.published&${which}&select=*&order=starts_at`); } catch (e) { /* 못 받으면 예시만 */ }
     /* 남은 자리: 개인정보 없이 신청 인원 합계만 받는다 */
     try { (await api('/rest/v1/rpc/public_counts', { method: 'POST', body: {} })).forEach((r) => { if (r.kind === 'class') taken[r.id] = r.n; }); } catch (e) { /* 모르면 남은 자리를 안 보여 준다 */ }
     const real = rows.filter((r) => D.items.some((h) => h.id === r.item_id)).map((r) => {

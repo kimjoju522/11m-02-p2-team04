@@ -21,18 +21,66 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
   }
 
-  /* 종목마다: 한자, 흑백 전시 사진, 선 무늬. 사진은 대구 무형유산 보유자의 작품이 아니라 같은 종류의 '유형 예시'(e뮤지엄, 공공누리 제1유형) */
+  /* 종목마다: 한자, 전시 사진(창호장은 2026-12-13 컬러 사진으로 바꿈: e뮤지엄 국립민속박물관 민속 91142 분합문), 선 무늬. 사진은 대구 무형유산 보유자의 작품이 아니라 같은 종류의 '유형 예시'(e뮤지엄, 공공누리 제1유형) */
   const ART = {
     jogakjang: { img: 'jogak', hj: '彫刻匠', work: '청동 은입사 봉황문 향합', from: '국립중앙박물관', line: '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><path d="M50 12v14M50 74v14M12 50h14M74 50h14M23 23l10 10M67 67l10 10M77 23L67 33M33 67L23 77"/>' },
     somokjang: { img: 'somok', hj: '小木匠', work: '반닫이', from: '국립중앙박물관', line: '<path d="M12 30h46v18h30v40H42V70H12z"/><path d="M58 30v18M42 70V48h16"/>' },
-    changhojang: { img: 'changho', hj: '窓戶匠', work: '함남고원 양천사 대웅전 꽃살문', from: '국립중앙박물관', line: '<rect x="14" y="8" width="72" height="84"/><path d="M38 8v84M62 8v84M14 30h72M14 50h72M14 70h72"/>' },
+    changhojang: { img: 'changho', hj: '窓戶匠', work: '분합문 (띠살문 두 짝)', from: '국립민속박물관', line: '<rect x="14" y="8" width="72" height="84"/><path d="M38 8v84M62 8v84M14 30h72M14 50h72M14 70h72"/>' },
     dancheongjang: { img: 'dancheong', hj: '丹靑匠', work: '서까래 단청문양', from: '국립민속박물관', line: '<circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="27"/><circle cx="50" cy="50" r="13"/><path d="M50 10v80M10 50h80M22 22l56 56M78 22L22 78"/>' },
     daegojang: { img: 'daego', hj: '大鼓匠', work: '개량용고', from: '국립국악원', line: '<ellipse cx="50" cy="24" rx="36" ry="12"/><path d="M14 24v52c0 7 16 12 36 12s36-5 36-12V24"/><path d="M26 40v40M38 44v42M50 45v43M62 44v42M74 40v40"/>' },
     mopiljang: { img: 'mopil', hj: '毛筆匠', work: '붓', from: '울주민속박물관', line: '<path d="M50 6v52"/><path d="M43 58h14l-2 12c-1 10-3 18-5 24c-2-6-4-14-5-24z"/><path d="M44 12h12"/>' },
     hahyangju: { img: 'hahyang', hj: '荷香酒', work: '술춘 (술 담는 그릇)', from: '울주민속박물관', line: '<path d="M40 8h20v10c16 8 24 22 24 38c0 22-14 36-34 36S16 78 16 56c0-16 8-30 24-38z"/><path d="M40 18h20M22 48h56"/>' }
   };
   const photo = (h) => `design/${ART[h.id].img}.webp`;
+  /* 원데이 클래스 사진: 팀이 만든 클래스 예시 이미지(03_디자인/ 원데이클래스 이미지 → images/class/<종목>.webp).
+     이미지가 아직 없는 종목은 예전처럼 종목 유물 사진을 쓴다. 새 종목 이미지를 넣으면 CLASS_PIC 에 '종목: 사진 수'를 더한다.
+     첫 장(<종목>.webp)은 목록 카드·상세 큰 사진, 나머지(<종목>-2.webp …)는 상세의 '수업 모습' 사진 */
+  const CLASS_PIC = { jogakjang: 3, dancheongjang: 4, daegojang: 6, mopiljang: 3, hahyangju: 2 };
+  const classPic = (h) => (CLASS_PIC[h.id] ? `images/class/${h.id}.webp` : '');
+  /* 상세의 '수업 모습' 사진: 굿즈 상세처럼 사진 한 장 → 작은 제목·제목·설명 순서로, 알맞은 글 칸 바로 뒤에 놓는다.
+     img: images/class/<종목>-<img>.webp, after: intro(이 클래스는) · plan(진행 순서) · who(누가 무엇을) · give(준비물) */
+  /* 설명 글은 원래 클래스 내용(진행 순서·준비물·누가 무엇을·가져간 뒤에)에 있는 말로만 쓴다. 클래스 내용이 바뀌면 여기도 맞춘다 */
+  const CLASS_SHOTS = {
+    jogakjang: [
+      { img: 2, after: 'intro', eb: '수업 모습', t: '망치로 두드려 모양을 잡아요', p: '은판을 망치로 두드려 반지 모양을 잡습니다.' },
+      { img: 3, after: 'who', eb: '완성', t: '내 손으로 만든 은반지', p: '다듬은 반지를 손가락에 끼워 봅니다.' }],
+    dancheongjang: [
+      { img: 2, after: 'intro', eb: '수업 모습', t: '연한 색부터 차례로 올려요', p: '옮긴 밑그림을 따라 연한 색부터 문양을 채우고, 두세 번 덧칠합니다.' },
+      { img: 3, after: 'plan', eb: '공방', t: '함께 칠하는 공방', p: '선이 어려운 곳은 장인이 거들어 줍니다. 마지막에 테두리에 먹선과 흰 선을 그어 마무리합니다.' },
+      { img: 4, after: 'give', eb: '준비물', t: '자리마다 놓아 둔 재료', p: '컵받침 바탕과 붓, 안료, 팔레트를 드리고, 안료는 장인이 개어 둡니다. 물감이 묻어도 되는 옷만 입고 오세요.' }],
+    daegojang: [
+      { img: 5, after: 'intro', eb: '시연', t: '줄 조이는 법을 먼저 봐요', p: '장인이 가죽 올리기, 줄 꿰기와 조이기, 소리 맞추기를 먼저 보여 줍니다.' },
+      { img: 2, after: 'plan', eb: '수업 모습', t: '통에 가죽을 대고 줄을 꿰어요', p: '통에 가죽을 대고 줄을 꿰어 연결한 뒤, 줄을 당겨 조이고 매듭을 짓습니다. 마지막 조임과 소리 맞추기는 장인이 맡습니다.' },
+      { img: 3, after: 'who', eb: '공방', t: '함께 만드는 공방', p: '통 짜기와 가죽 손질은 장인이 맡고, 가죽 올리기부터 매듭 짓기까지는 내가 직접 합니다.' },
+      { img: 4, after: 'give', eb: '준비물', t: '자리마다 놓아 둔 장구 키트', p: '오동나무 통과 소가죽 북면, 조임 끈, 열채가 든 키트를 드려요. 따로 가져올 것은 없어요.' },
+      { img: 6, after: 'end', eb: '완성', t: '내 손으로 조인 미니 장구', p: '채 잡는 법을 배워 기본 장단을 쳐 보고, 완성한 장구는 들고 갑니다. 소리가 처지면 줄을 다시 조이면 돼요.' }],
+    mopiljang: [
+      { img: 3, after: 'intro', eb: '시연', t: '장인의 손을 먼저 봐요', p: '붓의 구조와 털 종류를 듣고, 장인이 털을 고르고 가지런히 맞추는 시범을 봅니다.' },
+      { img: 2, after: 'plan', eb: '수업 모습', t: '털을 빗고 묶어 붓을 만들어요', p: '미리 준비된 털을 정렬해 쇠빗으로 빗고, 실로 묶어 붓대에 끼운 뒤 풀을 먹입니다.' }],
+    hahyangju: [
+      { img: 2, after: 'intro', eb: '수업 모습', t: '고두밥과 누룩을 버무려요', p: '미리 쪄서 식힌 고두밥에 누룩과 물을 넣어 버무리고, 용기에 담아 이름표를 붙입니다. 술은 집에 가져가 익힙니다.' }]
+  };
+  /* 한 클래스 상세에서 쓰는 사진 꺼내기. 아직 안 쓴 사진은 마지막에 rest() 로 모두 붙인다 */
+  const classShots = (h) => {
+    const list = CLASS_SHOTS[h.id] || [], used = new Set();
+    const fig = (s) => `<figure class="cls-shot"><img src="images/class/${h.id}-${s.img}.webp" alt="${esc(s.t)}" loading="lazy"><figcaption><p class="cls-eb">${esc(s.eb)} · 예시 이미지</p><h4>${esc(s.t)}</h4><p>${esc(s.p)}</p></figcaption></figure>`;
+    const take = (key) => list.filter((s) => (key === '*' || s.after === key) && !used.has(s)).map((s) => { used.add(s); return fig(s); }).join('');
+    return { at: take, rest: () => take('*') };
+  };
   const credit = (h) => `유형 예시 · ${ART[h.id].work} · ${ART[h.id].from} 소장 · 공공누리 제1유형`;
+  /* 종목 소개(#/items/…) 맨 위 사진: '만드는 과정'에 이미 쓰는 실제 작업 사진 중 그 종목이 한눈에 보이는 것.
+     없는 종목(조각장·단청장·창호장)은 박물관 유물 사진을 그대로 쓰되 흑백 대신 컬러로 보여 준다. 출처는 '만드는 과정'과 같게 적는다 */
+  const ROOM_PIC = {
+    somokjang: { src: 'images/heritage/somokjang-4.jpg', alt: '짜 맞춘 가구를 조임쇠로 잡아 둔 모습', credit: '국가유산청, 소목장 ‘조임쇠로 고정’ · 공공누리 제4유형(출처표시·비상업·변경금지)' },
+    daegojang: { src: 'images/heritage/daegojang-4.jpg', alt: '북통 무늬에 색을 입히는 손', credit: '국가유산청 무형유산기록관, 윤종국 악기장 ‘단청 하기’(사진 30405) · 공공누리 제4유형(출처표시·비상업·변경금지)' },
+    mopiljang: { src: 'images/heritage/mopiljang-4.jpg', alt: '붓대에 촉을 끼워 완성한 붓 네 자루', credit: '대구무형유산전수교육관, 모필장 페이지 완성한 붓 네 자루 · 재사용 허락 미확인 · 내부 MVP 시연용' },
+    hahyangju: { src: 'images/heritage/hahyangju-3.jpg', alt: '찐 쌀을 손으로 헤치는 모습', credit: '하향주 누리집 OUR ORIGIN 사진 · 재사용 허락 미확인 · 내부 MVP 시연용' }
+  };
+  const roomFig = (h) => {
+    const r = ROOM_PIC[h.id];
+    return r ? `<figure class="room-ph is-photo"><img src="${r.src}" alt="${esc(r.alt)}"><figcaption>${esc(r.credit)}</figcaption></figure>`
+      : `<figure class="room-ph is-color"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>`;
+  };
   const motif = (id) => `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">${(ART[id] || {}).line || ''}</svg>`;
   const glyph = (h, big) => `<span class="glyph${big ? ' big' : ''}" aria-hidden="true">${h.glyph}</span>`;
   const head = (title, sub) => `<div class="svc-head"><h2>${title}${sub ? `<small>${sub}</small>` : ''}</h2></div>`;
@@ -66,15 +114,15 @@
   const classCard = (c) => {
     const h = item(c.item), past = isPast(c);
     let tag = '', line = '', off = false;
-    if (c.example) { tag = '예시'; line = ' line'; }
+    if (c.example) { /* '예시' 표시는 카드에 달지 않는다(사용자 요청 2026-12-13). 상세 화면에는 예시라고 적혀 있다 */ }
     else if (past) { tag = '지난 회차'; line = ' line'; off = true; }
     else if (c.left === 0) { tag = '마감'; line = ' line'; off = true; }
     else if (c.left != null && c.left <= 3) tag = '마감 임박';
     const seat = !past && c.left != null ? (c.left > 0 ? ` · <b>남은 자리 ${c.left}</b>` : ' · 자리가 찼어요') : '';
     /* 킹 v85 표기: 1.17 (일) 14:00 */
     const at = c.startsAt ? `${seoul(c.startsAt, { month: 'numeric' }).replace(/\D/g, '')}.${seoul(c.startsAt, { day: 'numeric' }).replace(/\D/g, '')} (${seoul(c.startsAt, { weekday: 'short' })}) ${seoul(c.startsAt, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}${seat}` : '날짜 미정 · 곧 열려요';
-    return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph"><img src="${photo(h)}" alt="" loading="lazy">${tag ? `<span class="tag${line}">${tag}</span>` : ''}</div>
-      <p class="k">원데이 · ${esc(h.name)}</p><h3>${esc(c.name)}</h3><p class="when">${at}</p><p class="pr">${c.price != null ? `${won(c.price)}<small>1명</small>` : '금액 미정'}</p></a>${heart(c.id, esc(c.name))}</li>`;
+    return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph${classPic(h) ? ' pic' : ''}"><img src="${classPic(h) || photo(h)}" alt="${classPic(h) ? esc(c.name) + ' 예시 이미지' : ''}" loading="lazy"></div>
+      <p class="k">원데이 · ${esc(h.name)}${tag ? ` <span class="stat${line}">${tag}</span>` : ''}</p><h3>${esc(c.name)}</h3><p class="when">${at}</p><p class="pr">${c.price != null ? `${won(c.price)}<small>1명</small>` : '금액 미정'}</p></a>${heart(c.id, esc(c.name))}</li>`;
   };
   const classGrid = (list) => {
     const ids = D.items.filter((h) => list.some((c) => c.item === h.id)).map((h) => h.id);
@@ -113,20 +161,36 @@
   /* 출처 글은 사진 상자 아래에 둔다 (좁은 화면에서 사진에 겹치지 않게) */
   const figure = (h) => `<figure class="dt-fig"><div class="dt-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"></div><figcaption>${credit(h)}</figcaption></figure>`;
 
-  /* 홍보물이 아직 없을 때 '인스타 모아 보기' 자리를 잡아 두는 예시 (v48 그대로) */
-  const INSTA = [
-    ['#/items/changhojang', '살을 짜 맞춰 만드는 한 뼘 창살', '창호장 · 클래스 홍보', 'changhojang'],
-    ['#/items/dancheongjang', '다섯 색 단청을 책상 위에', '단청장 · 굿즈 홍보', 'dancheongjang'],
-    ['#/items/mopiljang', '털을 골라 매는 내 붓 한 자루', '모필장 · 클래스 홍보', 'mopiljang'],
-    ['past-life/', '나와 닮은 무형유산은?', '전생 테스트 홍보', 'jogakjang'],
-    ['#/items/daegojang', '북통에 가죽을 메우는 두 시간', '대고장 · 클래스 홍보', 'daegojang'],
-    ['#/items/somokjang', '못 없이 짜 맞춘 펜꽂이', '소목장 · 굿즈 홍보', 'somokjang']
+  /* 첫 화면 '인스타그램 최근 게시물': 공명 공식 계정 gg_meon(사용자 확인 2026-12-13)의 최근 게시물 미리보기.
+     api/insta 가 운영 매니저 웹이 연결한 계정의 최근 게시물(최대 6개)을 알려 준다. 누르면 인스타그램에서 열린다.
+     게시물을 못 받으면 계정으로 가는 버튼과 안내만 보인다 */
+  let igUser = 'gg_meon';
+  let igPosts = null;   /* null: 아직 모름, []: 못 받음 */
+  /* 인스타에서 바로 못 받을 때(키가 없거나 연결이 끊김) 대신 보여 줄 게시물. 계정에 올라간 글 주소와 표지 사진(images/insta/).
+     새 글이 올라오면 앞에 한 줄 더한다. 키가 있으면 인스타에서 받은 최신 목록이 먼저 보인다 */
+  const IG_SAVED = [
+    { link: 'https://www.instagram.com/p/DgykhkpDH39/', image: 'images/insta/DgykhkpDH39.webp', type: 'carousel', caption: '내가 무형문화유산이 된다면?' }
   ];
+  const igUrl = () => `https://www.instagram.com/${encodeURIComponent(igUser)}/`;
+  const igIcon = { carousel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12"/></svg>', video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' };
+  const igGrid = () => {
+    if (igPosts === null) return '<p class="ig-empty">최근 게시물을 불러오고 있어요.</p>';
+    if (!igPosts.length) return `<p class="ig-empty">최근 게시물은 인스타그램 <a href="${igUrl()}" target="_blank" rel="noopener">@${esc(igUser)}</a>에서 볼 수 있어요.</p>`;
+    return `<ul class="ig-grid">${igPosts.map((p) => `<li><a href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="인스타그램 게시물 열기${p.caption ? ': ' + esc(p.caption) : ''}"><img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">${igIcon[p.type] ? `<span class="ig-type">${igIcon[p.type]}</span>` : ''}</a></li>`).join('')}</ul>`;
+  };
+  const igApply = () => {
+    const sec = document.querySelector('[data-insta]');
+    if (!sec) return;
+    sec.querySelectorAll('.insta-go').forEach((go) => { go.href = igUrl(); go.querySelector('b').textContent = '@' + igUser; });
+    const box = sec.querySelector('.ig-box');
+    if (box) box.innerHTML = igGrid();
+  };
+  fetch('api/insta').then((r) => (r.ok ? r.json() : {})).then((j) => { if (j && j.username) igUser = j.username; igPosts = Array.isArray(j && j.posts) && j.posts.length ? j.posts : IG_SAVED; igApply(); }).catch(() => { igPosts = IG_SAVED; igApply(); });
 
   const pages = {
     /* v48 처음 화면: 소개 · 일곱 종목 · 인스타 모아 보기 */
     home() {
-      const tiles = (window.GM.instaTiles && window.GM.instaTiles()) || INSTA.map(([href, t, m, id]) => `<a href="${href}">${motif(id)}<span class="t">${t}</span><span class="m">${m}</span></a>`).join('');
+      setTimeout(igApply, 0);   /* 화면이 그려진 뒤 인스타 계정 링크를 붙인다 */
       /* 킹 v85 순서: 첫 화면 → 이어지는 선 → 소개 → 인스타 */
       return `${storyHtml()}
       <section class="home-sec about" aria-labelledby="about-h">
@@ -135,8 +199,10 @@
           <p>공명은 대구에서 무형유산을 이어 온 장인을 만나는 곳입니다. 열몇 살에 처음 연장을 잡던 날부터 오늘까지, 일곱 분이 걸어온 길을 글로 따라가 볼 수 있습니다.</p>
           <p>그 길 끝에서는 장인을 직접 뵐 수 있습니다. 장인이 진행하는 원데이 클래스에서 한두 시간, 그 손길을 곁에서 보고 따라 만들어 봅니다.</p>
         </div></section>
-      <section class="home-sec" aria-labelledby="insta-h"><h2 id="insta-h">인스타 모아 보기</h2><p class="sub">매니저가 무형유산 보유자에게 확인하고 올린 홍보물이 이곳에 모입니다.${window.GM.instaTiles && window.GM.instaTiles() ? '' : ' 지금 보이는 것은 자리를 잡아 둔 예시입니다.'}</p>
-        <div class="insta">${tiles}</div></section>`;
+      <section class="home-sec ig" aria-labelledby="insta-h" data-insta>
+        <div class="insta-hd"><div><h2 id="insta-h">인스타그램 최근 게시물</h2><p class="sub">운영 매니저가 무형유산 보유자에게 확인하고 올린 홍보물이에요. 누르면 인스타그램에서 열려요.</p></div>
+          <a class="insta-go" href="${igUrl()}" target="_blank" rel="noopener">인스타그램 <b>@${esc(igUser)}</b> 보러 가기 ↗</a></div>
+        <div class="ig-box">${igGrid()}</div></section>`;
     },
 
     items(id) {
@@ -145,13 +211,14 @@
       /* 킹 v85 '방' 구성: 이 유산은 · 기법과 재료 · 보유자 이야기 + 오른쪽 클래스 카드와 앞뒤 종목 */
       const i = D.items.indexOf(h), prev = D.items[(i + D.items.length - 1) % D.items.length], next = D.items[(i + 1) % D.items.length];
       const c = D.classes.find((x) => x.item === h.id);
-      return `<figure class="room-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>
+      return `${roomFig(h)}
       <div class="room-body"><article>
         ${back('#/', '처음으로')}<div class="room-head"><h2>${esc(h.name)}</h2><span class="hj">${ART[h.id].hj}</span></div><p class="room-k">${esc(h.kind)} · 대구 ${esc(h.gu)}에서 전승</p>
         ${h.status ? `<p class="dt-note">${esc(h.status)}</p>` : ''}
         <section class="room-sec"><h3>이 유산은</h3><p class="lede">${esc(h.about)}</p></section>
         <section class="room-sec"><h3>기법과 재료</h3><ul class="room-tech">${h.tech.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
         <section class="room-sec"><h3>보유자 이야기</h3>${sayHtml(h)}</section>
+        <section class="room-sec steps" id="room-steps" data-item="${h.id}" hidden></section>
         ${roadHtml(h)}
         <p class="room-src"><a href="${portal(h)}" target="_blank" rel="noopener">국가유산포털에서 자세히 보기</a></p>
         ${makeAndKeep(h)}
@@ -180,12 +247,12 @@
         return `<div class="svc"><div class="dt-wrap"><article>
           ${back('#/classes', '원데이 클래스')}<p class="dt-k">${esc(h.name)} · ${esc(h.kind || '무형유산')} · 원데이 클래스${c.example ? ' · 예시' : isPast(c) ? ' · 지난 회차' : ''}</p>
           <h2>${esc(c.name)}</h2><p class="dt-lede">${esc(c.intro)}</p>
-          ${figure(h)}
+          ${classPic(h) ? `<figure class="dt-fig cls-fig"><img src="${classPic(h)}" alt="${esc(c.name)} 예시 이미지"><figcaption>클래스 예시 이미지예요. 실제 수업 모습과 다를 수 있어요.</figcaption></figure>` : figure(h)}
           ${classMore(c, h, x, steps, give, bring)}
         </article><aside class="panel">${c.example ? '<p class="plain">날짜·금액·정원은 임시값이에요. 신청은 아직 받지 않아요.</p>' : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
           <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' + (window.GM.alertBtn ? window.GM.alertBtn(h.id) : '') : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
       }
-      return `<div class="svc">${head('원데이 클래스', `한두 시간, 무형유산 보유자에게 직접 배우고 만든 것을 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '‘예시’ 표시는 화면을 보여 주는 보기예요.' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
+      return `<div class="svc">${head('원데이 클래스', `한두 시간, 무형유산 보유자에게 직접 배우고 만든 것을 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
       ${classGrid(D.classes)}
 </div>`;
     },
@@ -309,23 +376,25 @@
   }
   function classMore(c, h, x, steps, give, bring) {
     const ul = (a, cls) => `<ul${cls ? ` class="${cls}"` : ''}>${a.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
-    let t = 0;
-    const plan = steps.map((s) => { const a = t; t += Number(s.minutes) || 0; return `<li><span class="pl-t">${s.minutes ? `${a}–${t}분` : ''}</span><div><b>${esc(s.stage)}</b><p>${esc(s.content)}</p></div></li>`; }).join('');
+    /* 단계 시간: '15~20' 처럼 범위로 적힌 값도 있어, 누적(0–15분) 대신 그 단계에 드는 시간(15~20분)을 그대로 보여 준다 */
+    const plan = steps.map((s) => { const m = String(s.minutes || '').trim(); return `<li><span class="pl-t">${m ? `${esc(m)}분` : ''}</span><div><b>${esc(s.stage)}</b><p>${esc(s.content)}</p></div></li>`; }).join('');
     const glance = [['시간', c.minutes && c.minutes + '분'], ['난이도', x && x.lvl && `<i class="lv lv${x.lvl}" aria-hidden="true"><b></b><b></b><b></b></i>${LVL[x.lvl]}`, true],
       ['대상', c.target], ['정원', c.capacity && (c.minPeople ? `${c.minPeople}~${c.capacity}명` : c.capacity + '명')], ['가져가는 것', c.takeaway]].filter((g) => g[1]);
+    const sh = classShots(h);
     const faq = x ? [...x.faq, ...(D.faqAll || []).map(([q, a]) => (q.startsWith('장소') && c.place ? [q, `${c.place}에서 합니다. 자세한 길은 신청한 분께 따로 알려 드립니다.`] : [q, a]))] : [];
     return `<dl class="cd-glance">${glance.map(([k, v, raw]) => `<div><dt>${k}</dt><dd>${raw ? v : esc(v)}</dd></div>`).join('')}</dl>
-      ${x ? `<section class="dt-sec"><h3>이 클래스는</h3>${x.intro.map((p) => `<p class="cd-p">${esc(p)}</p>`).join('')}</section>` : ''}
+      ${x ? `<section class="dt-sec"><h3>이 클래스는</h3>${x.intro.map((p) => `<p class="cd-p">${esc(p)}</p>`).join('')}</section>` : ''}${sh.at('intro')}
       ${plan ? `<section class="dt-sec"><h3>진행 순서</h3><ol class="cd-plan">${plan}</ol><p class="cd-fine">시간은 예정이며 그날 인원에 따라 조금 달라질 수 있습니다.</p></section>`
-        : c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}
-      ${x ? `<section class="dt-sec"><h3>누가 무엇을 하나요</h3><div class="cd-two"><div><h4>내가 직접 하는 것</h4>${ul(x.me)}</div><div><h4>장인이 맡는 것</h4>${ul(x.help)}</div></div></section>
+        : c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}${sh.at('plan')}
+      ${x ? `<section class="dt-sec"><h3>누가 무엇을 하나요</h3><div class="cd-two"><div><h4>내가 직접 하는 것</h4>${ul(x.me)}</div><div><h4>장인이 맡는 것</h4>${ul(x.help)}</div></div></section>${sh.at('who')}
       <section class="dt-sec"><h3>이 클래스가 다른 점</h3><div class="cd-diff">${x.diff.map(([a, b]) => `<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div></section>
       <section class="dt-sec"><h3>만나는 장인</h3><div class="cd-maker"><p class="cd-who">${esc(h.who)}<small>${esc(h.name)} 보유자</small></p><p class="cd-p">${esc(x.maker)}</p>
         ${h.say ? sayHtml(h) : ''}<a class="cta line cd-room" href="#/items/${h.id}">${esc(h.who)} 보유자가 걸어온 길 보기</a></div></section>`
         : h.say ? `<section class="dt-sec"><h3>보유자 이야기</h3>${sayHtml(h)}</section>` : ''}
-      ${give.length || bring.length ? `<section class="dt-sec"><h3>준비물</h3><dl class="dt-kv">${give.length ? `<dt>드리는 것</dt><dd>${give.map(esc).join(', ')}</dd>` : ''}<dt>가져올 것</dt><dd>${bring.length ? bring.map(esc).join(', ') : '없어요. 몸만 오세요.'}</dd></dl></section>` : ''}
+      ${give.length || bring.length ? `<section class="dt-sec"><h3>준비물</h3><dl class="dt-kv">${give.length ? `<dt>드리는 것</dt><dd>${give.map(esc).join(', ')}</dd>` : ''}<dt>가져올 것</dt><dd>${bring.length ? bring.map(esc).join(', ') : '없어요. 몸만 오세요.'}</dd></dl></section>` : ''}${sh.at('give')}
       ${x ? `<section class="dt-sec"><h3>안전하게 하려면</h3>${ul(x.safe, 'cd-list')}</section>
       <section class="dt-sec"><h3>가져간 뒤에</h3>${c.takeaway ? `<p class="cd-p">${esc(c.takeaway)}. 만든 것은 그날 들고 갑니다.</p>` : ''}${ul(x.after, 'cd-list')}</section>` : ''}
+      ${sh.rest()}
       <section class="dt-sec"><h3>신청과 환불</h3><p>${esc(c.refund || D.refund)}</p></section>
       ${payHtml('class', c.price, '1명 {w}을 결제하면')}
       ${faq.length ? `<section class="dt-sec"><h3>자주 묻는 것</h3><div class="cd-faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>` : ''}`;
