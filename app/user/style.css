@@ -716,3 +716,17 @@ footer a b{font-weight:700}
 /* 원데이 클래스 상세: 큰 사진 아래 '수업 모습' 예시 사진들(잘리지 않게 3:2 그대로) */
 .cls-more{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
 .cls-more img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;box-shadow:inset 0 0 0 1px #000}
+/* 첫 화면 인스타그램 최근 게시물: 인스타 프로필처럼 3칸 격자(3:4), 누르면 인스타그램에서 열림 */
+.ig .insta-hd .sub{margin:10px 0 0}
+.ig-box{margin-top:clamp(20px,2.6vw,36px)}
+.ig-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(3px,.5vw,6px)}
+.ig-grid a{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;background:#eee}
+.ig-grid img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .2s}
+.ig-grid a:hover img,.ig-grid a:focus-visible img{opacity:.82}
+.ig-grid a:focus-visible{outline:2px solid #000;outline-offset:3px}
+.ig-type{position:absolute;top:8px;right:8px;width:20px;height:20px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.ig-type svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2}
+.ig-type svg path[d^="M8 5"]{fill:currentColor;stroke:none}
+.ig-empty{margin:0;padding:22px 20px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);color:var(--muted);word-break:keep-all}
+.ig-empty a{color:#000;font-weight:600}
+.ig-grid{max-width:960px}

@@ -124,35 +124,30 @@
   /* 출처 글은 사진 상자 아래에 둔다 (좁은 화면에서 사진에 겹치지 않게) */
   const figure = (h) => `<figure class="dt-fig"><div class="dt-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"></div><figcaption>${credit(h)}</figcaption></figure>`;
 
-  /* 홍보물이 아직 없을 때 '인스타 모아 보기' 자리를 잡아 두는 예시 (v48 그대로) */
-  const INSTA = [
-    ['#/items/changhojang', '살을 짜 맞춰 만드는 한 뼘 창살', '창호장 · 클래스 홍보', 'changhojang'],
-    ['#/items/dancheongjang', '다섯 색 단청을 책상 위에', '단청장 · 굿즈 홍보', 'dancheongjang'],
-    ['#/items/mopiljang', '털을 골라 매는 내 붓 한 자루', '모필장 · 클래스 홍보', 'mopiljang'],
-    ['past-life/', '나와 닮은 무형유산은?', '전생 테스트 홍보', 'jogakjang'],
-    ['#/items/daegojang', '북통에 가죽을 메우는 두 시간', '대고장 · 클래스 홍보', 'daegojang'],
-    ['#/items/somokjang', '못 없이 짜 맞춘 펜꽂이', '소목장 · 굿즈 홍보', 'somokjang']
-  ];
-
-  /* 인스타 계정: 공명 공식 계정 gg_meon(사용자 확인 2026-12-13). 운영 매니저 웹에 다른 계정을 연결하면
-     api/insta 가 그 이름을 알려 주고, 타일과 버튼이 그 계정으로 간다 */
+  /* 첫 화면 '인스타그램 최근 게시물': 공명 공식 계정 gg_meon(사용자 확인 2026-12-13)의 최근 게시물 미리보기.
+     api/insta 가 운영 매니저 웹이 연결한 계정의 최근 게시물(최대 6개)을 알려 준다. 누르면 인스타그램에서 열린다.
+     게시물을 못 받으면 계정으로 가는 버튼과 안내만 보인다 */
   let igUser = 'gg_meon';
+  let igPosts = null;   /* null: 아직 모름, []: 못 받음 */
   const igUrl = () => `https://www.instagram.com/${encodeURIComponent(igUser)}/`;
+  const igIcon = { carousel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12"/></svg>', video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' };
+  const igGrid = () => {
+    if (igPosts === null) return '<p class="ig-empty">최근 게시물을 불러오고 있어요.</p>';
+    if (!igPosts.length) return `<p class="ig-empty">최근 게시물은 인스타그램 <a href="${igUrl()}" target="_blank" rel="noopener">@${esc(igUser)}</a>에서 볼 수 있어요.</p>`;
+    return `<ul class="ig-grid">${igPosts.map((p) => `<li><a href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="인스타그램 게시물 열기${p.caption ? ': ' + esc(p.caption) : ''}"><img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">${igIcon[p.type] ? `<span class="ig-type">${igIcon[p.type]}</span>` : ''}</a></li>`).join('')}</ul>`;
+  };
   const igApply = () => {
     const sec = document.querySelector('[data-insta]');
-    if (!sec || !igUser) return;
-    sec.querySelectorAll('.insta a[data-ph]').forEach((a) => { a.href = igUrl(); a.target = '_blank'; a.rel = 'noopener'; });
-    const go = sec.querySelector('.insta-go');
-    if (go) { go.href = igUrl(); go.querySelector('b').textContent = '@' + igUser; go.hidden = false; }
-    const sub = sec.querySelector('.sub');
-    if (sub) sub.textContent = '운영 매니저가 무형유산 보유자에게 확인하고 올린 홍보물은 공명 인스타그램에 올라갑니다. 눌러서 계정에서 모두 보세요.';
+    if (!sec) return;
+    sec.querySelectorAll('.insta-go').forEach((go) => { go.href = igUrl(); go.querySelector('b').textContent = '@' + igUser; });
+    const box = sec.querySelector('.ig-box');
+    if (box) box.innerHTML = igGrid();
   };
-  fetch('api/insta').then((r) => (r.ok ? r.json() : {})).then((j) => { if (j && j.username) igUser = j.username; igApply(); }).catch(() => {});
+  fetch('api/insta').then((r) => (r.ok ? r.json() : {})).then((j) => { if (j && j.username) igUser = j.username; igPosts = Array.isArray(j && j.posts) ? j.posts : []; igApply(); }).catch(() => { igPosts = []; igApply(); });
 
   const pages = {
     /* v48 처음 화면: 소개 · 일곱 종목 · 인스타 모아 보기 */
     home() {
-      const tiles = (window.GM.instaTiles && window.GM.instaTiles()) || INSTA.map(([href, t, m, id]) => `<a href="${href}" data-ph>${motif(id)}<span class="t">${t}</span><span class="m">${m}</span></a>`).join('');
       setTimeout(igApply, 0);   /* 화면이 그려진 뒤 인스타 계정 링크를 붙인다 */
       /* 킹 v85 순서: 첫 화면 → 이어지는 선 → 소개 → 인스타 */
       return `${storyHtml()}
@@ -162,8 +157,10 @@
           <p>공명은 대구에서 무형유산을 이어 온 장인을 만나는 곳입니다. 열몇 살에 처음 연장을 잡던 날부터 오늘까지, 일곱 분이 걸어온 길을 글로 따라가 볼 수 있습니다.</p>
           <p>그 길 끝에서는 장인을 직접 뵐 수 있습니다. 장인이 진행하는 원데이 클래스에서 한두 시간, 그 손길을 곁에서 보고 따라 만들어 봅니다.</p>
         </div></section>
-      <section class="home-sec" aria-labelledby="insta-h" data-insta><div class="insta-hd"><h2 id="insta-h">인스타 모아 보기</h2><a class="insta-go" href="#" target="_blank" rel="noopener" hidden>인스타그램 <b></b> 보러 가기 ↗</a></div><p class="sub">매니저가 무형유산 보유자에게 확인하고 올린 홍보물이 이곳에 모입니다.${window.GM.instaTiles && window.GM.instaTiles() ? '' : ' 지금 보이는 것은 자리를 잡아 둔 예시입니다.'}</p>
-        <div class="insta">${tiles}</div></section>`;
+      <section class="home-sec ig" aria-labelledby="insta-h" data-insta>
+        <div class="insta-hd"><div><h2 id="insta-h">인스타그램 최근 게시물</h2><p class="sub">운영 매니저가 무형유산 보유자에게 확인하고 올린 홍보물이에요. 누르면 인스타그램에서 열려요.</p></div>
+          <a class="insta-go" href="${igUrl()}" target="_blank" rel="noopener">인스타그램 <b>@${esc(igUser)}</b> 보러 가기 ↗</a></div>
+        <div class="ig-box">${igGrid()}</div></section>`;
     },
 
     items(id) {
