@@ -91,7 +91,11 @@ input 의 facts(매니저가 입력한 사실)와 source(무형유산 보유자 
 - goals: 참가자가 끝나고 가져가는 것 2~4개
 - targetDescription: 어떤 사람에게 맞는 클래스인가 (150자 이내)
 - timetable: 진행 순서 3~10줄. schedule.startTime 에 시작해 schedule.endTime 에 끝난다. 앞줄 end 와 다음 줄 start 가 같아야 한다(빈 시간·겹침 없음). stage 는 도입·시연·실습·휴식·마무리 중 하나, 도입으로 시작해 마무리로 끝낸다. 전체가 120분 이상이면 휴식을 한 번 넣는다. lead 는 heritage.masterName 이나 staff 의 name 만 쓴다
-- safetySuggestions: 입력의 재료·도구에서 나오는 안전 주의사항 0~5개. safetyNotes 에 이미 있는 것은 반복하지 않는다. 끝에 '제안' 같은 말을 붙이지 않는다
+- safetySuggestions: 입력의 재료·도구에서 나오는 안전 주의사항 0~5개. class.toolsAndMethods(참가자가 쓰는 도구·작업 방식)가 있으면 그 도구·작업마다 따르는 위험을 중심으로 쓰고, 입력에 없는 도구는 만들지 않는다. toolsAndMethods 가 없으면 needsCheck 에 '쓰는 도구와 작업 방식 확인 필요'를 적는다. 준비물(materials)에 없는 보호구·물품(장갑, 앞치마, 마스크, 보안경 등)을 쓰라고 하지 않고, 필요하면 needsCheck 에 '~ 준비 여부 확인 필요'로 적는다. safetyNotes 에 이미 있는 것은 반복하지 않는다. 끝에 '제안' 같은 말을 붙이지 않는다
+- class.timetableReference 가 있으면 timetable 은 그 단계 순서와 시간 비율을 전체 시간에 맞춰 따른다. 내용에는 참고의 구체적인 작업(재단, 각인, 연마 등)을 쓰되 도구·작업 방식과 어긋나는 작업은 쓰지 않고, 참고 근거(사례 몇 건)는 적지 않는다(양식에 따로 실림)
+- class.positioningReference 가 있으면 differentiators·expectedEffects 는 그 후보 중 근거가 있는 것을 골라 쓴다. 후보에 없는 우위나 수치를 만들지 않고, 기대효과는 '~할 수 있음'처럼 가능성으로 쓴다
+- checkQuestions 는 양식 10번에 따로 실리므로 needsCheck 에 반복하지 않는다
+- 입력에 없는 사실(종목의 역사·지정 연도, 무형유산 보유자의 경력·수상, 재료 원산지, 공방 시설)을 만들지 않는다
 - roleSuggestions: 당일 역할 분담 1~8개. who 는 masterName 이나 staff 의 name 만
 - differentiators: 차별화 요소 2~3개
 - expectedEffects: 기대효과 2~3개
