@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공명 운영 매니저 웹 기능 구성</title><style>
+:root{--ink:#231d18;--muted:#746a60;--line:#e0d6c8;--paper:#fffdf9;--soft:#f6f1e9;--red:#b8332a;--red-s:#f7e0dd;--green:#2f7a52;--green-s:#e0f0e7;--gold:#8a6410;--gold-s:#fbf0d3;--blue:#2f5f9e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d9d2c7;color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;line-height:1.6;font-size:14px;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:980px;margin:24px auto;background:var(--paper);padding:40px 44px;border-radius:8px}
+h1{font-size:27px;line-height:1.3;margin-bottom:6px}
+h2{font-size:19px;margin:30px 0 10px;padding-bottom:6px;border-bottom:3px solid var(--ink)}
+h3{font-size:15px;margin:18px 0 6px}
+p{margin:6px 0}
+ul{margin:6px 0 6px 20px}
+a{color:var(--blue)}
+.meta{color:var(--muted);font-size:12px}
+.box{background:var(--gold-s);border:1px solid #e3c36d;border-radius:10px;padding:10px 14px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 4px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:700;white-space:nowrap}
+td.s{white-space:nowrap;width:78px}
+td.n{white-space:nowrap;font-weight:700;width:42px}
+td.w{width:120px;color:var(--muted);font-size:12px}
+tr.done td{background:#f5faf6}
+tr.done td.t{color:#4c5750}
+.ck{display:inline-block;width:14px;height:14px;border:1.6px solid var(--ink);border-radius:3px;vertical-align:-2px;margin-right:4px;text-align:center;font-size:11px;line-height:11px;font-weight:800}
+.ck.on{background:var(--green);border-color:var(--green);color:#fff}
+.ck.half{background:var(--gold-s);border-color:var(--gold);color:var(--gold)}
+.star{color:var(--red);font-weight:800}
+.legend span{margin-right:16px;font-size:12px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin:10px 0 4px}
+.bar i{display:block}
+code{background:var(--soft);padding:0 4px;border-radius:4px;font-size:12px}
+@page{size:A4;margin:10mm}
+@media print{body{background:#fff;font-size:10.6px;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;margin:0;padding:0;border-radius:0}table{font-size:9.8px}th,td{padding:4px 6px}h2{margin-top:14px;break-after:avoid}h3{break-after:avoid}tr,.box{break-inside:avoid}.pb{break-before:page}code{font-size:.95em}td.w{font-size:inherit}}
+</style><style>
+.k1{color:#6a4fa0}.k2{color:#2f6f5a}.k3{color:#b0562c}
+td.f{white-space:nowrap;font-weight:800;width:118px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:0 7px;margin-right:2px}
+.t-me{background:#e3eefb;color:#2f5f9e}.t-ai{background:#ece6f5;color:#6a4fa0}.t-auto{background:#e0f0e7;color:#2f7a52}
+.flow{display:flex;gap:6px;align-items:stretch;margin:8px 0}
+.flow div{flex:1;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px}
+.flow b{display:block;font-size:13px}
+</style></head><body><main>
+<h1>공명 운영 매니저 웹 기능 구성</h1>
+<p class="meta">2026년 12월 13일 · 팀 공유용 · 바꿀 구성(변경안)이에요. 굿즈 상세페이지 양식은 나중에 따로 받아서 넣어요.</p>
+<div class="box"><b>한 줄 요약</b> · 운영 매니저 웹은 AI가 초안을 쓰고 사람이 확인해서 올리는 웹이에요. 주요 기능은 <b class="k1">마케팅 캐러셀</b> · <b class="k2">원데이 클래스</b> · <b class="k3">굿즈</b> 세 가지이고, 손님 응대·성과·울림이 같은 공통 기능이 받쳐 줘요.</div>
+
+<h2>1. 주요 기능 3개</h2>
+<table>
+<tr><th>주요 기능</th><th>담당자가 넣는 것</th><th>AI가 하는 일</th><th>담당자가 확인·고치는 것</th><th>올라가는 곳</th></tr>
+<tr><td class="f k1">① 마케팅 캐러셀<br>(인스타)</td><td>알릴 주제 고르기: 원데이 클래스 · 굿즈 · 전생 테스트 · 기타 공지</td><td>카드뉴스 여러 장, 본문, 해시태그 초안</td><td>미리 보고 고치기 → 무형유산 보유자 확인(클래스·굿즈) → 게시 승인</td><td>인스타 (버튼 한 번으로 올리기)</td></tr>
+<tr><td class="f k2">② 원데이 클래스</td><td>무형유산 보유자 말씀, 체험 정보(날짜·시간·장소·정원·참가비·결과물)</td><td>개설 기획안(팀 양식 10항목), 사용자 웹 소개·상세페이지 초안, 날짜·금액·정원 사실 확인</td><td>기획안·상세 고치기 → 무형유산 보유자 확인 → 회차 열기</td><td>사용자 웹 클래스 화면 (신청 받기)</td></tr>
+<tr><td class="f k3">③ 굿즈</td><td>상품 사진, 담당자가 정할 것(가격·재고·구성·크기·재질·제작 기간·배송 등)</td><td>굿즈 양식에 맞춰 ‘AI 작성’ 칸만 써서 상세페이지 초안 만들기. 담당자 칸은 넣은 값 그대로, 빈칸은 ‘미입력’. 환불·KC 같은 규정 문구는 자동으로 붙음</td><td>초안 고치기 → 굿즈샵에 올리기</td><td>사용자 웹 굿즈샵 상세페이지</td></tr>
+</table>
+<p class="meta">세 기능은 이어져요. ②·③에서 확정한 내용으로 ①에서 카드뉴스를 바로 만들 수 있어요.</p>
+
+<h3>일하는 순서 (세 기능 모두 같아요)</h3>
+<div class="flow"><div><b>① 넣기</b>담당자가 자료·사실 값을 넣어요</div><div><b>② AI 초안</b>AI가 쓸 수 있는 부분만 써요</div><div><b>③ 확인·고치기</b>담당자, 필요하면 무형유산 보유자 확인</div><div><b>④ 올리기</b>사용자 웹·굿즈샵·인스타</div><div><b>⑤ 손님 응대</b>신청·주문·문의에 답해요</div></div>
+
+<h2>2. 굿즈 상세페이지: 칸마다 누가 채우나 (예시)</h2>
+<p>실제 칸은 나중에 받을 양식을 따라가요. 원칙은 <b>사실은 사람이, 글은 AI가, 규정은 자동으로</b>예요.</p>
+<table>
+<tr><th>칸</th><th>채우는 쪽</th><th>이유</th></tr>
+<tr><td>상품 사진</td><td><span class="tag t-me">담당자</span></td><td>AI가 만들지 않아요</td></tr>
+<tr><td>가격 · 재고 · 구성 · 크기 · 재질</td><td><span class="tag t-me">담당자</span></td><td>사실이라 AI가 정하면 안 돼요</td></tr>
+<tr><td>제작 기간 · 배송 · 주문 제작 여부</td><td><span class="tag t-me">담당자</span></td><td>공급처와 정할 일이에요</td></tr>
+<tr><td>상품 이름</td><td><span class="tag t-ai">AI 제안</span> → <span class="tag t-me">담당자 확정</span></td><td>2030이 찾기 쉬운 이름을 제안해요</td></tr>
+<tr><td>한 줄 소개 · 상품 이야기</td><td><span class="tag t-ai">AI</span></td><td>사진, 담당자 메모, 종목·문양 정보로 써요</td></tr>
+<tr><td>이런 분께 추천 · 쓰는 법</td><td><span class="tag t-ai">AI</span></td><td>담당자가 적은 용도 안에서만 써요</td></tr>
+<tr><td>문양 · 무형유산 설명</td><td><span class="tag t-ai">AI</span> (종목 자료 기반)</td><td>DB에 있는 종목 정보만 써요</td></tr>
+<tr><td>교환 · 환불 · KC · 주의 문구</td><td><span class="tag t-auto">자동</span></td><td>규정 문구(policies)를 그대로 붙여요</td></tr>
+</table>
+
+<h2>3. 공통 기능</h2>
+<table>
+<tr><th>공통 기능</th><th>내용</th></tr>
+<tr><td class="f">홈</td><td>스크롤 없이 한 화면에 세 칸(캐러셀·원데이 클래스·굿즈). 칸마다 지금 할 일 → 어디까지 왔나 → 성과 → 버튼. 맨 위에 ‘일하는 순서’ 4칸</td></tr>
+<tr><td class="f">손님 응대</td><td>클래스 신청, 굿즈 주문, 문의에 답하기</td></tr>
+<tr><td class="f">일정·할 일</td><td>오늘 할 일, 다가오는 일정, 메모</td></tr>
+<tr><td class="f">성과·통계</td><td>클래스 신청 인원, 굿즈 주문·매출·재고, 전생 테스트 결과 유형 통계</td></tr>
+<tr><td class="f">울림이</td><td>화면·버튼 쓰는 법 안내, ‘울림이와 1분 둘러보기’</td></tr>
+<tr><td class="f">설정 (총괄 관리자)</td><td>계정 관리, AI·인스타 연결, 굿즈 상세페이지 양식 넣기·고치기 <b>(새로 생김)</b></td></tr>
+</table>
+
+<h2>4. 지금과 달라지는 점</h2>
+<table>
+<tr><th>바뀌는 것</th><th>지금</th><th>바뀐 뒤</th></tr>
+<tr><td>주요 기능 나누는 기준</td><td>클래스 · 굿즈 · 전생 테스트</td><td>캐러셀 · 원데이 클래스 · 굿즈</td></tr>
+<tr><td>전생 테스트</td><td>주요 기능 중 하나</td><td>캐러셀의 주제 중 하나 (결과 통계는 ‘성과·통계’에 남음)</td></tr>
+<tr><td>카드뉴스 만들기</td><td>세 기능 안에 흩어져 있음</td><td>‘마케팅 캐러셀’ 한 곳에 모임</td></tr>
+<tr><td>굿즈 상세</td><td>사람이 직접 쓰고, AI는 홍보만</td><td>사진과 담당자 입력값으로 양식에 맞춰 AI가 초안</td></tr>
+<tr><td>상품 사진</td><td>홍보 만들기에서는 저장 안 됨</td><td>저장해서 상세페이지와 카드뉴스에 씀</td></tr>
+<tr><td>왼쪽 메뉴</td><td>홍보 만들기 / 사용자 웹에 올리기 / 손님 응대</td><td>마케팅 캐러셀 / 원데이 클래스 / 굿즈 / 손님 응대 / 일정·성과 / 설정</td></tr>
+</table>
+
+<h2>5. 어디에 들어가나 (Vercel · Supabase)</h2>
+<p>화면과 기능 코드는 <b>Vercel</b>에, 데이터는 <b>Supabase</b>에 있어요. 로컬 시뮬 사이트와 Vercel 사이트는 같은 Supabase를 쓰니, Supabase에 들어간 데이터는 두 곳에서 똑같이 보여요.</p>
+<table>
+<tr><th>필요한 것</th><th>Supabase</th><th>비고</th></tr>
+<tr><td>굿즈 상세 칸 (가격·옵션·배송·제작 기간 등)</td><td>products 표 · 이미 있음</td><td>굿즈샵 상세페이지가 읽는 칸</td></tr>
+<tr><td>상품 사진</td><td>media 저장소 · 이미 있음</td><td>굿즈샵·카드뉴스가 같이 씀</td></tr>
+<tr><td>홍보 초안 · 기획안 · 할 일</td><td>manager_items 표 · 이미 있음</td><td>팀이 함께 봄</td></tr>
+<tr><td>클래스 회차 · 신청 · 주문 · 문의</td><td>classes · applications · orders · inquiries · 이미 있음</td><td>사용자 웹과 공유</td></tr>
+<tr><td>규정 문구 8개 · 울림이 답변 기준 15개</td><td>policies · ulimi_guides · <b>12/13 넣음</b></td><td>굿즈 상세에 규정 자동으로 붙임</td></tr>
+<tr><td>굿즈 상세페이지 양식</td><td><b>새로 필요</b> (양식 저장 자리 1개)</td><td>양식을 받으면 같이 넣어요</td></tr>
+</table>
+<div class="box"><b>배포 순서</b> · 코드는 kimseunghee 브랜치에 모아 두었다가 한 번에 올려요(Vercel 하루 배포 횟수 제한 때문). Supabase 표 변경은 마이그레이션 파일로 같이 올라가서 자동으로 적용돼요.</div>
+
+<h2>6. 아직 정할 것</h2>
+<ul>
+<li>굿즈 상세페이지 양식: 받는 대로 넣을 예정이에요.</li>
+<li>캐러셀 주제에 ‘기타 공지’를 넣을지</li>
+</ul>
+</main></body></html>

@@ -1,5 +1,5 @@
 // DB(Supabase) 표의 줄을 에이전트가 읽는 참고 파일(reference/db-snapshot.json) 모양으로 바꾼다.
-// 표 설명: one-day-class/db/표_구성안.md. 값: supabase/migrations/20261213050100_oneday_agent_values.sql
+// 표 설명: one-day-class/db/표_구성안.md. 값: supabase/migrations/20261213220100_oneday_agent_values_v2.sql
 // 이 파일은 바꾸기만 한다. DB에서 줄을 가져오는 일은 scripts/pull-db.mjs 가 한다.
 
 /** 종목 id → 에이전트가 쓰는 종목 이름 */
