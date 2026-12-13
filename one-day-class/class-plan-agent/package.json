@@ -1,0 +1,21 @@
+{
+  "name": "gongmyeong-oneday-class-plan-agent",
+  "version": "0.3.0",
+  "private": true,
+  "description": "공명: 원데이 클래스 개설 기획안 AI 에이전트 (지침, 입력·출력 규격, 검증, 양식 변환기, Gemini API 연결)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test",
+    "example": "node scripts/build-example.js",
+    "plan": "node scripts/run.js",
+    "web": "node scripts/serve.mjs",
+    "preview": "node scripts/preview.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@google/genai": "^3.8.0"
+  }
+}
