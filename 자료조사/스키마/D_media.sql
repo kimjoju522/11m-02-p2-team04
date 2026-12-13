@@ -144,8 +144,8 @@ commit;
 --   add column if not exists status_note text,                     -- 종목 상태 안내
 --   add column if not exists is_sellable boolean not null default true;
 -- update public.heritage_items set
---   status_note = '지금은 맛볼 수 없어요. 하향주는 2020년 봄 생산을 멈췄고, 2022년 7월 양조장이 문을 닫았어요. 공명은 하향주의 이야기와 빚는 법만 소개해요.',
---   is_sellable = false
+--   status_note = '하향주는 2020년 봄 생산을 멈췄고, 2022년 7월 양조장이 문을 닫았어요.',   -- 12/13 고침: '지금은 맛볼 수 없어요'·'이야기만 소개' 삭제 (D-10 삭제, D-19)
+--   is_sellable = true    -- 12/13: 굿즈샵 술 포함 세트 판매 (D-17)
 -- where id = 'hahyangju';
 -- update public.heritage_items set
 --   status_note = '국가무형유산 소목장 (보유자 엄태조, 대구). 대구시 무형문화재 소목장은 2015년 9월 16일 지정이 해제됐어요.'

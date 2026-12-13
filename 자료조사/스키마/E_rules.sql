@@ -54,11 +54,11 @@ on conflict (id) do update set
   updated_at = now();
 
 -- =====================================================
--- E3 · 전통주 온라인 판매 → 공명은 판매 불가, 이야기·빚는 곳만 소개
---      성인 확인 표(adult_verifications)는 만들지 않음
+-- E3 · 전통주 온라인 판매 → 금지 아님. 승인받은 제조자가 판매, 공명은 판매 화면(중개)만 (12/13 고침, D-17)
+--      중개하면 성인 확인(adult_verifications)과 분기 주문서 제출이 필요함
 -- =====================================================
 insert into public.policies (id, title, screen_text, conclusion, legal_basis, source_url, checked_at, check_status, applies_to) values
-('liquor', '전통주 판매', '공명에서는 술을 팔지 않아요. 술의 이야기와 빚는 법, 빚는 곳만 소개해요.', '공명은 주류 제조자가 아니라 통신판매 불가 (고시 제3조). 장바구니·가격·배송·주문 전화 표시 금지 (제6조). 중개는 성인 인증 시스템·분기 신고가 필요해 MVP 제외', '주류의 통신판매에 관한 명령위임 고시(국세청고시 제2024-41호) 제3·4·5·6조, 전통주산업법 제2조 제2호', 'https://www.law.go.kr/행정규칙/주류의통신판매에관한명령위임고시', date '2026-12-12', '원문 확인', array['products'])
+('liquor', '전통주 판매', '하향주 선물세트는 승인받은 전통주 제조자가 판매하고, 공명은 판매 화면만 제공해요. 성인 인증을 받은 분만 주문할 수 있어요.', '온라인 판매 금지 아님. 세무서장 승인을 받은 전통주 제조자만 판매자 (고시 제3조). 공명은 사이버몰로 통신판매 수단만 제공 (제4조 5호): 자기 책임 판매 금지, 주문서 작성·분기 홈택스 제출, 성인 인증 뒤 주류 전용 화면 (제5조 2항). 승인 전에는 판매 정보·장바구니 표시 금지 (제6조). 하향주는 보유자 자격 반납·생산 중단이라 지금은 판매자가 없어 [기획 예시]', '주류의 통신판매에 관한 명령위임 고시(국세청고시 제2024-41호) 제3·4·5·6조, 전통주산업법 제2조 제2호', 'https://www.law.go.kr/행정규칙/주류의통신판매에관한명령위임고시', date '2026-12-13', '원문 확인', array['products'])
 on conflict (id) do update set
   title = excluded.title, screen_text = excluded.screen_text, conclusion = excluded.conclusion, legal_basis = excluded.legal_basis,
   source_url = excluded.source_url, checked_at = excluded.checked_at, check_status = excluded.check_status, applies_to = excluded.applies_to,
