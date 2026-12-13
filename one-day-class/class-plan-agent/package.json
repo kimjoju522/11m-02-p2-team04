@@ -9,6 +9,8 @@
     "test": "node --test",
     "example": "node scripts/build-example.js",
     "plan": "node scripts/run.js",
+    "pull-db": "node scripts/pull-db.mjs",
+    "new": "node scripts/new-plan.mjs",
     "web": "node scripts/serve.mjs",
     "preview": "node scripts/preview.mjs"
   },

@@ -24,6 +24,25 @@ npm run plan -- 내입력.json       #    내 입력 파일로 만들기
 >
 > **무료 등급에서는 보낸 내용이 Google의 제품 개선에 쓰일 수 있습니다**(Gemini 가격 문서 기준). 무형유산 보유자의 실명·연락처 같은 개인정보는 넣지 않는 것이 안전합니다.
 
+## DB 자료로 바로 만들기 (종목·날짜·시작 시간만 넣기)
+
+담당자가 **종목, 날짜, 시작 시간, 유료·무료**만 넣으면 나머지 칸을 DB 참고 자료로 채워 기획안을 만듭니다. 칸 구분은 [입력_구분_정리.md](../입력_구분_정리.md), 표는 [db/표_구성안.md](../db/표_구성안.md)에 있습니다.
+
+```bash
+npm run pull-db                                   # 1. DB(Supabase)를 읽어 reference/db-snapshot.json 만들기 (서버용 키 필요)
+npm run new -- 조각장 2027-01-17 14:00             # 2. 입력 초안을 만들고 AI로 기획안까지 → output/
+npm run new -- 조각장 2027-01-17 14:00 무료        #    무료(보조금) 클래스
+npm run new -- 조각장 2027-01-17 14:00 --draft     #    입력 초안만 저장(AI 안 부름). 고친 뒤 npm run plan -- output/조각장-2027-01-17-입력초안.json
+```
+
+- **채우는 곳**: 클래스명·완성품·도구·진행 순서·준비물·비용·차별화·이야기·확인 질문·보유자의 말 후보는 DB 조사값, 장소·수수료율·보유자 몫·신청 방법·문의처는 팀 공통 설정(`oneday_settings`), 환불 기준은 규정(`policies.refund_class`), 신청 마감은 날짜 − 3일입니다.
+- **정원·종료 시간·참가비**: 팀이 정한 값(`oneday_templates`)이 있으면 그 값, 없으면 비교 사례(`ref_benchmarks`)의 가운데 값으로 제안합니다. 담당자가 확정합니다.
+- **최소 인원**: 정산 가능 최소 인원(손익 계산)입니다. 무료 클래스는 손익으로 정할 수 없어 1명으로 두고 10번에 질문을 답니다.
+- **보유자의 말**: 본인 확인 전이라 후보 하나를 넣고 10번에 "보유자 본인 확인" 질문을 답니다.
+- `npm run pull-db`는 `.env`의 `SUPABASE_SERVICE_ROLE_KEY`(서버용 키)로 읽기만 합니다. 키는 `.env`에만 두고 메신저·깃에 올리지 않습니다. 참고 표는 직원만 읽을 수 있어서(RLS) 화면용 공개 키로는 읽히지 않습니다.
+- 지금 들어 있는 `reference/db-snapshot.json`은 **연습용 DB**(마이그레이션 3개를 그대로 돌린 것)에서 만든 것입니다. 팀 DB에 마이그레이션을 적용한 뒤 `npm run pull-db`를 한 번 돌리면 실제 DB 값으로 바뀝니다.
+- 예시 입력(`examples/seeds/`)과 기존 `npm run plan`은 그대로 씁니다. `reference/cases.json`도 그대로 두며, DB의 비교 사례는 이 목록과 같은 제안값이 나오게 맞춰 두었습니다(테스트로 확인).
+
 ---
 
 ## 어떻게 돌아가나
@@ -120,9 +139,11 @@ npm run plan -- 내입력.json       #    내 입력 파일로 만들기
 ## 실행해 보기
 
 ```bash
-npm test          # 테스트 62개 (AI 호출 없음, 키 없어도 됨)
+npm test          # 테스트 74개 (AI 호출 없음, 키 없어도 됨)
 npm run example   # 예시 입력 → examples/예시-기획안.md, .html 생성 (AI 호출 없음)
 npm run plan      # 실제 Gemini 호출 → output/ 폴더 (키 필요)
+npm run pull-db   # DB 참고 자료 가져오기 → reference/db-snapshot.json (서버용 키 필요)
+npm run new -- 종목 날짜 시작시간   # DB 자료로 입력을 채워 기획안 만들기 (위 "DB 자료로 바로 만들기")
 npm run web       # 웹 화면 (http://localhost:5173). 키가 있으면 실제 Gemini, 없으면 임시 문구
 npm run preview   # 임시 문구로 7종 기획안 → output/미리보기/ (AI 호출 없음)
 ```

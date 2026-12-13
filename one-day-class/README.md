@@ -12,7 +12,7 @@
 | [input-기획안.html](input-기획안.html) | 기획안 양식 1~10번 (클래스 개요, 기획 의도와 목표, 대상, 일시·장소, 진행 순서, 준비물·재료·안전, 참가비와 수익 구조, 모집·운영, 차별화 요소와 기대효과, 확인 필요 항목) |
 | [더미값_정리.md](더미값_정리.md) | 에이전트가 돌아가려고 사람이 입력해야 하는 값을 대신 채운 것. 1~10번 항목별로 값, 근거, 미정을 정리 |
 | [입력_구분_정리.md](입력_구분_정리.md) | 기획안 칸을 항상 입력, 한 번 입력, 에이전트가 채움으로 나눈 것. 사용자 입력을 줄이는 설계안 |
-| [db/표_구성안.md](db/표_구성안.md) | 에이전트가 읽을 DB 표 구성안. 표 만드는 마이그레이션은 [supabase/migrations/20261213050000_oneday_agent_tables.sql](../supabase/migrations/20261213050000_oneday_agent_tables.sql) , 값은 [20261213050100_oneday_agent_values.sql](../supabase/migrations/20261213050100_oneday_agent_values.sql) (둘 다 아직 적용 안 함) |
+| [db/표_구성안.md](db/표_구성안.md) | 에이전트가 읽을 DB 표 구성안. 표 만드는 마이그레이션은 [supabase/migrations/20261213050000_oneday_agent_tables.sql](../supabase/migrations/20261213050000_oneday_agent_tables.sql) , 칸 더하기는 [20261213050050_oneday_templates_more.sql](../supabase/migrations/20261213050050_oneday_templates_more.sql), 값은 [20261213050100_oneday_agent_values.sql](../supabase/migrations/20261213050100_oneday_agent_values.sql) (셋 다 아직 적용 안 함). 에이전트는 `npm run pull-db`로 이 표를 읽음 |
 | [plans/](plans/) | 에이전트로 만든 기획안 결과물(실제 Gemini 생성). 7종 모두(2026-12-13 생성. 단청장·소목장은 사진 제작용으로 먼저 올림). 원본은 `class-plan-agent/output/`이고 그 폴더는 깃에 올리지 않아 여기로 복사함 |
 
 ## 문서 목록
