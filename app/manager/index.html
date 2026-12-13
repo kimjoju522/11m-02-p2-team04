@@ -910,9 +910,10 @@ function genQuiz(inp,H,pv=0,sv=0){
  const slides=[
   {h:'나는 전생에 무엇이었을까?',t:pick([`${clean(inp.msg)}\n질문 ${qn}개 · 결과는 대구 손 유산 7가지`,`질문 ${qn}개면 끝나요\n전생에 내가 이어 온 대구 손 유산 찾기`],sv)},
   {h:'이런 테스트예요',t:'질문에 답하면\n전생에 내가 이어 온 손 유산이 나와요\n결과는 친구에게 공유할 수 있어요'},
-  {h:'결과는 이 7가지',t:H.map(h=>h.name).join(' · ')},
-  {h:'지금 해 보기',t:`참여 링크\n${link}`}];
- sel.forEach(h=>{const t=qType(h);slides.push({h:`전생의 나는 ${h.name}`,t:`${t&&t.modifier?t.modifier+'\n':''}${jo(h.name,'은','는')} ${h.easy}이에요.\n같은 종목 클래스·굿즈도 만나 보세요`})});
+  ...(sel.length?[]:[{h:'결과는 이 7가지',t:H.map(h=>h.name).join(' · ')}])];
+ /* 인스타 여러 장 게시물은 10장까지: 표지·소개·마지막 '지금 해 보기' 3장을 빼고 결과 유형은 7장까지 */
+ sel.slice(0,7).forEach(h=>{const t=qType(h);slides.push({h:`전생의 나는 ${h.name}`,t:`${t&&t.modifier?t.modifier+'\n':''}${jo(h.name,'은','는')} ${h.easy}이에요.\n같은 종목 클래스·굿즈도 만나 보세요`})});
+ slides.push({h:'지금 해 보기',t:`참여 링크\n${link}`});
  const post=`${clean(inp.msg)}\n\n질문 ${qn}개에 답하면 전생에 내가 이어 온 대구 손 유산이 나와요. 결과는 친구에게 공유해 보세요.\n${link}`;
  const tags=['#공명','#대구무형유산','#무형유산','#전생테스트','#나는전생에'];
  const flags=[];
@@ -2731,6 +2732,7 @@ function carProblems(b){
   if(s.t.length>tl)out.push(`${i+1}번째 장(${nm}) 글이 ${s.t.length}자예요. ${tl}자 안으로 줄여 주세요`);
   (s.ph||[]).forEach(f=>{if(!f)out.push(`${i+1}번째 장(${nm})에 사진을 골라 주세요`)});
   if(/○|\{\{|\}\}|\[\s*\]|OO|입력 필요\]/.test(s.h+s.t))out.push(`${i+1}번째 장에 채우지 않은 빈칸이 있어요`)});
+ if(n>10)out.push(`카드가 ${n}장이에요. 인스타 여러 장 게시물은 10장까지라 ${n-10}장을 빼 주세요`);
  if((b.tags||[]).length>5)out.push(`해시태그가 ${b.tags.length}개예요. 인스타는 5개까지 붙일 수 있어요`);
  if((b.post||'').length>2200)out.push('게시 글이 2,200자를 넘어요');
  if(/입력 필요\]/.test(b.post||''))out.push('게시 글에 채우지 않은 칸이 있어요 (참여 링크 등)');
@@ -3130,7 +3132,7 @@ function editModal(b){
  ${b.slides.map((s,i)=>`<div class="f"><label>카드 ${i+1}</label><input name="sh${i}" value="${esc(s.h)}"><textarea name="st${i}" style="min-height:70px">${esc(s.t)}</textarea></div>`).join('')}
  <div class="f"><label>본문 (인스타)</label><textarea name="post" style="min-height:150px">${esc(b.post)}</textarea></div>
  <div class="f"><label>해시태그 <small>띄어서 적어요 · 5개까지</small></label><input name="tags" value="${esc((b.tags||[]).join(' '))}"></div></form>
- <p class="small muted">저장하면 사실 확인이 다시 돌아요. 글에 입력과 다른 날짜·금액·인원이 있으면 ‘입력과 다름’으로 표시돼요.</p>`,
+ <p class="small muted">카드의 제목과 글을 모두 지우면 그 카드는 빠져요. 저장하면 사실 확인이 다시 돌아요. 글에 입력과 다른 날짜·금액·인원이 있으면 ‘입력과 다름’으로 표시돼요.</p>`,
  `<button class="btn pri" form="editf">저장하고 사실 확인</button>`);
 }
 function elderModal(b){
@@ -3398,7 +3400,7 @@ document.addEventListener('submit',e=>{
  if(f.dataset.form==='cdet'){const b=bk(f.dataset.id);if(!b)return;readCdet(f,b);recheck(b);save();render();toast('신청 상세페이지를 저장했어요'+(cls(b.refId)&&clsOnWeb(cls(b.refId))?' · 사용자 웹에는 ‘다시 올리기’를 눌러야 바뀌어요':''));return}
  if(f.dataset.form==='gnew'){gnewSave(fd);return}
  if(f.dataset.form==='cls'){saveCls(fd,f.dataset.id,e.submitter?.value==='up');return}
- if(f.dataset.form==='edit'){const b=bk(f.dataset.id);b.title=String(fd.get('title'));if(b.page&&fd.get('intro')!=null){b.page.intro=String(fd.get('intro'));b.page.name=b.title}b.slides.forEach((s,i)=>{s.h=String(fd.get('sh'+i));s.t=String(fd.get('st'+i))});b.post=String(fd.get('post'));if(fd.get('tags')!=null)b.tags=[...new Set(String(fd.get('tags')).split(/\s+/).map(t=>t.trim()).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t))].slice(0,5);
+ if(f.dataset.form==='edit'){const b=bk(f.dataset.id);b.title=String(fd.get('title'));if(b.page&&fd.get('intro')!=null){b.page.intro=String(fd.get('intro'));b.page.name=b.title}b.slides.forEach((s,i)=>{s.h=String(fd.get('sh'+i));s.t=String(fd.get('st'+i))});b.slides=b.slides.filter(s=>s.lay||s.h.trim()||s.t.trim());b.post=String(fd.get('post'));if(fd.get('tags')!=null)b.tags=[...new Set(String(fd.get('tags')).split(/\s+/).map(t=>t.trim()).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t))].slice(0,5);
   const n=recheck(b);b.log.push({at:today(),t:'직접 고침 → 사실 확인'+(n?` (입력과 다름 ${n}개)`:'')});if(b.status!=='draft'&&b.status!=='pub'){b.status='draft';b.log.push({at:today(),t:'내용이 바뀌어 초안으로 돌아감'})}
   save();closeModal();if(n)ui.rtab='fact';render();toast(n?`저장했어요 · 입력과 다른 숫자 ${n}개를 표시했어요`:'저장했어요 · 사실 확인 통과')}
 });
