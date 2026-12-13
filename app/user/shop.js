@@ -427,7 +427,8 @@
         <section class="obox o-agree">
           <label class="check all"><input type="checkbox" data-agall> 전체 동의</label>
           <label class="check"><input type="checkbox" data-ag required> 주문 상품과 금액을 확인했어요 (필수)</label>
-          <label class="check"><input type="checkbox" data-ag required> 개인정보 수집·이용 (필수)</label>
+          <label class="check"><input type="checkbox" data-ag required> 개인정보 수집·이용 (필수)${pol('privacy')}</label>
+          <p class="sub">취소·반품은 ${pol('refund').trim().replace('자세히 보기', '환불 규정')}을 따라요.</p>
           <p class="sub">주문 처리와 배송을 위해 받는 분·연락처·주소를 저장하고, 담당 직원만 봐요.</p>
           ${need && o['안내'] ? `<label class="check"><input type="checkbox" name="option_agreed" data-ag required> 각인 상품 환불 안내 (필수)</label><p class="sub">${tx(o['안내'])}</p>` : ''}
         </section>
@@ -535,6 +536,20 @@
   const SOCIAL = [['kakao', '카카오'], ['custom:naver', '네이버'], ['google', '구글']];
   const isOn = (id) => (id === 'custom:naver' ? NAVER_ON : !!external[id]);
 
+  /* 약관 화면(policy.js) 링크. 가입 동의는 간편 가입 버튼과 이메일 가입에 함께 걸린다 (form="loginForm") */
+  const pol = (k) => (G.policyLink ? ' ' + G.policyLink(k) : '');
+  const joinAgree = () => `<fieldset class="join-ag"><legend>가입 동의</legend>
+      <label class="check all"><input type="checkbox" data-jall> 전체 동의</label>
+      <label class="check"><input type="checkbox" form="loginForm" data-jag required> 이용약관 동의 (필수)${pol('terms')}</label>
+      <label class="check"><input type="checkbox" form="loginForm" data-jag required> 개인정보 수집·이용 동의 (필수)${pol('privacy')}</label>
+      <label class="check"><input type="checkbox" form="loginForm" data-jag required> 만 14세 이상이에요 (필수)</label></fieldset>`;
+  document.addEventListener('change', (e) => {
+    const box = e.target.closest('.join-ag');
+    if (!box) return;
+    const ags = [...box.querySelectorAll('[data-jag]')], all = box.querySelector('[data-jall]');
+    if (e.target === all) ags.forEach((c) => { c.checked = all.checked; });
+    else all.checked = ags.every((c) => c.checked);
+  });
   /* 로그인과 회원가입은 같은 칸을 쓰고, 어느 쪽으로 왔느냐에 따라 앞 버튼만 바뀐다 */
   const authPage = (join) => {
     if (!cfg.url) return base.login();
@@ -544,7 +559,7 @@
       return `<button type="button" class="cta line sns sns-${id.replace('custom:', '')}" data-act="oauth" data-provider="${id}" ${on ? '' : 'disabled'}>${name}로 ${join ? '가입하기' : '로그인'}${on ? '' : ' (준비 중)'}</button>`;
     }).join('');
     return `<div class="svc narrow">${G.head(join ? '회원가입' : '로그인', '둘러보기와 전생 테스트는 그냥 할 수 있어요. 로그인은 살 때와 문의할 때만 하면 돼요.')}
-    <div class="panel"><div class="btns">${social}</div><p class="or"><span>또는 이메일로</span></p>
+    <div class="panel">${join ? joinAgree() : ''}<div class="btns">${social}</div><p class="or"><span>또는 이메일로</span></p>
     <form id="loginForm" class="form">
       <label>이메일<input name="email" type="email" autocomplete="${join ? 'email' : 'username'}" required></label>
       <label>비밀번호 (8자 이상)<input name="password" type="password" minlength="8" autocomplete="${join ? 'new-password' : 'current-password'}" required></label>
@@ -828,7 +843,8 @@
       <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" value="${esc((myProfile && myProfile.phone) || '')}" required></label>
       <label>남길 말 (선택)<input name="message" maxlength="500"></label>
       <p class="sub">클래스 안내와 연락을 위해 이름·연락처를 저장하고, 담당 직원만 봐요. 담당자가 연락해서 확정해요. 결제는 아직 받지 않아요.</p>
-      <label class="check"><input type="checkbox" required> 위 내용에 동의해요</label>
+      <label class="check"><input type="checkbox" required> 위 내용에 동의해요 (필수)${pol('privacy')}</label>
+      <p class="sub">취소와 환불은 ${pol('refund').trim().replace('자세히 보기', '환불 규정')}을 따라요.</p>
       <button class="btn red wide">신청하기</button>
     </form>`;
   };
@@ -965,6 +981,8 @@
       G.render(false);
     },
     oauth(el) {
+      const miss = [...document.querySelectorAll('.join-ag [data-jag]')].find((c) => !c.checked);
+      if (miss) { toast('가입하려면 필수 항목에 동의해 주세요'); miss.focus(); return; }
       location.href = cfg.url + '/auth/v1/authorize?provider=' + encodeURIComponent(el.dataset.provider) + '&redirect_to=' + encodeURIComponent(here());
     },
     logout() { session.set(null); myOrders = null; myApps = null; myReviews = []; myProfile = undefined; adultAt = null; alertMine = new Set(); header(); location.hash = '#/'; },
