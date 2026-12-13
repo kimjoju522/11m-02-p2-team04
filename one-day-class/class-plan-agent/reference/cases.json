@@ -1,7 +1,7 @@
 {
   "_about": {
     "설명": "설계 제안 단계(src/propose.js)가 쓰는 참고 사례. 종목별로 대구의 기존 체험(existing)과 다른 지역 사례(cases)를 담는다.",
-    "출처": "원데이클래스_운영_사례_조사.md(1차)와 원데이클래스_근거확대_조사.md(2차). 2026-12-10, Aside 브라우저 에이전트 보고. 원문 재대조 전",
+    "출처": "원데이클래스_운영_사례_조사.md(1차)와 원데이클래스_근거확대_조사.md(2차). 2026-12-10, Aside 브라우저 에이전트 보고. 원문 재대조 전 단청장은 2026-12-13 원형 나무 오브제 조사(one-day-class/단청장_나무오브제_조사.md)로 보강",
     "항목": {
       "minutes": "소요 시간(분). 범위로 적힌 사례는 가운데 값",
       "fee": "1인 참가비(원). 무료는 0, 페이지에 없으면 null",
@@ -378,37 +378,85 @@
         "format": "상설유료"
       },
       {
-        "name": "프리미엄 원목도마 만들기",
-        "org": "와플목공방 (성수, 프립)",
-        "tier": "F",
-        "product": "원목 도마",
+        "name": "서안-반 체험",
+        "org": "진주목공예전수관 (진주, 공공)",
+        "product": "서안(반턱 짜맞춤, 650×360×340)",
         "minutes": 120,
-        "fee": 70000,
-        "maxPeople": null,
+        "fee": 25000,
+        "maxPeople": 15,
+        "note": "2026-10-21~24. 체험료 2,000원+재료비 23,000원. 강사 자격 미확인. 근거: 소목장_독서대_경장_조사.md (2026-12-13)",
         "use": [
           "minutes",
-          "fee"
+          "fee",
+          "maxPeople"
         ],
-        "note": "디자인별 5만~10만 원. 정원 20~30명은 안 씀",
-        "instructor": "업자",
+        "instructor": "미확인",
+        "format": "박물관초청",
+        "tier": "C"
+      },
+      {
+        "name": "2019 서울무형유산축제 소목(창호)장 독서대 만들기",
+        "org": "서울무형유산축제 (서울)",
+        "product": "독서대",
+        "minutes": 60,
+        "fee": 25000,
+        "maxPeople": 10,
+        "note": "2019년 행사, 1회 약 1시간, 하루 3회. 근거: 소목장_독서대_경장_조사.md (2026-12-13)",
+        "use": [
+          "minutes",
+          "maxPeople"
+        ],
+        "tier": "D",
+        "instructor": "타지역장인",
+        "format": "행사"
+      },
+      {
+        "name": "원목 독서대 만들기",
+        "org": "왁공방 (서울 강북, 솜씨당)",
+        "product": "각도 조절 원목 독서대",
+        "minutes": 150,
+        "fee": 65000,
+        "maxPeople": 2,
+        "note": "기계로 자르기·다듬기, 가죽 힌지. 강사 자격 미확인. 근거: 소목장_독서대_경장_조사.md (2026-12-13)",
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "tier": "F",
+        "instructor": "미확인",
         "format": "상설유료"
       },
       {
-        "name": "슬기로운 목공생활 도마",
-        "org": "남양주 물맑음수목원 목재문화체험장",
-        "tier": "G",
-        "product": "편백 도마",
-        "minutes": 60,
+        "name": "원목 독서대 원데이",
+        "org": "하늘목공방 (청주)",
+        "product": "원목 독서대",
+        "minutes": 105,
         "fee": 30000,
         "maxPeople": null,
+        "note": "90~120분, 6~30명 단체 위주라 정원은 쓰지 않음. 강사 자격 미확인. 근거: 소목장_독서대_경장_조사.md (2026-12-13)",
         "use": [
           "minutes",
           "fee"
         ],
-        "note": "2만~3.5만 원, 재료비·체험비 포함",
-        "instructor": "업자",
-        "format": "상설유료",
-        "sameCategory": false
+        "tier": "F",
+        "instructor": "미확인",
+        "format": "상설유료"
+      },
+      {
+        "name": "전통문화교육원 대구학습관 2026 상반기 소목2",
+        "org": "대구학습관 (이수자 엄동환)",
+        "product": "전통 서안(600×270×270, 소나무, 내다지·쐐기 짜임, 투각)",
+        "minutes": 180,
+        "fee": null,
+        "maxPeople": 10,
+        "note": "2026-03-09~06-26, 16회 48시수, 무료(재료비 32만 원 별도). 정기강습이라 참가비 근거로 쓰지 않음. 근거: 소목장_독서대_경장_조사.md (2026-12-13)",
+        "use": [
+          "maxPeople"
+        ],
+        "tier": "A",
+        "instructor": "대구장인",
+        "format": "정기강습환산"
       }
     ]
   },
@@ -516,12 +564,8 @@
         "minutes": 90,
         "fee": 20000,
         "maxPeople": 13,
-        "use": [
-          "minutes",
-          "fee",
-          "maxPeople"
-        ],
-        "note": "초등학생 이상",
+        "use": [],
+        "note": "완성품을 창살 키링으로 바꾸며(2026-12-13) 계산에서 뺌. 초등학생 이상",
         "instructor": "업자",
         "format": "상설유료",
         "sameCategory": false
@@ -534,11 +578,115 @@
         "minutes": 120,
         "fee": 55000,
         "maxPeople": null,
+        "use": [],
+        "note": "완성품을 창살 키링으로 바꾸며(2026-12-13) 계산에서 뺌. 재료비 포함 여부 미확인. 개인 1~3명, 단체 최대 10명",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "2019 서울무형문화축제 소목(창호)장 체험",
+        "org": "서울시 무형유산 소목(창호)장",
+        "tier": "D",
+        "product": "독서대",
+        "minutes": 60,
+        "fee": 25000,
+        "maxPeople": 10,
         "use": [
           "minutes",
-          "fee"
+          "fee",
+          "maxPeople"
         ],
-        "note": "재료비 포함 여부 미확인. 개인 1~3명, 단체 최대 10명",
+        "note": "보유자 시연과 함께 1일 3회. 2026-12-13 조사",
+        "instructor": "타지역장인",
+        "format": "행사"
+      },
+      {
+        "name": "잠자리 키링·노리개 원데이",
+        "org": "(주)술술 (서울숲, 솜씨당)",
+        "tier": "G",
+        "product": "매듭 키링",
+        "minutes": 60,
+        "fee": 44000,
+        "maxPeople": 15,
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "note": "사전 밑작업을 해 둔 매듭을 강사 시연 뒤 1:1로 완성. 강사 자격 미기재. 2026-12-13 조사",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "동심결 키링 만들기",
+        "org": "이음 전통매듭 (수원, 솜씨당)",
+        "tier": "G",
+        "product": "매듭 키링",
+        "minutes": 60,
+        "fee": 24000,
+        "maxPeople": 6,
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "note": "2026-12-13 조사",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "잠자리매듭 참 장식 만들기",
+        "org": "벽봉한국장신구박물관 (파주, 솜씨당)",
+        "tier": "G",
+        "product": "매듭 장식(키링·책갈피)",
+        "minutes": 60,
+        "fee": 20000,
+        "maxPeople": 25,
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "note": "강사 개인 자격 미기재. 2026-12-13 조사",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "자개 노리개 키링 (술 포함)",
+        "org": "rattan&joy (마곡, 솜씨당)",
+        "tier": "G",
+        "product": "자개 노리개 키링",
+        "minutes": 60,
+        "fee": 32000,
+        "maxPeople": 15,
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "note": "틀 고르기, 자개 배치, 술 장식 연결. 2026-12-13 조사",
+        "instructor": "업자",
+        "format": "상설유료",
+        "sameCategory": false
+      },
+      {
+        "name": "태슬 자개 책갈피",
+        "org": "코코모스타일아트랩 (등촌, 솜씨당)",
+        "tier": "G",
+        "product": "태슬 책갈피",
+        "minutes": 60,
+        "fee": 34000,
+        "maxPeople": 4,
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "note": "2026-12-13 조사",
         "instructor": "업자",
         "format": "상설유료",
         "sameCategory": false
@@ -551,7 +699,7 @@
         "name": "9월 단청장 체험",
         "org": "대구무형유산전수교육관",
         "date": "2026-09-19",
-        "product": null,
+        "product": "녹색 바탕 원형판에 연화 계열 꽃문양",
         "minutes": null,
         "fee": 0,
         "maxPeople": 22,
@@ -559,7 +707,37 @@
         "use": [],
         "tier": "A",
         "instructor": "대구장인",
-        "format": "행사"
+        "format": "행사",
+        "note": "사진에 종이 초본과 타분 장면. 시간 미기재라 계산에 쓰지 않음"
+      },
+      {
+        "name": "나만의 단청 티코스터 만들기",
+        "org": "대구무형유산전수교육관",
+        "date": "2025-07 (수요일 3회)",
+        "product": "원형 단청 티코스터",
+        "minutes": 30,
+        "fee": 0,
+        "maxPeople": 3,
+        "age": "성인 이상",
+        "use": [],
+        "tier": "A",
+        "instructor": "대구장인",
+        "format": "행사",
+        "note": "30분 2회·회당 3명의 짧은 행사 체험이라 계산에 쓰지 않음. 작품은 전시 뒤 수령, 전시 때 나무 받침대에 세워 둠. 진행자 이름 미기재"
+      },
+      {
+        "name": "한글날 한마당 단청 체험",
+        "org": "대구무형유산전수교육관",
+        "date": "2022-10",
+        "product": "녹색 바탕 둥근 나무 원판에 꽃문양",
+        "minutes": null,
+        "fee": 0,
+        "maxPeople": null,
+        "use": [],
+        "tier": "A",
+        "instructor": "대구장인",
+        "format": "행사",
+        "note": "사진만 있음"
       }
     ],
     "cases": [
@@ -570,14 +748,11 @@
         "minutes": 50,
         "fee": 17000,
         "maxPeople": 7,
-        "use": [
-          "minutes",
-          "fee",
-          "maxPeople"
-        ],
+        "use": [],
         "tier": "F",
         "instructor": "업자",
-        "format": "상설유료"
+        "format": "상설유료",
+        "note": "완성품이 컵받침·부채·장신구라, 단청장 완성품을 원형 나무 오브제로 바꾼 뒤(2026-12-13) 계산에서 뺌"
       },
       {
         "name": "단청 티코스터 만들기_연등금",
@@ -589,14 +764,11 @@
         "unverified": [
           "fee"
         ],
-        "use": [
-          "minutes",
-          "fee",
-          "maxPeople"
-        ],
+        "use": [],
         "tier": "F",
         "instructor": "업자",
-        "format": "상설유료"
+        "format": "상설유료",
+        "note": "완성품이 컵받침·부채·장신구라, 단청장 완성품을 원형 나무 오브제로 바꾼 뒤(2026-12-13) 계산에서 뺌"
       },
       {
         "name": "비단 부채 만들기",
@@ -605,12 +777,8 @@
         "minutes": 180,
         "fee": 30000,
         "maxPeople": 25,
-        "note": "수강료 5천 원 + 재료비 2만 5천 원",
-        "use": [
-          "minutes",
-          "fee",
-          "maxPeople"
-        ],
+        "note": "수강료 5천 원 + 재료비 2만 5천 원. 완성품이 컵받침·부채·장신구라, 단청장 완성품을 원형 나무 오브제로 바꾼 뒤(2026-12-13) 계산에서 뺌",
+        "use": [],
         "tier": "F",
         "instructor": "업자",
         "format": "상설유료"
@@ -652,11 +820,8 @@
         "minutes": 90,
         "fee": 27000,
         "maxPeople": null,
-        "use": [
-          "minutes",
-          "fee"
-        ],
-        "note": "재료비 포함",
+        "use": [],
+        "note": "재료비 포함. 완성품이 컵받침·부채·장신구라, 단청장 완성품을 원형 나무 오브제로 바꾼 뒤(2026-12-13) 계산에서 뺌",
         "instructor": "업자",
         "format": "상설유료"
       },
@@ -668,13 +833,117 @@
         "minutes": 120,
         "fee": null,
         "maxPeople": 4,
+        "use": [],
+        "note": "5만 원(재료비 포함 여부 미확인)이라 참가비에는 안 씀. 완성품이 컵받침·부채·장신구라, 단청장 완성품을 원형 나무 오브제로 바꾼 뒤(2026-12-13) 계산에서 뺌",
+        "instructor": "업자",
+        "format": "상설유료"
+      },
+      {
+        "name": "단청 원형 오브제 원데이 (2시간)",
+        "org": "바림스튜디오 (서울 가산동)",
+        "product": "원형 나무판에 연화문·주화문, 벽걸이 오브제",
+        "minutes": 120,
+        "fee": 50000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "tier": "F",
+        "instructor": "업자",
+        "format": "상설유료",
+        "note": "강사는 후기에 문화재 수리기능자로 나옴(이수자 여부 미확인). 1:1 수업. 공방 제작 돌가루 전통 안료, 먹지 밑그림, 바니시 선택, 당일 포장. 2시간 30분 55,000원 선택지도 있음"
+      },
+      {
+        "name": "단청 연단초 원형 화판",
+        "org": "영청 (수원 행궁동, 솜씨당)",
+        "product": "12×12cm 원형 화판에 연화문, 아크릴 스탠드 제공",
+        "minutes": 120,
+        "fee": 45000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "tier": "F",
+        "instructor": "업자",
+        "format": "상설유료",
+        "note": "강사 문화재수리기술자(단청). 정가 70,000원, 할인가 45,000원을 씀. 초내기→천초→타분→채색→UV 바니시",
+        "unverified": [
+          "fee"
+        ]
+      },
+      {
+        "name": "단청 화문 목재판",
+        "org": "온소람 (인천 동인천, 솜씨당)",
+        "product": "약 20cm 목재판에 화문 1개",
+        "minutes": 120,
+        "fee": 50000,
+        "maxPeople": null,
+        "use": [
+          "minutes",
+          "fee"
+        ],
+        "tier": "F",
+        "instructor": "미확인",
+        "format": "상설유료",
+        "note": "초내기·타분→채색·선따기. 완료 즉시 반출"
+      },
+      {
+        "name": "단청 나무 그림판",
+        "org": "도야갤러리카페 (서울 연희동, 솜씨당)",
+        "product": "나무 그림판",
+        "minutes": 135,
+        "fee": 45000,
+        "maxPeople": 8,
+        "age": "12세 이상 권장",
+        "use": [
+          "minutes",
+          "fee",
+          "maxPeople"
+        ],
+        "tier": "E",
+        "instructor": "이수자",
+        "format": "상설유료",
+        "note": "강사 \"국가유산수리기능자 단청 이수자\"(실명 없음). 2시간~2시간 30분은 가운데 값. 정가 59,000원, 특가 45,000원을 씀. 당일 포장",
+        "unverified": [
+          "fee"
+        ]
+      },
+      {
+        "name": "단청(연화문) 시계 만들기",
+        "org": "대전전통나래관",
+        "date": "2023",
+        "product": "연화문 단청 시계판",
+        "minutes": 120,
+        "fee": 0,
+        "maxPeople": 10,
+        "age": "초등생 가족",
         "use": [
           "minutes",
           "maxPeople"
         ],
-        "note": "5만 원(재료비 포함 여부 미확인)이라 참가비에는 안 씀",
-        "instructor": "업자",
-        "format": "상설유료"
+        "tier": "B",
+        "instructor": "타지역장인",
+        "format": "기타",
+        "note": "대전 단청장 보유자 이정오 지도. 정원은 회당 10명 안팎"
+      },
+      {
+        "name": "단청 체험 (팽이·부재 모양 판)",
+        "org": "은평역사한옥박물관 (서울)",
+        "date": "2025-08-23",
+        "product": "팽이, 부재 모양 판",
+        "minutes": 120,
+        "fee": null,
+        "maxPeople": null,
+        "age": "청소년 이상",
+        "use": [
+          "minutes"
+        ],
+        "tier": "C",
+        "instructor": "타지역장인",
+        "format": "박물관초청",
+        "note": "대전 단청장 보유자 김성규 지도. 관람료 1,000원만 받음. 초본지 타분→연한 색부터 채색→먹선·분선"
       }
     ]
   },

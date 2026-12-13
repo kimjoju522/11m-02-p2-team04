@@ -64,7 +64,9 @@ test('빈 칸 채우기: 종료 시간·정원·참가비를 채우고, 채운 �
   assert.equal(seed.fee.amount, undefined);          // 원본은 바꾸지 않는다
 });
 
-test('양식: 제안값에는 표시가 붙고, 근거가 10번에 실린다', () => {
+test('양식: 제안값에는 표시가 붙고(SHOW_MARKS=1), 근거가 10번에 실린다', (t) => {
+  process.env.SHOW_MARKS = '1';
+  t.after(() => { delete process.env.SHOW_MARKS; });
   const proposals = [{ path: 'fee.amount', label: '1인 참가비', text: '45,000원', basis: '사례 2건의 가운데 값.' }];
   const md = renderMarkdown(input(), output(), [], proposals);
   assert.match(md, /45,000원 \(재료비 포함\) \(사례 기준 제안 · 임시값\)/);
@@ -116,7 +118,9 @@ test('참가비를 사람이 임시로 넣고 근거를 적으면 임시값 표�
   assert.match(fee.basis, /팀 결정/);
 });
 
-test('참가비 임시값은 10번에 사례에서 뽑았다고 쓰지 않고 사람이 정한 값이라고 쓴다', () => {
+test('참가비 임시값은 10번에 사례에서 뽑았다고 쓰지 않고 사람이 정한 값이라고 쓴다', (t) => {
+  process.env.SHOW_MARKS = '1';   // 10번 제안값 근거는 SHOW_MARKS=1일 때만 나온다
+  t.after(() => { delete process.env.SHOW_MARKS; });
   const seed = JSON.parse(readFileSync(new URL('../examples/seeds/대고장.seed.json', import.meta.url), 'utf8'));
   const { input, proposals } = applyProposals(seed);
   const md = renderMarkdown(input, output(), [], proposals.filter((p) => p.path === 'fee.amount'));
@@ -141,7 +145,9 @@ test('불일치: 띄어쓰기만 다르면 같은 물건으로 본다', () => {
   assert.equal(applyProposals(s).mismatch, null);
 });
 
-test('불일치: 완성품을 바꾸면 이전 물건의 참고 입력을 빼고 10번 맨 위에 경고한다', () => {
+test('불일치: 완성품을 바꾸면 이전 물건의 참고 입력을 빼고 10번 맨 위에 경고한다', (t) => {
+  process.env.SHOW_MARKS = '1';   // 10번 제안값 근거는 SHOW_MARKS=1일 때만 나온다
+  t.after(() => { delete process.env.SHOW_MARKS; });
   const s = seed('조각장');
   s.class.title = '나만의 동거울 만들기';
   s.class.product = '동거울 1개';
@@ -157,6 +163,10 @@ test('불일치: 완성품을 바꾸면 이전 물건의 참고 입력을 빼고
   assert.match(md, /완성품이 조사된 물건과 다름 \(먼저 확인\)/);
   assert.match(md, /'동거울 1개'에 대한 사례 조사는 아직 없음/);
   assert.match(md, /주의: 완성품이 근거 조사를 한 물건\('은반지 1개'\)과 다름/);
+  // 표시를 숨긴 기본 상태에서도 맨 위 경고는 남는다
+  delete process.env.SHOW_MARKS;
+  assert.match(renderMarkdown(filled, output(), [], proposals), /> 주의: 완성품이 근거 조사를 한 물건\('은반지 1개'\)과 다름/);
+  process.env.SHOW_MARKS = '1';
   assert.ok(md.indexOf('**완성품이 조사된 물건과 다름 (먼저 확인)**') < md.indexOf('**사례에서 뽑은 제안값**'));
   assert.ok(!md.includes('은 종류: 925인지'));
 
@@ -169,4 +179,15 @@ test('불일치: 완성품을 바꾸면 이전 물건의 참고 입력을 빼고
 test('불일치: 조사된 완성품이 적혀 있지 않은 입력은 경고하지 않는다', () => {
   const { mismatch } = applyProposals(input());
   assert.equal(mismatch, null);
+});
+
+test('스토리 참고: AI 지시문에 실리고, 완성품을 바꾸면 빠진다', () => {
+  const s = seed('소목장');
+  assert.ok(s.class.storyReference.points.length);
+  const sent = JSON.stringify(buildMessages(applyProposals(s).input));
+  assert.match(sent, /스토리 참고/);
+  s.class.product = '나무 도마 1개';
+  const { input: changed } = applyProposals(s);
+  assert.equal(changed.class.storyReference, undefined);
+  assert.equal(validateInput(changed).ok, true);
 });

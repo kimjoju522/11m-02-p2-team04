@@ -36,7 +36,9 @@ test('기획안 5번에 시간 배분 근거가 붙는다', async () => {
   assert.match(renderMarkdown(input, ai), /시간 배분 근거/);
 });
 
-test('10번 확인 필요 항목이 묶음으로 나오고 확인 질문이 그대로 실린다', async () => {
+test('10번 확인 필요 항목이 묶음으로 나오고 확인 질문이 그대로 실린다', async (t) => {
+  process.env.SHOW_MARKS = '1';   // 10번 제안값 근거는 SHOW_MARKS=1일 때만 나온다
+  t.after(() => { delete process.env.SHOW_MARKS; });
   const { input, proposals } = applyProposals(seed);
   const ai = await stubLLM(input)();
   const md = renderMarkdown(input, ai, [], proposals);

@@ -203,6 +203,32 @@
               }
             }
           }
+        },
+        "storyReference": {
+          "title": "스토리 참고(근거 기준)",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis",
+            "points"
+          ],
+          "description": "선택. 2번 기획 의도와 한 줄 소개, 9번 차별화를 쓸 때 살릴 이야기. 근거가 있는 사실만 넣는다. (복사본에서 추가한 항목)",
+          "properties": {
+            "basis": {
+              "title": "근거",
+              "type": "string",
+              "minLength": 1
+            },
+            "points": {
+              "title": "이야기 요소",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         }
       }
     },

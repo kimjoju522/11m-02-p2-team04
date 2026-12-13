@@ -29,6 +29,15 @@ export function buildMessages(input) {
         ...pos.effects.map((e) => `- 기대효과 후보: ${e}`),
       ]
     : [];
+  const story = input.class.storyReference;
+  const storyLines = story
+    ? [
+        '',
+        `## 스토리 참고 (${story.basis})`,
+        '한 줄 소개와 기획 의도(intent)는 이 이야기를 중심으로 쓰고, 차별화에도 살린다. 아래에 없는 사실(연도·작품·인물·소장처)을 지어내지 않고, 용어의 뜻을 바꾸지 않는다.',
+        ...story.points.map((p) => `- ${p}`),
+      ]
+    : [];
   const mismatch = productMismatch(input);
   const mismatchLines = mismatch
     ? [
@@ -54,6 +63,7 @@ export function buildMessages(input) {
     `- 이미 입력된 안전 주의사항: ${(input.safetyNotes ?? []).length ? input.safetyNotes.join(' / ') : '없음'}`,
     ...refLines,
     ...posLines,
+    ...storyLines,
     ...mismatchLines,
   ].join('\n');
 
