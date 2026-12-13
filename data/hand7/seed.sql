@@ -39,7 +39,7 @@ values (
   '공공누리 제3유형(출처표시·변경금지). 원본 그대로 표시',
   'data/hand7/사진/단청장/경상북도_상주남장사_영산회괘불도_1788.jpg',
   'https://www.gb.go.kr/Main/open_contents/section/farm/page.do?cmd=2&id=002592&mnu_uid=15676',
-  '[{"name":"대구역사문화대전 단청장","url":"https://daegu.grandculture.net/daegu/toc/GC40002145"},{"name":"대구무형유산전수교육관 전연호 장인 약력","url":"https://dgmh.co.kr/~dancheongjang"},{"name":"대구교육박물관 단청장 전시","url":"https://www.dge.go.kr/emuseum/cm/cntnts/cntntsView.do?cntntsId=4106&mi=4255"},{"name":"KTV 전연호 장인 인터뷰","url":"https://m.ktv.go.kr/program/again/view?content_id=635075"},{"name":"매일신문 전연호 장인 인터뷰","url":"https://www.imaeil.com/page/view/2021082208565051049"},{"name":"국립무형유산원 무형유산지식새김, 단청장 기록영상(2001) · 공공누리 제4유형","url":"https://www.iha.go.kr/service/search_all_item_view.nihc?contentid=10382&filetypeid=83136&isyoutube=N&itemid=12259&media_type=video"}]'::jsonb
+  '[{"name":"대구역사문화대전 단청장","url":"https://daegu.grandculture.net/daegu/toc/GC40002145"},{"name":"대구무형유산전수교육관 전연호 보유자 약력","url":"https://dgmh.co.kr/~dancheongjang"},{"name":"대구교육박물관 단청장 전시","url":"https://www.dge.go.kr/emuseum/cm/cntnts/cntntsView.do?cntntsId=4106&mi=4255"},{"name":"KTV 전연호 보유자 인터뷰","url":"https://m.ktv.go.kr/program/again/view?content_id=635075"},{"name":"매일신문 전연호 보유자 인터뷰","url":"https://www.imaeil.com/page/view/2021082208565051049"},{"name":"국립무형유산원 무형유산지식새김, 단청장 기록영상(2001) · 공공누리 제4유형","url":"https://www.iha.go.kr/service/search_all_item_view.nihc?contentid=10382&filetypeid=83136&isyoutube=N&itemid=12259&media_type=video"}]'::jsonb
 )
 on conflict (id) do update set
   name = excluded.name,
@@ -102,15 +102,15 @@ values (
   '나무 조각이 큰북이 되기까지',
   '김종문',
   '풍물 소리를 좋아하던 김종문은 마을 풍물패의 고장 난 북을 고치며 북 만드는 일에 흥미를 느꼈어요. 북에 가죽을 씌우는 법을 두고 “옳은 음이 나도록 정도를 맞춰서 당겨줘야지”라고 했어요.',
-  '2023년 대구 무형유산 행사에 전시된 김종문 장인의 큰북이에요.',
+  '2023년 대구 무형유산 행사에 전시된 김종문 보유자의 큰북이에요.',
   '뉴시스 이무열 기자, 2023 대구광역시 무형문화재 제전(2023-11-21)',
   '내부 MVP 시연용. 웹 공개 재사용 허락 미확인.',
   'data/hand7/사진/대고장/뉴시스_2023대구무형문화재제전_김종문_큰북_MVP.jpg',
   'https://www.newsis.com/view/NISI20231121_0020137127',
   '나무로 통을 짜고 가죽을 씌워 큰북을 만드는 장인',
-  '김종문 장인의 대고장 실연 보기',
+  '김종문 보유자의 대고장 실연 보기',
   'https://www.youtube.com/watch?v=_FX8g0XEiLI',
-  '[{"name":"한국민족문화대백과사전 대고장","url":"https://encykorea.aks.ac.kr/Article/E0014014"},{"name":"대구무형유산전수교육관 김종문 장인 약력","url":"https://dgmh.co.kr/~daegojang"},{"name":"대구 북구청 대고장 안내","url":"https://www.buk.daegu.kr/tour/index.do?menu_id=00002833"},{"name":"YTN 김종문 장인 인터뷰","url":"https://www.ytn.co.kr/_ln/0933_200612231353215338"},{"name":"대구MBC 문화요, 김종문 대고장 북 메우기","url":"https://www.youtube.com/watch?v=W522zLi5AGk"}]'::jsonb
+  '[{"name":"한국민족문화대백과사전 대고장","url":"https://encykorea.aks.ac.kr/Article/E0014014"},{"name":"대구무형유산전수교육관 김종문 보유자 약력","url":"https://dgmh.co.kr/~daegojang"},{"name":"대구 북구청 대고장 안내","url":"https://www.buk.daegu.kr/tour/index.do?menu_id=00002833"},{"name":"YTN 김종문 보유자 인터뷰","url":"https://www.ytn.co.kr/_ln/0933_200612231353215338"},{"name":"대구MBC 문화요, 김종문 대고장 북 메우기","url":"https://www.youtube.com/watch?v=W522zLi5AGk"}]'::jsonb
 )
 on conflict (id) do update set
   name = excluded.name,
@@ -147,7 +147,7 @@ insert into public.heritage_steps (item_id, step_no, easy_title, term, body, ima
 values ('daegojang', 4, '북통 마감하기', null, '북통 표면을 매끈하게 다듬고 색과 무늬를 입혀요.', 'data/hand7/사진/대고장/국립무형유산원_윤종국_북통단청.jpg', '북통 무늬에 색을 입히는 손', '국가유산청 무형유산기록관, 윤종국 악기장 ‘단청 하기’(사진 30405)', 'https://www.iha.go.kr/service/search_all_item_view.nihc?content_type_=GT01000001&contentid=10376&filetypeid=257564&itemid=30405&media_type=image', '공공누리 제4유형 · 출처표시·비상업·변경금지', null, null)
 on conflict (item_id, step_no) do update set easy_title = excluded.easy_title, term = excluded.term, body = excluded.body, image_path = excluded.image_path, image_alt = excluded.image_alt, image_credit = excluded.image_credit, image_source_url = excluded.image_source_url, image_license = excluded.image_license, video_url = excluded.video_url, video_label = excluded.video_label;
 insert into public.heritage_steps (item_id, step_no, easy_title, term, body, image_path, image_alt, image_credit, image_source_url, image_license, video_url, video_label)
-values ('daegojang', 5, '가죽 씌우기', '북 메우기', '불린 가죽을 북통에 얹고 가장자리를 팽팽하게 당겨 조여요.', 'data/hand7/사진/대고장/국가유산_01.jpg', '북면의 가죽 가장자리를 손질하는 모습', null, null, null, 'https://www.youtube.com/watch?v=W522zLi5AGk&t=137s', '북소리 듣기')
+values ('daegojang', 5, '가죽 씌우기', '북 메우기', '불린 가죽을 북통에 얹고 가장자리를 팽팽하게 당겨 조여요.', 'data/hand7/사진/대고장/국가유산_01.jpg', '북면의 가죽 가장자리를 손질하는 모습', '국가유산청, 대구 대고장 작업 사진(사진 1643485)', 'https://www.heritage.go.kr/heri/cul/imgHeritage.do?ccimId=1643485&ccbaKdcd=22&ccbaAsno=0000120000000&ccbaCtcd=22', '공공누리 제4유형 · 출처표시·비상업·변경금지', 'https://www.youtube.com/watch?v=W522zLi5AGk&t=137s', '북소리 듣기')
 on conflict (item_id, step_no) do update set easy_title = excluded.easy_title, term = excluded.term, body = excluded.body, image_path = excluded.image_path, image_alt = excluded.image_alt, image_credit = excluded.image_credit, image_source_url = excluded.image_source_url, image_license = excluded.image_license, video_url = excluded.video_url, video_label = excluded.video_label;
 
 -- ===== hand7/모필장_공개데이터.md =====
@@ -172,7 +172,7 @@ values (
   'https://dgmh.co.kr/~mopiljang',
   '동물의 털을 골라 글씨와 그림에 쓰는 붓을 만드는 장인',
   '드라마 ''바람의 화원''과 ''홍천기'', 영화 ''미인도''에 쓰인 붓을 만들었어요. 말 100마리가 넘는 꼬리털로 길이 2m, 무게 55kg이 넘는 큰 붓을 맨 적도 있어요.',
-  '[{"name":"국가유산청 모필장 종목 설명","url":"https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?ccbaKdcd=22&ccbaAsno=0000150000000&ccbaCtcd=22"},{"name":"대구무형유산전수교육관 모필장 이인훈 장인 약력","url":"https://dgmh.co.kr/~mopiljang"},{"name":"매일신문 모필장 지정 기사(2004)","url":"https://www.imaeil.com/page/view/2004063009141457912"},{"name":"매일신문 이인훈 장인 인터뷰(2008)","url":"https://www.imaeil.com/page/view/2008112008415165154"},{"name":"서울신문 문방사우 기사(2005)","url":"https://m.seoul.co.kr/news/2005/10/11/20051011020001"}]'::jsonb
+  '[{"name":"국가유산청 모필장 종목 설명","url":"https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?ccbaKdcd=22&ccbaAsno=0000150000000&ccbaCtcd=22"},{"name":"대구무형유산전수교육관 모필장 이인훈 보유자 약력","url":"https://dgmh.co.kr/~mopiljang"},{"name":"매일신문 모필장 지정 기사(2004)","url":"https://www.imaeil.com/page/view/2004063009141457912"},{"name":"매일신문 이인훈 보유자 인터뷰(2008)","url":"https://www.imaeil.com/page/view/2008112008415165154"},{"name":"서울신문 문방사우 기사(2005)","url":"https://m.seoul.co.kr/news/2005/10/11/20051011020001"}]'::jsonb
 )
 on conflict (id) do update set
   name = excluded.name,
@@ -230,12 +230,12 @@ values (
   'https://www.khs.go.kr/cha/SearchImageOpenapi.do?ccbaKdcd=17&ccbaAsno=0000550000000&ccbaCtcd=ZZ',
   '나무를 짜 맞춰 가구와 생활 소품을 만드는 장인',
   '합천 해인사 장경판전에서 팔만대장경 목판과 목판을 얹는 선반을 보수했고, 예천 용문사 대장전의 윤장대도 고쳤어요. 반닫이와 약장, 의걸이장 같은 생활 가구도 만들었어요.',
-  '해인사 장경판전 안, 나무 선반마다 팔만대장경 목판이 빼곡히 꽂혀 있어요. 엄태조 장인은 이 선반과 목판을 보수하는 데 참여했어요.',
+  '해인사 장경판전 안, 나무 선반마다 팔만대장경 목판이 빼곡히 꽂혀 있어요. 엄태조 보유자는 이 선반과 목판을 보수하는 데 참여했어요.',
   '국가유산청, 해인사 대장경판(합천 해인사 장경판전)',
   '공공누리 제1유형',
   'data/hand7/사진/소목장/국가유산청_해인사대장경판_판가.jpg',
   'https://www.khs.go.kr/cha/SearchImageOpenapi.do?ccbaKdcd=11&ccbaAsno=0000520000000&ccbaCtcd=38',
-  '[{"name":"국가유산청 소목장","url":"https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?ccbaKdcd=17&ccbaAsno=0000550000000&ccbaCtcd=ZZ"},{"name":"대구무형유산전수교육관 엄태조 장인 약력","url":"https://www.khs.go.kr/cha/SearchImageOpenapi.do?ccbaKdcd=11&ccbaAsno=0000520000000&ccbaCtcd=38"},{"name":"국가유산포털 소목장 보유자","url":"https://www.heritage.go.kr/heri/cul/selectJunsList.do?ccjuKdcd=17&ccjuAsno=0000550000000&ccjuCtcd=ZZ"},{"name":"경북매일 엄태조 장인 인터뷰","url":"https://kbmaeil.com/article/202103090301268"},{"name":"매일신문 엄태조 ''50년 목공예 인생'' 초대전","url":"https://www.imaeil.com/page/view/2011080407394826135"}]'::jsonb
+  '[{"name":"국가유산청 소목장","url":"https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?ccbaKdcd=17&ccbaAsno=0000550000000&ccbaCtcd=ZZ"},{"name":"대구무형유산전수교육관 엄태조 보유자 약력","url":"https://dgmh.co.kr/~somokjang"},{"name":"국가유산포털 소목장 보유자","url":"https://www.heritage.go.kr/heri/cul/selectJunsList.do?ccjuKdcd=17&ccjuAsno=0000550000000&ccjuCtcd=ZZ"},{"name":"경북매일 엄태조 보유자 인터뷰","url":"https://kbmaeil.com/article/202103090301268"},{"name":"매일신문 엄태조 ''50년 목공예 인생'' 초대전","url":"https://www.imaeil.com/page/view/2011080407394826135"}]'::jsonb
 )
 on conflict (id) do update set
   name = excluded.name,
@@ -303,7 +303,7 @@ values (
   '김용운 조각장 실연 보기',
   'https://www.youtube.com/watch?v=lgjzyL-mqmI',
   '가야와 신라의 금속 유물 150여 점을 재현하고 복원했어요. 국보 금관도 그중 하나예요. 봉황 장식 향로처럼 무늬와 형태가 어우러진 작품도 만들었어요.',
-  '[{"name":"국가유산청 조각장 종목 설명","url":"https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?ccbaKdcd=17&ccbaAsno=0000350000000&ccbaCtcd=ZZ"},{"name":"국가유산포털 조각장 보유자 정보","url":"https://www.heritage.go.kr/heri/cul/selectJunsList.do?ccjuKdcd=17&ccjuAsno=0000350000000&ccjuCtcd=ZZ"},{"name":"대구무형유산전수교육관 김용운 장인 약력","url":"https://dgmh.co.kr/~jogakjang"},{"name":"매일신문 김용운 장인 인터뷰","url":"https://www.imaeil.com/page/view/2020101115413319072"},{"name":"국가유산청 조각장 과정 사진","url":"https://www.khs.go.kr/cha/SearchImageOpenapi.do?ccbaKdcd=17&ccbaAsno=0000350000000&ccbaCtcd=ZZ"}]'::jsonb
+  '[{"name":"국가유산청 조각장 종목 설명","url":"https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?ccbaKdcd=17&ccbaAsno=0000350000000&ccbaCtcd=ZZ"},{"name":"국가유산포털 조각장 보유자 정보","url":"https://www.heritage.go.kr/heri/cul/selectJunsList.do?ccjuKdcd=17&ccjuAsno=0000350000000&ccjuCtcd=ZZ"},{"name":"대구무형유산전수교육관 김용운 보유자 약력","url":"https://dgmh.co.kr/~jogakjang"},{"name":"매일신문 김용운 보유자 인터뷰","url":"https://www.imaeil.com/page/view/2020101115413319072"},{"name":"국가유산청 조각장 과정 사진","url":"https://www.khs.go.kr/cha/SearchImageOpenapi.do?ccbaKdcd=17&ccbaAsno=0000350000000&ccbaCtcd=ZZ"}]'::jsonb
 )
 on conflict (id) do update set
   name = excluded.name,
@@ -433,7 +433,7 @@ values (
   '하향주는 찹쌀을 주재료로 빚는 대구의 전통 술이에요. 누룩으로 발효를 시작한 뒤 찹쌀을 한 번 더 보태고, 술이 충분히 익으면 맑은 부분을 떠내요. 은은한 향은 연꽃에 비유되기도 해요.',
   '찹쌀 한 줌이 맑은 술이 되기까지',
   '박환희',
-  '대대로 며느리에게 이어져 온 이 집안의 술을, 미국에서 고향 달성으로 돌아온 박환희가 어머니에게서 이어받았어요. 한동안 빚기를 멈췄지만, 새 제조 시설을 마련해 다시 하향주를 빚기 시작했어요.',
+  '대대로 며느리에게 이어져 온 이 집안의 술을, 미국에서 고향 달성으로 돌아온 박환희가 어머니에게서 이어받았어요. 한동안 빚기를 멈췄지만, 지금은 새 제조 시설을 마련해 다시 빚을 준비를 하고 있어요.',
   '커다란 술독 앞에서 술 빚을 재료를 손으로 꼭꼭 매만져요.',
   '국가유산청 국가유산포털, 하향주 사진',
   '공공누리 제4유형(출처표시·비상업·변경금지)',
@@ -441,7 +441,7 @@ values (
   'https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2222200110000',
   '대구 달성에서 찹쌀과 누룩으로 빚어 온 전통 약주',
   '2016년부터 3년 연속 대한민국 명가 명품 대상을 받았고, 2019년에는 브뤼셀 국제 식음료품평회에서 국제우수미각상을 받았어요.',
-  '[{"name":"국가유산청 하향주","url":"https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?ccbaKdcd=22&ccbaAsno=0000110000000&ccbaCtcd=22"},{"name":"대구무형유산전수교육관 박환희 장인 약력","url":"https://dgmh.co.kr/~hahyangju"},{"name":"한국민족문화대백과사전 하향주","url":"https://encykorea.aks.ac.kr/Article/E0060739"},{"name":"매일신문 하향주 기사(2002)","url":"https://www.imaeil.com/page/view/2002090914530495432"},{"name":"영남일보 박환희 장인 기사(2022)","url":"https://www.yeongnam.com/web/view.php?key=20220705010000510"},{"name":"하향주 누리집 박환희 보유자 글","url":"https://hahyangju.imweb.me/"},{"name":"하향주 새 누리집","url":"https://hahyang-ju.imweb.me/"}]'::jsonb
+  '[{"name":"국가유산청 하향주","url":"https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?ccbaKdcd=22&ccbaAsno=0000110000000&ccbaCtcd=22"},{"name":"대구무형유산전수교육관 박환희 보유자 약력","url":"https://dgmh.co.kr/~hahyangju"},{"name":"한국민족문화대백과사전 하향주","url":"https://encykorea.aks.ac.kr/Article/E0060739"},{"name":"매일신문 하향주 기사(2002)","url":"https://www.imaeil.com/page/view/2002090914530495432"},{"name":"영남일보 박환희 보유자 기사(2022)","url":"https://www.yeongnam.com/web/view.php?key=20220705010000510"},{"name":"하향주 누리집 박환희 보유자 글","url":"https://hahyangju.imweb.me/"},{"name":"하향주 새 누리집","url":"https://hahyang-ju.imweb.me/"}]'::jsonb
 )
 on conflict (id) do update set
   name = excluded.name,
