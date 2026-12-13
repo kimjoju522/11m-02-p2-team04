@@ -1058,7 +1058,7 @@ window.GOODS_DETAIL = {
       },
       {
        "label": "KC 인증정보",
-       "value": "전파법 적합등록 R-R-DOO-DG-01"
+       "value": "전파 인증 정보는 인증을 마친 뒤 안내합니다"
       },
       {
        "label": "정격전압·소비전력",
