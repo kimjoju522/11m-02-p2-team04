@@ -70,14 +70,14 @@
   const classCard = (c) => {
     const h = item(c.item), past = isPast(c);
     let tag = '', line = '', off = false;
-    if (c.example) { tag = '예시'; line = ' line'; }
+    if (c.example) { /* '예시' 표시는 카드에 달지 않는다(사용자 요청 2026-12-13). 상세 화면에는 예시라고 적혀 있다 */ }
     else if (past) { tag = '지난 회차'; line = ' line'; off = true; }
     else if (c.left === 0) { tag = '마감'; line = ' line'; off = true; }
     else if (c.left != null && c.left <= 3) tag = '마감 임박';
     const seat = !past && c.left != null ? (c.left > 0 ? ` · <b>남은 자리 ${c.left}</b>` : ' · 자리가 찼어요') : '';
     /* 킹 v85 표기: 1.17 (일) 14:00 */
     const at = c.startsAt ? `${seoul(c.startsAt, { month: 'numeric' }).replace(/\D/g, '')}.${seoul(c.startsAt, { day: 'numeric' }).replace(/\D/g, '')} (${seoul(c.startsAt, { weekday: 'short' })}) ${seoul(c.startsAt, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}${seat}` : '날짜 미정 · 곧 열려요';
-    return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph${classPic(h) ? ' pic' : ''}"><img src="${classPic(h) || photo(h)}" alt="${classPic(h) ? esc(c.name) + ' 예시 이미지' : ''}" loading="lazy">${tag ? `<span class="tag${line}">${tag}</span>` : ''}</div>
+    return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph${classPic(h) ? ' pic' : ''}${tag ? '' : ' notag'}"><img src="${classPic(h) || photo(h)}" alt="${classPic(h) ? esc(c.name) + ' 예시 이미지' : ''}" loading="lazy">${tag ? `<span class="tag${line}">${tag}</span>` : ''}</div>
       <p class="k">원데이 · ${esc(h.name)}</p><h3>${esc(c.name)}</h3><p class="when">${at}</p><p class="pr">${c.price != null ? `${won(c.price)}<small>1명</small>` : '금액 미정'}</p></a>${heart(c.id, esc(c.name))}</li>`;
   };
   const classGrid = (list) => {
@@ -190,7 +190,7 @@
         </article><aside class="panel">${c.example ? '<p class="plain">날짜·금액·정원은 임시값이에요. 신청은 아직 받지 않아요.</p>' : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
           <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' + (window.GM.alertBtn ? window.GM.alertBtn(h.id) : '') : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
       }
-      return `<div class="svc">${head('원데이 클래스', `한두 시간, 무형유산 보유자에게 직접 배우고 만든 것을 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '‘예시’ 표시는 화면을 보여 주는 보기예요.' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
+      return `<div class="svc">${head('원데이 클래스', `한두 시간, 무형유산 보유자에게 직접 배우고 만든 것을 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
       ${classGrid(D.classes)}
 </div>`;
     },
