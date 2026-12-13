@@ -254,7 +254,21 @@ test('기획안 7번에 정산 공식과 계산값이 실리고, 실비 부족�
   assert.ok(md2.includes('수익 구조: 정산 가능 최소 인원은 5명임. 최소 인원(4명)으로 열면 회당 실비가 14,400원 모자람. 7번 확인 필요'));
 });
 
-test('AI 제안 부분에는 임시값 표시가 붙는다', () => {
+test('기본으로는 임시값 표시와 표기 안내가 양식에 보이지 않는다 (시연용)', () => {
+  const md = renderMarkdown(input(), output());
+  const html = renderHtml(input(), output());
+  for (const text of [md, html]) {
+    assert.ok(!text.includes('AI 제안 · 임시값'));
+    assert.ok(!text.includes('사례 기준 제안 · 임시값'));
+    assert.ok(!text.includes('표기 안내'));
+  }
+  assert.ok(md.includes('## 5. 진행 순서\n'));
+  assert.ok(!html.includes('class="notice"'));
+});
+
+test('SHOW_MARKS=1이면 AI 제안 부분에 임시값 표시가 붙는다', (t) => {
+  process.env.SHOW_MARKS = '1';
+  t.after(() => { delete process.env.SHOW_MARKS; });
   const md = renderMarkdown(input(), output());
   assert.ok(md.includes('## 5. 진행 순서 (AI 제안 · 임시값)'));
   assert.ok(md.includes('**당일 역할 분담 (AI 제안 · 임시값)**'));
@@ -330,4 +344,12 @@ test('준비물에 없는 보호구를 안전 주의사항에 쓰면 오류로 �
   assert.match(result.errors.join('\n'), /장갑/);
   inp.materials.providedByHost = ['재단된 판재', '작업용 장갑'];
   assert.equal(validateOutput(bad, inp).ok, true);
+});
+
+test('기본으로는 10번에 사례 제안값 근거(교체 필요 문장)가 나오지 않는다 (시연용)', () => {
+  const proposals = [{ path: 'fee.amount', label: '1인 참가비', text: '45,000원', basis: '사례 2건의 가운데 값.' }];
+  const md = renderMarkdown(input(), output(), [], proposals);
+  assert.ok(!md.includes('사례에서 뽑은 제안값'));
+  assert.ok(!md.includes('교체 필요'));
+  assert.ok(md.includes('## 10. 확인 필요 항목'));
 });

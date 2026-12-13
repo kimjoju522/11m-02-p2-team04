@@ -29,6 +29,11 @@ const proposalLine = (p) => (p.provisional
 
 export const PROPOSAL_MARK = '사례 기준 제안 · 임시값';
 
+// 위 두 표시는 기본으로 양식에 보이지 않는다(시연 영상에서 임시값 딱지가 보이지 않게, HYUNHEE 결정 2026-12-13).
+// 팀 내부 검토용으로 보려면 환경 변수 SHOW_MARKS=1을 켠다. 10번의 근거·확인 항목은 표시와 관계없이 그대로 나온다.
+export const showMarks = () => process.env.SHOW_MARKS === '1';
+const withMark = (text, mark) => (showMarks() ? `${text} (${mark})` : text);
+
 const ceil100 = (amount) => Math.ceil(amount / 100 - 1e-9) * 100;
 
 /** 7번 "참가비와 수익 구조"의 내용. 전부 입력값과 계산값이다. 정산 순서는 공명 BM(2026-12-10)을 따른다. */
@@ -42,7 +47,7 @@ function moneyBlocks(input, m, feeProposed = false) {
     return {
       verdicts,
       blocks: [
-        { type: 'pairs', rows: [['1인 참가비', `${formatWon(m.fee)} (재료비 ${input.fee.materialsIncluded ? '포함' : '별도'})${feeProposed ? ` (${PROPOSAL_MARK})` : ''}`]] },
+        { type: 'pairs', rows: [['1인 참가비', `${formatWon(m.fee)} (재료비 ${input.fee.materialsIncluded ? '포함' : '별도'})${feeProposed && showMarks() ? ` (${PROPOSAL_MARK})` : ''}`]] },
         { type: 'list', label: '판단', items: verdicts },
       ],
     };
@@ -87,7 +92,7 @@ function moneyBlocks(input, m, feeProposed = false) {
 
   const blocks = [
     { type: 'pairs', rows: [
-      ['1인 참가비', `${formatWon(m.fee)} (재료비 ${input.fee.materialsIncluded ? '포함' : '별도'})${feeProposed ? ` (${PROPOSAL_MARK})` : ''}`],
+      ['1인 참가비', `${formatWon(m.fee)} (재료비 ${input.fee.materialsIncluded ? '포함' : '별도'})${feeProposed && showMarks() ? ` (${PROPOSAL_MARK})` : ''}`],
     ] },
     { type: 'table', label: '비용 구조 (실비와 수수료)', head: ['구분', '항목', '금액'], rows: costRows },
     { type: 'table', label: '정산 공식', head: ['지표', '공식', '값'], rows: formulaRows },
@@ -102,7 +107,7 @@ function moneyBlocks(input, m, feeProposed = false) {
 export function buildDocument(input, ai, warnings = [], proposals = []) {
   const f = deriveFacts(input);
   const proposed = (path) => proposals.some((p) => p.path === path);
-  const tag = (path, text) => (proposed(path) ? `${text} (${PROPOSAL_MARK})` : text);
+  const tag = (path, text) => (proposed(path) ? withMark(text, PROPOSAL_MARK) : text);
   const cls = input.class;
   const master = input.heritage.masterTitle
     ? `${input.heritage.masterName} (${input.heritage.masterTitle})`
@@ -117,7 +122,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
 
   const autoChecks = [
     ...proposals.map(proposalLine),
-    `"${AI_MARK}" 표시 부분(${tempParts.join(', ')})은 임시값임. 팀과 무형유산 보유자가 정한 내용으로 교체 필요`,
+    ...(showMarks() ? [`"${AI_MARK}" 표시 부분(${tempParts.join(', ')})은 임시값임. 팀과 무형유산 보유자가 정한 내용으로 교체 필요`] : []),
     ...(f.money.verdict === 'safe' && (input.costs.perPerson.length || input.costs.fixed.length) ? [] : [`수익 구조: ${money.verdicts[0]}. 7번 확인 필요`]),
     ...(!input.place.directions ? ['오시는 길 미입력. 안내 문구 확인 필요'] : []),
     ...(!input.recruit.contact ? ['문의처 미입력'] : []),
@@ -133,14 +138,14 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
   const mismatchLines = mismatch
     ? [
         `완성품이 '${mismatch.product}'(으)로 입력됐지만, 이 종목의 근거 조사는 '${mismatch.researched}' 기준임. '${mismatch.product}'에 대한 사례 조사는 아직 없음`,
-        '진행 순서 참고, 차별화·기대효과 후보, 사람에게 확인할 질문은 이전 완성품 기준이라 뺐음. 5번과 9번은 근거 없이 쓰였으니 무형유산 보유자와 다시 정해야 함',
+        '진행 순서 참고, 차별화·기대효과 후보, 스토리 참고, 사람에게 확인할 질문은 이전 완성품 기준이라 뺐음. 5번과 9번은 근거 없이 쓰였으니 무형유산 보유자와 다시 정해야 함',
         '6번 준비물·도구와 7번 재료비는 입력값 그대로임. 이전 완성품의 값이 남아 있지 않은지 확인 필요',
         ...(proposals.some((p) => !p.provisional) ? ['소요 시간·정원·참가비 제안값은 이 종목의 사례 전체에서 뽑은 값이라 여러 완성품이 섞여 있음. 새 완성품에 맞는지 확인 필요'] : []),
       ]
     : [];
   const groups = [
     ['완성품이 조사된 물건과 다름 (먼저 확인)', mismatchLines],
-    ['사례에서 뽑은 제안값', proposals.map(proposalLine)],
+    ['사례에서 뽑은 제안값', showMarks() ? proposals.map(proposalLine) : []],   // 시연용으로 기본 숨김(SHOW_MARKS=1이면 보임)
     ['사람에게 확인할 질문 (무형유산 보유자·교육관)', input.checkQuestions ?? []],
     ['미입력·미정 항목', [...autoChecks.filter((c) => /미입력|7번 확인 필요/.test(c)), ...undecided]],
     ['임시값 표시 부분', autoChecks.filter((c) => c.startsWith(`"${AI_MARK}"`))],
@@ -151,9 +156,9 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
   return {
     title: '원데이 클래스 개설 기획안',
     subtitle: cls.title,
-    notice: `표기 안내: "${AI_MARK}" 표시가 붙은 부분은 확정된 내용이 아님. AI가 넣어 둔 임시값(더미)이며, 팀이 내용을 정하면 그 값으로 바꿈.`
-      + (proposals.length ? ` "${PROPOSAL_MARK}" 표시가 붙은 숫자는 다른 클래스 사례에서 뽑은 제안값이며, 근거는 10번에 있음.` : '')
-      + (productMismatch(input) ? ` 주의: 완성품이 근거 조사를 한 물건('${productMismatch(input).researched}')과 다름. 10번 맨 위를 먼저 확인.` : ''),
+    notice: (showMarks() ? `표기 안내: "${AI_MARK}" 표시가 붙은 부분은 확정된 내용이 아님. AI가 넣어 둔 임시값(더미)이며, 팀이 내용을 정하면 그 값으로 바꿈.` : '')
+      + (proposals.length && showMarks() ? ` "${PROPOSAL_MARK}" 표시가 붙은 숫자는 다른 클래스 사례에서 뽑은 제안값이며, 근거는 10번에 있음.` : '')
+      + (productMismatch(input) ? `${showMarks() ? ' ' : ''}주의: 완성품이 근거 조사를 한 물건('${productMismatch(input).researched}')과 다름. 10번 맨 위를 먼저 확인.` : ''),
     sections: [
       {
         heading: '1. 클래스 개요',
@@ -192,7 +197,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
         ] }],
       },
       {
-        heading: `5. 진행 순서 (${AI_MARK})`,
+        heading: withMark('5. 진행 순서', AI_MARK),
         blocks: [
           {
             type: 'table',
@@ -214,7 +219,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
             label: '안전 주의사항',
             items: [
               ...(input.safetyNotes ?? []),
-              ...ai.safetySuggestions.map((s) => `${s} (${AI_MARK})`),
+              ...ai.safetySuggestions.map((s) => withMark(s, AI_MARK)),
             ].concat((input.safetyNotes ?? []).length + ai.safetySuggestions.length === 0 ? ['제안된 안전 주의사항 없음 (도구·재료를 확인한 뒤 보완 필요)'] : []),
           },
         ],
@@ -235,7 +240,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
           ] },
           {
             type: 'table',
-            label: `당일 역할 분담 (${AI_MARK})`,
+            label: withMark('당일 역할 분담', AI_MARK),
             head: ['담당', '할 일'],
             rows: ai.roleSuggestions.map((r) => [r.who, r.task]),
           },
@@ -255,7 +260,7 @@ export function buildDocument(input, ai, warnings = [], proposals = []) {
         blocks: checkBlocks,
       },
     ],
-    footer: `사실 정보(일시·장소·정원·참가비·비용·준비물·모집)는 운영관리자 입력값 그대로이고, 7번의 수익 계산은 프로그램이 입력값으로 계산함. 한 줄 소개, 추천 대상, 2·9번의 서술은 AI가 작성함. "${AI_MARK}" 표시 부분은 확정 전 임시값(더미)임.`,
+    footer: `사실 정보(일시·장소·정원·참가비·비용·준비물·모집)는 운영관리자 입력값 그대로이고, 7번의 수익 계산은 프로그램이 입력값으로 계산함. 한 줄 소개, 추천 대상, 2·9번의 서술은 AI가 작성함.${showMarks() ? ` "${AI_MARK}" 표시 부분은 확정 전 임시값(더미)임.` : ''}`,
   };
 }
 
@@ -284,7 +289,7 @@ export function renderMarkdown(input, ai, warnings = [], proposals = []) {
   return [
     `# ${doc.title}`,
     `**${doc.subtitle}**`,
-    `> ${doc.notice}`,
+    ...(doc.notice ? [`> ${doc.notice}`] : []),
     ...doc.sections.map((s) => [`## ${s.heading}`, ...s.blocks.map(mdBlock)].join('\n\n')),
     '---',
     `*${doc.footer}*`,
@@ -354,7 +359,7 @@ export function renderHtml(input, ai, warnings = [], proposals = []) {
 <main>
 <h1>${esc(doc.title)}</h1>
 <p class="sub">${esc(doc.subtitle)}</p>
-<p class="notice">${cellHtml(doc.notice)}</p>
+${doc.notice ? `<p class="notice">${cellHtml(doc.notice)}</p>` : ''}
 ${doc.sections.map((s) => `<section><h2>${cellHtml(s.heading)}</h2>${s.blocks.map(htmlBlock).join('')}</section>`).join('\n')}
 <footer>${cellHtml(doc.footer)}</footer>
 </main>
