@@ -807,7 +807,7 @@ const overlapsAny=(x,os,th=.5)=>{const a=bigr(x);if(!a.size)return false;return 
    흰 바탕에 아래 띠(왼쪽 共鳴, 오른쪽 종목 이름과 한자), 마지막 장만 검은 바탕. 4:5(1080×1350).
    사진은 photos/goods(굿즈 사진, 팀 시안)와 photos/class(작업·종목 사진, 국가유산청 등)에서 고른다. */
 const HANJA={h1:'彫刻匠',h2:'小木匠',h3:'窓戶匠',h4:'丹靑匠',h5:'大鼓匠',h6:'毛筆匠',h7:'荷香酒'};
-const LAY_NAME={cover:'표지',hook:'공감',story:'이야기',steps:'진행 순서',table:'수업 정보',photos:'사진',line:'공명자',cta:'신청',quote:'이야기',big:'사진',grid:'쓰는 장면'};
+const LAY_NAME={cover:'표지',hook:'공감',story:'이야기',steps:'진행 순서',table:'수업 정보',photos:'사진',line:'공명자',cta:'신청',quote:'손에서 손으로',big:'두 번째 컷',grid:'남겨 둔 한 번'};
 const LAY_LIM={cover:[24,40],hook:[50,60],story:[40,110],steps:[24,60],table:[30,10],photos:[30,10],line:[30,80],cta:[40,60],quote:[30,110],big:[40,10],grid:[40,90]};
 const CLASS_COVER={h1:'손끝으로 새기는',h2:'못 없이 짜는',h3:'손으로 짜는',h4:'색을 입히는',h5:'소리를 묶는',h6:'붓을 매는',h7:'술을 빚는'};
 const photoOf=f=>PHOTOS.find(p=>p.f===f);
@@ -877,17 +877,17 @@ function genClass(inp,h,pv=0,sv=0){
  const ampm=String(inp.time||'14:00')<'12'?'오전':'오후',ph=phList(h.id,'class'),steps=String(inp.steps||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4),one=/\d/.test(out)?out:out+' 하나';
  const slides=[
   {lay:'cover',h:pick([`${CLASS_COVER[h.id]||'손으로 만나는'} ${ampm}`,`${out}, 내 손으로`],sv),t:`${h.name} 원데이 클래스 · ${out}`,ph:[nth(ph,0)]},
-  {lay:'hook',h:'주말에 뭘 할지\n고민될 때.\n\n손에 남는 취미가\n필요할 때.',t:`${h.name} 선생님 곁에 당신 자리를 비워 두었습니다.`},
-  {lay:'story',h:'한 사람의 손에서,\n다음 사람의 손으로.',t:clean(inp.story)?`“${clean(inp.story)}”\n— ${h.name} 선생님`:`${jo(h.name,'은','는')} ${h.easy}입니다. 그 법은 책에 다 적을 수 없어, 손에서 손으로 건너왔습니다.`,badge:'무형유산 보유자 확인 필요'},
-  {lay:'steps',h:out,t:clean(inp.msg)+'.',list:steps.length?steps:['진행 순서는 무형유산 보유자와 정한 뒤 채워요']},
+  {lay:'hook',h:'주말에 뭘 할지\n고민될 때.\n\n손에 남는 취미가\n필요할 때.',t:`${h.name}의 공방에 당신 자리를 비워 두었습니다.`},
+  {lay:'story',h:'한 사람의 손에서,\n다음 사람의\n손으로.',t:`${jo(h.name,'은','는')} ${h.easy}입니다. 그 법은 책에 다 적을 수 없어, 손에서 손으로 건너왔습니다.`,badge:'무형유산 보유자 이름·소개 확인 필요'},
+  {lay:'steps',h:name.length<=14?name:out,t:clean(inp.msg)+'.',list:steps.length?steps:['진행 순서는 무형유산 보유자와 정한 뒤 채워요']},
   {lay:'table',h:`${inp.duration},\n${one}.`,t:'',rows:[['소요 시간',inp.duration],['난이도',inp.level||'확인 필요'],['정원',`${inp.cap}명`],['준비물',inp.ready||'없음'],['결과물',out]]},
-  {lay:'photos',h:`수업의 ${jo(ampm,'은','는')}\n이렇게 흘러갑니다.`,t:'',ph:[nth(ph,1),nth(ph,2)]},
+  {lay:'photos',h:`공방의 ${jo(ampm,'은','는')}\n이렇게 흘러갑니다.`,t:'',ph:[nth(ph,1),nth(ph,2)]},
   {lay:'line',h:'그 줄 끝에,\n한 칸을 더.',h2:'수업을 마치면\n공명자가 됩니다.',t:`울림을 이어 갈 사람이라는 뜻입니다. ${h.name} 순번이 적힌 증서를 드립니다.`},
-  {lay:'cta',h:'줄 끝에 당신 자리를\n비워 두었습니다.',t:'함께해 주세요.',rows:[['일시',`${mdk(inp.date)} ${inp.time}`],['장소',inp.place],['참가비',won(inp.price)],['신청','프로필 링크에서 신청']]}];
- const post=`${name}\n\n${intro}\n\n일정 ${mdk(inp.date)} ${inp.time}\n장소 ${inp.place}\n정원 ${inp.cap}명\n가격 ${won(inp.price)}\n\n신청은 프로필 링크의 ‘원데이 클래스’에서 받아요.`;
+  {lay:'cta',h:'줄 끝에 당신 자리를\n비워 두었습니다.',t:'함께해 주세요.',rows:[['일시',`${mdk(inp.date)} ${inp.time}`],['위치·주차',inp.place],['참가비',won(inp.price)],['예약','프로필 링크에서 신청']]}];
+ const post=`${name}\n\n${intro}\n\n일정 ${mdk(inp.date)} ${inp.time}\n장소 ${inp.place}\n정원 ${inp.cap}명\n가격 ${won(inp.price)}\n\n신청은 프로필 링크의 ‘원데이 클래스’에서 받습니다.`;
  const tags=['#공명','#대구무형유산','#'+h.name,'#원데이클래스',h.id==='h7'?'#전통주':'#전통공예'];   /* 인스타는 5개까지 */
  const facts=[['일정',inp.date+' '+inp.time],['장소',inp.place],['정원',String(inp.cap)],['가격',String(inp.price)],['소요 시간',inp.duration],['준비물',inp.ready||'']].filter(f=>f[1]);
- const flags=[{id:'story',type:'elder',text:`‘${h.name} 선생님 이야기’ 문구는 무형유산 보유자가 직접 하신 말씀을 옮긴 것이에요. 무형유산 보유자 확인이 필요해요`,resolved:false}];
+ const flags=[{id:'story',type:'elder',text:`3번째 장의 ${h.name} 소개 글과 무형유산 보유자 이름·소개는 무형유산 보유자 확인이 필요해요`,resolved:false}];
  if(h.id==='h7')flags.push({id:'age',type:'elder',text:'하향주는 술이라 연령 제한·시음 안내 문구를 확인해야 해요 (세부지침안에서 정함)',resolved:false});
  flags.push({id:'her',type:'note',text:`종목 설명(“${h.easy}”)은 사용자 웹과 같은 문장이에요. 무형유산 보유자 말씀과 다르면 알려 주세요`,resolved:false});
  if(!steps.length)flags.push({id:'steps',type:'note',text:'진행 순서가 비어 있어요. 체험 정보에서 채우면 4번째 장에 들어가요',resolved:false});
@@ -898,15 +898,15 @@ function genGoods(inp,h,p,pv=0,sv=0){
  const nm=p.name.replace(/\s*\(시안\)\s*$/,''),gp=PHOTOS.filter(x=>x.h===h.id&&x.k==='goods').map(x=>x.f),cp=phList(h.id,'class'),own=gp.length>0;   /* 굿즈 사진이 없는 종목은 작업 사진을 겹치지 않게 쓴다 */
  const slides=[
   {lay:'cover',h:nm,t:pick([`${h.name}의 ${p.motif}에서 가져온 굿즈`,`${jo(p.motif,'을','를')} 담은 ${h.name} 굿즈`],sv),ph:[own?nth(gp,0):nth(cp,0)]},
-  {lay:'quote',h:'기술은\n사람 안에만\n삽니다.',t:clean(inp.story)?`“${clean(inp.story)}”\n— ${h.name} 선생님`:`${jo(h.name,'은','는')} ${h.easy}입니다. 그 손길은 책에도, 물건에도 다 담기지 않습니다.`,ph:[nth(cp,own?0:1)]},
+  {lay:'quote',h:'한 사람의 손에서,\n다음 사람의\n손으로.',t:`${jo(h.name,'은','는')} ${h.easy}입니다. 그 법은 책에 다 적을 수도, 상자에 담아 둘 수도 없어 손에서 손으로 건너왔습니다.`,ph:[nth(cp,own?0:1)]},
   {lay:'big',h:`${jo(p.motif,'을','를')}\n그대로 가져왔습니다.`,t:'',ph:[own?nth(gp,1):nth(cp,2)]},
-  {lay:'grid',h:'이런 장면에서\n만나요.',t:clean(inp.msg)+'.',badge:'무형유산 보유자 확인 필요'},
-  {lay:'line',h:'줄 끝에,\n당신의 자리.',t:'',rows:[['구성',p.comp],['가격',won(p.price)],['판매','공명 굿즈샵'],['공명자 증서',`${h.name} 순번이 적힌 증서 1장`]]},
-  {lay:'cta',h:'공명자가 늘어나는 만큼\n알려지고, 알려진 만큼\n사라지지 않습니다.',t:'공명은 함께 울린다는 뜻입니다.\n함께해 주세요.',foot:'프로필 링크의 굿즈샵에서 만날 수 있습니다.'}];
- const post=`${p.name}\n\n${clean(inp.msg)}.\n${h.name}의 ${p.motif}에서 가져온 굿즈예요.\n\n구성 ${p.comp}\n가격 ${won(p.price)}\n\n굿즈샵은 프로필 링크에서 만나 보세요.`;
+  {lay:'grid',h:'장인이\n마지막 한 번을\n남겨 두었습니다.',t:'당신이 마칠 수 있도록.',badge:'무형유산 보유자 확인 필요'},
+  {lay:'line',h:'그 줄 끝에,\n한 칸을 더.',t:'',rows:[['구성',p.comp],['가격',won(p.price)],['판매','공명 굿즈샵'],['공명자 증서',`${h.name} 순번이 적힌 증서 1장`]]},
+  {lay:'cta',h:'기술은 장인이 잇고,\n울림은 당신이 잇습니다.',t:'사라지기 전에, 알려지게.\n줄 끝에 당신 자리를 비워 두었습니다. 함께해 주세요.',foot:'프로필 링크의 굿즈샵에서 만날 수 있습니다.'}];
+ const post=`${p.name}\n\n${clean(inp.msg)}.\n${h.name}의 ${p.motif}에서 가져온 굿즈입니다.\n\n구성 ${p.comp}\n가격 ${won(p.price)}\n\n굿즈샵은 프로필 링크에서 만날 수 있습니다.`;
  const tags=['#공명','#대구무형유산','#'+h.name,'#전통굿즈',h.id==='h7'?'#전통주':'#공예굿즈'];   /* 인스타는 5개까지 */
  const facts=[['가격',String(p.price)],['구성',p.comp],['재고',String(p.stock)]];
- const flags=[{id:'motif',type:'elder',text:`모티프 설명(“${p.motif}”)이 ${h.name}의 실제 모습과 맞는지 무형유산 보유자 확인이 필요해요`,resolved:false}];
+ const flags=[{id:'motif',type:'elder',text:`모티프 설명(“${p.motif}”)이 ${h.name}의 실제 모습과 맞는지 무형유산 보유자 확인이 필요해요`,resolved:false},{id:'last',type:'elder',text:'4번째 장 ‘마지막 한 번’(무형유산 보유자가 남겨 둔 마지막 손길)이 무엇인지 무형유산 보유자 확인이 필요해요',resolved:false}];
  if(h.id==='h7')flags.push({id:'age',type:'elder',text:'하향주는 술이라 연령 제한 안내 문구를 확인해야 해요 (세부지침안에서 정함)',resolved:false});
  flags.push({id:'cert',type:'note',text:'‘공명자 증서’는 아직 사용자 웹에 없는 약속이에요. 드릴 준비가 안 됐으면 5번째 장 글을 고쳐 주세요',resolved:false});
  return{slides,post,tags,facts,flags};
@@ -1125,11 +1125,16 @@ async function callAgent(ai,n,data){
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.result)throw new Error(j.error||'AI 호출에 실패했어요.');return j.result
 }
 const FIXED_NOTES=['신청은 사용자 웹 01 원데이 클래스(프로필 링크)에서 받고, 신청하면 이틀 안에 연락한다','굿즈는 사용자 웹 02 굿즈샵(프로필 링크)에서 주문한다','input.story 는 담당 무형유산 보유자가 직접 한 말이고, 무형유산 보유자를 선생님이라고 부른다'];
-const EDITABLE={class:(i,b)=>isTpl(b)?i===1||i===3:i<2,goods:(i,b)=>isTpl(b)?i===3:i<2,quiz:i=>i!==2&&i!==3,notice:i=>i<2};
+/* 팀 캐러셀 양식(king · 공명 캐러셀 에이전트)에서 AI가 쓰는 자리: [h=큰 글 | t=작은 글, 길이·형식] */
+const SLOT={class:{0:['h','표지 한마디. 공방의 시간을 떠올리게 · 10자 안팎 · 클래스 이름을 되풀이하지 않음'],1:['h','보는 사람의 마음 두 마디. "~할 때." 꼴 2개 · 각 2줄, 줄당 9자 안 · 두 마디 사이는 빈 줄(\\n\\n)'],2:['t','이 종목이 무엇을 만드는 일인지, 누구의 손에 있는지 · 2~3문장, 75자 안'],3:['t','수업에서 만드는 것 한 문장 · 30자 안'],5:['h','현장 사진 아래 한 문장 · 2줄, 줄당 11자 안']},
+ goods:{1:['t','이 기법이 왜 손에서 손으로만 건너오는지. 종목에 맞게 · 2~3문장, 70자 안'],2:['h','물건의 무늬·짜임·재료를 한 문장으로 · 2줄, 줄당 13자 안'],3:['t','무형유산 보유자가 남겨 둔 마지막 손길이 무엇인지 · 2문장, 50자 안 · 입력에 없으면 "당신이 마칠 수 있도록." 한 문장만']}};
+const slotOf=(b,i)=>{const T=SLOT[b.kind];if(T&&isTpl(b))return T[i]||null;return EDITABLE0[b.kind]?.(i,b)?['t','']:null};
+const EDITABLE={class:(i,b)=>!!slotOf(b,i),goods:(i,b)=>!!slotOf(b,i),quiz:(i,b)=>!!slotOf(b,i),notice:(i,b)=>!!slotOf(b,i)};
+const EDITABLE0={class:i=>i<2,goods:i=>i<2,quiz:i=>i!==2&&i!==3,notice:i=>i<2};
 function agentData(n,b,h,p){
  const base={kind:KIND[b.kind],종목:b.kind==='quiz'?S.heritage.map(x=>x.name):b.kind==='notice'?{name:'공명 기타 공지',설명:'대구 무형유산 연합회·공명의 행사와 소식 안내'}:{name:h.name,설명:h.easy},input:b.input,product:p?{name:p.name,motif:p.motif,comp:p.comp,price:p.price}:undefined,...(b.fixNote?{보유자_고칠_점:b.fixNote}:{})};
  if(n===4)return{kind:base.kind,facts:b.facts,source:{종목:base.종목,input:b.input,product:base.product,고정_안내:FIXED_NOTES},content:{page:b.page,slides:b.slides,body:b.post}};
- return{...base,plan:b.plan,page:b.page?{name:b.page.name,intro:b.page.intro,points:b.page.points}:undefined,slides:n===3?b.slides.map((x,i)=>({i,h:x.h,t:x.t,editable:EDITABLE[b.kind](i,b)})):undefined};
+ return{...base,plan:b.plan,page:b.page?{name:b.page.name,intro:b.page.intro,points:b.page.points}:undefined,slides:n===3?b.slides.map((x,i)=>{const s=slotOf(b,i);return s?{i,h:x.h,t:x.t,editable:true,write:s[0],hint:s[1]}:{i,h:x.h,t:x.t,editable:false}}):undefined};
 }
 function applyAgent(n,b,o){
  if(n===1){b.plan=o;return}
@@ -1140,7 +1145,7 @@ function applyAgent(n,b,o){
   b.page.name=name;b.page.intro=o.intro||b.page.intro;if(o.points.length)b.page.points=o.points;b.title=name;
   if(!isTpl(b)){b.slides[0].h=name;b.slides[2].t=b.page.points.join('\n')}b.post=b.post.replace(old,name);return}
  if(n===3){
-  o.slides.forEach(x=>{if(b.slides[x.i]&&EDITABLE[b.kind](x.i,b)&&x.t.trim())b.slides[x.i].t=x.t});
+  o.slides.forEach(x=>{const s=slotOf(b,x.i);if(b.slides[x.i]&&s&&x.t.trim())b.slides[x.i][s[0]]=x.t});
   const body=o.body.trim();
   if(body){
    if(b.kind==='notice')b.post=b.input.title+'\n\n'+body+'\n\n'+noticeTail(b.input);
