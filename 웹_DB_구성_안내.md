@@ -1,6 +1,6 @@
 # 웹·DB 구성 안내 (공명)
 
-> 구분: 기획 · 기본 지침: 없음 · 진행: 초안 v1 · 최종 수정: 2026-12-13 17:00 · 최종 수정자: 김승희
+> 구분: 기획 · 기본 지침: 없음 · 진행: 초안 v2 · 최종 수정: 2026-12-13 17:15 · 최종 수정자: 김승희
 
 ## 요약
 
@@ -40,13 +40,13 @@ flowchart LR
 |---|---|
 | `index.html`, `app.js`, `style.css` | 화면과 동작 |
 | `data.js`, `data-king.js` | 종목·클래스·굿즈 글 (DB 를 못 읽을 때의 예비 값 포함) |
-| `shop.js` | 굿즈 주문, 로그인, 내 주문 (Supabase 연결) |
+| `shop.js` | 굿즈 주문, 로그인(카카오·네이버·구글), 내 주문 (Supabase 연결) |
 | `policy.js` | 이용약관·개인정보·환불 화면 (원문: `docs/약관_초안.md`) |
 | `ulimi-alley.js` | 울림이 로딩 화면 |
 | `past-life/` | 전생 테스트 화면과 문항·결과 데이터 |
-| `goods/` | 굿즈 상품 사진 |
+| `goods/` | 굿즈 상품 사진, 만든 사람(보유자) 사진 |
 | `design/`, `images/` | 로고, 종목 그림, 3D 한옥, 화면 이미지 |
-| `api/` | 접속자용 서버 함수 (`config.js` = Supabase 공개 값, `adult.js` = 성인 확인) |
+| `api/` | 접속자용 서버 함수 (`config.js` = Supabase·결제 공개 값, `adult.js` = 성인 확인, `pay.js` = 카드 결제 확인) |
 | `dev.js` | 내 컴퓨터 시험용 서버 (`node app/user/dev.js`, 배포에는 쓰지 않음) |
 | `vercel.json`, `.vercelignore` | Vercel 설정 |
 
@@ -66,24 +66,24 @@ flowchart LR
 | 파일·폴더 | 내용 |
 |---|---|
 | `baseline/` | DB 를 맨 처음 만들 때의 구조(001)와 접근 규칙(002). **새 DB 에만** 순서대로 실행 |
-| `migrations/` | 그 뒤의 변경을 한 파일씩 쌓은 것 (56개). 파일 이름 앞 숫자가 날짜·시각이고 이 순서로 적용됨 |
+| `migrations/` | 그 뒤의 변경을 한 파일씩 쌓은 것 (58개). 파일 이름 앞 숫자가 날짜·시각이고 이 순서로 적용됨 |
 | `templates/` | 가입 확인·비밀번호 재설정 메일 양식 |
 | `demo/` | 시연 녹화 전에 한 번 돌리는 정리 SQL (자동으로 돌지 않음) |
 | `config.jsonc` | Supabase 설정 |
 
-`migrations/` 의 56개를 목적별로 나누면 아래와 같다.
+`migrations/` 의 58개를 목적별로 나누면 아래와 같다.
 
 | 목적 | 개수 | 파일 이름에 들어 있는 말 |
 |---|---|---|
 | 직원·계정·로그인 | 7 | `staff_and_shop`, `tester_role`, `manager_shared`, `activity_log`, `profile_contact`, `adult_verifications`, `sns_account` |
-| 굿즈(상품) | 16 | `products_*`, `cardcase_*`, `engrave_*`, `brush_keyring_*`, `goods_detail_*`, `decisions_goods_final`, `hyang_adult_sale`, `research_c_goods_*` |
+| 굿즈(상품) | 17 | `products_*`, `cardcase_*`, `engrave_*`, `brush_keyring_*`, `goods_detail_*`, `decisions_goods_final`, `hyang_adult_sale`, `goods_holder_photos`, `research_c_goods_*` |
 | 클래스 | 8 | `classes_*`, `class_*`, `research_b_*` |
 | 종목(무형유산) 내용 | 4 | `heritage_*` |
 | 복 테스트·기록 | 3 | `quiz_*`, `share_logs_*` |
 | 울림이·챗봇 안내 | 6 | `ulimi_*`, `chatbot_glossary*`, `research_policies_ulimi_values` |
 | AI 에이전트 | 2 | `agent_reference`, `oneday_agent_tables` |
 | 약관·정책·화면 문구 | 4 | `policies`, `terms_holder`, `page_templates`, `decisions_d22_demo_values` |
-| 조사·측정 값 | 6 | `research_a_*`, `research_f_*`, `research_sources`, `measurements*` |
+| 조사·측정 값 | 7 | `research_a_*`, `research_f_*`, `research_sources`, `measurements*`, `ref_benchmarks_*` |
 
 ### agents — 매니저 웹 AI 지시문
 
@@ -137,3 +137,4 @@ flowchart LR
 | 버전 | 날짜 | 작성자 | 변경 내용과 이유 |
 |---|---|---|---|
 | v1 | 2026-12-13 | 김승희 | 처음 작성: 웹 두 개와 DB 관련 파일을 `main` 에 모으면서 위치를 분류해 둠 |
+| v2 | 2026-12-13 | 김승희 | 최신 반영: 결제 확인 함수, 보유자 사진, DB 변경 파일 2개(58개)를 목록에 더함 |
