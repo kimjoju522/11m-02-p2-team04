@@ -56,6 +56,8 @@
   /* ── 굿즈 ── */
   const tx = (v) => esc(v == null ? '' : String(v)).replace(/\n/g, '<br>');
   const isLiquor = (p) => p.product_type === '술' || p.item_id === 'hahyangju';
+  /* 견본(기획 예시) 상품은 주문서·결제 수단까지 미리 보여 주고, 마지막 결제는 막는다. 정식 판매(is_sample 해제) 뒤에만 실제 주문·결제. 술은 미리보기도 하지 않는다 */
+  const demoBuy = (p) => !!(p && p.is_sample && p.price && !isLiquor(p));
   const priceText = (p) => (p.is_sample ? (p.price ? '예정가 ' + won(p.price) : '판매 준비 중') : p.price ? won(p.price) : '가격 미정');
   const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '' : '판매 중', kicker: `${esc(item(p.item_id).name)} 굿즈`, name: esc(p.title), price: esc(priceText(p)), like: p.id });
 
@@ -274,7 +276,7 @@
     const h = item(p.item_id), cls = D.classes.find((c) => c.item === p.item_id);
     const liked = store.get('likes', []).includes(p.id);
     const adult = isLiquor(p), ok = adult && G.adultOk && G.adultOk();
-    const can = !p.is_sample && p.price && (!adult || ok);
+    const can = (!p.is_sample && p.price && (!adult || ok)) || demoBuy(p);
     const X = extraOf(p);
     const steps = (list, head, body) => (list.length ? `<ol class="gd-steps">${list.map((r) => `<li>${head && r[head] ? `<b>${tx(r[head])}</b>` : ''}${body && r[body] ? `<span>${tx(r[body])}</span>` : ''}</li>`).join('')}</ol>` : '');
     const cards = (list, key) => (list.length ? `<ul class="gd-cards">${list.map((r) => `<li>${tx(r[key])}</li>`).join('')}</ul>` : '');
@@ -385,8 +387,9 @@
   const MEMO = ['문 앞에 놓아 주세요', '경비실에 맡겨 주세요', '택배함에 넣어 주세요', '배송 전에 연락 주세요'];
   G.pages.order = (id) => {
     const p = products.find((x) => x.id === id);
-    if (!p || p.is_sample || !p.price) return G.pages.missing();
-    if (!session.get()) {
+    const demo = demoBuy(p);
+    if (!p || (p.is_sample && !demo) || !p.price) return G.pages.missing();
+    if (!session.get() && !demo) {
       store.set('after', '#/order/' + id);
       return `<div class="svc narrow">${G.head('로그인하면 주문할 수 있어요')}<div class="stack"><a class="cta" href="#/login">로그인 · 회원가입</a></div></div>`;
     }
@@ -396,8 +399,8 @@
     const itemSum = (Number(p.price) || 0) * qty, extra = (o ? o.extra : 0) * qty, ship = Number(p.ship_fee) || 0, total = itemSum + extra + ship;
     const hasAddr = /^[0-9]{5}$/.test(pf.zipcode || '') && (pf.address || '').length >= 5;
     const row = (k, v, cls) => `<p class="o-row${cls ? ' ' + cls : ''}"><span>${k}</span><b>${v}</b></p>`;
-    return `<div class="svc">${back('#/goods/' + esc(id), '상품')}${G.head('주문서', '받는 곳과 금액을 확인하고 주문해 주세요.')}
-    <form id="orderForm" class="form order" data-id="${esc(p.id)}">
+    return `<div class="svc">${back('#/goods/' + esc(id), '상품')}${G.head('주문서', demo ? '견본 상품이라 주문·결제 화면을 미리 보여 드려요. 실제로 주문되거나 결제되지 않아요.' : '받는 곳과 금액을 확인하고 주문해 주세요.')}
+    <form id="orderForm" class="form order" data-id="${esc(p.id)}"${demo ? ' data-demo="1"' : ''}>
       <input type="hidden" name="qty" value="${qty}">
       ${o ? `<input type="hidden" name="option_label" value="${esc(o['이름'])}">${need ? `<input type="hidden" name="engrave_text" value="${esc(text)}">` : ''}` : ''}
       <div class="o-main">
@@ -421,9 +424,10 @@
           ${row('최종 금액', won(total), 'o-total')}
         </section>
         <section class="obox o-pay"><h3>결제 수단</h3>
-          ${cfg.pay ? `<label class="check"><input type="radio" name="pay" value="card" checked> 카드 결제 <small>${cfg.pay.test ? '시험 결제예요. 결제창은 진짜처럼 뜨지만 실제로 청구되지 않아요' : '토스페이먼츠 결제창에서 결제해요'}</small></label>` : ''}
+          ${demo ? `<label class="check"><input type="radio" name="pay" value="card" checked> 카드 결제 <small>토스페이먼츠 결제창에서 카드·간편결제로 결제해요</small></label>
+          <label class="check"><input type="radio" name="pay" value="bank"> 계좌이체 <small>주문을 접수하면 담당자가 입금 계좌를 안내해요</small></label>` : `${cfg.pay ? `<label class="check"><input type="radio" name="pay" value="card" checked> 카드 결제 <small>${cfg.pay.test ? '시험 결제예요. 결제창은 진짜처럼 뜨지만 실제로 청구되지 않아요' : '토스페이먼츠 결제창에서 결제해요'}</small></label>` : ''}
           <label class="check"><input type="radio" name="pay" value="bank"${cfg.pay ? '' : ' checked'}> 계좌이체 <small>주문을 접수하면 담당자가 입금 계좌를 안내해요</small></label>
-          ${cfg.pay ? '' : '<label class="check off"><input type="radio" name="pay" disabled> 카드 결제 <small>준비 중</small></label>'}
+          ${cfg.pay ? '' : '<label class="check off"><input type="radio" name="pay" disabled> 카드 결제 <small>준비 중</small></label>'}`}
         </section>
         <section class="obox o-agree">
           <label class="check all"><input type="checkbox" data-agall> 전체 동의</label>
@@ -433,7 +437,8 @@
           <p class="sub">주문 처리와 배송을 위해 받는 분·연락처·주소를 저장하고, 담당 직원만 봐요.</p>
           ${need && o['안내'] ? `<label class="check"><input type="checkbox" name="option_agreed" data-ag required> 각인 상품 환불 안내 (필수)</label><p class="sub">${tx(o['안내'])}</p>` : ''}
         </section>
-        <button class="cta o-go" data-won="${won(total)}">${won(total)} ${cfg.pay ? '결제하기' : '주문하기'}</button>
+        <button class="cta o-go" data-won="${won(total)}">${won(total)} ${cfg.pay || demo ? '결제하기' : '주문하기'}</button>
+        ${demo ? '<p class="o-demo">미리보기예요. 눌러도 주문·결제되지 않아요.</p>' : ''}
       </div>
     </form></div>`;
   };
@@ -1088,6 +1093,10 @@
     const f = e.target;
     if (!['orderForm', 'loginForm', 'askForm', 'applyForm', 'forgotForm', 'resetForm', 'profileForm'].includes(f.id)) return;
     e.preventDefault();
+    if (f.dataset.demo) {   /* 견본 상품 주문서: 결제 흐름만 보여 주고 주문·결제는 하지 않는다 */
+      toast(f.pay && f.pay.value === 'bank' ? '정식 판매 때는 여기서 주문이 접수되고, 담당자가 입금 계좌를 안내해요. 지금은 견본이라 주문되지 않았어요.' : '정식 판매 때는 여기서 토스페이먼츠 결제창이 열려요. 지금은 견본이라 결제되지 않았어요.');
+      return;
+    }
     const fd = new FormData(f);
     const button = e.submitter || f.querySelector('button');
     button.disabled = true;

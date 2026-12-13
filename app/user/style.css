@@ -688,3 +688,6 @@ footer a b{font-weight:700}
 .btns .sns.sns-google:hover:not(:disabled){background:#f6f6f6}
 .btns .sns:disabled{opacity:.5;cursor:not-allowed}
 .btns .sns:focus-visible{outline:2px solid #000;outline-offset:2px}
+
+/* 견본 상품 주문서 미리보기 안내 */
+.o-demo{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted);text-align:center;word-break:keep-all}
