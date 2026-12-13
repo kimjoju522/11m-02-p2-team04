@@ -6,6 +6,7 @@
 --   baseline(heritage_items), 20261210120000_staff_and_shop.sql(my_role, is_editor), 20261212100300_agent_reference.sql(ref_benchmarks)
 -- 여러 번 돌려도 같은 결과가 나온다. 기존 표와 행은 지우거나 바꾸지 않는다(ref_benchmarks 는 빈칸 허용 칸만 더한다).
 -- 손님 화면에는 안 나가고, 직원과 서버의 에이전트만 읽는다.
+-- 공명 기획안(minju, 2026-12-13)에 맞춤: 보유자 표 이름은 artisans, 환불 문구는 이미 있는 policies.refund_class 를 읽는다(여기서 만들지 않음).
 
 begin;
 
@@ -109,23 +110,26 @@ create table if not exists public.holder_quotes (
 );
 create index if not exists holder_quotes_item_idx on public.holder_quotes (item_id);
 
--- ===== 7. 종목별 사람 (보유자, 당일 운영 인원 기본값) =====
-create table if not exists public.item_people (
-  item_id     text not null references public.heritage_items (id),
-  name        text not null,
-  role_title  text not null,                                               -- 보유자, 전승교육사, 이수자 등
-  is_holder   boolean not null default false,                              -- 기획안의 강사(보유자)
-  on_site     boolean not null default false,                              -- 당일 운영 인원 기본값
-  sort_order  int not null default 0,
-  source_url  text,
-  note        text,
-  updated_at  timestamptz not null default now(),
+-- ===== 7. 보유자 (기획안 4-1 artisans. 보유자, 당일 운영 인원 기본값) =====
+-- 이름은 국가유산청 원문에 공개된 이름만 (기획안 D-06). 연락처는 넣지 않는다.
+create table if not exists public.artisans (
+  item_id        text not null references public.heritage_items (id),
+  name           text not null,
+  role_title     text not null,                                            -- 보유자, 전승교육사, 이수자 등
+  is_holder      boolean not null default false,                           -- 기획안의 강사(보유자)
+  on_site        boolean not null default false,                           -- 당일 운영 인원 기본값
+  story          text,                                                     -- 보유자 이야기
+  public_consent boolean not null default false,                           -- 사진·이야기 공개 동의
+  sort_order     int not null default 0,
+  source_url     text,                                                     -- 이름 출처
+  note           text,
+  updated_at     timestamptz not null default now(),
   primary key (item_id, name)
 );
 
 -- ===== 8. 팀 공통 설정 =====
 create table if not exists public.oneday_settings (
-  key         text primary key,                                             -- platform_fee_rate 등
+  key         text primary key,                                             -- platform_fee_rate, holder_share_rate({"default":65, 종목 id: 값}) 등. 환불 문구는 policies 에 있음
   value       jsonb not null,
   label       text not null,                                                -- 화면에 보일 이름
   note        text,
@@ -137,7 +141,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['oneday_templates', 'oneday_template_steps', 'oneday_template_notes',
-                           'oneday_costs', 'holder_quotes', 'item_people', 'oneday_settings']
+                           'oneday_costs', 'holder_quotes', 'artisans', 'oneday_settings']
   loop
     execute format('alter table public.%I enable row level security', t);
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
@@ -154,7 +158,7 @@ commit;
 select table_name from information_schema.tables
  where table_schema = 'public'
    and table_name in ('oneday_templates', 'oneday_template_steps', 'oneday_template_notes',
-                      'oneday_costs', 'holder_quotes', 'item_people', 'oneday_settings')
+                      'oneday_costs', 'holder_quotes', 'artisans', 'oneday_settings')
  order by 1;
 select column_name from information_schema.columns
  where table_schema = 'public' and table_name = 'ref_benchmarks'
