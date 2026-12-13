@@ -895,7 +895,7 @@
   let posts = [];
   const examples = D.classes;
   /* 시연 클래스 '나만의 은반지 만들기'(c-jogak)는 2026-12-13 사용자 요청으로 내림. 다시 보이려면 id 를 넣는다.
-     원데이 클래스 6개는 2026-12-13 사용자 요청("신청할 수 있게 열어줘")으로 DB 클래스로 열었다(supabase/migrations/20261213220000_open_oneday_classes.sql).
+     원데이 클래스 6개는 2026-12-13 사용자 요청("신청할 수 있게 열어줘")으로 DB 클래스로 열었다(supabase/migrations/20261213220200_open_oneday_classes.sql).
      신청은 applications 표에 들어가 운영 매니저 웹 '클래스 신청'에 뜬다 */
   const SHOW_CLASSES = ['c-somokjang', 'c-changhojang', 'c-dancheongjang', 'c-daegojang', 'c-mopiljang', 'c-hahyangju'];
   async function loadClasses() {
