@@ -33,9 +33,16 @@
   };
   const photo = (h) => `design/${ART[h.id].img}.webp`;
   /* 원데이 클래스 사진: 팀이 만든 클래스 예시 이미지(03_디자인/ 원데이클래스 이미지 → images/class/<종목>.webp).
-     이미지가 아직 없는 종목은 예전처럼 종목 유물 사진을 쓴다. 새 종목 이미지를 넣으면 CLASS_PIC 에 이름만 더한다 */
-  const CLASS_PIC = ['jogakjang', 'dancheongjang', 'mopiljang', 'hahyangju'];
-  const classPic = (h) => (CLASS_PIC.includes(h.id) ? `images/class/${h.id}.webp` : '');
+     이미지가 아직 없는 종목은 예전처럼 종목 유물 사진을 쓴다. 새 종목 이미지를 넣으면 CLASS_PIC 에 '종목: 사진 수'를 더한다.
+     첫 장(<종목>.webp)은 목록 카드·상세 큰 사진, 나머지(<종목>-2.webp …)는 상세의 '수업 모습' 사진 */
+  const CLASS_PIC = { jogakjang: 3, dancheongjang: 4, mopiljang: 3, hahyangju: 2 };
+  const classPic = (h) => (CLASS_PIC[h.id] ? `images/class/${h.id}.webp` : '');
+  const classShots = (h, name) => {
+    const n = CLASS_PIC[h.id] || 0;
+    if (n < 2) return '';
+    const list = Array.from({ length: n - 1 }, (_, k) => `<li><img src="images/class/${h.id}-${k + 2}.webp" alt="${esc(name)} 수업 모습 예시 ${k + 1}" loading="lazy"></li>`).join('');
+    return `<ul class="cls-more" aria-label="수업 모습 예시">${list}</ul>`;
+  };
   const credit = (h) => `유형 예시 · ${ART[h.id].work} · ${ART[h.id].from} 소장 · 공공누리 제1유형`;
   const motif = (id) => `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">${(ART[id] || {}).line || ''}</svg>`;
   const glyph = (h, big) => `<span class="glyph${big ? ' big' : ''}" aria-hidden="true">${h.glyph}</span>`;
@@ -200,7 +207,7 @@
         return `<div class="svc"><div class="dt-wrap"><article>
           ${back('#/classes', '원데이 클래스')}<p class="dt-k">${esc(h.name)} · ${esc(h.kind || '무형유산')} · 원데이 클래스${c.example ? ' · 예시' : isPast(c) ? ' · 지난 회차' : ''}</p>
           <h2>${esc(c.name)}</h2><p class="dt-lede">${esc(c.intro)}</p>
-          ${classPic(h) ? `<figure class="dt-fig cls-fig"><img src="${classPic(h)}" alt="${esc(c.name)} 예시 이미지"><figcaption>클래스 예시 이미지예요. 실제 수업 모습과 다를 수 있어요.</figcaption></figure>` : figure(h)}
+          ${classPic(h) ? `<figure class="dt-fig cls-fig"><img src="${classPic(h)}" alt="${esc(c.name)} 예시 이미지"><figcaption>클래스 예시 이미지예요. 실제 수업 모습과 다를 수 있어요.</figcaption></figure>${classShots(h, c.name)}` : figure(h)}
           ${classMore(c, h, x, steps, give, bring)}
         </article><aside class="panel">${c.example ? '<p class="plain">날짜·금액·정원은 임시값이에요. 신청은 아직 받지 않아요.</p>' : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
           <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' + (window.GM.alertBtn ? window.GM.alertBtn(h.id) : '') : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
