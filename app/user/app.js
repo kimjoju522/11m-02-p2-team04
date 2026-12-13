@@ -21,11 +21,11 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
   }
 
-  /* 종목마다: 한자, 흑백 전시 사진, 선 무늬. 사진은 대구 무형유산 보유자의 작품이 아니라 같은 종류의 '유형 예시'(e뮤지엄, 공공누리 제1유형) */
+  /* 종목마다: 한자, 전시 사진(창호장은 2026-12-13 컬러 사진으로 바꿈: e뮤지엄 국립민속박물관 민속 91142 분합문), 선 무늬. 사진은 대구 무형유산 보유자의 작품이 아니라 같은 종류의 '유형 예시'(e뮤지엄, 공공누리 제1유형) */
   const ART = {
     jogakjang: { img: 'jogak', hj: '彫刻匠', work: '청동 은입사 봉황문 향합', from: '국립중앙박물관', line: '<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="24"/><path d="M50 12v14M50 74v14M12 50h14M74 50h14M23 23l10 10M67 67l10 10M77 23L67 33M33 67L23 77"/>' },
     somokjang: { img: 'somok', hj: '小木匠', work: '반닫이', from: '국립중앙박물관', line: '<path d="M12 30h46v18h30v40H42V70H12z"/><path d="M58 30v18M42 70V48h16"/>' },
-    changhojang: { img: 'changho', hj: '窓戶匠', work: '함남고원 양천사 대웅전 꽃살문', from: '국립중앙박물관', line: '<rect x="14" y="8" width="72" height="84"/><path d="M38 8v84M62 8v84M14 30h72M14 50h72M14 70h72"/>' },
+    changhojang: { img: 'changho', hj: '窓戶匠', work: '분합문 (띠살문 두 짝)', from: '국립민속박물관', line: '<rect x="14" y="8" width="72" height="84"/><path d="M38 8v84M62 8v84M14 30h72M14 50h72M14 70h72"/>' },
     dancheongjang: { img: 'dancheong', hj: '丹靑匠', work: '서까래 단청문양', from: '국립민속박물관', line: '<circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="27"/><circle cx="50" cy="50" r="13"/><path d="M50 10v80M10 50h80M22 22l56 56M78 22L22 78"/>' },
     daegojang: { img: 'daego', hj: '大鼓匠', work: '개량용고', from: '국립국악원', line: '<ellipse cx="50" cy="24" rx="36" ry="12"/><path d="M14 24v52c0 7 16 12 36 12s36-5 36-12V24"/><path d="M26 40v40M38 44v42M50 45v43M62 44v42M74 40v40"/>' },
     mopiljang: { img: 'mopil', hj: '毛筆匠', work: '붓', from: '울주민속박물관', line: '<path d="M50 6v52"/><path d="M43 58h14l-2 12c-1 10-3 18-5 24c-2-6-4-14-5-24z"/><path d="M44 12h12"/>' },
