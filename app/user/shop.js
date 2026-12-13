@@ -258,6 +258,22 @@
     const i = Math.round(g.scrollLeft / Math.max(1, g.firstElementChild.getBoundingClientRect().width + 12));
     g.parentElement.querySelectorAll('.g-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
   }, true);
+  /* 종목 화면 '만드는 과정': Supabase heritage_steps(누구나 읽기)를 그린 뒤 채운다. 못 읽거나 비어 있으면 칸을 숨긴 채 둔다.
+     사진은 images/heritage/<종목>-<번호>.jpg|png 에 있는 것만 보이고(없으면 글만), 출처·이용허락을 사진 밑에 적는다. */
+  G.after.push(async (name) => {
+    if (name !== 'items') return;
+    const box = document.getElementById('room-steps');
+    if (!box) return;
+    const id = box.dataset.item;
+    let rows = [];
+    try { rows = await api('/rest/v1/heritage_steps?select=*&item_id=eq.' + encodeURIComponent(id) + '&order=step_no'); } catch (e) { return; }
+    if (!rows.length || !document.body.contains(box)) return;
+    const e = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const photo = (r) => (r.image_path && r.image_path.startsWith('data/hand7/')
+      ? `<figure><img src="images/heritage/${e(id)}-${r.step_no}.jpg" alt="${e(r.image_alt)}" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='images/heritage/${e(id)}-${r.step_no}.png'}else{this.closest('figure').remove()}"><figcaption>${e(r.image_credit)}${r.image_license ? ' · ' + e(r.image_license) : ''}</figcaption></figure>` : '');
+    box.innerHTML = `<h3>만드는 과정</h3><ol class="dt-steps">${rows.map((r) => `<li><div><b>${e(r.easy_title)}${r.term ? ` <small>(${e(r.term)})</small>` : ''}</b><p>${e(r.body)}</p>${photo(r)}</div></li>`).join('')}</ol>`;
+    box.hidden = false;
+  });
   /* 탭이 머리줄 바로 밑에 붙도록 머리줄 높이를 잰다 */
   G.after.push((name) => {
     if (name !== 'goods') return;

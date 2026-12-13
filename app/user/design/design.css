@@ -757,3 +757,11 @@
   .err, .fld.bad input { color: #000; } .fld.bad input { border-color: #000; border-width: 2px; } .err { font-weight: 600; } .err:not(:empty)::before { content: "! "; }
   .home-sec + .home-sec { border-top: 1px solid rgba(0,0,0,.14); margin-top: clamp(56px, 7vw, 112px); }
   .menu a .mi { font-variant-numeric: tabular-nums; }
+
+/* 종목 화면 '만드는 과정' (heritage_steps) 사진·출처 */
+.room-sec.steps .dt-steps li > div > b { display: block; }
+.room-sec.steps .dt-steps li > div > b small { font-weight: 400; opacity: .6; }
+.room-sec.steps .dt-steps li p { margin: 4px 0 0; }
+.room-sec.steps .dt-steps figure { margin: 10px 0 0; }
+.room-sec.steps .dt-steps figure img { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 4px; }
+.room-sec.steps .dt-steps figcaption { margin-top: 4px; font-size: 12px; opacity: .65; overflow-wrap: anywhere; }

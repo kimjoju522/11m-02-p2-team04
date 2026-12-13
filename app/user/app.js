@@ -152,6 +152,7 @@
         <section class="room-sec"><h3>이 유산은</h3><p class="lede">${esc(h.about)}</p></section>
         <section class="room-sec"><h3>기법과 재료</h3><ul class="room-tech">${h.tech.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
         <section class="room-sec"><h3>보유자 이야기</h3>${sayHtml(h)}</section>
+        <section class="room-sec steps" id="room-steps" data-item="${h.id}" hidden></section>
         ${roadHtml(h)}
         <p class="room-src"><a href="${portal(h)}" target="_blank" rel="noopener">국가유산포털에서 자세히 보기</a></p>
         ${makeAndKeep(h)}
