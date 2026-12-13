@@ -421,8 +421,9 @@
           ${row('최종 금액', won(total), 'o-total')}
         </section>
         <section class="obox o-pay"><h3>결제 수단</h3>
-          <label class="check"><input type="radio" name="pay" value="bank" checked> 계좌이체 <small>주문을 접수하면 담당자가 입금 계좌를 안내해요</small></label>
-          <label class="check off"><input type="radio" name="pay" disabled> 카드 · 간편결제 <small>준비 중</small></label>
+          ${cfg.pay ? `<label class="check"><input type="radio" name="pay" value="card" checked> 카드 결제 <small>${cfg.pay.test ? '시험 결제예요. 결제창은 진짜처럼 뜨지만 실제로 청구되지 않아요' : '토스페이먼츠 결제창에서 결제해요'}</small></label>` : ''}
+          <label class="check"><input type="radio" name="pay" value="bank"${cfg.pay ? '' : ' checked'}> 계좌이체 <small>주문을 접수하면 담당자가 입금 계좌를 안내해요</small></label>
+          ${cfg.pay ? '' : '<label class="check off"><input type="radio" name="pay" disabled> 카드 결제 <small>준비 중</small></label>'}
         </section>
         <section class="obox o-agree">
           <label class="check all"><input type="checkbox" data-agall> 전체 동의</label>
@@ -432,7 +433,7 @@
           <p class="sub">주문 처리와 배송을 위해 받는 분·연락처·주소를 저장하고, 담당 직원만 봐요.</p>
           ${need && o['안내'] ? `<label class="check"><input type="checkbox" name="option_agreed" data-ag required> 각인 상품 환불 안내 (필수)</label><p class="sub">${tx(o['안내'])}</p>` : ''}
         </section>
-        <button class="cta o-go">${won(total)} 주문하기</button>
+        <button class="cta o-go" data-won="${won(total)}">${won(total)} ${cfg.pay ? '결제하기' : '주문하기'}</button>
       </div>
     </form></div>`;
   };
@@ -448,6 +449,10 @@
   document.addEventListener('change', (e) => {
     const f = e.target.form;
     if (!f || f.id !== 'orderForm') return;
+    if (e.target.name === 'pay') {
+      const go = f.querySelector('.o-go');
+      go.textContent = go.dataset.won + (e.target.value === 'card' ? ' 결제하기' : ' 주문하기');
+    }
     if (e.target.name === 'memo_pick') {
       const m = f.querySelector('.memo-in');
       m.hidden = e.target.value !== 'direct';
@@ -515,10 +520,10 @@
     const p = products.find((x) => x.id === o.product_id), title = (o.products && o.products.title) || (p && p.title) || '굿즈';
     const row = (k, v) => `<p class="o-row"><span>${k}</span><b>${v}</b></p>`;
     return `<div class="svc narrow"><div class="done">
-      <p class="done-ic" aria-hidden="true">✓</p><h2>주문이 접수됐어요</h2><p class="sub">주문번호 ${esc(orderNo(o))}</p>
+      <p class="done-ic" aria-hidden="true">✓</p><h2>${o.status === 'paid' ? '결제가 끝났어요' : '주문이 접수됐어요'}</h2><p class="sub">주문번호 ${esc(orderNo(o))}</p>
       <section class="obox">${row('상품', tx(title) + ` · ${o.qty}개`)}${o.option_label ? row('구성', esc(o.option_label) + (o.engrave_text ? ` · ${esc(o.engrave_text)}` : '')) : ''}${row('주문 금액', won(o.amount))}${row('받는 곳', esc(o.address))}</section>
       ${maekLine(o)}
-      <section class="obox"><h3>주문 진행</h3>${flowBar(o)}<p class="sub">담당자가 결제 방법을 안내드려요.${p && p.ship_type === '주문 제작' ? ' 장인이 만드는 동안 ‘제작 중’으로 보여요.' : ''}</p></section>
+      <section class="obox"><h3>주문 진행</h3>${flowBar(o)}<p class="sub">${o.status === 'paid' ? '결제를 확인했어요.' + (cfg.pay && cfg.pay.test ? ' 시험 결제라 실제로 청구되지 않았어요.' : '') : '담당자가 결제 방법을 안내드려요.'}${p && p.ship_type === '주문 제작' ? ' 장인이 만드는 동안 ‘제작 중’으로 보여요.' : ''}</p></section>
       <div class="stack"><a class="cta" href="#/orders" data-mytab="order">내 주문 보기</a><a class="cta line" href="#/goods">굿즈 더 둘러보기</a></div>
     </div></div>`;
   };
@@ -780,6 +785,50 @@
       location.hash = backTo(ref);
     } catch (e) { toast(e.message); el.disabled = false; }
   };
+  /* ── 카드 결제 ── 주문(금액은 DB 가 정함)을 먼저 만들고 PortOne 결제창을 연다.
+     끝나면 주문 번호만 api/pay 로 보내고, 서버가 PortOne 에 직접 물어 금액이 맞으면 '결제 확인'으로 바꾼다. */
+  async function askPay(o) {
+    const p = products.find((x) => x.id === o.product_id);
+    try {
+      const PortOne = await loadSdk();
+      /* 휴대폰에서는 창 대신 페이지가 넘어갔다가 redirectUrl 로 돌아온다(start 에서 마무리) */
+      const r = await PortOne.requestPayment({
+        storeId: cfg.pay.storeId, channelKey: cfg.pay.channelKey, paymentId: 'pay-' + o.id,
+        orderName: ((o.products && o.products.title) || (p && p.title) || '공명 굿즈') + (o.option_label ? ' · ' + o.option_label : ''),
+        totalAmount: Number(o.amount) + (Number(p && p.ship_fee) || 0), currency: 'CURRENCY_KRW', payMethod: 'CARD',
+        customer: { fullName: o.receiver, phoneNumber: String(o.phone || '').replace(/\D/g, '') },
+        redirectUrl: here() + '?pay_order=' + o.id
+      });
+      return !r || r.code ? (r && r.message) || '결제를 마치지 않았어요.' : '';
+    } catch (e) { return e.message; }
+  }
+  async function finishPay(id) {
+    await api('/auth/v1/user', { auth: true });   /* 로그인 토큰이 낡았으면 여기서 새로 받는다 */
+    const res = await fetch('api/pay', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.get().access }, body: JSON.stringify({ orderId: id }) });
+    const data = await res.json().catch(() => ({}));
+    myOrders = null;
+    if (!res.ok) throw new Error(data.error || '결제를 확인하지 못했어요. 문의를 남겨 주세요.');
+    if (lastOrder && lastOrder.id === id) lastOrder = { ...lastOrder, status: 'paid', payment_ref: 'pay-' + id };
+    toast('결제를 마쳤어요');
+  }
+  /* 카드 결제에서 페이지째 돌아온 경우 */
+  async function fromPayRedirect() {
+    const q = new URLSearchParams(location.search);
+    const id = q.get('pay_order');
+    if (!id || !q.get('paymentId')) return;
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (q.get('code')) {
+      await api('/rest/v1/rpc/cancel_order', { method: 'POST', auth: true, body: { p_id: id } }).catch(() => {});
+      myOrders = null;
+      toast((q.get('message') || '결제를 마치지 않았어요.') + ' 주문은 취소했어요.');
+      location.hash = '#/goods';
+      return;
+    }
+    await finishPay(id).catch((e) => toast(e.message));
+    lastOrder = null;
+    location.hash = '#/done/' + id;
+  }
+
   /* 휴대폰 본인인증에서 페이지째 돌아온 경우 */
   async function fromAdultRedirect() {
     const q = new URLSearchParams(location.search);
@@ -1132,6 +1181,15 @@
         myOrders = null;
         lastOrder = Array.isArray(made) && made[0] ? made[0] : null;
         if (lastOrder) store.set('opt_' + f.dataset.id, {});   /* 다음 주문은 처음부터 고른다 */
+        if (lastOrder && cfg.pay && fd.get('pay') === 'card') {
+          const why = await askPay(lastOrder);
+          if (why) {   /* 결제창을 닫았거나 실패하면 방금 만든 주문은 취소해 재고를 돌려놓는다 */
+            await api('/rest/v1/rpc/cancel_order', { method: 'POST', auth: true, body: { p_id: lastOrder.id } }).catch(() => {});
+            lastOrder = null;
+            throw new Error(why + ' 주문은 취소했어요.');
+          }
+          await finishPay(lastOrder.id).catch((e) => toast(e.message));
+        }
         location.hash = lastOrder ? '#/done/' + lastOrder.id : '#/orders';
       }
     } catch (err) {
@@ -1181,6 +1239,7 @@
       loadMine();   /* 오른쪽 위 숫자 */
       await loadAdult();
       if (session.get()) await fromAdultRedirect();
+      if (session.get()) await fromPayRedirect();
     }
     goodsReady = true;   /* DB 주소가 없거나 못 읽었으면 예전 시안 화면으로 */
     G.render(false);
