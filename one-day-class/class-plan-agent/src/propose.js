@@ -147,6 +147,7 @@ export function applyProposals(seed, ref = reference) {
   if (mismatch) {
     delete input.class.timetableReference;
     delete input.class.positioningReference;
+    delete input.class.storyReference;
     delete input.checkQuestions;
     for (const p of proposals) {
       if (!p.provisional) p.basis = `종목 전체 사례에서 나온 값이라 '${mismatch.product}'에는 맞지 않을 수 있음. ${p.basis}`;
