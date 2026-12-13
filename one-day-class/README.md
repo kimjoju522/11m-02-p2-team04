@@ -13,6 +13,7 @@
 | [더미값_정리.md](더미값_정리.md) | 에이전트가 돌아가려고 사람이 입력해야 하는 값을 대신 채운 것. 1~10번 항목별로 값, 근거, 미정을 정리 |
 | [입력_구분_정리.md](입력_구분_정리.md) | 기획안 칸을 항상 입력, 한 번 입력, 에이전트가 채움으로 나눈 것. 사용자 입력을 줄이는 설계안 |
 | [db/표_구성안.md](db/표_구성안.md) | 에이전트가 읽을 DB 표 구성안. 표 만드는 마이그레이션은 [supabase/migrations/20261213050000_oneday_agent_tables.sql](../supabase/migrations/20261213050000_oneday_agent_tables.sql) , 값은 [20261213050100_oneday_agent_values.sql](../supabase/migrations/20261213050100_oneday_agent_values.sql) (둘 다 아직 적용 안 함) |
+| [plans/](plans/) | 에이전트로 만든 기획안 결과물(실제 Gemini 생성). 지금은 단청장·소목장 2종(2026-12-13 생성, 사진 제작용). 원본은 `class-plan-agent/output/`이고 그 폴더는 깃에 올리지 않아 여기로 복사함 |
 
 ## 문서 목록
 
