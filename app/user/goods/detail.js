@@ -99,7 +99,7 @@ window.GOODS_DETAIL = {
        "type": "table",
        "rows": [
         {
-         "label": "전승자 · 한정판 입사",
+         "label": "무형유산 보유자 · 한정판 입사",
          "value": "김용운 Kim Yong-un\n국가무형유산 조각장 보유자"
         },
         {
@@ -439,7 +439,7 @@ window.GOODS_DETAIL = {
        "type": "table",
        "rows": [
         {
-         "label": "전승자",
+         "label": "무형유산 보유자",
          "value": "이종한 Lee Jong-han\n대구시 무형유산 창호장 보유자"
         },
         {
@@ -807,7 +807,7 @@ window.GOODS_DETAIL = {
        "type": "table",
        "rows": [
         {
-         "label": "전승자",
+         "label": "무형유산 보유자",
          "value": "김종문 Kim Jong-mun\n대구시 무형유산 대고장 보유자"
         },
         {
