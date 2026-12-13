@@ -673,3 +673,18 @@ footer a b{font-weight:700}
   .pol-tbl td{border:0;padding:4px 12px;display:grid;grid-template-columns:6.5em 1fr;gap:8px}
   .pol-tbl td::before{content:attr(data-k);color:var(--muted);font-size:13px}
 }
+
+/* 간편 로그인 버튼 — 카카오 노랑, 네이버 초록, 구글 흰 바탕에 각 로고 */
+.btns .sns{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;min-height:50px;font-weight:600;border:0;box-shadow:none}
+.sns .sns-ic{display:grid;place-items:center;width:20px;height:20px;flex:none;font-style:normal}
+.sns .sns-ic svg{width:100%;height:100%;display:block}
+.btns .sns.sns-kakao{background:#FEE500;color:rgba(0,0,0,.85)}
+.sns-kakao .sns-ic{width:19px;height:19px}
+.btns .sns.sns-naver{background:#03C75A;color:#fff}
+.sns-naver .sns-ic{width:15px;height:15px}
+.btns .sns.sns-google{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px #747775}
+.btns .sns.sns-kakao:hover:not(:disabled){background:#F5DC00}
+.btns .sns.sns-naver:hover:not(:disabled){background:#02B350}
+.btns .sns.sns-google:hover:not(:disabled){background:#f6f6f6}
+.btns .sns:disabled{opacity:.5;cursor:not-allowed}
+.btns .sns:focus-visible{outline:2px solid #000;outline-offset:2px}

@@ -534,6 +534,12 @@
      카카오·구글은 Supabase 설정에서 켜면 버튼이 저절로 살아난다. 네이버는 설정 목록에 안 보여서 NAVER_ON 으로 켠다. */
   const NAVER_ON = false;
   const SOCIAL = [['kakao', '카카오'], ['custom:naver', '네이버'], ['google', '구글']];
+  /* 간편 로그인 버튼 앞 로고 — 각 회사 안내서의 모양과 색을 그대로 쓴다 */
+  const SNS_ICON = {
+    kakao: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3.2c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.7 4.9 4.3 6.2l-1.1 4c-.1.3.3.6.6.4l4.7-3.1c.3 0 .6.1.9.1 5.2 0 9.4-3.3 9.4-7.5S17.2 3.2 12 3.2z"/></svg>',
+    naver: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M15.6 12.8 8.2 2H2v20h6.4V11.2L15.8 22H22V2h-6.4z"/></svg>',
+    google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.6 5.9c4.4-4.1 6.7-10.1 6.7-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.2 1.5-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>',
+  };
   const isOn = (id) => (id === 'custom:naver' ? NAVER_ON : !!external[id]);
 
   /* 약관 화면(policy.js) 링크. 가입 동의는 간편 가입 버튼과 이메일 가입에 함께 걸린다 (form="loginForm") */
@@ -556,7 +562,8 @@
     if (session.get()) return G.pages.orders();
     const social = SOCIAL.map(([id, name]) => {
       const on = isOn(id);
-      return `<button type="button" class="cta line sns sns-${id.replace('custom:', '')}" data-act="oauth" data-provider="${id}" ${on ? '' : 'disabled'}>${name}로 ${join ? '가입하기' : '로그인'}${on ? '' : ' (준비 중)'}</button>`;
+      const k = id.replace('custom:', '');
+      return `<button type="button" class="cta line sns sns-${k}" data-act="oauth" data-provider="${id}" ${on ? '' : 'disabled'}><i class="sns-ic">${SNS_ICON[k] || ''}</i><span>${name}로 ${join ? '가입하기' : '로그인'}${on ? '' : ' (준비 중)'}</span></button>`;
     }).join('');
     return `<div class="svc narrow">${G.head(join ? '회원가입' : '로그인', '둘러보기와 전생 테스트는 그냥 할 수 있어요. 로그인은 살 때와 문의할 때만 하면 돼요.')}
     <div class="panel">${join ? joinAgree() : ''}<div class="btns">${social}</div><p class="or"><span>또는 이메일로</span></p>
