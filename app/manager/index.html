@@ -1655,7 +1655,7 @@ function vOnlineOrders(){
 /* 상품을 사용자 웹에 올리기 */
 function shopModal(p){
  const id='gm-'+p.id,cur=ONLINE.products.find(x=>x.id===id),alc=HIDDB[p.hid]==='hahyangju';
- modal('사용자 웹 굿즈샵에 올리기',`<form id="shf" data-form="shop" data-id="${esc(p.id)}" data-v="${esc(cur?.updated_at||'')}"><div class="f"><label>상품 이름</label><input name="title" maxlength="60" value="${esc(cur?.title||p.name.replace(/\s*\(시안\)\s*$/,''))}" required></div><div class="f"><label>설명</label><textarea name="desc" maxlength="2000">${esc(cur?.description||(p.motif?jo(p.motif,'을','를')+' 담은 굿즈예요. ':'')+(p.comp?'구성: '+p.comp:''))}</textarea></div><div class="f"><label>가격 (원) <small>${alc?'술 가격은 DB 규칙을 바꾼 뒤 넣어요':'비우면 가격 미정(주문 불가)'}</small></label><input name="price" type="number" min="1" value="${alc?'':cur?.price||p.price||''}" ${alc?'disabled':''}></div><div class="f"><label>사진 <small>${cur?.images?.length?'새로 고르면 바뀌어요':'없어도 돼요'}</small></label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="aioff"><input type="checkbox" name="sample" ${(cur?cur.is_sample:/시안/.test(p.name))?'checked':''}> 시안이에요 (주문 버튼을 막아요)</label></form>`,`<button class="btn pri" form="shf">사용자 웹에 올리기</button>`);
+ modal('사용자 웹 굿즈샵에 올리기',`<form id="shf" data-form="shop" data-id="${esc(p.id)}" data-v="${esc(cur?.updated_at||'')}"><div class="f"><label>상품 이름</label><input name="title" maxlength="60" value="${esc(cur?.title||p.name.replace(/\s*\(시안\)\s*$/,''))}" required></div><div class="f"><label>설명</label><textarea name="desc" maxlength="2000">${esc(cur?.description||(p.motif?jo(p.motif,'을','를')+' 담은 굿즈예요. ':'')+(p.comp?'구성: '+p.comp:''))}</textarea></div><div class="f"><label>가격 (원) <small>${alc?'술은 성인 인증한 손님만 주문해요':'비우면 가격 미정(주문 불가)'}</small></label><input name="price" type="number" min="1" value="${cur?.price||p.price||''}"></div><div class="f"><label>사진 <small>${cur?.images?.length?'새로 고르면 바뀌어요':'없어도 돼요'}</small></label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="aioff"><input type="checkbox" name="sample" ${(cur?cur.is_sample:/시안/.test(p.name))?'checked':''}> 시안이에요 (주문 버튼을 막아요)</label></form>`,`<button class="btn pri" form="shf">사용자 웹에 올리기</button>`);
 }
 async function shrink(file){
  const img=await createImageBitmap(file),k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
@@ -1856,7 +1856,7 @@ async function gdetUp(p){
  const d=gdet(p),a=d.ai||{},alc=HIDDB[p.hid]==='hahyangju',pos=v=>{const n=Math.round(+v);return v!==''&&n>0?n:null},zero=v=>v===''||v==null||isNaN(+v)?null:Math.max(0,Math.round(+v));
  if(!d.title)return toast('상품 이름을 적어 주세요');
  const opts=String(d.options||'').split('\n').map(x=>x.trim()).filter(Boolean).map((x,i)=>{const [nm,ex,...ds]=x.split('|').map(s=>s.trim());const o={'순서':i+1,'이름':nm||'','추가 금액':+String(ex||'').replace(/[^\d-]/g,'')||0};if(ds.join(' | '))o['설명']=ds.join(' | ');return o}).filter(o=>o['이름']);
- const row={id:'gm-'+p.id,item_id:HIDDB[p.hid],title:d.title.slice(0,60),description:(a.description||a.intro_scene||'').slice(0,2000),price:alc?null:pos(d.price),list_price:alc?null:pos(d.list_price),stock:zero(d.stock),options:opts,
+ const row={id:'gm-'+p.id,item_id:HIDDB[p.hid],title:d.title.slice(0,60),description:(a.description||a.intro_scene||'').slice(0,2000),price:pos(d.price),list_price:pos(d.list_price),stock:zero(d.stock),options:opts,
   ship_fee:zero(d.ship_fee),ship_type:d.ship_type||null,lead_days:zero(d.lead_days),size:d.size||null,weight_g:pos(d.weight_g),materials:d.materials||null,package_items:d.pack?d.pack.split(/\s*[,·]\s*/).filter(Boolean):[],care:d.care||null,maker:d.maker||null,origin_country:d.origin||null,product_type:d.ptype||null,
   subtitle:a.subtitle||null,hook:a.hook||null,intro_scene:a.intro_scene||null,story_tradition:a.story_tradition||null,story_maker:a.story_maker||null,
   selling_points:gRows((a.points||[]).filter(x=>x.title||x.text),x=>({'제목':x.title,'설명':x.text})),use_scenes:gRows((a.scenes||[]).filter(Boolean),x=>({'장면':x})),recommend_for:gRows((a.recommend||[]).filter(Boolean),x=>({'내용':x})),
@@ -1902,7 +1902,7 @@ function gPreview(p,d){
  return `<div class="gprev"><div class="gpv-hd">사용자 웹 · 굿즈샵 상세페이지 미리 보기</div>
  ${d.photos[0]?`<img class="gpv-img" src="${esc(d.photos[0])}" alt="${esc(d.title)} 대표 사진">`:`<div class="gpv-noimg">${M('대표 사진')}</div>`}
  <div class="gpv-b"><p class="small muted">${esc(h.name)} × 공명</p><h3>${esc(d.title)||M('상품 이름')}</h3>${a.subtitle?`<p>${esc(a.subtitle)}</p>`:''}
- <p class="gpv-price">${alc?'가격 준비 중 · 성인 인증 상품':+d.price>0?won(+d.price):M('가격')}</p><p class="small">${ship?esc(ship):M('배송')}</p>${d.sample?'<p class="small muted">시안이라 주문 버튼이 막혀 있어요</p>':''}
+ <p class="gpv-price">${+d.price>0?won(+d.price)+(alc?' · 성인 인증 후 주문':''):M('가격')}</p><p class="small">${ship?esc(ship):M('배송')}</p>${d.sample?'<p class="small muted">시안이라 주문 버튼이 막혀 있어요</p>':''}
  ${a.hook?`<p class="gpv-hook">${esc(a.hook)}</p>`:''}${a.description?`<p>${esc(a.description)}</p>`:''}
  ${sec('공감',a.intro_scene?`<p>${esc(a.intro_scene)}</p>`:'')}${sec('전통의 의미',a.story_tradition?`<p>${esc(a.story_tradition)}</p>`:'')}
  ${sec('셀링 포인트',(a.points||[]).map((x,i)=>`<p><b>POINT ${String(i+1).padStart(2,'0')} · ${esc(x.title)}</b><br>${esc(x.text)}</p>`).join(''))}
@@ -1929,7 +1929,7 @@ function vGpage(){
   <input type="file" multiple accept="image/jpeg,image/png,image/webp" data-change="gphoto" aria-label="상품 사진 고르기" ${on?'':'disabled'}>${on?'':'<p class="small muted">사진은 직원 계정으로 온라인 연결한 뒤에 올릴 수 있어요.</p>'}</div>`;
  const staff=`<div class="card"><h3>2. 담당자가 정하는 것 <span class="tag t-me">담당자</span></h3><p class="small muted">사실 값이라 AI가 쓰지 않아요. 비워 두면 AI도 지어내지 않고 ‘미입력’으로 남아요.</p>
   <div class="fg">${fi('title','상품 이름',{ph:'예: 새김 명함케이스'})}${fi('ptype','상품 종류',{sel:[['','해당 없음'],['금속','금속'],['조명','조명'],['전자','전자'],['잡화','잡화'],['술','술']]})}</div>
-  <div class="fg">${fi('price','가격',{num:1,hint:alc?'술 가격은 아직 못 넣어요':'원',dis:alc})}${fi('list_price','할인 전 가격',{num:1,hint:'할인할 때만'})}${fi('stock','재고',{num:1,hint:'개'})}</div>
+  <div class="fg">${fi('price','가격',{num:1,hint:alc?'원 · 성인 인증 손님만':'원'})}${fi('list_price','할인 전 가격',{num:1,hint:'할인할 때만'})}${fi('stock','재고',{num:1,hint:'개'})}</div>
   ${fi('options','고를 수 있는 구성',{area:1,rows:2,hint:'한 줄에 하나 · 이름 | 추가 금액 | 설명',ph:'기본형 | 0\n이름 각인 | 10000 | 영문 8자까지'})}
   <div class="fg">${fi('pack','구성품',{hint:'쉼표로 나눠요',ph:'명함케이스 1개, 파우치 1개'})}${fi('size','크기',{ph:'9.5 × 6 × 1cm'})}${fi('weight_g','무게',{num:1,hint:'g'})}${fi('materials','소재',{ph:'황동, 은도금'})}</div>
   <div class="fg">${fi('ship_fee','배송비',{num:1,hint:'원 · 무료면 0'})}${fi('ship_type','배송 방식',{sel:[['','고르기'],['재고','재고 상품'],['주문 제작','주문 제작']]})}${fi('lead_days','출고까지 걸리는 날',{num:1,hint:'일'})}</div>
