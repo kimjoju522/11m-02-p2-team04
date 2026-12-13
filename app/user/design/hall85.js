@@ -246,7 +246,16 @@ const STORY = {
   _: [{ d: 5, k: 1, x: 0, y: -0.5 }, { d: 4, k: 2.2, x: 0.05, y: -0.28 }, { d: 4, k: 2.4, x: 0, y: 0.08 }, { d: 5, k: 1.05, x: 0, y: -0.5 }],
 };
 // 유튜브 영상에서 쓰는 구간: [시작초, 끝초]. 건너뛰면 다시 불러오느라 멈추므로 이어진 한 구간을 쓴다
-const CLIPS = {};   /* 사용자 웹: 방송·기관 유튜브 영상은 쓰지 않는다(사용 허락 없음). 구멍 너머에는 작품 사진과 글만 */
+/* 킹 v90 과 같은 구간. 영상은 내려받지 않고 유튜브 공식 플레이어로 그 자리에서 재생한다(소리 꺼짐으로 시작) */
+const CLIPS = {
+  '조각장': { id: 'soJGNikn22Q', cuts: [[168.3, 185.7]] },              // 완성작 → 들여다보는 얼굴 → 정으로 새기는 손 (약 18초)
+  '소목장': { id: 'FnmPqAT3SD4', cuts: [[96.3, 110.5]], k: 1.24 },      // 끌질·톱질하는 손과 얼굴 (한국학중앙연구원 '대구 동구의 장인')
+  '창호장': { id: 'FnmPqAT3SD4', cuts: [[366.4, 379.7]], k: 1.24 },     // 문살을 짜 맞추는 손 (같은 영상)
+  '단청장': { id: 'EWxrpTHRFnk', cuts: [[146.3, 166.3]], k: 1.2 },      // 엎드려 붓으로 문양을 칠하는 장면 (KBS 대구 '문화공감' 전연호 단청장)
+  '대고장': { id: '_FX8g0XEiLI', cuts: [[440, 460]], k: 1.02 },         // 북통 쪽나무를 다듬는 손 (대구무형유산전수교육관 2021 대고장 실연)
+  '모필장': { id: 'FxSGVAxha-k', cuts: [[1447, 1467]], k: 1.25 },       // 털을 고르고 빗는 손 (모필장 이인훈 제작 영상)
+  '하향주': { id: '9cAnnRYMl9w', cuts: [[1172, 1192]], k: 1.02 },       // 누룩 반죽을 두 손으로 눌러 빚는 장면 (대구무형유산전수교육관 2021 하향주 실연)
+};
 const ytw = document.getElementById('pk-ytw'), ytCover = ytw.querySelector('.pk-ytc');
 // 종목마다 플레이어를 두고 첫 화면에서 미리 불러 둔다. 유튜브는 재생·탐색 명령을 받으면 화면 가운데에 재생 버튼을 몇 초 띄우는데(안쪽이라 지울 수 없다),
 // 그 동안은 보여 주지 않는다: 방 앞에 서면 미리 돌려 두고(ytWarm), 구간이 끝나기 전에 둘째 플레이어를 처음 자리에서 돌려 두었다가 버튼이 사라진 뒤 넘겨받는다
@@ -254,7 +263,6 @@ const PL = {}, PL2 = {}, HIDE = 4500;
 let ytReady = false, ytI = 0, ytClip = null, ytApi = null, ytDip = 0, ytKick = 0, ytName = '', ytV = null, ytO = null, warmName = '', warmAt = 0;
 const ytBad = (name) => !!(PL[name] && PL[name].bad);
 function ytLoad() {
-  return new Promise(() => {});   /* 사용자 웹: 유튜브를 불러오지 않는다 */
   return ytApi || (ytApi = new Promise((res) => {
     if (window.YT && window.YT.Player) return res();
     const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(); };
@@ -357,7 +365,11 @@ function stopYt() {
   setTimeout(() => { if (!peekOn) ytWarm(home ? '' : HALL[cur].name); }, 60);               // 문 앞으로 물러나면 다시 미리 돌려 둔다
 }
 // 첫 화면이 뜨면 일곱 종목 영상을 차례로 미리 불러 둔다
-setTimeout(() => ytLoad().then(() => { Object.keys(CLIPS).forEach((name, i) => setTimeout(() => ytMake(name), i * 600)); ytWarm(home ? '' : HALL[cur].name); }), 1000);
+/* 영상 플레이어 일곱 개는 첫 화면을 처음 만지거나(마우스를 올리거나 누름) 종목 탭을 누를 때 불러 둔다.
+   페이지를 열자마자 모두 받으면 휴대폰에서 첫 화면이 느려진다 */
+let ytPre = false;
+const ytPreload = () => { if (ytPre) return; ytPre = true; ytLoad().then(() => { Object.keys(CLIPS).forEach((name, i) => setTimeout(() => ytMake(name), i * 600)); ytWarm(home ? '' : HALL[cur].name); }); };
+['pointerenter', 'pointerdown', 'focusin'].forEach((t) => hero.addEventListener(t, ytPreload, { once: true, passive: true }));
 const capEl = ui.querySelector('.pk-cap'), byEl = ui.querySelector('.pk-credit'), caps = ui.querySelector('.pk-caps');
 function storyTick(dt) {
   const shots = STORY[HALL[Z.b.i].name] || STORY._, st = Z.st || (Z.st = { t: 0, i: -1, loop: 0 }), total = shots.reduce((a, o) => a + o.d, 0);
