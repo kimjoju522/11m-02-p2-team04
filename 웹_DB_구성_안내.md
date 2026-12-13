@@ -1,6 +1,6 @@
 # 웹·DB 구성 안내 (공명)
 
-> 구분: 기획 · 기본 지침: 없음 · 진행: 초안 v2 · 최종 수정: 2026-12-13 17:15 · 최종 수정자: 김승희
+> 구분: 기획 · 기본 지침: 없음 · 진행: 초안 v3 · 최종 수정: 2026-12-13 · 최종 수정자: HYUNHEE
 
 ## 요약
 
@@ -66,19 +66,19 @@ flowchart LR
 | 파일·폴더 | 내용 |
 |---|---|
 | `baseline/` | DB 를 맨 처음 만들 때의 구조(001)와 접근 규칙(002). **새 DB 에만** 순서대로 실행 |
-| `migrations/` | 그 뒤의 변경을 한 파일씩 쌓은 것 (58개). 파일 이름 앞 숫자가 날짜·시각이고 이 순서로 적용됨 |
+| `migrations/` | 그 뒤의 변경을 한 파일씩 쌓은 것 (62개). 파일 이름 앞 숫자가 날짜·시각이고 이 순서로 적용됨 |
 | `templates/` | 가입 확인·비밀번호 재설정 메일 양식 |
 | `demo/` | 시연 녹화 전에 한 번 돌리는 정리 SQL (자동으로 돌지 않음) |
 | `config.jsonc` | Supabase 설정 |
 
-`migrations/` 의 58개를 목적별로 나누면 아래와 같다.
+`migrations/` 의 62개를 목적별로 나누면 아래와 같다.
 
 | 목적 | 개수 | 파일 이름에 들어 있는 말 |
 |---|---|---|
 | 직원·계정·로그인 | 7 | `staff_and_shop`, `tester_role`, `manager_shared`, `activity_log`, `profile_contact`, `adult_verifications`, `sns_account` |
-| 굿즈(상품) | 17 | `products_*`, `cardcase_*`, `engrave_*`, `brush_keyring_*`, `goods_detail_*`, `decisions_goods_final`, `hyang_adult_sale`, `goods_holder_photos`, `research_c_goods_*` |
+| 굿즈(상품) | 20 | `products_*`, `cardcase_*`, `engrave_*`, `brush_keyring_*`, `goods_detail_*`, `hahyang_story_preparing`, `drum_radio_cert_pending`, `goods_specs_one_side`, `decisions_goods_final`, `hyang_adult_sale`, `goods_holder_photos`, `research_c_goods_*` |
 | 클래스 | 8 | `classes_*`, `class_*`, `research_b_*` |
-| 종목(무형유산) 내용 | 4 | `heritage_*` |
+| 종목(무형유산) 내용 | 5 | `heritage_*`, `daegojang_step5_credit` |
 | 복 테스트·기록 | 3 | `quiz_*`, `share_logs_*` |
 | 울림이·챗봇 안내 | 6 | `ulimi_*`, `chatbot_glossary*`, `research_policies_ulimi_values` |
 | AI 에이전트 | 2 | `agent_reference`, `oneday_agent_tables` |
@@ -130,7 +130,7 @@ flowchart LR
 
 ## 이 안내에 없는 것
 
-시안·기획 원본·디자인 원본·산출물 폴더(`01_웹시안`, `02_기획문서`, `03_디자인`, `design`, `assets`, `output`)는 웹·DB 와 직접 관련이 없어 `main` 에 아직 올리지 않았다. `kimseunghee` 브랜치에 있다.
+시안·기획 원본·디자인 원본·산출물 폴더(`01_웹시안`, `02_기획문서`, `03_디자인`, `design`, `assets`, `output`)는 웹·DB 와 직접 관련이 없지만 `main` 에 함께 올라가 있다.
 
 ## 변경 기록
 
@@ -138,3 +138,4 @@ flowchart LR
 |---|---|---|---|
 | v1 | 2026-12-13 | 김승희 | 처음 작성: 웹 두 개와 DB 관련 파일을 `main` 에 모으면서 위치를 분류해 둠 |
 | v2 | 2026-12-13 | 김승희 | 최신 반영: 결제 확인 함수, 보유자 사진, DB 변경 파일 2개(58개)를 목록에 더함 |
+| v3 | 2026-12-13 | HYUNHEE | 리서치 검증 반영: DB 변경 파일 4개(하향주 이야기·둥 전파 인증·대고장 5단계 출처·굿즈 사양 맞추기)를 더해 62개로 고침. 시안·디자인 폴더가 이제 main에 있다고 고침 |

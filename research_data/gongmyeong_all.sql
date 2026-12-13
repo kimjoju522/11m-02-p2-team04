@@ -300,7 +300,7 @@ values (
   '공공누리 제1유형',
   'data/hand7/사진/소목장/국가유산청_해인사대장경판_판가.jpg',
   'https://www.khs.go.kr/cha/SearchImageOpenapi.do?ccbaKdcd=11&ccbaAsno=0000520000000&ccbaCtcd=38',
-  '[{"name":"국가유산청 소목장","url":"https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?ccbaKdcd=17&ccbaAsno=0000550000000&ccbaCtcd=ZZ"},{"name":"대구무형유산전수교육관 엄태조 장인 약력","url":"https://www.khs.go.kr/cha/SearchImageOpenapi.do?ccbaKdcd=11&ccbaAsno=0000520000000&ccbaCtcd=38"},{"name":"국가유산포털 소목장 보유자","url":"https://www.heritage.go.kr/heri/cul/selectJunsList.do?ccjuKdcd=17&ccjuAsno=0000550000000&ccjuCtcd=ZZ"},{"name":"경북매일 엄태조 장인 인터뷰","url":"https://kbmaeil.com/article/202103090301268"},{"name":"매일신문 엄태조 ''50년 목공예 인생'' 초대전","url":"https://www.imaeil.com/page/view/2011080407394826135"}]'::jsonb
+  '[{"name":"국가유산청 소목장","url":"https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?ccbaKdcd=17&ccbaAsno=0000550000000&ccbaCtcd=ZZ"},{"name":"대구무형유산전수교육관 엄태조 장인 약력","url":"https://dgmh.co.kr/~somokjang"},{"name":"국가유산포털 소목장 보유자","url":"https://www.heritage.go.kr/heri/cul/selectJunsList.do?ccjuKdcd=17&ccjuAsno=0000550000000&ccjuCtcd=ZZ"},{"name":"경북매일 엄태조 장인 인터뷰","url":"https://kbmaeil.com/article/202103090301268"},{"name":"매일신문 엄태조 ''50년 목공예 인생'' 초대전","url":"https://www.imaeil.com/page/view/2011080407394826135"}]'::jsonb
 )
 on conflict (id) do update set
   name = excluded.name,
