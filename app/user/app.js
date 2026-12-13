@@ -132,9 +132,8 @@
       <section class="home-sec about" aria-labelledby="about-h">
         <div><h2 id="about-h">장인은 가까이 있고,<br>만날 길이 여기 있습니다</h2></div>
         <div class="tx">
-          <p>공명은 대구에서 무형유산을 이어가는 사람, 무형유산 보유자의 공방으로 가는 길입니다. 반지 공방에 들르듯 가볍게 와서 한두 시간 동안 직접 만들어 보는 원데이 클래스를 엽니다. 날짜와 남은 자리를 한눈에 보고, 그 자리에서 신청합니다.</p>
-          <p>공명인의 무늬와 솜씨를 옮긴 굿즈도 함께 둡니다. 둘러보는 데는 가입이 필요 없습니다. 로그인은 신청하거나 주문할 때만 합니다.</p>
-          <p>다루는 종목은 조각장·소목장(국가무형유산), 창호장·단청장·대고장·모필장·하향주(대구광역시 무형유산) 일곱 가지입니다.</p>
+          <p>공명은 대구에서 무형유산을 이어 온 장인을 만나는 곳입니다. 열몇 살에 처음 연장을 잡던 날부터 오늘까지, 일곱 분이 걸어온 길을 글로 따라가 볼 수 있습니다.</p>
+          <p>그 길 끝에서는 장인을 직접 뵐 수 있습니다. 장인이 진행하는 원데이 클래스에서 한두 시간, 그 손길을 곁에서 보고 따라 만들어 봅니다.</p>
         </div></section>
       <section class="home-sec" aria-labelledby="insta-h"><h2 id="insta-h">인스타 모아 보기</h2><p class="sub">매니저가 공명인에게 확인하고 올린 홍보물이 이곳에 모입니다.${window.GM.instaTiles && window.GM.instaTiles() ? '' : ' 지금 보이는 것은 자리를 잡아 둔 예시입니다.'}</p>
         <div class="insta">${tiles}</div></section>`;
@@ -154,6 +153,7 @@
         <section class="room-sec"><h3>이 유산은</h3><p class="lede">${esc(h.about)}</p></section>
         <section class="room-sec"><h3>기법과 재료</h3><ul class="room-tech">${h.tech.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
         <section class="room-sec"><h3>보유자 이야기</h3>${sayHtml(h)}</section>
+        ${roadHtml(h)}
         <p class="room-src"><a href="${portal(h)}" target="_blank" rel="noopener">국가유산포털에서 자세히 보기</a></p>
         ${makeAndKeep(h)}
         ${past.length ? `<section class="dt-sec"><h3>2026년에 열린 체험</h3><p>${past.map((p) => `${day(p.date)} 대구무형유산전수교육관 토요 무료 체험 (2026년)`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section>` : ''}
@@ -174,7 +174,7 @@
         if (!c) return pages.missing();
         const h = item(c.item);
         /* 킹 v85 클래스 상세 구성 + 현희 원데이 클래스 기획안(하는 일·준비물·대상·환불) */
-        const steps = c.steps || [], give = c.give || [], bring = c.bring || [];
+        const steps = c.steps || [], give = c.give || [], bring = c.bring || [], x = (D.cdet || {})[h.id];
         const facts = [['날짜', c.startsAt && when(c.startsAt) + (c.minutes ? ' · ' + c.minutes + '분' : '')], ['장소', c.place], ['진행', h.who && h.who + ' ' + h.name + ' 보유자'],
           ['대상', [c.target, c.level].filter(Boolean).join(' · ')], ['정원', c.capacity && (c.minPeople ? `${c.minPeople}~${c.capacity}명` : c.capacity + '명')],
           ['금액', c.price != null && '1명 ' + won(c.price) + ' · 재료비 포함'], ['남은 자리', c.left != null && !isPast(c) && c.left + '명'], ['들고 가는 것', c.takeaway]].filter((f) => f[1]);
@@ -182,13 +182,7 @@
           ${back('#/classes', '원데이 클래스')}<p class="dt-k">${esc(h.name)} · ${esc(h.kind || '무형유산')} · 원데이 클래스${c.example ? ' · 예시' : isPast(c) ? ' · 지난 회차' : ''}</p>
           <h2>${esc(c.name)}</h2><p class="dt-lede">${esc(c.intro)}</p>
           ${figure(h)}
-          ${steps.length ? `<section class="dt-sec"><h3>하는 일</h3><ol class="dt-steps dt-flow">${steps.map((s) => `<li><span><b>${esc(s.stage)}</b>${s.minutes ? ` <small>${esc(s.minutes)}분</small>` : ''}</span><span>${esc(s.content)}</span></li>`).join('')}</ol></section>`
-            : c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}
-          ${c.takeaway ? `<section class="dt-sec"><h3>남는 것</h3><p>${esc(c.takeaway)}</p></section>` : ''}
-          ${give.length || bring.length ? `<section class="dt-sec"><h3>준비물</h3><dl class="dt-kv">${give.length ? `<dt>드리는 것</dt><dd>${give.map(esc).join(', ')}</dd>` : ''}<dt>가져올 것</dt><dd>${bring.length ? bring.map(esc).join(', ') : '없어요. 몸만 오세요.'}</dd></dl></section>` : ''}
-          <section class="dt-sec"><h3>신청과 환불</h3><p>${esc(c.refund || D.refund)}</p></section>
-          ${h.say ? `<section class="dt-sec"><h3>보유자 이야기</h3>${sayHtml(h)}</section>` : ''}
-          <p class="room-src"><a href="#/items/${h.id}">${esc(h.name)} 소개 보기</a></p>
+          ${classMore(c, h, x, steps, give, bring)}
         </article><aside class="panel">${c.example ? '<p class="plain">날짜·금액·정원은 임시값이에요. 신청은 아직 받지 않아요.</p>' : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
           <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
       }
@@ -277,6 +271,37 @@
   }
 
   /* 종목 하나에 직접 만들어 보는 클래스와 곁에 두는 굿즈를 붙인다 */
+  /* 종목 화면 '걸어온 길' (킹 v87 글, 사진은 뺌) */
+  const roadHtml = (h) => {
+    const r = (D.road || {})[h.id];
+    return r ? `<section class="room-sec road"><h3>${esc(r.who)} 보유자가 걸어온 길</h3>${r.path.map((p) => `<p${p[0] === '“' ? ' class="q"' : ''}>${esc(p)}</p>`).join('')}
+      <p class="road-src">출처: ${r.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p></section>` : '';
+  };
+  /* 클래스 상세 본문: 킹 v89 구성(한눈에 보기·이 클래스는·누가 무엇을·다른 점·만나는 장인·안전·가져간 뒤에·자주 묻는 것).
+     진행 순서·준비물·대상·환불은 현희 기획안(DB 또는 data.js) 값 */
+  const LVL = ['', '쉬움', '보통', '어려움'];
+  function classMore(c, h, x, steps, give, bring) {
+    const ul = (a, cls) => `<ul${cls ? ` class="${cls}"` : ''}>${a.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+    let t = 0;
+    const plan = steps.map((s) => { const a = t; t += Number(s.minutes) || 0; return `<li><span class="pl-t">${s.minutes ? `${a}–${t}분` : ''}</span><div><b>${esc(s.stage)}</b><p>${esc(s.content)}</p></div></li>`; }).join('');
+    const glance = [['시간', c.minutes && c.minutes + '분'], ['난이도', x && x.lvl && `<i class="lv lv${x.lvl}" aria-hidden="true"><b></b><b></b><b></b></i>${LVL[x.lvl]}`, true],
+      ['대상', c.target], ['정원', c.capacity && (c.minPeople ? `${c.minPeople}~${c.capacity}명` : c.capacity + '명')], ['가져가는 것', c.takeaway]].filter((g) => g[1]);
+    const faq = x ? [...x.faq, ...(D.faqAll || []).map(([q, a]) => (q.startsWith('장소') && c.place ? [q, `${c.place}에서 합니다. 자세한 길은 신청한 분께 따로 알려 드립니다.`] : [q, a]))] : [];
+    return `<dl class="cd-glance">${glance.map(([k, v, raw]) => `<div><dt>${k}</dt><dd>${raw ? v : esc(v)}</dd></div>`).join('')}</dl>
+      ${x ? `<section class="dt-sec"><h3>이 클래스는</h3>${x.intro.map((p) => `<p class="cd-p">${esc(p)}</p>`).join('')}</section>` : ''}
+      ${plan ? `<section class="dt-sec"><h3>진행 순서</h3><ol class="cd-plan">${plan}</ol><p class="cd-fine">시간은 예정이며 그날 인원에 따라 조금 달라질 수 있습니다.</p></section>`
+        : c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}
+      ${x ? `<section class="dt-sec"><h3>누가 무엇을 하나요</h3><div class="cd-two"><div><h4>내가 직접 하는 것</h4>${ul(x.me)}</div><div><h4>장인이 맡는 것</h4>${ul(x.help)}</div></div></section>
+      <section class="dt-sec"><h3>이 클래스가 다른 점</h3><div class="cd-diff">${x.diff.map(([a, b]) => `<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div></section>
+      <section class="dt-sec"><h3>만나는 장인</h3><div class="cd-maker"><p class="cd-who">${esc(h.who)}<small>${esc(h.name)} 보유자</small></p><p class="cd-p">${esc(x.maker)}</p>
+        ${h.say ? sayHtml(h) : ''}<a class="cta line cd-room" href="#/items/${h.id}">${esc(h.who)} 보유자가 걸어온 길 보기</a></div></section>`
+        : h.say ? `<section class="dt-sec"><h3>보유자 이야기</h3>${sayHtml(h)}</section>` : ''}
+      ${give.length || bring.length ? `<section class="dt-sec"><h3>준비물</h3><dl class="dt-kv">${give.length ? `<dt>드리는 것</dt><dd>${give.map(esc).join(', ')}</dd>` : ''}<dt>가져올 것</dt><dd>${bring.length ? bring.map(esc).join(', ') : '없어요. 몸만 오세요.'}</dd></dl></section>` : ''}
+      ${x ? `<section class="dt-sec"><h3>안전하게 하려면</h3>${ul(x.safe, 'cd-list')}</section>
+      <section class="dt-sec"><h3>가져간 뒤에</h3>${c.takeaway ? `<p class="cd-p">${esc(c.takeaway)}. 만든 것은 그날 들고 갑니다.</p>` : ''}${ul(x.after, 'cd-list')}</section>` : ''}
+      <section class="dt-sec"><h3>신청과 환불</h3><p>${esc(c.refund || D.refund)}</p></section>
+      ${faq.length ? `<section class="dt-sec"><h3>자주 묻는 것</h3><div class="cd-faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>` : ''}`;
+  }
   /* 보유자의 말: 현희 기획안 seed 의 공개 인터뷰 인용(출처 함께) */
   const sayHtml = (h) => h.say ? `<blockquote class="dt-say"><p>“${esc(h.say[0])}”</p><cite>${esc(h.who)} ${esc(h.name)} 보유자 · ${esc(h.say[1])}</cite></blockquote>` : '<p>보유자에게 확인한 뒤 싣습니다.</p>';
   /* 국가유산포털 종목 주소 (국가무형유산 17·ZZ, 대구 무형유산 22·22) */
