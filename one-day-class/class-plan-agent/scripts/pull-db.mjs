@@ -30,7 +30,7 @@ for (const [table, columns] of Object.entries(SNAPSHOT_TABLES)) {
     const body = await res.text();
     console.error(`${table} 표를 읽지 못했습니다 (${res.status}). ${body.slice(0, 300)}`);
     if (res.status === 404 || /does not exist|schema cache/.test(body)) {
-      console.error('  표가 아직 없으면 supabase/migrations 의 20261213050000 → 20261213050050 → 20261213050100 순서로 먼저 돌려 주세요.');
+      console.error('  표가 아직 없으면 supabase/migrations 의 20261213050200 → 20261213210000 → 20261213090000 → 20261213210100 → 20261213220000 → 20261213220100 순서로 먼저 돌려 주세요.');
     }
     process.exit(1);
   }
