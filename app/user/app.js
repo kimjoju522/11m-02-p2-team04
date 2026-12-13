@@ -82,7 +82,7 @@
      없는 종목(조각장·단청장·창호장)은 박물관 유물 사진을 그대로 쓰되 흑백 대신 컬러로 보여 준다. 출처는 '만드는 과정'과 같게 적는다 */
   const ROOM_PIC = {
     somokjang: { src: 'images/heritage/somokjang-4.jpg', alt: '짜 맞춘 가구를 조임쇠로 잡아 둔 모습', credit: '국가유산청, 소목장 ‘조임쇠로 고정’ · 공공누리 제4유형(출처표시·비상업·변경금지)' },
-    daegojang: { src: 'images/heritage/daegojang-4.jpg', alt: '북통 무늬에 색을 입히는 손', credit: '국가유산청 무형유산기록관, 윤종국 악기장 ‘단청 하기’(사진 30405) · 공공누리 제4유형(출처표시·비상업·변경금지)' },
+    daegojang: { src: 'images/heritage/daegojang-5.jpg', alt: '큰북에 씌운 가죽의 가장자리를 손질하는 모습', credit: '국가유산청, 대구 대고장 작업 사진 · 공공누리 제4유형(출처표시·비상업·변경금지)' },
     mopiljang: { src: 'images/heritage/mopiljang-4.jpg', alt: '붓대에 촉을 끼워 완성한 붓 네 자루', credit: '대구무형유산전수교육관, 모필장 페이지 완성한 붓 네 자루 · 재사용 허락 미확인 · 내부 MVP 시연용' },
     hahyangju: { src: 'images/heritage/hahyangju-3.jpg', alt: '찐 쌀을 손으로 헤치는 모습', credit: '하향주 누리집 OUR ORIGIN 사진 · 재사용 허락 미확인 · 내부 MVP 시연용' }
   };
