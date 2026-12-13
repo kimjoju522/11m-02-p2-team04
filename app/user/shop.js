@@ -271,7 +271,8 @@
     try { rows = await api('/rest/v1/heritage_steps?select=*&item_id=eq.' + encodeURIComponent(id) + '&order=step_no'); } catch (e) { return; }
     if (!rows.length || !document.body.contains(box)) return;
     const e = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const photo = (r) => (r.image_path && r.image_path.startsWith('data/hand7/')
+    /* 조각장은 사진 경로가 heritage/jogakjang/… 라서(공공누리 제1유형 교체분) 경로 앞부분을 따지지 않는다. 파일이 없으면 figure 를 지운다 */
+    const photo = (r) => (r.image_path
       ? `<figure><img src="images/heritage/${e(id)}-${r.step_no}.jpg" alt="${e(r.image_alt)}" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='images/heritage/${e(id)}-${r.step_no}.png'}else{this.closest('figure').remove()}"><figcaption>${e(r.image_credit)}${r.image_license ? ' · ' + e(r.image_license) : ''}</figcaption></figure>` : '');
     box.innerHTML = `<h3>만드는 과정</h3><ol class="dt-steps">${rows.map((r) => `<li><div><b>${e(r.easy_title)}${r.term ? ` <small>(${e(r.term)})</small>` : ''}</b><p>${e(r.body)}</p>${photo(r)}</div></li>`).join('')}</ol>`;
     box.hidden = false;
