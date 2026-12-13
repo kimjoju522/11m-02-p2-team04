@@ -662,11 +662,11 @@ window.GOODS_DETAIL = {
       },
       {
        "label": "KC 인증정보",
-       "value": "안전확인 신고번호 SU-CH01-2027"
+       "value": "KC 인증 대상 아님 (USB 5V 전원, 켜기·끄기·밝기 조절만 있는 조명)"
       },
       {
        "label": "정격전압, 소비전력",
-       "value": "AC 220V 60Hz / 약 8W (LED 전구 기준)"
+       "value": "DC 5V (USB-C 전원, 어댑터 별도)"
       },
       {
        "label": "동일모델의 출시년월",
@@ -1058,7 +1058,7 @@ window.GOODS_DETAIL = {
       },
       {
        "label": "KC 인증정보",
-       "value": "전파법 적합등록 R-R-DOO-DG-01"
+       "value": "전파 인증 정보는 인증을 마친 뒤 안내해요"
       },
       {
        "label": "정격전압·소비전력",
@@ -1244,7 +1244,7 @@ window.GOODS_DETAIL = {
      "content": [
       {
        "type": "paragraph",
-       "text": "한때 술 빚기를 멈춰야 했던 때도 있었습니다. 보유자는 새 제조장을 마련해 다시 하향주를 빚기 시작했습니다."
+       "text": "한때 술 빚기를 멈춰야 했던 때도 있었습니다. 보유자는 지금 새 제조장을 마련해 다시 빚을 준비를 하고 있습니다."
       },
       {
        "type": "paragraph",
