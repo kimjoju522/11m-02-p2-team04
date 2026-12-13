@@ -37,11 +37,28 @@
      첫 장(<종목>.webp)은 목록 카드·상세 큰 사진, 나머지(<종목>-2.webp …)는 상세의 '수업 모습' 사진 */
   const CLASS_PIC = { jogakjang: 3, dancheongjang: 4, mopiljang: 3, hahyangju: 2 };
   const classPic = (h) => (CLASS_PIC[h.id] ? `images/class/${h.id}.webp` : '');
-  const classShots = (h, name) => {
-    const n = CLASS_PIC[h.id] || 0;
-    if (n < 2) return '';
-    const list = Array.from({ length: n - 1 }, (_, k) => `<li><img src="images/class/${h.id}-${k + 2}.webp" alt="${esc(name)} 수업 모습 예시 ${k + 1}" loading="lazy"></li>`).join('');
-    return `<ul class="cls-more" aria-label="수업 모습 예시">${list}</ul>`;
+  /* 상세의 '수업 모습' 사진: 굿즈 상세처럼 사진 한 장 → 작은 제목·제목·설명 순서로, 알맞은 글 칸 바로 뒤에 놓는다.
+     img: images/class/<종목>-<img>.webp, after: intro(이 클래스는) · plan(진행 순서) · who(누가 무엇을) · give(준비물) */
+  const CLASS_SHOTS = {
+    jogakjang: [
+      { img: 2, after: 'intro', eb: '수업 모습', t: '망치로 두드려 모양을 잡아요', p: '은판을 받침 위에 올리고 망치로 두드려 둥글게 맙니다. 보유자가 곁에서 힘과 각도를 잡아 줍니다.' },
+      { img: 3, after: 'who', eb: '완성', t: '내 손가락에 맞춘 은반지', p: '문양을 새기고 다듬은 반지를 끼워 보고, 그날 바로 들고 갑니다.' }],
+    dancheongjang: [
+      { img: 2, after: 'intro', eb: '수업 모습', t: '연한 색부터 차례로 올려요', p: '옮긴 밑그림을 따라 붓으로 색을 채웁니다. 한 색이 마르면 다음 색을 올리고, 두세 번 덧칠해 색을 고르게 합니다.' },
+      { img: 3, after: 'plan', eb: '공방', t: '여럿이 함께 칠하는 공방', p: '보유자가 자리마다 돌며 붓 쥐는 법과 색 올리는 순서를 짚어 줍니다.' },
+      { img: 4, after: 'give', eb: '준비물', t: '자리마다 미리 놓아 둔 재료', p: '컵받침 바탕과 붓, 안료, 팔레트를 자리에 준비해 둡니다. 물감이 묻어도 되는 옷만 입고 오세요.' }],
+    mopiljang: [
+      { img: 3, after: 'intro', eb: '시연', t: '보유자의 손을 먼저 봐요', p: '털을 고르고 가지런히 맞추는 과정을 보유자가 먼저 보여 줍니다.' },
+      { img: 2, after: 'plan', eb: '수업 모습', t: '털을 빗고 묶어 붓촉을 만들어요', p: '미리 준비된 털을 쇠빗으로 빗어 가지런히 하고, 실로 묶어 붓대에 끼웁니다.' }],
+    hahyangju: [
+      { img: 2, after: 'intro', eb: '수업 모습', t: '고두밥과 누룩을 버무려요', p: '미리 쪄서 식힌 고두밥에 누룩과 물을 넣고 손으로 고루 버무립니다. 다 버무린 술은 용기에 담아 집에서 익힙니다.' }]
+  };
+  /* 한 클래스 상세에서 쓰는 사진 꺼내기. 아직 안 쓴 사진은 마지막에 rest() 로 모두 붙인다 */
+  const classShots = (h) => {
+    const list = CLASS_SHOTS[h.id] || [], used = new Set();
+    const fig = (s) => `<figure class="cls-shot"><img src="images/class/${h.id}-${s.img}.webp" alt="${esc(s.t)}" loading="lazy"><figcaption><p class="cls-eb">${esc(s.eb)} · 예시 이미지</p><h4>${esc(s.t)}</h4><p>${esc(s.p)}</p></figcaption></figure>`;
+    const take = (key) => list.filter((s) => (key === '*' || s.after === key) && !used.has(s)).map((s) => { used.add(s); return fig(s); }).join('');
+    return { at: take, rest: () => take('*') };
   };
   const credit = (h) => `유형 예시 · ${ART[h.id].work} · ${ART[h.id].from} 소장 · 공공누리 제1유형`;
   const motif = (id) => `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">${(ART[id] || {}).line || ''}</svg>`;
@@ -205,7 +222,7 @@
         return `<div class="svc"><div class="dt-wrap"><article>
           ${back('#/classes', '원데이 클래스')}<p class="dt-k">${esc(h.name)} · ${esc(h.kind || '무형유산')} · 원데이 클래스${c.example ? ' · 예시' : isPast(c) ? ' · 지난 회차' : ''}</p>
           <h2>${esc(c.name)}</h2><p class="dt-lede">${esc(c.intro)}</p>
-          ${classPic(h) ? `<figure class="dt-fig cls-fig"><img src="${classPic(h)}" alt="${esc(c.name)} 예시 이미지"><figcaption>클래스 예시 이미지예요. 실제 수업 모습과 다를 수 있어요.</figcaption></figure>${classShots(h, c.name)}` : figure(h)}
+          ${classPic(h) ? `<figure class="dt-fig cls-fig"><img src="${classPic(h)}" alt="${esc(c.name)} 예시 이미지"><figcaption>클래스 예시 이미지예요. 실제 수업 모습과 다를 수 있어요.</figcaption></figure>` : figure(h)}
           ${classMore(c, h, x, steps, give, bring)}
         </article><aside class="panel">${c.example ? '<p class="plain">날짜·금액·정원은 임시값이에요. 신청은 아직 받지 않아요.</p>' : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
           <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' + (window.GM.alertBtn ? window.GM.alertBtn(h.id) : '') : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
@@ -334,23 +351,25 @@
   }
   function classMore(c, h, x, steps, give, bring) {
     const ul = (a, cls) => `<ul${cls ? ` class="${cls}"` : ''}>${a.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
-    let t = 0;
-    const plan = steps.map((s) => { const a = t; t += Number(s.minutes) || 0; return `<li><span class="pl-t">${s.minutes ? `${a}–${t}분` : ''}</span><div><b>${esc(s.stage)}</b><p>${esc(s.content)}</p></div></li>`; }).join('');
+    /* 단계 시간: '15~20' 처럼 범위로 적힌 값도 있어, 누적(0–15분) 대신 그 단계에 드는 시간(15~20분)을 그대로 보여 준다 */
+    const plan = steps.map((s) => { const m = String(s.minutes || '').trim(); return `<li><span class="pl-t">${m ? `${esc(m)}분` : ''}</span><div><b>${esc(s.stage)}</b><p>${esc(s.content)}</p></div></li>`; }).join('');
     const glance = [['시간', c.minutes && c.minutes + '분'], ['난이도', x && x.lvl && `<i class="lv lv${x.lvl}" aria-hidden="true"><b></b><b></b><b></b></i>${LVL[x.lvl]}`, true],
       ['대상', c.target], ['정원', c.capacity && (c.minPeople ? `${c.minPeople}~${c.capacity}명` : c.capacity + '명')], ['가져가는 것', c.takeaway]].filter((g) => g[1]);
+    const sh = classShots(h);
     const faq = x ? [...x.faq, ...(D.faqAll || []).map(([q, a]) => (q.startsWith('장소') && c.place ? [q, `${c.place}에서 합니다. 자세한 길은 신청한 분께 따로 알려 드립니다.`] : [q, a]))] : [];
     return `<dl class="cd-glance">${glance.map(([k, v, raw]) => `<div><dt>${k}</dt><dd>${raw ? v : esc(v)}</dd></div>`).join('')}</dl>
-      ${x ? `<section class="dt-sec"><h3>이 클래스는</h3>${x.intro.map((p) => `<p class="cd-p">${esc(p)}</p>`).join('')}</section>` : ''}
+      ${x ? `<section class="dt-sec"><h3>이 클래스는</h3>${x.intro.map((p) => `<p class="cd-p">${esc(p)}</p>`).join('')}</section>` : ''}${sh.at('intro')}
       ${plan ? `<section class="dt-sec"><h3>진행 순서</h3><ol class="cd-plan">${plan}</ol><p class="cd-fine">시간은 예정이며 그날 인원에 따라 조금 달라질 수 있습니다.</p></section>`
-        : c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}
-      ${x ? `<section class="dt-sec"><h3>누가 무엇을 하나요</h3><div class="cd-two"><div><h4>내가 직접 하는 것</h4>${ul(x.me)}</div><div><h4>장인이 맡는 것</h4>${ul(x.help)}</div></div></section>
+        : c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}${sh.at('plan')}
+      ${x ? `<section class="dt-sec"><h3>누가 무엇을 하나요</h3><div class="cd-two"><div><h4>내가 직접 하는 것</h4>${ul(x.me)}</div><div><h4>장인이 맡는 것</h4>${ul(x.help)}</div></div></section>${sh.at('who')}
       <section class="dt-sec"><h3>이 클래스가 다른 점</h3><div class="cd-diff">${x.diff.map(([a, b]) => `<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div></section>
       <section class="dt-sec"><h3>만나는 장인</h3><div class="cd-maker"><p class="cd-who">${esc(h.who)}<small>${esc(h.name)} 보유자</small></p><p class="cd-p">${esc(x.maker)}</p>
         ${h.say ? sayHtml(h) : ''}<a class="cta line cd-room" href="#/items/${h.id}">${esc(h.who)} 보유자가 걸어온 길 보기</a></div></section>`
         : h.say ? `<section class="dt-sec"><h3>보유자 이야기</h3>${sayHtml(h)}</section>` : ''}
-      ${give.length || bring.length ? `<section class="dt-sec"><h3>준비물</h3><dl class="dt-kv">${give.length ? `<dt>드리는 것</dt><dd>${give.map(esc).join(', ')}</dd>` : ''}<dt>가져올 것</dt><dd>${bring.length ? bring.map(esc).join(', ') : '없어요. 몸만 오세요.'}</dd></dl></section>` : ''}
+      ${give.length || bring.length ? `<section class="dt-sec"><h3>준비물</h3><dl class="dt-kv">${give.length ? `<dt>드리는 것</dt><dd>${give.map(esc).join(', ')}</dd>` : ''}<dt>가져올 것</dt><dd>${bring.length ? bring.map(esc).join(', ') : '없어요. 몸만 오세요.'}</dd></dl></section>` : ''}${sh.at('give')}
       ${x ? `<section class="dt-sec"><h3>안전하게 하려면</h3>${ul(x.safe, 'cd-list')}</section>
       <section class="dt-sec"><h3>가져간 뒤에</h3>${c.takeaway ? `<p class="cd-p">${esc(c.takeaway)}. 만든 것은 그날 들고 갑니다.</p>` : ''}${ul(x.after, 'cd-list')}</section>` : ''}
+      ${sh.rest()}
       <section class="dt-sec"><h3>신청과 환불</h3><p>${esc(c.refund || D.refund)}</p></section>
       ${payHtml('class', c.price, '1명 {w}을 결제하면')}
       ${faq.length ? `<section class="dt-sec"><h3>자주 묻는 것</h3><div class="cd-faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>` : ''}`;
