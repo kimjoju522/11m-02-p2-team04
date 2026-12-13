@@ -731,12 +731,13 @@
       store.set('after', '#/adult/' + ref);
       return `<div class="svc narrow">${G.head('성인 인증', '술은 성인 인증을 마친 회원만 살 수 있어요. 먼저 로그인해 주세요.')}<div class="stack"><a class="cta" href="#/login">로그인</a><a class="cta line" href="#/signup">회원가입</a></div></div>`;
     }
-    if (G.adultOk()) return `<div class="svc narrow">${G.head('성인 인증을 마쳤어요', '1년 동안 다시 인증하지 않아도 돼요.')}<div class="stack"><a class="cta" href="${backTo(ref)}">상품으로 돌아가기</a></div></div>`;
+    const trial = !!(cfg.portone && cfg.portone.test);   /* 무료 테스트 채널: 실제 성인 확인으로 믿지 않는다 */
+    if (G.adultOk()) return `<div class="svc narrow">${G.head('성인 인증을 마쳤어요', '1년 동안 다시 인증하지 않아도 돼요.' + (trial ? ' 지금은 시험 중인 인증이에요.' : ''))}<div class="stack"><a class="cta" href="${backTo(ref)}">상품으로 돌아가기</a></div></div>`;
     const real = !!cfg.portone;
     return `<div class="svc narrow">${back(backTo(ref), '상품')}${G.head('성인 인증', '하향주는 술이라 19세 이상만 살 수 있어요. 한 번 인증하면 1년 동안 유지돼요.')}
     <div class="panel"><p class="gd-adult small"><span class="gd-19" aria-label="19세 이상">19</span>19세 미만 미성년자에게 판매할 수 없습니다.</p>
       <div class="btns"><button class="cta" data-act="adultPass" data-ref="${esc(ref)}" ${real ? '' : 'disabled'}>휴대폰 본인인증${real ? '하기' : ' · 연결 준비 중'}</button></div>
-      ${real ? '<p class="fine">통신사 본인확인(PASS·문자)으로 생년월일만 확인해요. 이름·전화번호·생년월일은 저장하지 않고, 인증한 날짜만 남겨요.</p>' : `
+      ${real ? `${trial ? '<p class="adult-trial">시험 중인 인증이에요. 정식 계약 전 무료 테스트 연결이라, 실제 성인 확인으로 쓰지 않아요.</p>' : ''}<p class="fine">통신사 본인확인(PASS·문자)으로 생년월일만 확인해요. 이름·전화번호·생년월일은 저장하지 않고, 인증한 날짜만 남겨요.</p>` : `
       <p class="or"><span>시연용 확인</span></p>
       <form id="adultForm" class="form" data-ref="${esc(ref)}">
         <label>생년월일<input name="birth" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0, 10)}" required></label>
@@ -773,7 +774,7 @@
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || '성인 인증을 마치지 못했어요');
     await loadAdult();
-    toast('성인 인증을 마쳤어요');
+    toast(cfg.portone && cfg.portone.test ? '성인 인증을 마쳤어요 (시험 인증)' : '성인 인증을 마쳤어요');
   }
   G.actions.adultPass = async (el) => {
     const ref = el.dataset.ref || '';

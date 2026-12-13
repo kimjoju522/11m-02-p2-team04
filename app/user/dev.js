@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = __dirname;
-const NAMES = ['GEMINI_API_KEY', 'GEMINI_MODEL', 'GROQ_API_KEY', 'GROQ_MODEL', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'PORTONE_STORE_ID', 'PORTONE_CHANNEL_KEY', 'PORTONE_API_SECRET', 'SUPABASE_SERVICE_ROLE_KEY', 'PORTONE_PAY_CHANNEL_KEY', 'PORTONE_PAY_LIVE'];
+const NAMES = ['GEMINI_API_KEY', 'GEMINI_MODEL', 'GROQ_API_KEY', 'GROQ_MODEL', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'PORTONE_STORE_ID', 'PORTONE_CHANNEL_KEY', 'PORTONE_API_SECRET', 'SUPABASE_SERVICE_ROLE_KEY', 'PORTONE_PAY_CHANNEL_KEY', 'PORTONE_PAY_LIVE', 'PORTONE_ADULT_LIVE'];
 
 /* app/user/.env 를 먼저, 없는 값은 app/manager/.env 에서 위 이름만 가져온다 */
 for (const file of [path.join(ROOT, '.env'), path.join(ROOT, '..', 'manager', '.env')]) {

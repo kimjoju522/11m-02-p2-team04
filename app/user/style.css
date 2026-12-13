@@ -691,3 +691,6 @@ footer a b{font-weight:700}
 
 /* 견본 상품 주문서 미리보기 안내 */
 .o-demo{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted);text-align:center;word-break:keep-all}
+
+/* 성인인증이 무료 테스트 채널일 때 */
+.adult-trial{margin:14px 0 0;padding:10px 12px;border:1px solid var(--line,#d8d2c4);background:rgba(0,0,0,.03);font-size:13px;line-height:1.6;word-break:keep-all}

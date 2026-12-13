@@ -18,7 +18,8 @@ module.exports = (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   /* 휴대폰 본인인증(PortOne): 상점 아이디와 채널 키는 공개 값. 서버 쪽 비밀 키까지 있어야 켠다 */
   const store = (process.env.PORTONE_STORE_ID || '').trim(), channel = (process.env.PORTONE_CHANNEL_KEY || '').trim();
-  const portone = store && channel && process.env.PORTONE_API_SECRET && process.env.SUPABASE_SERVICE_ROLE_KEY ? { storeId: store, channelKey: channel } : null;
+  const portone = store && channel && process.env.PORTONE_API_SECRET && process.env.SUPABASE_SERVICE_ROLE_KEY ? { storeId: store, channelKey: channel, test: process.env.PORTONE_ADULT_LIVE !== '1' } : null;
+  /* 성인인증도 무료 테스트 채널이라, PORTONE_ADULT_LIVE=1(정식 계약 채널)을 넣기 전까지 화면에 '시험 중'을 적는다 */
   /* 카드 결제(PortOne): 결제용 채널 키도 공개 값. 결제 확인(api/pay)에 쓰는 비밀 키까지 있어야 켠다.
      PORTONE_PAY_LIVE=1 을 넣기 전까지는 시험 결제로 보고, 화면에 '실제로 청구되지 않아요'를 적는다 */
   const payKey = (process.env.PORTONE_PAY_CHANNEL_KEY || '').trim();
