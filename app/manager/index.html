@@ -1561,6 +1561,8 @@ async function loadOnline(quiet){
   else{const [orders,products,asks,apps,webcls]=await Promise.all([sb('/rest/v1/orders?select=*,products(title,item_id)&order=created_at.desc&limit=200'),sb('/rest/v1/products?select=*&order=created_at.desc'),sb('/rest/v1/inquiries?select=id,category,body,answer,answered_at,created_at,orders(receiver,products(title))&order=created_at.desc&limit=200').catch(()=>null),sb('/rest/v1/applications?select=id,class_id,name,phone,people,message,status,created_at,updated_at,classes(title,item_id)&is_demo=eq.false&order=created_at.desc&limit=300').catch(()=>null),sb('/rest/v1/classes?select=id,status,updated_at&id=like.gm-*').catch(()=>null)]);
    const fresh=orders.filter(o=>o.status==='ordered'&&!before.includes(o.id)).length;
    ONLINE={orders,products,classes:webcls,apps:apps||[],appErr:apps?'':'클래스 신청을 불러오지 못했어요.',asks:asks||[],askErr:asks?'':'문의를 불러오지 못했어요. 문의 표가 DB에 있는지 확인해 주세요.',role,err:'',loaded:true};
+   /* 사용자 웹 '클래스 열리면 알림 받기' 종목별 신청 수 (누가 했는지는 안 받음) */
+   ONLINE.alerts=(await sb('/rest/v1/rpc/class_alert_counts',{method:'POST',body:{}}).catch(()=>[]))||[];
    const freshAsk=asksOpen().filter(q=>!beforeAsk.includes(q.id)).length;
    const freshApp=appsNew().filter(a=>!beforeApp.includes(a.id)).length;
    if(quiet&&(fresh||freshAsk||freshApp))toast([freshApp?'새 클래스 신청 '+freshApp+'건':'',fresh?'새 굿즈 주문 '+fresh+'건':'',freshAsk?'새 문의 '+freshAsk+'건':''].filter(Boolean).join(' · ')+'이 들어왔어요')}
@@ -1973,7 +1975,7 @@ function clsModal(c,copy){
  const f=(n,l,o={})=>`<div class="f"><label>${l}${o.req?' <span class="req">*</span>':''}${o.hint?` <small>${o.hint}</small>`:''}</label>${o.area?`<textarea name="${n}" maxlength="${o.max||300}" placeholder="${esc(o.ph||'')}" ${o.req?'required':''}>${esc(o.val??'')}</textarea>`:`<input name="${n}" type="${o.type||'text'}" value="${esc(o.val??'')}" placeholder="${esc(o.ph||'')}" ${o.min!=null?`min="${o.min}"`:''} ${o.req?'required':''}>`}</div>`;
  modal(copy?'다른 날짜로 또 열기':isNew?'새 클래스 개설':'클래스 고치기',`<form id="clsf" data-form="cls" data-id="${isNew?'':esc(v.id)}">
  ${copy?`<p class="small muted">‘${esc(v.name)}’의 내용을 그대로 가져왔어요. 날짜와 시간만 새로 정해 주세요.</p>`:''}
- <div class="f"><label>종목 (무형유산 보유자) <span class="req">*</span></label><select name="hid">${hs.map(h=>`<option value="${h.id}" ${h.id===(v.hid||who()||'h1')?'selected':''}>${esc(h.name)} · ${esc((S.elders.find(e=>e.hid===h.id)||{}).name||'')}</option>`).join('')}</select></div>
+ <div class="f"><label>종목 (무형유산 보유자) <span class="req">*</span></label><select name="hid">${hs.map(h=>`<option value="${h.id}" ${h.id===(v.hid||ui.newHid||who()||'h1')?'selected':''}>${esc(h.name)} · ${esc((S.elders.find(e=>e.hid===h.id)||{}).name||'')}</option>`).join('')}</select></div>
  ${f('name','클래스 이름',{req:1,val:v.name,ph:'예: 조각장과 보내는 하루 — 나무 소품 만들기'})}
  ${f('intro','한 줄 소개',{req:1,area:1,val:intro,ph:'예: 조각칼로 나무에 나만의 무늬를 새겨 작은 소품을 만들어요.',hint:'사용자 웹 클래스 카드에 보여요'})}
  <div class="fg">${f('date','날짜',{type:'date',req:1,val:copy?'':v.date,min:today()})}${f('time','시작 시간',{type:'time',req:1,val:v.time})}</div>
@@ -2186,7 +2188,7 @@ function vHome(only){
  const oWait=!!SBS&&(SB===undefined||(!!SB&&!ONLINE.loaded)),oErr=!!(SB&&SBS&&ONLINE.loaded&&ONLINE.err)?ONLINE.err:'';
  const perfHead=`<div class="perfh"><div><h2 style="margin:0">성과</h2><div class="note">${live?'사용자 웹에 들어온 실제 기록이에요.':oWait?'사용자 웹의 실제 기록을 불러오는 중이에요…':oErr?'실제 기록을 불러오지 못했어요.':'예시 숫자예요. 직원 계정으로 온라인 연결하면 실제 기록이 보여요.'}</div></div><div class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</div></div>`;
 
- if(only==='stats')return ph('일정·성과','성과·통계','사용자 웹에 들어온 신청·주문·테스트 결과예요. 아래 ‘다음 홍보’는 이 숫자로 고른 추천이에요.')+recsHtml().replace('성과를 보고 고르기','다음 홍보로 이어 가기')+perfHead+kpis+det+trend;
+ if(only==='stats')return ph('일정·성과','성과·통계','사용자 웹에 들어온 신청·주문·테스트 결과예요. 아래 ‘다음 홍보’는 이 숫자로 고른 추천이에요.')+recsHtml().replace('성과를 보고 고르기','다음 홍보로 이어 가기')+alertCard()+perfHead+kpis+det+trend;
  /* ── 업무 현황: 지금 처리할 숫자 · 처리율 원형 · 홍보 단계 · 종목별 남은 일
     전통색: 쪽빛(할 일·처리율) · 황토(신청·주문) · 쪽빛 단계(홍보) / 상태는 다홍·치자·녹 + 기호·글자 */
  const JJ='#2f5597',HT='#b8743a',SR=['#9cb2da','#6e8ec6','#4a6fae','#2a4a80'];
@@ -2349,9 +2351,14 @@ function nextRecs(){
  const ps=live?(ONLINE.products||[]).filter(x=>x.status==='published'&&mine(DBHID[x.item_id]||'')).map(x=>({name:x.title,stock:+x.stock||0,pid:String(x.id).startsWith('gm-')&&prd(x.id.slice(3))?x.id.slice(3):''}))
   :S.products.filter(x=>x.published&&mine(x.hid)).map(x=>({name:x.name,stock:+x.stock||0,pid:x.id}));
  ps.filter(x=>x.stock>=10).sort((a,b)=>b.stock-a.stock).slice(0,2).forEach(x=>out.push({k:'goods',t:`재고가 많은 굿즈 · ${x.name}`,v:`${x.stock}개 남음`,pid:x.pid,sc:.5}));
+ alertRows().filter(r=>r.n&&!r.open).forEach(r=>out.push({k:'class',t:`클래스를 기다리는 종목 · ${r.name}`,v:`알림 신청 ${r.n}명 · 열린 클래스 없음`,hid:r.hid,sc:.6+Math.min(r.n,20)/50,open:1}));
  return out.sort((a,b)=>b.sc-a.sc).slice(0,4);
 }
-const recsHtml=()=>{const r=nextRecs();return `<div class="card"><h3>성과를 보고 고르기 <span class="tag t-auto">규칙</span></h3>${r.length?r.map(x=>`<div class="prow2"><span>${chip(KIND[x.k],kc(x.k))} ${esc(x.t)} <span class="muted small">${esc(x.v)}</span></span>${B('이 주제로 만들기','recgo',{k:x.k,cid:x.cid||'',pid:x.pid||''},'sm ai')}</div>`).join(''):'<div class="empty">지금은 먼저 알릴 것이 없어요. 아래에서 주제를 골라요.</div>'}<p class="small muted mt2">신청이 정원의 절반보다 적은 다가오는 클래스, 재고가 10개 넘게 남은 굿즈를 먼저 보여 줘요.</p></div>`};
+/* 종목별 '클래스 열리면 알림 받기' 신청 수와, 지금 열려 있는(다가오는) 클래스가 있는지 */
+const alertRows=()=>{const t=today(),a=ONLINE.alerts||[];return S.heritage.filter(h=>mine(h.id)).map(h=>({hid:h.id,name:h.name,n:+(a.find(x=>x.item_id===HIDDB[h.id])?.alerts||0),open:S.classes.some(c=>c.hid===h.id&&c.date>=t&&(c.published||c.live))})).sort((x,y)=>y.n-x.n)};
+const alertCard=()=>{if(!(SB&&SBS&&ONLINE.loaded))return '';const r=alertRows(),mx=Math.max(1,...r.map(x=>x.n));
+ return `<div class="card mt"><h3>클래스 알림 신청 · 종목별 <span class="tag t-auto">사용자 웹</span></h3>${r.some(x=>x.n)?meters(r.map(x=>({name:x.name,pct:Math.round(x.n/mx*100),fig:`${x.n}명`,tip:x.open?'다가오는 클래스 있음':'열린 클래스 없음 — 열면 이분들께 알려 주세요',warn:x.n&&!x.open?'열린 클래스 없음':'',act:'alertopen',d:{h:x.hid}})),'var(--k-class)','',1):'<div class="empty">아직 알림 신청이 없어요.</div>'}<p class="note mt2">사용자 웹에서 ‘클래스 열리면 알림 받기’를 누른 사람 수예요. 자동으로 알림이 가지 않으니, 클래스를 연 뒤 신청한 분들께 직접 알려 주세요.</p></div>`};
+const recsHtml=()=>{const r=nextRecs();return `<div class="card"><h3>성과를 보고 고르기 <span class="tag t-auto">규칙</span></h3>${r.length?r.map(x=>`<div class="prow2"><span>${chip(KIND[x.k],kc(x.k))} ${esc(x.t)} <span class="muted small">${esc(x.v)}</span></span>${x.open?B('클래스 열기','alertopen',{h:x.hid},'sm ok'):B('이 주제로 만들기','recgo',{k:x.k,cid:x.cid||'',pid:x.pid||''},'sm ai')}</div>`).join(''):'<div class="empty">지금은 먼저 알릴 것이 없어요. 아래에서 주제를 골라요.</div>'}<p class="small muted mt2">신청이 정원의 절반보다 적은 다가오는 클래스, 재고가 10개 넘게 남은 굿즈, 알림 신청이 있는데 열린 클래스가 없는 종목을 먼저 보여 줘요.</p></div>`};
 function vCarousel(){
  const T=[['class','원데이 클래스','열려 있는 클래스의 날짜·장소·참가비를 그대로 가져와 신청을 모아요','보유자 확인 있음'],['goods','굿즈','굿즈샵에 올린 상품의 가격·구성을 그대로 가져와 알려요','보유자 확인 있음'],['quiz','전생 테스트','테스트 참여를 늘리는 카드뉴스와 결과 유형 공유 카드를 만들어요','승인만'],['notice','기타 공지','행사·소식처럼 원본 값이 없는 공지예요. 날짜·장소를 담당자가 직접 넣어요','승인만']];
  return ph('마케팅 캐러셀','알릴 주제 고르기','주제를 고르면 AI가 인스타 카드뉴스 여러 장·본문·해시태그 초안을 써요. 날짜·금액·정원은 사실 확인을 거치고, 사람이 확인한 뒤에 올려요.')+recsHtml()+
@@ -3225,7 +3232,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  gphfirst(d){const f=$('form[data-form=gdet]'),p=f&&prd(f.dataset.id);if(!p)return;const g=gdetRead(f,p),[x]=g.photos.splice(+d.i,1);g.photos.unshift(x);save();render()},
  ordersgo(){ui.itab='orders';go('inbox')},dtab(d){ui.dtab=d.k;render()},
  tour(){ui.tour=0;if(ui.route!=='home')go('home');setTimeout(tourShow,50)},tournext(){ui.tour++;tourShow()},tourend(){ui.tour=null;tourShow()},
- clsnew(){clsModal(null)},clsedit(d){const c=cls(d.id);if(c)clsModal(c)},clscopy(d){const c=cls(d.id);if(c)clsModal(c,true)},
+ clsnew(){clsModal(null)},alertopen(d){ui.newHid=d.h;clsModal(null);ui.newHid=''},clsedit(d){const c=cls(d.id);if(c)clsModal(c)},clscopy(d){const c=cls(d.id);if(c)clsModal(c,true)},
  clsup(d){const c=cls(d.id);if(c)clsUp(c)},clsdown(d){const c=cls(d.id);if(c&&confirm(`‘${c.name}’을 사용자 웹에서 내릴까요? 새 신청을 받지 않게 돼요.`))clsDown(c)},
  openb(d){if(!mine((bk(d.id)||{}).hid))S.who='all';ui.sel=d.id;ui.rtab='prev';go('review')},
  wprev(){const t=ui.route,W=ui.wiz[t],k=WIZ[t].steps[W.step][0];W.err='';if(k==='q'&&W.qi>0)W.qi--;else if(W.step>0)W.step--;render()},
