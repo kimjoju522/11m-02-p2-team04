@@ -68,6 +68,19 @@
     return { at: take, rest: () => take('*') };
   };
   const credit = (h) => `유형 예시 · ${ART[h.id].work} · ${ART[h.id].from} 소장 · 공공누리 제1유형`;
+  /* 종목 소개(#/items/…) 맨 위 사진: '만드는 과정'에 이미 쓰는 실제 작업 사진 중 그 종목이 한눈에 보이는 것.
+     없는 종목(조각장·단청장·창호장)은 박물관 유물 사진을 그대로 쓰되 흑백 대신 컬러로 보여 준다. 출처는 '만드는 과정'과 같게 적는다 */
+  const ROOM_PIC = {
+    somokjang: { src: 'images/heritage/somokjang-4.jpg', alt: '짜 맞춘 가구를 조임쇠로 잡아 둔 모습', credit: '국가유산청, 소목장 ‘조임쇠로 고정’ · 공공누리 제4유형(출처표시·비상업·변경금지)' },
+    daegojang: { src: 'images/heritage/daegojang-4.jpg', alt: '북통 무늬에 색을 입히는 손', credit: '국가유산청 무형유산기록관, 윤종국 악기장 ‘단청 하기’(사진 30405) · 공공누리 제4유형(출처표시·비상업·변경금지)' },
+    mopiljang: { src: 'images/heritage/mopiljang-4.jpg', alt: '붓대에 촉을 끼워 완성한 붓 네 자루', credit: '대구무형유산전수교육관, 모필장 페이지 완성한 붓 네 자루 · 재사용 허락 미확인 · 내부 MVP 시연용' },
+    hahyangju: { src: 'images/heritage/hahyangju-3.jpg', alt: '찐 쌀을 손으로 헤치는 모습', credit: '하향주 누리집 OUR ORIGIN 사진 · 재사용 허락 미확인 · 내부 MVP 시연용' }
+  };
+  const roomFig = (h) => {
+    const r = ROOM_PIC[h.id];
+    return r ? `<figure class="room-ph is-photo"><img src="${r.src}" alt="${esc(r.alt)}"><figcaption>${esc(r.credit)}</figcaption></figure>`
+      : `<figure class="room-ph is-color"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>`;
+  };
   const motif = (id) => `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">${(ART[id] || {}).line || ''}</svg>`;
   const glyph = (h, big) => `<span class="glyph${big ? ' big' : ''}" aria-hidden="true">${h.glyph}</span>`;
   const head = (title, sub) => `<div class="svc-head"><h2>${title}${sub ? `<small>${sub}</small>` : ''}</h2></div>`;
@@ -193,7 +206,7 @@
       /* 킹 v85 '방' 구성: 이 유산은 · 기법과 재료 · 보유자 이야기 + 오른쪽 클래스 카드와 앞뒤 종목 */
       const i = D.items.indexOf(h), prev = D.items[(i + D.items.length - 1) % D.items.length], next = D.items[(i + 1) % D.items.length];
       const c = D.classes.find((x) => x.item === h.id);
-      return `<figure class="room-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>
+      return `${roomFig(h)}
       <div class="room-body"><article>
         ${back('#/', '처음으로')}<div class="room-head"><h2>${esc(h.name)}</h2><span class="hj">${ART[h.id].hj}</span></div><p class="room-k">${esc(h.kind)} · 대구 ${esc(h.gu)}에서 전승</p>
         ${h.status ? `<p class="dt-note">${esc(h.status)}</p>` : ''}

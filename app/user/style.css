@@ -734,3 +734,7 @@ footer a b{font-weight:700}
 .cls-eb{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
 .cls-shot h4{margin:0 0 8px;font-family:var(--serif);font-size:clamp(20px,2vw,26px);font-weight:500;line-height:1.4;word-break:keep-all}
 .cls-shot figcaption>p:last-child{margin:0;line-height:1.75;word-break:keep-all}
+/* 종목 소개 맨 위 사진: 컬러로. 실제 작업 사진(is-photo)은 사각형 그대로, 원래 크기보다 키우지 않게 */
+.room-ph.is-color img,.room-ph.is-photo img{filter:none}
+.room-ph.is-photo img{width:auto;height:auto;max-width:min(86%,1100px);max-height:62svh;object-fit:contain;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+@media (max-width:760px){.room-ph.is-photo img{max-width:calc(100% - 2*var(--pad));max-height:46svh}}
