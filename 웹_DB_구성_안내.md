@@ -30,7 +30,7 @@ flowchart LR
 ```
 
 - 웹 두 개와 DB 는 **서로 이어진 줄이 아니라 GitHub 에서 따로 갈라진다.** 웹은 실행 중에 Supabase 와 직접 이야기한다.
-- 지금은 **`kimseunghee` 브랜치**에 올린 내용이 배포되고 DB 에 적용된다. `main` 에 올리는 것만으로는 배포·DB 변경이 일어나지 않는다.
+- 지금 실제 사이트(Vercel 의 production)와 DB 는 **`kimseunghee` 브랜치**를 따른다. `main` 에 올린 내용은 DB 에 적용되지 않고 실제 사이트 주소도 바뀌지 않는다. 다만 Vercel 이 `main` 에서도 미리보기 배포를 시도할 수 있다.
 
 ## 폴더별 안내
 
