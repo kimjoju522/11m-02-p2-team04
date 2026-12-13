@@ -206,7 +206,7 @@
       }
       const rest = D.products.filter((p) => !(opt.ids || []).includes(p.id));
       const lead = '무형유산 보유자의 무늬와 솜씨를 일상 물건으로 옮겼습니다.';
-      return `${live ? `<div class="svc">${head('굿즈샵', lead + (opt.sample ? ' 아직은 기획 예시라 팔지 않아요.' : ''))}<div class="shop">${live}</div></div>` : ''}${rest.length ? `<div class="svc">${live ? '<h3 class="part">준비 중인 굿즈</h3>' : head('굿즈샵', lead + ' 아직은 기획 예시라 팔지 않아요.')}<div class="shop">${rest.map(goodsCard).join('')}</div>
+      return `${live ? `<div class="svc">${head('굿즈샵', lead)}<div class="shop">${live}</div></div>` : ''}${rest.length ? `<div class="svc">${live ? '<h3 class="part">준비 중인 굿즈</h3>' : head('굿즈샵', lead + ' 아직은 기획 예시라 팔지 않아요.')}<div class="shop">${rest.map(goodsCard).join('')}</div>
       <p class="svc-note">다른 종목의 굿즈도 준비하고 있어요.</p></div>` : ''}`;
     },
 

@@ -1108,8 +1108,8 @@ window.GOODS_DETAIL = {
  },
  "hahyang-set": {
   "id": "hahyangju",
-  "page_title": "하향주 연꽃 선물세트 — 대구광역시 무형유산 하향주",
-  "product_name": "하향주 연꽃 선물세트",
+  "page_title": "향 HYANG — 대구광역시 무형유산 하향주",
+  "product_name": "향 HYANG",
   "source_html": "hahyangju_detail.html",
   "header": [
    {
@@ -1119,7 +1119,7 @@ window.GOODS_DETAIL = {
    {
     "type": "heading",
     "level": 1,
-    "text": "하향주 연꽃 선물세트"
+    "text": "향 HYANG"
    },
    {
     "type": "paragraph",
@@ -1425,7 +1425,7 @@ window.GOODS_DETAIL = {
      "rows": [
       {
        "label": "제품명",
-       "value": "하향주 연꽃 선물세트"
+       "value": "향 HYANG"
       },
       {
        "label": "식품의 유형",

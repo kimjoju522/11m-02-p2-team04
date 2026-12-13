@@ -36,7 +36,7 @@ window.DATA = {
     { id: 'hahyangju', name: '하향주', one: '연꽃 향의 이름을 가진 전통 술',
       keep: '연꽃 컵받침',
       desc: '하향주는 시간을 들여 빚는 대구의 전통 술이에요.',
-      kind: "대구광역시 무형유산", gu: "달성군", no: 11, tech: ["국화·찹쌀·누룩", "비슬산 물", "시어머니에서 며느리로"], about: "국화·찹쌀·누룩과 비슬산 물로 빚어 연꽃 향이 난다는 술입니다. 신라 때 도성암을 다시 지으며 빚기 시작했다고 전하며, 유가 음동 밀양 박씨 종가에서 시어머니와 며느리로 이어 빚어 왔습니다.", status: "지금은 맛볼 수 없어요. 하향주는 2020년 봄 생산을 멈췄고, 2022년 7월 양조장이 문을 닫았어요. 공명은 하향주의 이야기와 빚는 법만 소개해요.", who: "박환희", say: ["하향주는 전통주에 대한 조상의 지혜와 고집의 결정체", "세계일보, 2014"],
+      kind: "대구광역시 무형유산", gu: "달성군", no: 11, tech: ["국화·찹쌀·누룩", "비슬산 물", "시어머니에서 며느리로"], about: "국화·찹쌀·누룩과 비슬산 물로 빚어 연꽃 향이 난다는 술입니다. 신라 때 도성암을 다시 지으며 빚기 시작했다고 전하며, 유가 음동 밀양 박씨 종가에서 시어머니와 며느리로 이어 빚어 왔습니다.", status: "하향주는 2020년 봄 생산을 멈췄고, 2022년 7월 양조장이 문을 닫았어요.", who: "박환희", say: ["하향주는 전통주에 대한 조상의 지혜와 고집의 결정체", "세계일보, 2014"],
       glyph: '香', color: '#7a5aa6', alcohol: true }
   ],
 
@@ -69,7 +69,7 @@ window.DATA = {
     { id: 'cardcase', item: 'jogakjang', name: '새김 SAEGIM', hook: '국가무형유산 조각장의 대나무·매화 금속 명함케이스', desc: '', images: ['goods/jogakjang_cardcase.webp', 'goods/jogakjang_cardcase_hand.webp'] },
     { id: 'window-lamp', item: 'changhojang', name: '살빛 SALBIT', hook: '대구 창호장이 손으로 짠 팔각 창살 벽 무드등', desc: '', images: ['goods/changhojang_lamp.webp', 'goods/changhojang_lamp_room.webp', 'goods/changhojang_lamp_wall.webp'] },
     { id: 'drum-speaker', item: 'daegojang', name: '둥 DOONG', hook: '큰북의 울림을 손바닥 위에', desc: '', images: ['goods/daegojang_speaker.webp', 'goods/daegojang_speaker_front.webp', 'goods/daegojang_speaker_angles.webp'] },
-    { id: 'hahyang-set', item: 'hahyangju', name: '하향주 연꽃 선물세트', hook: '연꽃 향을 품은 대구의 전통 약주, 잔 두 개와 함께', desc: '', adult: true, images: ['goods/hahyangju_set.png', 'goods/hahyangju_gift_box.png'] }
+    { id: 'hahyang-set', item: 'hahyangju', name: '향 HYANG', hook: '연꽃 향을 품은 대구의 전통 약주, 잔 두 개와 함께', desc: '', adult: true, images: ['goods/hahyangju_set.png', 'goods/hahyangju_gift_box.png'] }
   ],
 
   /* 홈 '장인이 걸어온 길' (킹 브랜치 v84 시안, 양유현). 내용은 국가유산포털·대구무형유산전수교육관·언론 보도에 공개된 것.

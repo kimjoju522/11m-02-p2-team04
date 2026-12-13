@@ -1655,7 +1655,7 @@ function vOnlineOrders(){
 /* 상품을 사용자 웹에 올리기 */
 function shopModal(p){
  const id='gm-'+p.id,cur=ONLINE.products.find(x=>x.id===id),alc=HIDDB[p.hid]==='hahyangju';
- modal('사용자 웹 굿즈샵에 올리기',`<form id="shf" data-form="shop" data-id="${esc(p.id)}" data-v="${esc(cur?.updated_at||'')}"><div class="f"><label>상품 이름</label><input name="title" maxlength="60" value="${esc(cur?.title||p.name.replace(/\s*\(시안\)\s*$/,''))}" required></div><div class="f"><label>설명</label><textarea name="desc" maxlength="2000">${esc(cur?.description||(p.motif?jo(p.motif,'을','를')+' 담은 굿즈예요. ':'')+(p.comp?'구성: '+p.comp:''))}</textarea></div><div class="f"><label>가격 (원) <small>${alc?'술 종목은 팔지 않아 비워 둬요':'비우면 가격 미정(주문 불가)'}</small></label><input name="price" type="number" min="1" value="${alc?'':cur?.price||p.price||''}" ${alc?'disabled':''}></div><div class="f"><label>사진 <small>${cur?.images?.length?'새로 고르면 바뀌어요':'없어도 돼요'}</small></label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="aioff"><input type="checkbox" name="sample" ${(cur?cur.is_sample:/시안/.test(p.name))?'checked':''}> 시안이에요 (주문 버튼을 막아요)</label></form>`,`<button class="btn pri" form="shf">사용자 웹에 올리기</button>`);
+ modal('사용자 웹 굿즈샵에 올리기',`<form id="shf" data-form="shop" data-id="${esc(p.id)}" data-v="${esc(cur?.updated_at||'')}"><div class="f"><label>상품 이름</label><input name="title" maxlength="60" value="${esc(cur?.title||p.name.replace(/\s*\(시안\)\s*$/,''))}" required></div><div class="f"><label>설명</label><textarea name="desc" maxlength="2000">${esc(cur?.description||(p.motif?jo(p.motif,'을','를')+' 담은 굿즈예요. ':'')+(p.comp?'구성: '+p.comp:''))}</textarea></div><div class="f"><label>가격 (원) <small>${alc?'술 가격은 DB 규칙을 바꾼 뒤 넣어요':'비우면 가격 미정(주문 불가)'}</small></label><input name="price" type="number" min="1" value="${alc?'':cur?.price||p.price||''}" ${alc?'disabled':''}></div><div class="f"><label>사진 <small>${cur?.images?.length?'새로 고르면 바뀌어요':'없어도 돼요'}</small></label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="aioff"><input type="checkbox" name="sample" ${(cur?cur.is_sample:/시안/.test(p.name))?'checked':''}> 시안이에요 (주문 버튼을 막아요)</label></form>`,`<button class="btn pri" form="shf">사용자 웹에 올리기</button>`);
 }
 async function shrink(file){
  const img=await createImageBitmap(file),k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
@@ -1791,7 +1791,7 @@ async function loadTpl(){if(TPL.loading)return;TPL.loading=true;const loc=S.tpl|
  try{if(SB&&SBS){const r=await sb('/rest/v1/page_templates?select=kind,body,updated_at');const g=k=>{const x=(r||[]).find(y=>y.kind===k);return{body:x?.body||'',at:x?.updated_at||''}};TPL={goods:g('goods'),class:g('class'),loaded:true,online:true}}
   else TPL={goods:{body:loc.goods||'',at:''},class:{body:loc.class||'',at:''},loaded:true}}
  catch(e){TPL={goods:{body:loc.goods||'',at:''},class:{body:loc.class||'',at:''},loaded:true,err:e.message}}render()}
-const POL_FB={refund_goods:['굿즈 교환·환불','받은 날부터 7일 안에 교환·환불할 수 있어요. 단순 변심이면 반품 배송비는 내가 내요. 받은 물건이 설명과 다르면 3개월 안에(안 날부터 30일) 무를 수 있고, 배송비는 공명이 내요.'],refund_custom:['주문 제작 굿즈 환불 제한','이 상품은 주문을 받고 하나씩 만들어서, 만들기 시작한 뒤에는 단순 변심으로 무를 수 없어요. 주문 전에 동의를 받아요.'],kc_salbit:['살빛 KC 인증','전기안전·전자파 인증 대상이 아니에요 (USB 5V 전원, 켜기·끄기·밝기 조절만 있는 조명). 어댑터는 들어 있지 않아요. KC 인증 어댑터를 써 주세요.'],radio_dung:['둥 전파 인증','전파 인증을 받은 제품이에요 (인증번호 R-R-○○○).'],liquor:['전통주 판매','공명에서는 술을 팔지 않아요. 술의 이야기와 빚는 법, 빚는 곳만 소개해요.']};
+const POL_FB={refund_goods:['굿즈 교환·환불','받은 날부터 7일 안에 교환·환불할 수 있어요. 단순 변심이면 반품 배송비는 내가 내요. 받은 물건이 설명과 다르면 3개월 안에(안 날부터 30일) 무를 수 있고, 배송비는 공명이 내요.'],refund_custom:['주문 제작 굿즈 환불 제한','이 상품은 주문을 받고 하나씩 만들어서, 만들기 시작한 뒤에는 단순 변심으로 무를 수 없어요. 주문 전에 동의를 받아요.'],kc_salbit:['살빛 KC 인증','전기안전·전자파 인증 대상이 아니에요 (USB 5V 전원, 켜기·끄기·밝기 조절만 있는 조명). 어댑터는 들어 있지 않아요. KC 인증 어댑터를 써 주세요.'],radio_dung:['둥 전파 인증','전파 인증을 받은 제품이에요 (인증번호 R-R-○○○).'],liquor:['전통주 판매','하향주 선물세트는 승인받은 전통주 제조자가 판매하고, 공명은 판매 화면만 제공해요. 성인 인증을 받은 분만 주문할 수 있어요.']};
 const GPOL=Object.keys(POL_FB);
 async function loadPol(){if(POL||!SB)return;POL={};try{(await sb('/rest/v1/policies?select=id,title,screen_text')).forEach(r=>POL[r.id]=[r.title,r.screen_text])}catch(e){}render()}
 const pol=id=>(POL&&POL[id])||POL_FB[id];
@@ -1902,7 +1902,7 @@ function gPreview(p,d){
  return `<div class="gprev"><div class="gpv-hd">사용자 웹 · 굿즈샵 상세페이지 미리 보기</div>
  ${d.photos[0]?`<img class="gpv-img" src="${esc(d.photos[0])}" alt="${esc(d.title)} 대표 사진">`:`<div class="gpv-noimg">${M('대표 사진')}</div>`}
  <div class="gpv-b"><p class="small muted">${esc(h.name)} × 공명</p><h3>${esc(d.title)||M('상품 이름')}</h3>${a.subtitle?`<p>${esc(a.subtitle)}</p>`:''}
- <p class="gpv-price">${alc?'판매하지 않아요':+d.price>0?won(+d.price):M('가격')}</p><p class="small">${ship?esc(ship):M('배송')}</p>${d.sample?'<p class="small muted">시안이라 주문 버튼이 막혀 있어요</p>':''}
+ <p class="gpv-price">${alc?'가격 준비 중 · 성인 인증 상품':+d.price>0?won(+d.price):M('가격')}</p><p class="small">${ship?esc(ship):M('배송')}</p>${d.sample?'<p class="small muted">시안이라 주문 버튼이 막혀 있어요</p>':''}
  ${a.hook?`<p class="gpv-hook">${esc(a.hook)}</p>`:''}${a.description?`<p>${esc(a.description)}</p>`:''}
  ${sec('공감',a.intro_scene?`<p>${esc(a.intro_scene)}</p>`:'')}${sec('전통의 의미',a.story_tradition?`<p>${esc(a.story_tradition)}</p>`:'')}
  ${sec('셀링 포인트',(a.points||[]).map((x,i)=>`<p><b>POINT ${String(i+1).padStart(2,'0')} · ${esc(x.title)}</b><br>${esc(x.text)}</p>`).join(''))}
@@ -1929,7 +1929,7 @@ function vGpage(){
   <input type="file" multiple accept="image/jpeg,image/png,image/webp" data-change="gphoto" aria-label="상품 사진 고르기" ${on?'':'disabled'}>${on?'':'<p class="small muted">사진은 직원 계정으로 온라인 연결한 뒤에 올릴 수 있어요.</p>'}</div>`;
  const staff=`<div class="card"><h3>2. 담당자가 정하는 것 <span class="tag t-me">담당자</span></h3><p class="small muted">사실 값이라 AI가 쓰지 않아요. 비워 두면 AI도 지어내지 않고 ‘미입력’으로 남아요.</p>
   <div class="fg">${fi('title','상품 이름',{ph:'예: 새김 명함케이스'})}${fi('ptype','상품 종류',{sel:[['','해당 없음'],['금속','금속'],['조명','조명'],['전자','전자'],['잡화','잡화'],['술','술']]})}</div>
-  <div class="fg">${fi('price','가격',{num:1,hint:alc?'술은 팔지 않아요':'원',dis:alc})}${fi('list_price','할인 전 가격',{num:1,hint:'할인할 때만'})}${fi('stock','재고',{num:1,hint:'개'})}</div>
+  <div class="fg">${fi('price','가격',{num:1,hint:alc?'술 가격은 아직 못 넣어요':'원',dis:alc})}${fi('list_price','할인 전 가격',{num:1,hint:'할인할 때만'})}${fi('stock','재고',{num:1,hint:'개'})}</div>
   ${fi('options','고를 수 있는 구성',{area:1,rows:2,hint:'한 줄에 하나 · 이름 | 추가 금액 | 설명',ph:'기본형 | 0\n이름 각인 | 10000 | 영문 8자까지'})}
   <div class="fg">${fi('pack','구성품',{hint:'쉼표로 나눠요',ph:'명함케이스 1개, 파우치 1개'})}${fi('size','크기',{ph:'9.5 × 6 × 1cm'})}${fi('weight_g','무게',{num:1,hint:'g'})}${fi('materials','소재',{ph:'황동, 은도금'})}</div>
   <div class="fg">${fi('ship_fee','배송비',{num:1,hint:'원 · 무료면 0'})}${fi('ship_type','배송 방식',{sel:[['','고르기'],['재고','재고 상품'],['주문 제작','주문 제작']]})}${fi('lead_days','출고까지 걸리는 날',{num:1,hint:'일'})}</div>
