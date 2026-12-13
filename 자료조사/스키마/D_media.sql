@@ -144,7 +144,7 @@ commit;
 --   add column if not exists status_note text,                     -- 종목 상태 안내
 --   add column if not exists is_sellable boolean not null default true;
 -- update public.heritage_items set
---   status_note = '하향주는 2020년 봄 생산을 멈췄고, 2022년 7월 양조장이 문을 닫았어요.',   -- 12/13 고침: '지금은 맛볼 수 없어요'·'이야기만 소개' 삭제 (D-10 삭제, D-19)
+--   status_note = '하향주는 2020년 봄 생산을 멈췄고, 2022년 옛 양조장을 팔았어요. 박환희 보유자는 지금도 하향주 보유자로, 법인과 제조 시설을 새로 마련하고 2027년 재개를 예고했어요.',   -- 12/13 고침: '지금은 맛볼 수 없어요'·'이야기만 소개' 삭제 (D-10 삭제, D-19)
 --   is_sellable = true    -- 12/13: 굿즈샵 술 포함 세트 판매 (D-17)
 -- where id = 'hahyangju';
 -- update public.heritage_items set
