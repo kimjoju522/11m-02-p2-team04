@@ -182,7 +182,7 @@ body.hasdock .side{padding-bottom:78px}
 .acct{position:relative}.acct summary{cursor:pointer;list-style:none}.acct summary::-webkit-details-marker{display:none}
 .acctm{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 26px rgba(0,0,0,.14);min-width:170px}
 body.rhome #view{max-width:none;padding:12px 20px 12px}
-.dash3{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;min-height:calc(100dvh - var(--toph,58px) - 24px)}
+.dash3{display:flex;flex-direction:column;gap:10px}
 .dhd{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.dhd h1{margin:0;font-size:20px}.dhd p{margin:0;font-size:13px;color:var(--muted)}.dhd .hot,.detc .hot{color:var(--red)}
 .dfil{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dfil .prange button{padding:4px 11px;font-size:12px}
 .dsel{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--muted)}.dsel select{padding:5px 8px;border-radius:9px;font-size:13px}
@@ -228,9 +228,32 @@ body.rhome #view{max-width:none;padding:12px 20px 12px}
  .dfil{margin-left:0}.dhd p{flex-basis:100%}.dfx small{display:none}.dfs{padding:6px 8px}
  .dtabs{display:flex;gap:6px}.dtabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;color:var(--ink)}
  .dtabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}.dtabs em{font-style:normal;background:var(--red);color:#fff;border-radius:99px;padding:0 6px;font-size:11px;margin-left:4px}
- .d3{grid-template-columns:1fr}.dcard:not(.cur){display:none}.detc{flex-wrap:wrap}.detc .lk{white-space:normal}
+ .d3{grid-template-columns:1fr}.dglance{grid-template-columns:1fr}.detc{flex-wrap:wrap}.detc .lk{white-space:normal}
 }
 
+/* 홈 대시보드 그래프 (한 그래프 한 색 · 막대 24px 이하 · 끝 4px 둥글게 · 2px 틈 · 글자는 글자색) */
+.dcb .mcl,.mcw .mcl{font-size:11.5px;font-weight:800;color:var(--muted);margin:2px 0 4px}
+.mcols{display:flex;align-items:flex-end;gap:2px;height:64px;border-bottom:1px solid var(--line);padding-top:16px}
+.mcols span{flex:1 1 0;max-width:24px;height:100%;display:flex;align-items:flex-end;min-width:0}
+.mcols i{position:relative;display:block;width:100%;background:var(--c);border-radius:4px 4px 0 0}
+.mcols i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:var(--ink);font-style:normal;padding-bottom:1px;white-space:nowrap}
+.mcols span:hover i{filter:brightness(1.15)}
+.mcx{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'n n' 't f';gap:3px 8px;align-items:center;font-size:12.5px;padding:3px 2px;border-radius:6px}.mrow .mn{grid-area:n}.mrow .mt{grid-area:t}.mrow .mf{grid-area:f}
+.mlist.one{gap:3px}.mlist.one .mrow{grid-template-columns:52px minmax(0,1fr) 40px;grid-template-areas:'n t f';padding:1px 2px}.mlist.one .mf{text-align:right}
+.mrow[data-act]{cursor:pointer}.mrow[data-act]:hover{background:#f6f3ee}
+.mn{min-width:0;font-weight:600}
+.mw{font-style:normal;font-size:10.5px;font-weight:800;color:#8a5d08;background:#fbf1dc;border-radius:4px;padding:0 4px;margin-right:2px}
+.mt{height:10px;background:#efebe5;border-radius:4px;overflow:hidden}.mt i{display:block;height:100%;background:var(--c);border-radius:0 4px 4px 0}
+.mf{font-weight:700;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.segb{display:flex;gap:2px;height:28px}.segb span{display:grid;place-items:center;border-radius:4px;font-size:12.5px;font-weight:800;min-width:4px}
+.seglg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2);margin-top:8px}.seglg span{display:flex;align-items:center;gap:5px}.seglg i{width:10px;height:10px;border-radius:3px}
+.dsec{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin-top:6px}.dsec h2{margin:0;font-size:16px}
+.dglance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.dglance .wbars{grid-column:auto}.dglance .card{min-width:0}
+.dglance .card>h3{font-size:14.5px}
+@media(max-width:1180px) and (min-width:901px){.dglance{grid-template-columns:repeat(2,minmax(0,1fr))}.dglance .wbars{grid-column:1/-1}}
+@media(max-width:900px){.dglance{grid-template-columns:minmax(0,1fr)}}
 /* 마케팅 캐러셀 주제 고르기 */
 .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}.topic{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;font:inherit;color:inherit;word-break:keep-all}.topic:hover{border-color:var(--ink2,#555)}.topic b{font-size:15.5px}
 .prow2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);word-break:keep-all}.prow2:first-of-type{border-top:0}
@@ -1418,6 +1441,38 @@ const ph=(k,t,s)=>`<div class="kick">${(k=>KICK[k]||k)(String(k).replace(/\s*·\
 let TREND=null,TRO=0;
 /* 기간 추이 카드 (홈·테스트 통계가 함께 씀). pts=[[날짜, 수]], pr=month|week|all, tabs=[[키, 이름, 단위, 색]] */
 const kday=v=>{v=String(v||'');if(v.length>10&&v.includes('T')){const x=new Date(v);if(!isNaN(x))return iso(x)}return v.slice(0,10)};
+/* ───────── 홈 대시보드 그래프 부품 ─────────
+   규칙(dataviz): 한 그래프는 한 색 · 막대는 24px 이하, 끝만 4px 둥글게 · 막대 사이 2px 틈 · 숫자·이름은 글자색(그래프 색 X)
+   · 숫자는 꼭 필요한 곳(가장 큰 값·각 줄 끝)에만 · 마우스를 올리거나 누르면 정확한 값(data-tip) · 상태 경고는 ▲ 기호+글자를 같이 */
+function bucketDays(pts,pr){
+ const t=today(),P=pts.map(([d,n])=>[kday(d),n]);
+ const addD=(v,n)=>{const x=new Date(v+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)};
+ const from=pr==='week'?day(-6):pr==='month'?t.slice(0,8)+'01':P.reduce((m,x)=>x[0]&&x[0]<m?x[0]:m,day(-29));
+ const days=[];for(let v=from;v<=t&&days.length<800;v=addD(v,1))days.push(v);
+ const bin=days.length>62?7:1,by={};P.forEach(([d,n])=>{by[d]=(by[d]||0)+n});
+ const xs=[];for(let i=days.length;i>0;i-=bin){const g=days.slice(Math.max(0,i-bin),i);xs.unshift({a:g[0],b:g[g.length-1],v:g.reduce((n,d)=>n+(by[d]||0),0)})}
+ const md=v=>{const [,m,d]=v.split('-').map(Number);return m+'.'+d};
+ xs.forEach(x=>{x.l=x.a===x.b?md(x.a):md(x.a)+'~'+md(x.b);x.f=x.a===x.b?mdk(x.a):mdk(x.a)+' ~ '+mdk(x.b)});
+ return {xs,bin};
+}
+/* 날짜별 작은 세로 막대: 언제 몰렸는지 보는 용도 */
+function miniCols({pts,pr,col,name,unit}){
+ const {xs,bin}=bucketDays(pts,pr),tot=xs.reduce((n,x)=>n+x.v,0);
+ if(!tot)return `<div class="note">이 기간에는 ${name} 기록이 없어요.</div>`;
+ const mx=Math.max(...xs.map(x=>x.v)),peak=xs.findIndex(x=>x.v===mx);
+ return `<div class="mcw"><div class="mcl">${name} 추이${bin>1?' · 주 단위':''}</div><div class="mcols" style="--c:${col}" role="img" aria-label="${name} 날짜별: ${xs.filter(x=>x.v).map(x=>x.f+' '+x.v+unit).join(', ')}">${xs.map((x,i)=>`<span data-tip="${x.f}|${name}|${x.v}${unit}|${col}"><i style="height:${x.v?Math.max(6,x.v/mx*100):0}%">${i===peak?`<b>${x.v}</b>`:''}</i></span>`).join('')}</div><div class="mcx"><span>${xs[0].l}</span><span>${xs[xs.length-1].l}</span></div></div>`;
+}
+/* 이름 · 막대 · 숫자 한 줄씩 (정원 대비 신청, 팔린 비율, 처리율처럼 '얼마나 찼나') */
+function meters(rows,col,empty,one){
+ if(!rows.length)return `<div class="note">${empty}</div>`;
+ return `<div class="mlist${one?' one':''}">${rows.map(r=>`<div class="mrow" ${r.act?`role="button" tabindex="0" data-act="${r.act}" ${da(r.d||{})}`:''} data-tip="${esc(r.name)}|${esc(r.tip||'')}|${esc(r.fig)}|${col}"><span class="mn">${r.warn?`<i class="mw">▲ ${esc(r.warn)}</i> `:''}${esc(r.name)}</span><span class="mt" style="--c:${col}"><i style="width:${Math.max(r.pct?3:0,Math.min(100,r.pct))}%"></i></span><span class="mf">${esc(r.fig)}</span></div>`).join('')}</div>`;
+}
+/* 한 덩어리를 나눈 막대 (홍보가 단계별로 몇 개인가). 칸이 넓으면 숫자를 칸 안에, 좁으면 아래 이름 옆에 */
+function segBar(parts,label,empty){
+ const T=parts.reduce((s,p)=>s+p.n,0);if(!T)return `<div class="note">${empty}</div>`;
+ const wide=p=>p.n/T>=0.14;
+ return `<div class="segb" role="img" aria-label="${label}: ${parts.map(p=>p.name+' '+p.n+'건').join(', ')}">${parts.filter(p=>p.n).map(p=>`<span style="flex:${p.n};background:${p.col};color:${p.ink}" data-tip="${p.name}|${p.n}건 · 전체의 ${Math.round(p.n/T*100)}%||${p.col}">${wide(p)?p.n:''}</span>`).join('')}</div><div class="seglg">${parts.map(p=>`<span><i style="background:${p.col}"></i>${p.name}${p.n&&wide(p)?'':` ${p.n}`}</span>`).join('')}</div>`;
+}
 function mkTrend({tabs,tk,pts,pr,act,note}){
  const t=today(),tm=tabs.find(x=>x[0]===tk)||tabs[0],P=pts.map(([d,n])=>[kday(d),n]);
  const addD=(v,n)=>{const x=new Date(v+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)};
@@ -1981,9 +2036,10 @@ function vDash(x){
  const perfWrap=(k,inner)=>`<div><div class="dlbl"><span>성과 · ${k==='quiz'&&live?'전체 기간':pr2}</span>${!live&&!oWait&&!oErr?'<span class="q">예시 숫자</span>':''}</div>${oWait?'<div class="note">실제 기록을 불러오는 중이에요…</div>':oErr?`<div class="note">실제 기록을 못 불러왔어요 ${B('다시 불러오기','sbload',{},'sm ghost')}</div>`:inner}</div>`;
  const bar=p=>`<div class="dbar" role="img" aria-label="${p}%"><i style="width:${p}%"></i></div>`;
  const perf={
-  class:perfWrap('class',`<div class="dperf"><b>${x.cN}<small>명 신청</small></b><div>${bar(pc(x.cN,x.cCap))}<div class="note">${x.cCap?`정원 ${x.cCap}명 중 ${pc(x.cN,x.cCap)}%`:'열린 클래스가 아직 없어요'} · 참가비 예상 ${won(x.cWon)}</div></div></div>`),
-  goods:perfWrap('goods',`<div class="dperf"><b>${x.pOrd.length}<small>건 주문</small></b><div>${bar(pc(x.gQ,x.gQ+x.gStock))}<div class="note">매출 ${won(x.gWon)} · 재고 ${x.gStock}개 남음</div></div></div>`),
-  quiz:perfWrap('quiz',x.qWait?'<div class="note">불러오는 중이에요…</div>':(()=>{const top=x.qTop,mx=Math.max(1,top[0]?.n||0),rest=top.slice(2).reduce((n,v)=>n+v.n,0);
+  class:perfWrap('class',`<div class="dperf"><b>${x.cN}<small>명 신청</small></b><div class="note">${x.cCap?`다가오는 클래스 정원 ${x.cCap}명 중 ${pc(x.cN,x.cCap)}%`:'열린 클래스가 아직 없어요'}<br>참가비 예상 ${won(x.cWon)}</div></div><div class="mcl">클래스별 신청 · 적은 순</div>${meters(x.clsM,'var(--k-class)','정원이 있는 다가오는 클래스가 없어요.')}${miniCols({pts:x.cPts,pr,col:'var(--k-class)',name:'신청',unit:'명'})}`),
+  goods:perfWrap('goods',`<div class="dperf"><b>${won(x.gWon)}<small>매출</small></b><div class="note">주문 ${x.pOrd.length}건 · ${x.gQ}개 팔림<br>재고 ${x.gStock}개 남음</div></div>${miniCols({pts:x.gPts,pr,col:'var(--k-goods)',name:'주문',unit:'개'})}<div class="mcl">상품별 팔린 비율 · 재고 적은 것 먼저</div>${meters(x.gdsM,'var(--k-goods)','판매 중인 굿즈가 없어요.')}`),
+  quiz:perfWrap('quiz',x.qWait?'<div class="note">불러오는 중이에요…</div>':x.qN?`<div class="dperf"><b>${x.qN}<small>명 참여</small></b><div class="note">가장 많이 나온 유형 ${esc(x.qTop[0].name)} ${pc(x.qTop[0].n,x.qN)}%</div></div>${x.qPts?miniCols({pts:x.qPts,pr,col:'var(--k-quiz)',name:'테스트 참여',unit:'명'}):''}<div class="mcl">결과 유형 · 많이 나온 순</div>${meters(x.quizM,'var(--k-quiz)','',1)}`:'<div class="note">아직 전생 테스트 기록이 없어요</div>'),
+  quiz0:perfWrap('quiz',x.qWait?'<div class="note">불러오는 중이에요…</div>':(()=>{const top=x.qTop,mx=Math.max(1,top[0]?.n||0),rest=top.slice(2).reduce((n,v)=>n+v.n,0);
    return `<div class="dperf"><b>${x.qN}<small>명 참여</small></b><div class="dtypes">${x.qN?[...top.slice(0,2),{name:`그 외 ${top.length-2}`,n:rest,o:1}].map(v=>`<div><span>${esc(v.name)}</span>${bar(pc(v.n,v.o?Math.max(mx,v.n):mx))}<span>${v.n}명</span></div>`).join(''):'<div class="note">아직 기록이 없어요</div>'}</div></div><div class="note">많이 나온 결과 유형이에요${!live?` · 결과 공유 ${S.quiz.shares}번`:''}</div>`})())};
  const btns={
   class:B('+ 클래스 개설','clsnew',{},'k')+B('홍보 만들기','nav',{to:'class'})+B('신청 보기','apps',{}),
@@ -2007,8 +2063,10 @@ function vDash(x){
  return `<div class="dash3">
  <div class="dhd"><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p>${mdk(t)} (${DAY}) · ${nTodo?`남은 일 <b class="hot">${nTodo}개</b>예요. 빨간 ‘여기부터’부터 하면 돼요.`:'남은 일이 없어요. 새 홍보를 만들어 볼까요?'}</p><div class="dfil">${range}${hsel}</div></div>
  ${flow}
- <div class="dtabs" role="tablist">${['quiz','class','goods'].map(k=>{const n=T[k].filter(v=>v.c!=='ok').length;return `<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="dtab" data-k="${k}">${KS[k].replace('원데이 ','').replace('마케팅 ','')}${n?`<em>${n}</em>`:''}</button>`}).join('')}</div>
  <div class="d3">${card('quiz')}${card('class')}${card('goods')}</div>
+ <div class="dsec"><h2>업무 현황 한눈에</h2><span class="note">그래프에 마우스를 올리면 정확한 숫자가, 누르면 그 화면이 열려요.</span></div>
+ ${x.glance}
+ ${recsHtml().replace('성과를 보고 고르기','다음 홍보 추천')}
  <div class="detc"><b>세 기능 밖의 일</b><button class="lk" data-act="asks">답변 기다리는 문의 <b>${askN}건</b></button><button class="lk" data-act="nav" data-to="tasks">오늘 할 일 <b>${todo.length}개</b>${late?` <span class="hot">(밀린 일 ${late}개)</span>`:''}${todo[0]?` · “${esc(todo[0].text.slice(0,24))}”`:''}</button><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>
  </div>`;
 }
@@ -2154,7 +2212,21 @@ function vHome(only){
  const bars=`<div class="card wbars"><h3>종목별 남은 일</h3><div class="wkey"><span style="--c:${JJ}"><i></i>할 일</span><span style="--c:${HT}"><i></i>새 신청·주문</span></div>${hr.some(r=>r.t+r.n)?hr.map(r=>`<button class="wrow" data-act="who" data-h="${r.id}" aria-label="${esc(r.name)}: 할 일 ${r.t}개, 새 신청·주문 ${r.n}건"><span class="wn">${esc(r.name)}</span><span class="wtrack">${r.t?`<i style="width:${r.t/hMax*100}%;background:${JJ}" data-tip="${esc(r.name)}|할 일|${r.t}개|${JJ}"></i>`:''}${r.n?`<i style="width:${r.n/hMax*100}%;background:${HT}" data-tip="${esc(r.name)}|새 신청·주문|${r.n}건|${HT}"></i>`:''}</span><span class="wv">${r.t+r.n?`${r.t} · ${r.n}`:'없음'}</span></button>`).join(''):'<div class="empty">모든 종목에 남은 일이 없어요.</div>'}<table class="srt"><caption>종목별 남은 일</caption><tr><th>종목</th><th>할 일</th><th>새 신청·주문</th></tr>${hr.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.t}</td><td>${r.n}</td></tr>`).join('')}</table></div>`;
  const work=`<section class="work" aria-label="업무 현황"><div class="workh"><h2>업무 현황</h2><span class="small muted">지금 처리할 일을 숫자와 그래프로 모았어요. 누르면 그 화면으로 가요.</span><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>${tiles}${unsold.length?`<div class="walert" role="status"><b>▲ 판매 안 올린 굿즈 ${unsold.length}개</b><span>${unsold.slice(0,3).map(p=>esc(p.name)).join(', ')}${unsold.length>3?' 외':''} · 홍보는 게시했는데 굿즈샵에 없어서 손님이 살 수 없어요.</span>${B('굿즈 판매 올리기','nav',{to:'shop'},'sm ok')}</div>`:''}${unlisted.length?`<div class="walert" role="status"><b>▲ 사용자 웹에 안 올라간 클래스 ${unlisted.length}개</b><span>${unlisted.slice(0,3).map(c=>esc(c.name)).join(', ')}${unlisted.length>3?' 외':''} · 홍보는 게시했는데 신청 받는 곳에 없어요.</span>${B('클래스 개설·올리기','nav',{to:'classes'},'sm ok')}</div>`:''}<div class="wgrid">${rings}${stages}${bars}</div></section>`;
  if(only)return `<div class="dhead"><div><h1>일정·할 일</h1><p class="sub">${mdk(t)} · 오늘 할 일, 다가오는 일정, 진행 중인 홍보를 모았어요. 홈에는 주요 기능 세 가지만 보여요.</p></div></div>`+`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`;
- return vDash({t,mineC,ing,todo,late,waits,nn,askN,unsold,unlisted,live,oWait,oErr,pr,won,pc,cN,cCap,cWon,cNew,pOrd,gQ,gWon,gStock,qN,qTop,qWait});
+ /* 홈 그래프 재료 */
+ const clsM=cRows.filter(r=>r.cap).map(r=>({name:short(r.name),pct:pc(r.n,r.cap),fig:`${r.n}/${r.cap}명`,tip:r.n>=r.cap?'마감':`정원의 ${pc(r.n,r.cap)}% 신청`,warn:r.n<r.cap/2?'신청 적음':'',act:'apps'})).sort((a,b)=>a.pct-b.pct).slice(0,4);
+ const prods=(live?(ONLINE.products||[]).filter(p=>p.status==='published'&&mine(DBHID[p.item_id]||'')).map(p=>({name:p.title,stock:+p.stock||0,sold:(ONLINE.orders||[]).filter(o=>o.products?.title===p.title&&!['canceled','refunded'].includes(o.status)&&inR(o.created_at)).reduce((n,o)=>n+(+o.qty||1),0)}))
+  :S.products.filter(p=>p.published&&mine(p.hid)).map(p=>({name:p.name,stock:+p.stock||0,sold:S.orders.filter(o=>o.productId===p.id&&o.status!=='canceled'&&inR(o.at)).reduce((n,o)=>n+(+o.qty||1),0)})));
+ const gdsM=prods.map(p=>({name:short(p.name),pct:pc(p.sold,p.sold+p.stock),fig:`재고 ${p.stock}개`,tip:`${p.sold}개 팔림 · 팔린 비율 ${pc(p.sold,p.sold+p.stock)}%`,warn:p.stock<=3?'재고 적음':'',act:'nav',d:{to:'shop'}})).sort((a,b)=>(!!b.warn-!!a.warn)||b.pct-a.pct).slice(0,4);
+ const quizM=qTop.map(x=>({name:x.name,pct:pc(x.n,Math.max(1,qTop[0]?.n||0)),fig:`${x.n}명`,tip:`전체의 ${pc(x.n,qN)}%`}));
+ const SRI=['#231d18','#231d18','#fff','#fff'];
+ const glance=`<section class="dglance" aria-label="업무 현황 한눈에"><div class="card"><h3>손님 응대·할 일 처리율</h3>${meters([
+   {name:'신청·주문 확인',pct:pc(pLocal.filter(Boolean).length,pLocal.length),fig:pLocal.length?`${pLocal.filter(Boolean).length}/${pLocal.length}건`:'없음',tip:'확인한 신청·주문',warn:pLocal.some(v=>!v)?'답장 필요':'',act:'nav',d:{to:'inbox'}},
+   {name:'문의 답변',pct:pc(askAll.length-askN,askAll.length),fig:askAll.length?`${askAll.length-askN}/${askAll.length}건`:'없음',tip:'답변한 문의',warn:askN?'답변 필요':'',act:'asks'},
+   {name:'오늘 할 일',pct:pc(tdList.filter(x=>x.done).length,tdList.length),fig:tdList.length?`${tdList.filter(x=>x.done).length}/${tdList.length}개`:'없음',tip:'끝낸 할 일',warn:late?`밀린 일 ${late}`:'',act:'nav',d:{to:'tasks'}}],JJ,'')}<p class="note mt2">막대가 꽉 찰수록 다 처리한 거예요.</p></div>
+  <div class="card"><h3>홍보가 어디까지 왔나 ${B('보기','nav',{to:'review'},'sm ghost')}</h3>${segBar(STAGES.map((st,i)=>({name:st[1],n:mineC.filter(b=>b.status===st[0]).length,col:SR[i],ink:SRI[i]})),'홍보 단계','아직 만든 홍보가 없어요.')}<p class="note mt2">캐러셀·클래스·굿즈 홍보를 모두 합친 거예요. 진할수록 게시에 가까워요.</p></div>
+  ${bars}</section>`;
+ return vDash({t,mineC,ing,todo,late,waits,nn,askN,unsold,unlisted,live,oWait,oErr,pr,won,pc,cN,cCap,cWon,cNew,pOrd,gQ,gWon,gStock,qN,qTop,qWait,clsM,gdsM,quizM,glance,
+  cPts:pApps.map(a=>[a.d,a.n]),gPts:pOrd.map(o=>[o.d,o.q]),qPts:live?qRows.filter(r=>inR(r.created_at)).map(r=>[r.created_at,1]):null});
 }
 /* ───────── API 연결 (총괄 관리자) ───────── */
 let CONN=[];const CONNMSG={};
