@@ -142,7 +142,6 @@
     items(id) {
       const h = item(id);
       if (!h) return pages.missing();
-      const past = D.past.filter((p) => p.item === id);
       /* 킹 v85 '방' 구성: 이 유산은 · 기법과 재료 · 보유자 이야기 + 오른쪽 클래스 카드와 앞뒤 종목 */
       const i = D.items.indexOf(h), prev = D.items[(i + D.items.length - 1) % D.items.length], next = D.items[(i + 1) % D.items.length];
       const c = D.classes.find((x) => x.item === h.id);
@@ -156,7 +155,6 @@
         ${roadHtml(h)}
         <p class="room-src"><a href="${portal(h)}" target="_blank" rel="noopener">국가유산포털에서 자세히 보기</a></p>
         ${makeAndKeep(h)}
-        ${past.length ? `<section class="dt-sec"><h3>2026년에 열린 체험</h3><p>${past.map((p) => `${day(p.date)} 대구무형유산전수교육관 토요 무료 체험 (2026년)`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section>` : ''}
       </article><aside class="room-class" aria-labelledby="rc-h">
         ${c ? `<p class="k">원데이 클래스${c.example ? ' · 예시' : ''}</p><h3 id="rc-h">${esc(c.name)}</h3><p class="d">${esc(c.intro)}</p>
         <dl>${[['날짜', c.startsAt && when(c.startsAt)], ['장소', c.place], ['금액', c.price != null && '1명 ' + won(c.price)], ['들고 가는 것', c.takeaway]].filter((f) => f[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
@@ -188,8 +186,7 @@
       }
       return `<div class="svc">${head('원데이 클래스', `한두 시간, 무형유산 보유자에게 직접 배우고 만든 것을 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '‘예시’ 표시는 화면을 보여 주는 보기예요.' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
       ${classGrid(D.classes)}
-      <section class="dt-sec"><h3>2026년에 실제로 열린 체험</h3><p>대구무형유산전수교육관 토요 무료 체험이에요. 올해 일정은 끝났어요.</p>
-      <p>${D.past.map((p) => `<a href="#/items/${p.item}">${day(p.date)} · <b>${esc(item(p.item).name)}</b></a>`).join('<br>')}<br><a href="${D.pastSource}" target="_blank" rel="noopener"><u>출처 보기</u></a></p></section></div>`;
+</div>`;
     },
 
     /* live 는 shop.js 가 넘기는 DB 상품 카드, opt.ids 는 그 상품 번호(같은 상품 시안 카드는 빼려고), opt.sample 은 모두 기획 예시인지 */
