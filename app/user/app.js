@@ -166,6 +166,11 @@
      게시물을 못 받으면 계정으로 가는 버튼과 안내만 보인다 */
   let igUser = 'gg_meon';
   let igPosts = null;   /* null: 아직 모름, []: 못 받음 */
+  /* 인스타에서 바로 못 받을 때(키가 없거나 연결이 끊김) 대신 보여 줄 게시물. 계정에 올라간 글 주소와 표지 사진(images/insta/).
+     새 글이 올라오면 앞에 한 줄 더한다. 키가 있으면 인스타에서 받은 최신 목록이 먼저 보인다 */
+  const IG_SAVED = [
+    { link: 'https://www.instagram.com/p/DgykhkpDH39/', image: 'images/insta/DgykhkpDH39.webp', type: 'carousel', caption: '내가 무형문화유산이 된다면?' }
+  ];
   const igUrl = () => `https://www.instagram.com/${encodeURIComponent(igUser)}/`;
   const igIcon = { carousel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12"/></svg>', video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' };
   const igGrid = () => {
@@ -180,7 +185,7 @@
     const box = sec.querySelector('.ig-box');
     if (box) box.innerHTML = igGrid();
   };
-  fetch('api/insta').then((r) => (r.ok ? r.json() : {})).then((j) => { if (j && j.username) igUser = j.username; igPosts = Array.isArray(j && j.posts) ? j.posts : []; igApply(); }).catch(() => { igPosts = []; igApply(); });
+  fetch('api/insta').then((r) => (r.ok ? r.json() : {})).then((j) => { if (j && j.username) igUser = j.username; igPosts = Array.isArray(j && j.posts) && j.posts.length ? j.posts : IG_SAVED; igApply(); }).catch(() => { igPosts = IG_SAVED; igApply(); });
 
   const pages = {
     /* v48 처음 화면: 소개 · 일곱 종목 · 인스타 모아 보기 */
