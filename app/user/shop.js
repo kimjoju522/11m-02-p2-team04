@@ -6,7 +6,7 @@
   const $ = (s) => document.querySelector(s);
   const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
   const STATUS = { ordered: '주문 접수', paid: '결제 확인', preparing: '배송 준비', shipped: '발송', delivered: '배송 완료', canceled: '취소', refunded: '환불' };
-  let cfg = { url: '', key: '', ai: false }, external = {}, products = [], dbOk = false, myOrders = null, myApps = null, myReviews = [], myProfile;   /* myProfile: undefined=아직 안 읽음, null=가입 마무리 전 */
+  let policyText = {}, cfg = { url: '', key: '', ai: false }, external = {}, products = [], dbOk = false, myOrders = null, myApps = null, myReviews = [], myProfile;   /* myProfile: undefined=아직 안 읽음, null=가입 마무리 전 */
   const APPLY = { applied: '신청 접수', contacted: '연락드림', confirmed: '확정', attended: '참여 완료', canceled: '취소' };
   const ACTIVE_APP = ['applied', 'contacted', 'confirmed'];          // 아직 다녀오지 않은 신청
   const ACTIVE_ORDER = ['ordered', 'paid', 'preparing', 'shipped'];  // 아직 받지 않은 주문
@@ -288,6 +288,15 @@
      맨 위 사진 → 이름·가격·배송 → 공감 → 전통의 의미 → 대표 사진 → 셀링 포인트(사진과 함께) → 문양·모양 → 만든 사람 → 과정
      → 사용 장면 → 이런 분께 → 상자를 열면 → 한눈에 보는 제품 → 사용 방법 / 상품정보 / 문의 / 배송·교환.
      칸마다 작은 제목·두 줄 제목·사진은 page_extra 에서 가져오고, 없으면 기본 제목을 쓴다. 빈 칸은 건너뛴다 */
+  /* 상품별로 붙는 규정 문구 (policies.id). 식품(하향주)은 일반 교환·환불 문구를 빼고 주류 문구를 붙인다.
+     radio_dung(인증번호 미확정)·refund_custom(주문 제작)은 해당 상품이 올라올 때 이 표에 넣는다 */
+  const POLICY_OF = { 'window-lamp': ['refund_goods', 'kc_salbit'], 'hahyang-set': ['liquor'] };
+  function autoPolicies(p) {
+    const keys = POLICY_OF[p.id] || ['refund_goods'];
+    const rows = keys.map((k) => policyText[k]).filter(Boolean);
+    return rows.length ? `<h4 class="gd-sub">공명이 안내하는 규정</h4>${rows.map((x) => `<p>${tx(x)}</p>`).join('')}` : '';
+  }
+
   function goodsDetail(p) {
     const h = item(p.item_id), cls = D.classes.find((c) => c.item === p.item_id);
     const liked = store.get('likes', []).includes(p.id);
@@ -354,7 +363,7 @@
       sec('자주 묻는 질문', rowsOf(p.faq).map((r) => `<details class="gd-faq"><summary>${tx(r['질문'])}</summary>${para(r['답'])}</details>`).join('')),
       `<a class="cta line gd-ask" href="#/ask/product/${esc(p.id)}">이 상품 문의하기</a>`,
       '</div><div class="gd-pane" id="gd-ship">',
-      sec('배송·교환', (shipLine(p) ? `<p><b>${tx(shipLine(p))}</b></p>` : '') + para(p.shipping_info) + (p.warranty ? `<h4 class="gd-sub">교환·환불·A/S</h4>${para(p.warranty)}` : '')),
+      sec('배송·교환', (shipLine(p) ? `<p><b>${tx(shipLine(p))}</b></p>` : '') + para(p.shipping_info) + (p.warranty ? `<h4 class="gd-sub">교환·환불·A/S</h4>${para(p.warranty)}` : '') + autoPolicies(p)),
       '</div>',
       p.is_sample ? '<p class="gd-note">이 페이지는 공명 프로젝트의 기획 예시이며, 실제 판매 상품이 아닙니다.</p>' : '',
     ].join('');
@@ -866,6 +875,8 @@
 
   async function loadProducts() {
     try { products = await api('/rest/v1/products?status=eq.published&select=*&order=created_at.desc'); dbOk = true; } catch (e) { products = []; }
+    /* 기획안 5-6 ③ '규정은 자동으로': 환불·KC·주류 문구는 DB policies 표의 screen_text 를 그대로 붙인다. 못 읽으면 붙이지 않는다 */
+    try { policyText = Object.fromEntries((await api('/rest/v1/policies?select=id,screen_text')).map((r) => [r.id, r.screen_text])); } catch (e) { policyText = {}; }
     /* 같은 때 올린 상품은 사용자 웹 시안 순서(data.js)대로, 새로 올린 상품은 맨 앞에 */
     const at = (p) => { const i = D.products.findIndex((x) => x.id === p.id); return i < 0 ? -1 : i; };
     products = products.map((p, i) => [p, i]).sort((a, b) => (a[0].created_at === b[0].created_at ? at(a[0]) - at(b[0]) : a[1] - b[1])).map(([p]) => p);
