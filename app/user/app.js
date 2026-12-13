@@ -127,10 +127,25 @@
     ['#/items/somokjang', '못 없이 짜 맞춘 펜꽂이', '소목장 · 굿즈 홍보', 'somokjang']
   ];
 
+  /* 인스타 계정: 운영 매니저 웹이 게시하는 계정(api/insta 가 이름만 알려 줌). 알면 타일과 버튼이 그 계정으로 간다 */
+  let igUser = '';
+  const igUrl = () => `https://www.instagram.com/${encodeURIComponent(igUser)}/`;
+  const igApply = () => {
+    const sec = document.querySelector('[data-insta]');
+    if (!sec || !igUser) return;
+    sec.querySelectorAll('.insta a[data-ph]').forEach((a) => { a.href = igUrl(); a.target = '_blank'; a.rel = 'noopener'; });
+    const go = sec.querySelector('.insta-go');
+    if (go) { go.href = igUrl(); go.querySelector('b').textContent = '@' + igUser; go.hidden = false; }
+    const sub = sec.querySelector('.sub');
+    if (sub) sub.textContent = '운영 매니저가 무형유산 보유자에게 확인하고 올린 홍보물은 공명 인스타그램에 올라갑니다. 눌러서 계정에서 모두 보세요.';
+  };
+  fetch('api/insta').then((r) => (r.ok ? r.json() : {})).then((j) => { igUser = (j && j.username) || ''; igApply(); }).catch(() => {});
+
   const pages = {
     /* v48 처음 화면: 소개 · 일곱 종목 · 인스타 모아 보기 */
     home() {
-      const tiles = (window.GM.instaTiles && window.GM.instaTiles()) || INSTA.map(([href, t, m, id]) => `<a href="${href}">${motif(id)}<span class="t">${t}</span><span class="m">${m}</span></a>`).join('');
+      const tiles = (window.GM.instaTiles && window.GM.instaTiles()) || INSTA.map(([href, t, m, id]) => `<a href="${href}" data-ph>${motif(id)}<span class="t">${t}</span><span class="m">${m}</span></a>`).join('');
+      setTimeout(igApply, 0);   /* 화면이 그려진 뒤 인스타 계정 링크를 붙인다 */
       /* 킹 v85 순서: 첫 화면 → 이어지는 선 → 소개 → 인스타 */
       return `${storyHtml()}
       <section class="home-sec about" aria-labelledby="about-h">
@@ -139,7 +154,7 @@
           <p>공명은 대구에서 무형유산을 이어 온 장인을 만나는 곳입니다. 열몇 살에 처음 연장을 잡던 날부터 오늘까지, 일곱 분이 걸어온 길을 글로 따라가 볼 수 있습니다.</p>
           <p>그 길 끝에서는 장인을 직접 뵐 수 있습니다. 장인이 진행하는 원데이 클래스에서 한두 시간, 그 손길을 곁에서 보고 따라 만들어 봅니다.</p>
         </div></section>
-      <section class="home-sec" aria-labelledby="insta-h"><h2 id="insta-h">인스타 모아 보기</h2><p class="sub">매니저가 무형유산 보유자에게 확인하고 올린 홍보물이 이곳에 모입니다.${window.GM.instaTiles && window.GM.instaTiles() ? '' : ' 지금 보이는 것은 자리를 잡아 둔 예시입니다.'}</p>
+      <section class="home-sec" aria-labelledby="insta-h" data-insta><div class="insta-hd"><h2 id="insta-h">인스타 모아 보기</h2><a class="insta-go" href="#" target="_blank" rel="noopener" hidden>인스타그램 <b></b> 보러 가기 ↗</a></div><p class="sub">매니저가 무형유산 보유자에게 확인하고 올린 홍보물이 이곳에 모입니다.${window.GM.instaTiles && window.GM.instaTiles() ? '' : ' 지금 보이는 것은 자리를 잡아 둔 예시입니다.'}</p>
         <div class="insta">${tiles}</div></section>`;
     },
 

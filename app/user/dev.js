@@ -17,7 +17,7 @@ for (const file of [path.join(ROOT, '.env'), path.join(ROOT, '..', 'manager', '.
   } catch (e) { /* 파일이 없으면 지나간다 */ }
 }
 
-const API = { '/api/config': require('./api/config'), '/api/adult': require('./api/adult'), '/api/pay': require('./api/pay') };
+const API = { '/api/config': require('./api/config'), '/api/adult': require('./api/adult'), '/api/pay': require('./api/pay'), '/api/insta': require('./api/insta') };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 http.createServer((req, res) => {
