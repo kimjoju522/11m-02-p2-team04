@@ -3,7 +3,7 @@
 -- 여러 번 돌려도 같다.
 
 update public.products
-   set specs = jsonb_set(specs, '{KC 인증정보}', to_jsonb('전파 인증 정보는 인증을 마친 뒤 안내해요'::text))
+   set specs = jsonb_set(specs, '{KC 인증정보}', to_jsonb('전파 인증 정보는 인증을 마친 뒤 안내합니다'::text))
  where id = 'drum-speaker'
    and specs ? 'KC 인증정보'
    and specs->>'KC 인증정보' like '%R-R-%';

@@ -613,6 +613,7 @@
       <label>이메일<input name="email" type="email" autocomplete="${join ? 'email' : 'username'}" required></label>
       <label>비밀번호 (8자 이상)<input name="password" type="password" minlength="8" autocomplete="${join ? 'new-password' : 'current-password'}" required></label>
       ${join ? '<label>비밀번호 확인<input name="again" type="password" minlength="8" autocomplete="new-password" required></label>' : ''}
+      <p class="fine">구글·네이버 등 다른 사이트에서 쓰는 비밀번호와 다르게 정해 주세요. 공명 비밀번호만 따로 쓰는 게 안전해요.</p>
       ${join ? '<button class="cta" name="mode" value="signup">이메일로 가입하기</button>' : '<button class="cta" name="mode" value="login">로그인</button>'}
     </form>
     <p class="fine">${join ? '이미 가입했다면 <a href="#/login">로그인</a>' : '처음이라면 <a href="#/signup">회원가입</a> · <a href="#/forgot">비밀번호를 잊었어요</a>'}</p></div></div>`;
