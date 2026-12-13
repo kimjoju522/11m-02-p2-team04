@@ -7,6 +7,7 @@
 // 문짝은 예전처럼 2D 캔버스에 그리고(한지 뚫기 그대로), 그 캔버스를 3D 문에 입힌다. 뚫린 구멍은 3D 화면에서도 진짜로 뚫려서 그 뒤의 '방 안' 장면이 보인다.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';   // 집 모형은 meshopt 로 줄여 둠 (2.4MB → 0.76MB)
 // 공명 v33 히어로(v32 바탕): 레퍼런스 톤 — 따뜻한 갈색 나무, 호박빛 오래된 한지, 한 화면에 다 들어오는 구성.
 // 공명 v32 히어로(v28 낮의 창호 바탕): 한지에 비치던 그림자를 모두 없앴다.
 // 공명 v28·v29 히어로(v27 바탕): 첫 화면 시안 둘 — v28 낮의 창호(밝은 한지), v29 저녁의 창호(등불빛).
@@ -711,7 +712,7 @@ const motes = (() => {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffc27a, size: 0.06, transparent: true, opacity: 0.7, depthWrite: false })); m.frustumCulled = false; S3.add(m); return m;
 })();
-const loader = new GLTFLoader(), loadGlb = (u) => new Promise((ok, no) => loader.load(u, (g) => ok(g.scene), undefined, no));
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), loadGlb = (u) => new Promise((ok, no) => loader.load(u, (g) => ok(g.scene), undefined, no));
 const inkSoft = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.2 });
 const faceMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 1.5 });
 loadGlb(new URL('models/madang55.glb', import.meta.url).href).then((u) => {
