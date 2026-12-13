@@ -2049,7 +2049,7 @@ function vDash(x){
  const btns={
   class:B('+ 클래스 개설','clsnew',{},'k')+B('홍보 만들기','nav',{to:'class'})+B('신청 보기','apps',{}),
   goods:B('상세페이지 만들기','nav',{to:'gpage'},'k')+B('판매 관리','nav',{to:'shop'})+B('주문 보기','ordersgo',{}),
-  quiz:B('인스타 올리기','nav',{to:'review'},'k')+B('주제 고르기','nav',{to:'carousel'})+B('통계 보기','quizstat',{})};
+  quiz:B('게시물 올리기','nav',{to:'review'},'k')+B('주제 고르기','nav',{to:'carousel'})+B('통계 보기','quizstat',{})};
  const meta={class:['🛠','보유자와 함께하는 체험 수업'],goods:['🎁','무형유산을 담은 상품 판매'],quiz:['📣','인스타 카드뉴스 · 전생 테스트 통계']};
  const tab=ui.dtab||'quiz';
  const card=k=>`<section class="dcard dk-${k} ${tab===k?'cur':''}" aria-label="${KS[k]}"><div class="dch"><span class="dic" aria-hidden="true">${meta[k][0]}</span><div><b>${KS[k]}</b><small>${meta[k][1]}</small></div></div><div class="dcb">${todoBox(k)}${steps(k)}${perf[k]}<div class="dfa">${btns[k]}</div></div></section>`;
