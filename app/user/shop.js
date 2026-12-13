@@ -532,7 +532,7 @@
 
   /* 간편 로그인. 카카오·구글은 Supabase 기본 제공, 네이버는 Supabase 의 사용자 지정 공급자(custom:naver).
      카카오·구글은 Supabase 설정에서 켜면 버튼이 저절로 살아난다. 네이버는 설정 목록에 안 보여서 NAVER_ON 으로 켠다. */
-  const NAVER_ON = false;
+  const NAVER_ON = true;
   const SOCIAL = [['kakao', '카카오'], ['custom:naver', '네이버'], ['google', '구글']];
   /* 간편 로그인 버튼 앞 로고 — 각 회사 안내서의 모양과 색을 그대로 쓴다 */
   const SNS_ICON = {
