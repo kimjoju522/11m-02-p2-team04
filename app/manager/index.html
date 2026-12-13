@@ -1542,8 +1542,10 @@ function render(){
  document.body.classList.toggle('rhome',ui.route==='home');renderSide();renderTop();
  const V={home:()=>vHome(),gpage:vGpage,carousel:vCarousel,notice:()=>vWiz('notice'),stats:()=>vHome('stats'),tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:()=>tplCard()+vApi(),monitor:vMonitor};
  $('#view').innerHTML=(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
- paintTpl();drawTrend();
+ glueDots($('#view'));paintTpl();drawTrend();
 }
+/* 가운뎃점·괄호·따옴표 옆에서 줄이 바뀌어 '판매(사진', '열기’를'처럼 한 덩어리가 둘로 쪼개지지 않게 보이지 않는 이음표(U+2060)를 넣는다 */
+function glueDots(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const t=n.nodeValue;if(!/[·()‘’“”]/.test(t))continue;const p=n.parentElement;if(p&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))continue;n.nodeValue=t.replace(/(\S)(?=[·(‘“])/g,'$1\u2060').replace(/([·)’”])(?=\S)/g,'$1\u2060')}}
 const go=r=>{ui.route=r;ui.navOpen=false;if(ui.tour!=null&&r!=='home'){ui.tour=null;tourShow()}render();window.scrollTo(0,0);if(r==='monitor')loadAudit()};
 
 /* ───────── 온라인 굿즈샵 (Supabase) ─────────
@@ -2072,7 +2074,7 @@ function vDash(x){
  const flow=`<div class="dflow" role="group" aria-label="일하는 순서">`+
   fs(1,'알리기','AI가 홍보 초안을 써요',nDraft,'개 초안',nDraft?'warn':'',  'nav',{to:'carousel'})+
   fs(2,'확인하기','내가 고치고 보유자께 확인',nCheck,'개',nCheck?'warn':'','nav',{to:'review'})+
-  fs(3,'올리기','클래스·굿즈·게시물 중 골라요',nUp,'개',nUp?'warn':'','upchoose',{})+
+  fs(3,'올리기','클래스, 굿즈, 게시물 중 골라요',nUp,'개',nUp?'warn':'','upchoose',{})+
   fs(4,'손님 응대','신청·주문·문의에 답장',nCus,'건',nCus?'hot':'','nav',{to:'inbox'})+
   `<span class="dtour">${B('울림이와 1분 둘러보기','tour',{},'pri')}</span></div>`;
  const hsel=`<label class="dsel">보유자 <select data-change="whosel" aria-label="보유자별로 보기"><option value="all">전체</option>${S.heritage.map(h=>`<option value="${h.id}" ${who()===h.id?'selected':''}>${esc(h.name)}</option>`).join('')}</select></label>`;
