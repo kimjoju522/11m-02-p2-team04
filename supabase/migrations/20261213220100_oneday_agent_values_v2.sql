@@ -1,7 +1,5 @@
 -- 원데이 클래스 기획안 에이전트 참고 표의 값 (HYUNHEE, 2026-12-13)
--- v2: 20261213210100_oneday_agent_values.sql 을 저녁 기획안 더미 입력(소목장 독서대, 창호장 창살 술 키링, 단청장 나무 오브제)에 맞춰 다시 만든 것. 같은 줄은 덮어쓴다.
--- 먼저 돌릴 것: 20261213220000_oneday_templates_more.sql (새 칸). 비교 사례 b-301~ 은 20261213090000_ref_benchmarks_oneday_hyunhee.sql.
--- (HYUNHEE 브랜치의 20261213050100_oneday_agent_values.sql 과 같은 내용) 설명: one-day-class/db/표_구성안.md
+-- 표 만들기: 20261213050000_oneday_agent_tables.sql 을 먼저 돌린다. 설명: one-day-class/db/표_구성안.md
 -- 근거: one-day-class 폴더의 조사 md와 기획안 더미 입력(class-plan-agent/examples/seeds). 2026-12-13 Aside 로 출처 주소가 있는 157줄을 원문 대조했다.
 --   check_status '원문 확인' = 출처 페이지에서 같은 값을 확인함. '미검증' = 출처 주소가 없거나 값이 다르거나 일부만 맞음(note 에 이유).
 -- 이름: 보유자와 교육관 공개 명단의 이름·직함만 넣고 연락처는 넣지 않는다. 보유자의 말은 본인 확인 전이라 후보로만 쓴다.
@@ -414,7 +412,7 @@ on conflict (key) do update set
   value = excluded.value, label = excluded.label, note = excluded.note, updated_at = now();
 
 -- ===== 8. 비교 사례(ref_benchmarks b-301~b-538)에 종목·갈래 채우기 =====
--- 20261213090000_ref_benchmarks_oneday_hyunhee.sql 의 줄을 고친다(행이 없으면 아무것도 안 바뀜).
+-- 최종조사_1212/sql/onedayclass_benchmarks.sql 을 먼저 돌려야 한다(행이 없으면 아무것도 안 바뀜).
 -- 갈래·운영처·강사 구분·운영 형태·연령·계산에 쓸 칸·시간·정원·참가비는 에이전트 사례 목록(class-plan-agent/reference/cases.json) 값으로 맞춘다. 목록에 없는 줄의 갈래는 근거확대 조사의 갈래.
 -- 사례 목록에만 있던 건은 b-ag-001~ 로 새로 넣는다. 에이전트는 use_for 가 있는 줄만 추천 계산에 쓴다.
 update public.ref_benchmarks set item_id = 'jogakjang', tier = 'A', org = '대구무형유산전수교육관', instructor = '대구장인', format = '행사', target_age = null, use_for = '{"capacity"}', unverified = '{}', duration_min = null, capacity = 7, price_min = null, price_max = null, updated_at = now() where id = 'b-301';

@@ -1,6 +1,5 @@
 -- 원데이 클래스 기획안 에이전트 표에 칸 더하기 (HYUNHEE, 2026-12-13)
--- main 순서: 20261213050200_oneday_agent_tables → 20261213210000_oneday_agent_tables_v2 → 20261213210100_oneday_agent_values 다음, 값 넣는 20261213220100_oneday_agent_values_v2 앞에 돌린다.
--- (HYUNHEE 브랜치의 20261213050050_oneday_templates_more.sql 과 같은 내용)
+-- 20261213050000_oneday_agent_tables.sql 다음, 값 넣는 20261213050100_oneday_agent_values.sql 앞에 돌린다.
 -- 9단계(에이전트가 DB를 읽게 연결)에서 에이전트 입력과 맞춰 보니 표에 없던 칸:
 --   클래스 틀: 클래스명 후보, 교육 호실, 진행 순서·차별화·이야기 참고의 근거 문장,
 --             팀이 정한 시간·정원·참가비(있으면 사례 기준 제안 대신 이 값을 쓴다)
