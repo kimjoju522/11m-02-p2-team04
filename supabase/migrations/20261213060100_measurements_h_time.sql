@@ -4,6 +4,8 @@ alter table public.measurements
   add column if not exists review_sec numeric(10,1) check (review_sec >= 0),
   add column if not exists caught boolean,
   add column if not exists source_url text;
+-- 이 칸을 읽는 뷰가 이미 있으면(SQL Editor로 먼저 돌린 경우) 형식을 못 바꾼다. 뷰를 지우고 바꾼 뒤, 아래에서 다시 만든다.
+drop view if exists public.h_time_ratio, public.h_check_results, public.h_time_summary;
 alter table public.measurements alter column duration_sec type numeric(10,1);
 alter table public.measurements drop constraint if exists measurements_method_check;
 alter table public.measurements add constraint measurements_method_check check (method in ('manual','agent','reference','estimate'));
