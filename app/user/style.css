@@ -604,6 +604,8 @@ dl.gd-dl,.panel dl.gd-dl{margin:14px 0 0;padding:12px 0 0;border-top:1px solid r
 /* 2026-12-13 기획안 최종: 첫 화면 한 줄 · 내 결제는 이렇게 쓰여요 · 내가 이은 맥 · 클래스 알림 */
 .hx-85 .ch-lintel .ch-kick{margin:0 0 .55em;font-weight:500;font-size:clamp(15px,1.25vw,20px);line-height:1.5;letter-spacing:.02em;text-indent:0;color:#000;text-shadow:0 0 14px #fff,0 0 5px #fff;word-break:keep-all}
 @media (max-width:720px){.hx-85 .ch-lintel .ch-kick{font-size:14px;margin-bottom:.4em}}
+/* 첫 화면 한 줄이 늘어난 만큼 버튼을 아래로 (제목 2줄 + 한 줄 문구 높이) */
+@media (min-width:721px){.ch-cta{top:calc(clamp(28px, 9vh, 96px) + clamp(15px, 1.25vw, 20px) * 2.05 + clamp(32px, 4.2vw, 68px) * 2.56 + clamp(18px, 3vh, 32px))}}
 .pay-use .pay-base{margin:0 0 10px;color:var(--muted);font-size:14px}
 .pay-bar{display:flex;height:18px;border:1px solid #000;margin:0 0 14px;max-width:36em}
 .pay-bar i{display:block;height:100%;background:var(--c)}
@@ -625,3 +627,21 @@ dl.gd-dl,.panel dl.gd-dl{margin:14px 0 0;padding:12px 0 0;border-top:1px solid r
 .alert-box .cta{width:100%}
 .alert-btn[aria-pressed="true"]{background:#000;color:#fff}
 .alert-box .fine{margin:8px 0 0;word-break:keep-all}
+/* 2026-12-13 겹침 정리: 찜 하트는 사진 위가 아니라 사진 아래 글 줄 오른쪽에, 굿즈 사진은 칸 안에 꼭 맞게, 종목 제목은 '처음으로'와 띄움 */
+.cgrid li,.shop .sitem{container-type:inline-size}
+.cgrid .like{top:calc(80cqw + 4px)}
+.shop .sitem .like{top:calc(125cqw + 2px)}
+.cgrid .k,.cgrid h3,.shop .sitem .n,.shop .sitem h3{padding-right:40px}
+.shop .pic img{position:absolute;inset:0}
+.room-body a.back{display:inline-block;margin-bottom:14px}
+/* 클래스 카드: '예시·마감' 표시와 사진이 겹치지 않게 사진을 표시 아래에서 시작, 제목은 줄임 없이 다 보이게 */
+.cgrid .ph img{top:max(11%,34px);height:calc(89% - max(11%,34px))}
+.cgrid h3{display:block;-webkit-line-clamp:none;overflow:visible}
+/* 종목 화면 큰 사진: 출처 글을 사진 위에 얹지 않고 사진 아래 줄에 둔다 */
+.room-ph{height:auto;min-height:74svh;grid-template-rows:1fr auto;padding:24px 0 16px;box-sizing:border-box}
+.room-ph figcaption{position:static;justify-self:stretch;padding:12px var(--pad) 0;word-break:keep-all}
+@media (max-width:760px){.room-ph{min-height:52svh}}
+/* 첫 화면 이어진 선: 사진이 칸 아래로 잘리던 것(밑이 출처 글에 닿음) → 칸 가운데에 꼭 맞게, 큰 숫자와 설명 사이 띄움 */
+.pt-box{position:relative}
+.pt-box img{position:absolute;left:13%;top:11%;width:74%;height:78%}
+.pt-num b{line-height:1.2}
