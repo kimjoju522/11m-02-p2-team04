@@ -17,6 +17,8 @@ alter table public.products
   add column if not exists ship_type       text check (ship_type in ('재고', '주문 제작')),
   add column if not exists lead_days       int  check (lead_days >= 0),
   add column if not exists size_image      text,                                 -- 치수 도면 경로
+  add column if not exists maker_photo     text,                                 -- 무형유산 보유자 사진 경로
+  add column if not exists maker_photo_credit text,                              -- 사진 캡션(이름·출처)
 
   -- 2. 상세페이지 본문 (글)
   add column if not exists intro_scene     text,

@@ -6,7 +6,7 @@
 begin;
 
 -- ===== goods/둥_북스피커_공개데이터.md =====
-insert into public.products (box_contents, care, description, faq, hook, id, images, install_steps, intro_scene, item_id, lead_days, list_price, maker, materials, motifs, notice, options, origin_country, package_items, price, process_steps, product_details, product_type, recommend_for, selling_points, ship_fee, ship_type, shipping_info, size, size_image, specs, stock_limit, story_maker, story_tradition, subtitle, title, use_scenes, warranty, weight_g)
+insert into public.products (box_contents, care, description, faq, hook, id, images, install_steps, intro_scene, item_id, lead_days, list_price, maker, maker_photo, maker_photo_credit, materials, motifs, notice, options, origin_country, package_items, price, process_steps, product_details, product_type, recommend_for, selling_points, ship_fee, ship_type, shipping_info, size, size_image, specs, stock_limit, story_maker, story_tradition, subtitle, title, use_scenes, warranty, weight_g)
 values (
   '[{"구성품":"둥 스피커 본체","설명":"진한 갈색 꼰 끈 스트랩이 달려 있어요","수량":"1","순서":"1"},{"구성품":"USB-C 충전 케이블","설명":"충전기 없이 케이블만 들어 있어요","수량":"1","순서":"2"},{"구성품":"사용 설명서","설명":"연결 방법과 안전 안내","수량":"1","순서":"3"},{"구성품":"대고장 이야기 카드","설명":"김종문 무형유산 보유자와 큰북 이야기","수량":"1","순서":"4"}]'::jsonb,
   '바닷물·수영장 물에 닿았다면 맑은 물로 헹궈 말려 주세요. 젖은 상태로 충전하지 말고, 뜨거운 곳(차 안 등)에 두지 마세요. 무늬는 마른 천으로 가볍게 닦아 주세요(알코올·세제는 쓰지 마세요)',
@@ -21,6 +21,8 @@ values (
   3,
   99000,
   '디자인: 대구 대고장 김종문 무형유산 보유자 [기획 예시] · 제작: 협력 공장 · 기획: 공명',
+  'goods/daegojang_artisan.webp',
+  '대고장 김종문 무형유산 보유자 · 출처: 대구무형유산전수교육관',
   '몸통: PC+ABS 수지, 용·구름 무늬 UV 인쇄 / 앞면 테두리·검은 테: PC+ABS 수지, 색 인쇄 / 그릴: 폴리에스터 천, 태극 인쇄 / 못 장식: 아연합금, 앤틱 황동색 도금 / 버튼 띠: 검은 유광 플라스틱 / 스트랩: 진한 갈색 폴리에스터 꼰 끈 / 고리: 아연합금, 황동색 도금 / 뒷면: (미정) [기획 예시]',
   '[{"뜻":"하늘과 땅, 사람을 아우르는 무늬. 궁중 의례와 민간 잔치에 두루 쓰던 북 좌고도 북면에 삼태극을 그렸습니다","문양":"앞면 삼태극","바람":"하늘과 땅과 사람이 어우러지는 하루를","순서":"1"},{"뜻":"구름을 배경으로 한 용은 비를 부르는 신으로 그려졌고, 구름은 만물을 살리는 비를 내린다고 여겨졌습니다. 행진 음악 대취타의 북 용고도 북통에 용을 그렸지요","문양":"북통의 용과 구름","바람":"메마른 날에 단비 같은 소리를","순서":"2"},{"뜻":"큰북은 대가리가 둥글넓적한 못으로 가죽을 북통에 박아 고정합니다. 옛 기록에는 큰북의 못을 도금했다고 전합니다","문양":"금빛 못","바람":"팽팽하게 버티는 힘을","순서":"3"}]'::jsonb,
   array['*이 페이지는 공명 프로젝트의 기획 예시이며, 실제 판매·협업 상품이 아닙니다.','*IP67 방수·방진 제품으로 물 1m에서 30분까지 견딥니다. 바닷물·수영장 물에 닿았다면 맑은 물로 헹궈 말려 주세요.','*젖은 상태로 충전하지 마시고, 뜨거운 곳(여름철 차 안 등)에 두지 마세요.','*북 모드를 켠 채 가방에 걸면 흔들릴 때 소리가 날 수 있어요. 들고 다닐 때는 북 모드를 꺼 주세요.','*리튬이온 배터리가 들어 있어요. 세게 떨어뜨리거나 누르지 마시고, 부풀거나 뜨거워지면 바로 쓰지 말고 문의해 주세요.','*아래는 제작 공정상 생기는 자연스러운 현상으로, 교환·반품 사유가 되지 않습니다.','1) 인쇄한 무늬의 색이 사진과 조금 다르게 보이는 것','2) 모니터·조명에 따라 색이 다르게 보이는 것','3) 못 장식·고리의 도금 색이 조금씩 다른 것','*배송 완료 후 7일 이내 파손·불량은 사진을 첨부해 문의해 주시면 무상 교환합니다.']::text[],
@@ -61,6 +63,8 @@ on conflict (id) do update set
   lead_days = excluded.lead_days,
   list_price = excluded.list_price,
   maker = excluded.maker,
+  maker_photo = excluded.maker_photo,
+  maker_photo_credit = excluded.maker_photo_credit,
   materials = excluded.materials,
   motifs = excluded.motifs,
   notice = excluded.notice,
@@ -89,7 +93,7 @@ on conflict (id) do update set
   weight_g = excluded.weight_g;
 
 -- ===== goods/살빛_무드등_공개데이터.md =====
-insert into public.products (box_contents, care, description, faq, hook, id, images, install_steps, intro_scene, item_id, lead_days, list_price, maker, materials, motifs, notice, options, origin_country, package_items, price, process_steps, product_details, product_type, recommend_for, selling_points, ship_fee, ship_type, shipping_info, size, size_image, specs, stock_limit, story_maker, story_tradition, subtitle, title, use_scenes, warranty, weight_g)
+insert into public.products (box_contents, care, description, faq, hook, id, images, install_steps, intro_scene, item_id, lead_days, list_price, maker, maker_photo, maker_photo_credit, materials, motifs, notice, options, origin_country, package_items, price, process_steps, product_details, product_type, recommend_for, selling_points, ship_fee, ship_type, shipping_info, size, size_image, specs, stock_limit, story_maker, story_tradition, subtitle, title, use_scenes, warranty, weight_g)
 values (
   '[{"구성품":"살빛 무드등 본체","설명":"팔각 창살 틀, 뒷면에 황동 걸이와 건전지 칸","수량":"1","순서":"1"},{"구성품":"사용 설명서","설명":"건전지 넣기, 걸기, 세우기 안내","수량":"1","순서":"2"},{"구성품":"포장 상자","설명":"완충재로 감싼 상자","수량":"1","순서":"3"},{"구성품":"AAA 건전지","설명":"들어 있지 않아요. 따로 준비해 주세요","수량":"0","순서":"-"}]'::jsonb,
   '마른 천·마른 붓으로 먼지를 털어 주세요. 물에 닿거나 젖은 천으로 닦지 마시고, 직사광선을 피해 주세요',
@@ -104,6 +108,8 @@ values (
   3,
   89000,
   '디자인: 대구 창호장 이종한 무형유산 보유자 · 제작: 협력 공장 · 기획: 공명',
+  'goods/changhojang_artisan.webp',
+  '창호장 이종한 무형유산 보유자 · 출처: 대구무형유산전수교육관',
   '틀·창살: 원목, 다크월넛 색 오일 마감 / 빛 퍼지는 판: 한지 + 뒤에 아크릴 보강',
   '[{"뜻":"네모난 방과 둥근 하늘 사이, 모서리를 하나씩 접어 둥글게 다가가는 모양. 어느 쪽에서 보아도 모나지 않아, 방 안의 마음을 둥글게 감싸 줍니다","문양":"여덟 모 창살","바람":"모나지 않은 하루를","순서":"1"},{"뜻":"한지를 한 번 거친 빛은 날이 서지 않습니다. 밖에서는 은은하게, 안에서는 따뜻하게 집을 지켜 주던 빛입니다","문양":"창호지 너머 빛","바람":"편안한 밤을","순서":"2"}]'::jsonb,
   array['*건전지 불포함 상품입니다. AAA 건전지 2개를 따로 준비해 주세요.','*아래는 제작 공정상 생기는 자연스러운 현상으로, 교환·반품 사유가 되지 않습니다.','1) 원목 특성상 나뭇결·옹이·색이 조금씩 다른 것','2) 사진과 실제 색감·질감이 조금 다를 수 있는 것','3) 한지의 섬유 무늬·얼룩처럼 보이는 결 (한지 고유 특성)','4) 모니터·조명에 따라 색이 다르게 보이는 것','5) 제작 과정에서 생기는 1~2mm 이내의 크기 차이','*배송 완료 후 7일 이내 파손·불량은 사진을 첨부해 문의해 주시면 무상 교환합니다.','*물에 닿지 않게 하고, 직사광선과 습한 곳을 피해 주세요.','*다 쓴 건전지는 바로 빼 주세요. 건전지 액이 새면 고장 날 수 있어요.','*건전지는 어린이 손이 닿지 않는 곳에 보관해 주세요.']::text[],
@@ -144,6 +150,8 @@ on conflict (id) do update set
   lead_days = excluded.lead_days,
   list_price = excluded.list_price,
   maker = excluded.maker,
+  maker_photo = excluded.maker_photo,
+  maker_photo_credit = excluded.maker_photo_credit,
   materials = excluded.materials,
   motifs = excluded.motifs,
   notice = excluded.notice,
@@ -172,7 +180,7 @@ on conflict (id) do update set
   weight_g = excluded.weight_g;
 
 -- ===== goods/새김_명함케이스_공개데이터.md =====
-insert into public.products (box_contents, care, description, faq, hook, id, images, install_steps, intro_scene, item_id, lead_days, list_price, maker, materials, motifs, notice, options, origin_country, package_items, price, process_steps, product_details, product_type, recommend_for, selling_points, ship_fee, ship_type, shipping_info, size, size_image, specs, stock_limit, story_maker, story_tradition, subtitle, title, use_scenes, warranty, weight_g)
+insert into public.products (box_contents, care, description, faq, hook, id, images, install_steps, intro_scene, item_id, lead_days, list_price, maker, maker_photo, maker_photo_credit, materials, motifs, notice, options, origin_country, package_items, price, process_steps, product_details, product_type, recommend_for, selling_points, ship_fee, ship_type, shipping_info, size, size_image, specs, stock_limit, story_maker, story_tradition, subtitle, title, use_scenes, warranty, weight_g)
 values (
   '[{"구성품":"새김 명함케이스","설명":"대나무·매화를 새긴 백동 케이스. 이름 각인을 골랐다면 새겨서 보내요","수량":"1","순서":"1"},{"구성품":"선물 상자","설명":"케이스가 흔들리지 않게 담는 상자 `[확인 필요: 상자·포장 디자인]`","수량":"1","순서":"2"}]'::jsonb,
   '마른 천으로 닦아 주세요. 세제·연마제·화학약품은 쓰지 마세요. 백동은 손과 공기에 닿으며 빛이 조금씩 깊어질 수 있어요. 떨어뜨리면 찍히거나 휠 수 있어요. 손자국이 남으면 마른 천으로 결을 따라 살살 닦아 주세요. 땀·물기가 닿으면 바로 닦아 주세요.',
@@ -187,6 +195,8 @@ values (
   14,
   null,
   '조각: 대구 조각장 김용운 무형유산 보유자 · 기획: 공명 · 몸체 제작처 [확인 필요]',
+  'goods/jogakjang_artisan.webp',
+  '조각장 김용운 무형유산 보유자 · 출처: 대구무형유산전수교육관',
   '백동(양백, 구리·니켈·아연 합금) / 겉면: 두드림 결 + 대나무·매화 돋을무늬, 안쪽: 머리카락처럼 가는 결의 무광(헤어라인)',
   '[{"뜻":"눈보라에도 꺾이지 않고 곧게 서는 나무. 속은 비우고 마디는 단단해, 옛 선비들은 변치 않는 마음을 대나무에 빗댔습니다","문양":"대나무","바람":"흔들리지 않는 믿음을","순서":"1"},{"뜻":"겨울 끝, 눈이 채 녹기 전에 가장 먼저 꽃을 피우는 나무. 그래서 매화는 봄과 새로운 시작을 알리는 꽃이었습니다","문양":"매화","바람":"좋은 시작을","순서":"2"}]'::jsonb,
   array['*아래는 제작 공정상 생기는 자연스러운 현상으로, 교환·반품 사유가 되지 않습니다.','1) 손으로 두드려 결의 모양과 깊이가 제품마다 조금씩 다른 것','2) 금속 표면의 미세한 결·점','3) 사진과 실제 색감·광택이 조금 다를 수 있는 것','4) 모니터·조명에 따라 색이 다르게 보이는 것','5) 제작 과정에서 생기는 1mm 이내의 크기 차이','6) 사용 중 생긴 찍힘·긁힘·손때','*금속 케이스라 카드를 넣은 채로는 교통카드·출입카드가 인식되지 않아요.','*배송 완료 후 7일 이내 파손·불량은 사진을 첨부해 문의해 주시면 무상 교환합니다.','*모서리가 금속이니 어린이가 갖고 놀지 않게 해 주세요.','*각인한 상품은 단순 변심으로 교환·반품이 어렵습니다.','*백동에는 니켈이 들어 있어 금속 알레르기가 있으면 주의해 주세요.']::text[],
@@ -227,6 +237,8 @@ on conflict (id) do update set
   lead_days = excluded.lead_days,
   list_price = excluded.list_price,
   maker = excluded.maker,
+  maker_photo = excluded.maker_photo,
+  maker_photo_credit = excluded.maker_photo_credit,
   materials = excluded.materials,
   motifs = excluded.motifs,
   notice = excluded.notice,
@@ -255,7 +267,7 @@ on conflict (id) do update set
   weight_g = excluded.weight_g;
 
 -- ===== goods/하향주_연꽃선물세트_공개데이터.md =====
-insert into public.products (box_contents, care, description, faq, hook, id, images, install_steps, intro_scene, item_id, lead_days, list_price, maker, materials, motifs, notice, options, origin_country, package_items, price, process_steps, product_details, product_type, recommend_for, selling_points, ship_fee, ship_type, shipping_info, size, size_image, specs, stock_limit, story_maker, story_tradition, subtitle, title, use_scenes, warranty, weight_g)
+insert into public.products (box_contents, care, description, faq, hook, id, images, install_steps, intro_scene, item_id, lead_days, list_price, maker, maker_photo, maker_photo_credit, materials, motifs, notice, options, origin_country, package_items, price, process_steps, product_details, product_type, recommend_for, selling_points, ship_fee, ship_type, shipping_info, size, size_image, specs, stock_limit, story_maker, story_tradition, subtitle, title, use_scenes, warranty, weight_g)
 values (
   '[{"구성품":"하향주","설명":"500ml, 연꽃 봉오리 도자 병","수량":"1","순서":"1"},{"구성품":"핀 연꽃 잔","설명":"활짝 핀 연꽃 모양 도자 잔","수량":"2","순서":"2"},{"구성품":"선물 상자","설명":"양쪽으로 여는 연꽃잎 문 상자. 병과 잔이 흔들리지 않게 받침에 담겨요","수량":"1","순서":"3"},{"구성품":"보자기","설명":"상자를 싸는 연두 실크 노방 보자기","수량":"1","순서":"4"}]'::jsonb,
   '살균하지 않은 술이라 온도에 민감해요. 받으면 냉장고에 보관해 주세요. 소비기한은 병에 표시된 날짜를 따릅니다 [확인 필요]. 도자 병·잔은 떨어뜨리면 깨질 수 있어요',
@@ -270,6 +282,8 @@ values (
   null,
   null,
   '술: 대구 하향주 박환희 무형유산 보유자(하향주가영농조합법인) · 병·잔·상자: 협력 공장 [기획 예시] · 기획: 공명',
+  'goods/hahyangju_artisan.webp',
+  '하향주 박환희 무형유산 보유자 · 출처: 대구무형유산전수교육관',
   '술: 찹쌀·누룩·들국화·인동초·약쑥 / 병·잔: 자기(유약 마감) / 상자: 두꺼운 판지에 결 있는 종이를 감싼 양문형 상자, 자석 닫힘, 종이 받침 / 보자기: 연두 실크 노방 [기획 예시]',
   '[{"뜻":"진흙 속에서 피어도 물들지 않아, 옛사람들은 연꽃을 ''꽃 가운데 군자''라 불렀습니다","문양":"연꽃 봉오리 병","바람":"맑은 마음을","순서":"1"},{"뜻":"옛 연꽃 무늬에는 봉오리와 활짝 핀 꽃이 한 줄기에 함께 그려졌습니다. 봉오리 병 곁에 핀 꽃 두 송이를 두어, 한 송이 연꽃 그림을 이루었지요","문양":"핀 연꽃 잔","바람":"마주 앉아 나누는 자리를","순서":"2"}]'::jsonb,
   array['*19세 미만 미성년자에게는 판매하지 않습니다. 성인 인증을 마친 분만 구매할 수 있습니다.','*판매가 79,000원(하향주 500ml 1병, 핀 연꽃 잔 2개, 양문형 선물 상자·실크 노방 보자기). 술은 제조자가 판매하며, 공명은 상품을 소개합니다.','*경고: 지나친 음주는 뇌졸중, 기억력 손상이나 치매를 유발합니다. 음주운전은 자신과 다른 사람의 생명을 위태롭게 할 수 있습니다. 임신 중 음주는 기형아의 출생 위험을 높입니다.','*아래는 제작 공정상 생기는 자연스러운 현상으로, 교환·반품 사유가 되지 않습니다.','1) 손으로 빚는 술이라 병마다 빛깔·향이 조금씩 다른 것','2) 도자 병·잔의 유약 빛깔과 표면이 한 점씩 조금 다른 것','3) 사진과 실제 색감이 조금 다를 수 있는 것','4) 모니터·조명에 따라 색이 다르게 보이는 것','*배송 중 깨진 병·잔은 받은 날 사진을 첨부해 문의해 주세요.']::text[],
@@ -310,6 +324,8 @@ on conflict (id) do update set
   lead_days = excluded.lead_days,
   list_price = excluded.list_price,
   maker = excluded.maker,
+  maker_photo = excluded.maker_photo,
+  maker_photo_credit = excluded.maker_photo_credit,
   materials = excluded.materials,
   motifs = excluded.motifs,
   notice = excluded.notice,

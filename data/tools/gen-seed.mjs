@@ -69,6 +69,7 @@ function goods(file, name) {
     subtitle: sq(v.subtitle), hook: sq(v.hook), product_type: sq(v.product_type),
     options: /^\[/.test(v.options ?? '') ? sq(v.options) + '::jsonb' : "'[]'", stock_limit: 'null', ship_fee: /무료/.test(v.ship_fee ?? '') ? 0 : (num(v.ship_fee) ?? 'null'),
     ship_type: sq(/주문/.test(ship) ? '주문 제작' : '재고'), lead_days: days.length ? days[days.length - 1] : 'null', size_image: 'null',
+    maker_photo: sq((v.maker_photo ?? '').replace(/`/g, '') || undefined), maker_photo_credit: sq(v.maker_photo_credit),
     size: sq(v.size), weight_g: kg ? Math.trunc(kg[1] * 1000) : (num(w) ?? 'null'), materials: sq(v.materials),
     package_items: arr(pkg), care: sq(v.care), maker: sq(v.maker), origin_country: sq(v.origin_country),
     warranty: sq(v.warranty), shipping_info: sq(v.shipping_info), notice: arr(notice), specs: sq(jobj(specs)) + '::jsonb',
