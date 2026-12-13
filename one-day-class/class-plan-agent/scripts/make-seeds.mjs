@@ -43,7 +43,7 @@ const base = (o) => ({
   fee: { materialsIncluded: true },
   costs: { perPerson: [], fixed: [], platformFeeRate: 5, pgFeeRate: 3, masterShareRate: 65 },
   materials: { providedByHost: o.provided, broughtByParticipant: o.brought ?? [] },
-  recruit: { method: '공명 홈페이지(사용자 웹)에서 신청', deadline: addDays(o.when[0], -1), // 행사 1일 전: 교육관 2026 체험 5건 모두 전날 18:00 마감(최빈값). 근거: one-day-class/원데이클래스_조각장_모집운영_조사.md
+  recruit: { method: '공명 홈페이지(사용자 웹)에서 신청', deadline: addDays(o.when[0], -3), // 행사 3일 전: 팀 공통 설정(2026-12-13 결정, one-day-class/입력_구분_정리.md). 예전 값 1일 전은 교육관 2026 체험의 전날 마감 사례 기준이었음
     refundPolicy: REFUND, contact: '공명 홈페이지 문의 (운영 매니저가 응대, 임시)' },
   // 강사 보조: 공명이 배정하는 사람이 아니라 장인이 필요해서 직접 데려오는 사람이다(HYUNHEE 결정, 2026-12-11).
   // 입력의 이름은 교육관 명단의 계승자를 예상으로 적은 것이고, 실제로 누가 올지는 장인이 정한다. 계승자가 없는 종목은 매니저가 겸한다.
