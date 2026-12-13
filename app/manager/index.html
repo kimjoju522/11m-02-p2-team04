@@ -231,6 +231,21 @@ body.rhome #view{max-width:none;padding:12px 20px 12px}
  .d3{grid-template-columns:1fr}.dcard:not(.cur){display:none}.detc{flex-wrap:wrap}.detc .lk{white-space:normal}
 }
 
+/* 굿즈 상세페이지 만들기·올리기 */
+.gtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}.gpick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gpick label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px}.gpick select{max-width:min(420px,70vw)}
+.gtpl{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.gform,.gside{min-width:0}.gform input,.gform select,.gform textarea{max-width:100%;min-width:0}.gwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:16px;align-items:start}.gform .card{margin-bottom:12px}.gform h3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gside{position:sticky;top:calc(var(--toph,58px) + 10px)}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:5px;padding:1px 6px;vertical-align:1px;white-space:nowrap}.t-me{background:#eef2f7;color:#334155}.t-ai{background:#e8f0ff;color:#1d4ed8}.t-auto{background:#f1f5e9;color:#3f6212}
+.gmiss{display:inline-block;font-size:11.5px;font-weight:800;color:#b42318;background:#fdecea;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.gph{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.gph figure{margin:0;width:120px}.gph img{width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.gph figcaption{display:flex;gap:4px;margin-top:4px;align-items:center;flex-wrap:wrap}
+.gpol{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13px;word-break:keep-all}.gpol b{display:block;margin-bottom:2px}.gpol input{margin-top:3px}
+.gbar{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.gprev{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;word-break:keep-all;overflow-wrap:break-word}.gpv-hd{font-size:12px;font-weight:800;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line)}
+.gpv-img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}.gpv-noimg{height:110px;display:flex;align-items:center;justify-content:center;background:#f6f5f2}
+.gpv-b{padding:12px 14px;max-height:calc(100dvh - var(--toph,58px) - 140px);overflow:auto;font-size:13.5px;line-height:1.6}.gpv-b h3{margin:2px 0 4px;font-size:17px}.gpv-b h4{margin:14px 0 4px;font-size:13.5px}.gpv-b ul{margin:0;padding-left:18px}.gpv-b p{margin:4px 0}
+.gpv-price{font-size:18px;font-weight:800}.gpv-hook{font-weight:800;color:var(--red);margin-top:10px!important}.gpv-t{width:100%;font-size:13px}.gpv-t th{text-align:left;width:72px;color:var(--muted);font-weight:700;padding:3px 6px 3px 0;vertical-align:top}.gpv-t td{padding:3px 0}
+@media (max-width:1100px){.gwrap{grid-template-columns:minmax(0,1fr)}.gside{position:static}.gpv-b{max-height:none}}
 /* 도움 봇: 오른쪽 아래. 어느 화면에서나 물어볼 수 있다 */
 /* 울림이: 넓은 화면에서는 캐릭터가 왼쪽 메뉴 칸 아래(#hbslot)에 서 있고, 대화창은 메뉴 바로 오른쪽에 열려 메뉴를 가리지 않는다.
    좁은 화면(900px 이하)에서는 위쪽 '메뉴' 버튼 옆 작은 얼굴 버튼으로 열고, 대화창은 화면 아래에서 올라온다. AI 선택은 오른쪽 아래 */
@@ -722,11 +737,12 @@ function fixOldTasks(s){
 /* 메뉴: 하는 일 순서대로 (만들기 → 올리기 전 확인 → 손님 응대), 이름은 화면의 버튼 말과 같게 */
 const NAV=[
  {g:'',s:'',items:[['home','홈']]},
- {g:'홍보 만들기',s:'AI가 초안을 써요',items:[['class','원데이 클래스 알리기'],['goods','굿즈 알리기'],['quiz','전생 테스트 알리기']]},
- {g:'사용자 웹에 올리기',s:'사람이 확인하고 올려요',items:[['review','홍보 확인·게시'],['classes','클래스 개설·올리기'],['shop','굿즈 판매 올리기']]},
+ {g:'마케팅 캐러셀',s:'인스타 카드뉴스 · AI 초안',items:[['class','원데이 클래스 홍보'],['goods','굿즈 홍보'],['quiz','전생 테스트 홍보'],['review','확인·인스타 올리기']]},
+ {g:'원데이 클래스',s:'사용자 웹 클래스',items:[['classes','클래스 개설·올리기']]},
+ {g:'굿즈',s:'사용자 웹 굿즈샵',items:[['gpage','상세페이지 만들기·올리기'],['shop','판매 관리']]},
  {g:'손님 응대',s:'답장이 필요해요',items:[['inbox','신청·주문·문의 답하기']]},
- {g:'부가 서비스',s:'필요할 때',items:[['tasks','일정·할 일']]},
- {g:'관리자 전용',s:'총괄 관리자',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
+ {g:'일정·성과',s:'필요할 때',items:[['tasks','일정·할 일']]},
+ {g:'설정',s:'총괄 관리자',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
 ];
 const WHO=['처음 해 보는 분','친구·연인과','혼자 조용히','사진 남기고 싶은 분'];
 const QS={
@@ -891,9 +907,9 @@ async function loadProviders(){try{const r=await api('/api/providers');if(r.ok)P
 const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free'||p.id==='groq');
 /* 하는 일마다 AI 하나. 정보 글은 Claude, 창의적인 글·그림은 GPT (2026-12-11 김승희 결정).
    Vercel 에서는 Claude·GPT 가 돌지 않아 무료 API 를 쓴다. */
-const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분',[7]],['help','도움 봇',[8]]];
-const ROLE_DEF={page:'claude',write:'gpt',check:'claude',plan:'claude',todo:'claude',help:'claude'};
-const HOSTED_DEF={page:'free',write:'free',check:'free',plan:'free',todo:'groq',help:'free'};
+const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분',[7]],['help','도움 봇',[8]],['gdet','굿즈 상세페이지',[9]]];
+const ROLE_DEF={page:'claude',write:'gpt',check:'claude',plan:'claude',todo:'claude',help:'claude',gdet:'claude'};
+const HOSTED_DEF={page:'free',write:'free',check:'free',plan:'free',todo:'groq',help:'free',gdet:'free'};
 const imgAi=()=>aiPref().image!=='cf'&&!HOSTED&&aiReady('gpt')?'gpt':'cf';
 const AIROUTES=['class','goods','quiz','review'];
 const aiPref=()=>{try{const v=JSON.parse(localStorage.getItem(AIKEY+':'+(sess&&sess.id)));return v&&typeof v==='object'?v:{}}catch(e){return{}}};
@@ -909,9 +925,10 @@ function aiLabel(){const ids=[2,3,4].map(aiFor);if(ids.every(i=>i==='none'))retu
 const HELPQ=['지금 뭐부터 해야 해?','이 화면은 뭐 하는 곳이야?','무형유산 보유자 확인은 어떻게 받아?','인스타에는 어떻게 올려?'];
 const ROUTE_NAME=Object.fromEntries(NAV.flatMap(g=>g.items));
 const SCREEN_HELP={
- home:'홈은 한 화면에 다 보여요. 맨 위 ‘일하는 순서’ 4칸(알리기 → 확인하기 → 올리기 → 손님 응대)에 남은 일 수가 나와요.\n아래 세 칸(원데이 클래스·굿즈·전생 테스트)은 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서예요. 빨간 ‘여기부터’부터 누르면 돼요.\n처음이면 ‘울림이와 1분 둘러보기’를 눌러 보세요.',
+ home:'홈은 한 화면에 다 보여요. 맨 위 ‘일하는 순서’ 4칸(알리기 → 확인하기 → 올리기 → 손님 응대)에 남은 일 수가 나와요.\n아래 세 칸(마케팅 캐러셀·원데이 클래스·굿즈)은 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서예요. 빨간 ‘여기부터’부터 누르면 돼요.\n처음이면 ‘울림이와 1분 둘러보기’를 눌러 보세요.',
  class:'4단계예요.\n① 요청 기록: 무형유산 보유자가 하신 말씀 적기\n② 체험 정보 넣기\n③ 질문에 답하기\n④ ‘만들기 시작’: AI가 30초 안팎에 소개 페이지와 카드뉴스를 만들어요. 다 되면 ‘확인·게시’로 가요.',
  goods:'팀이 만든 굿즈 시안과 상품 정보를 등록하고 홍보물을 만들어요.',
+ gpage:'굿즈샵 상세페이지를 만들어요.\n① 사진과 가격·구성·크기·배송 같은 정할 값을 넣어요\n② ‘AI 초안 쓰기’: AI가 양식대로 글 칸만 써요 (빈칸은 지어내지 않아요)\n③ 고치고, 붙일 규정을 골라요\n④ ‘굿즈샵에 올리기’: 사용자 웹 상세페이지에 바로 보여요',
  quiz:'전생 테스트 홍보물을 만들고, ‘테스트 내용’에서 문항과 결과를, ‘통계’에서 참여 수와 많이 나온 유형을 봐요.',
  review:'만든 홍보물이 모이는 곳이에요.\n① 미리 보고 고친 뒤 ‘매니저 확인 완료’\n② ‘무형유산 보유자 확인 받기’ → ‘확인 문자 문구 복사’로 읽어 드리거나 문자 보내기 → 괜찮다고 하시면 ‘무형유산 보유자가 확인했어요’\n③ ‘게시 승인’을 누르면 사용자 웹에 보여요. 인스타에는 ‘인스타에 올리기’로 올려요.',
  classes:'원데이 클래스 회차를 열고 사용자 웹에 올려 신청을 받는 곳이에요.\n‘+ 새 클래스 개설’로 날짜·시간·장소·정원·참가비를 적어요.\n같은 클래스를 다른 날에 또 하면 줄 끝의 ‘다른 날짜로 또 열기’를 눌러요.\n‘사용자 웹에 올리기’를 누르면 손님이 신청할 수 있어요.',
@@ -1103,13 +1120,14 @@ const ICO={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 
  shop:'<path d="M3.5 12.5 11 5h7.5v7.5L11 20z"/><circle cx="15" cy="8.5" r="1.3"/>',
  classes:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
  chart:'<path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 16V5"/>'};
+ICO.gpage=ICO.gpage||ICO.shop;
 const ico=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]||''}</svg>`;
 /* 새 신청·주문·문의가 있으면 휴대폰 위쪽 울림이 얼굴에 빨간 점을 띄운다 */
 function hbNews(){try{return newCount()+onlineNew().length+appsNew().length+asksOpen().length}catch(e){return 0}}
 function renderSide(){
  /* 좁은 화면(900px 이하)에서는 메뉴를 접어 두고 '메뉴' 버튼으로 연다 (2026-12-11: 반응형) */
  let tot=0;
- const navHtml=NAV.filter(g=>g.g!=='관리자 전용'||isAdmin()).map(g=>(g.g?`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`:'')+g.items.map(([k,l])=>{
+ const navHtml=NAV.filter(g=>g.g!=='설정'||isAdmin()).map(g=>(g.g?`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`:'')+g.items.map(([k,l])=>{
   const n=k==='shop'?unsoldGoods().length:k==='classes'?unlistedClasses().length:k==='tasks'?openTasks().filter(x=>x.due<=today()).length:k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
   return `<button class="nav ${ui.route===k?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
@@ -1407,7 +1425,7 @@ function render(){
  if(!sess)return;
  if((ui.route==='api'||ui.route==='monitor')&&!isAdmin())ui.route='home';
  document.body.classList.toggle('rhome',ui.route==='home');renderSide();renderTop();
- const V={home:()=>vHome(),tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
+ const V={home:()=>vHome(),gpage:vGpage,tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:vApi,monitor:vMonitor};
  $('#view').innerHTML=(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
  paintTpl();drawTrend();
 }
@@ -1656,6 +1674,169 @@ function vShop(){
  (!SB||!SBS?vOnlineOrders():'')+`<div class="card mt">${shopTable()}</div>`}
 const shopCell=p=>{const cur=ONLINE.products.find(x=>x.id==='gm-'+p.id);return !SB?'<span class="small muted">연결 전</span>':!SBS?'<span class="small muted">위에서 온라인 연결</span>':cur&&cur.status==='published'?chip('온라인 게시 중','green')+' '+B('고치기','shopm',{id:p.id},'sm ghost')+' '+B('온라인 내리기','shopoff',{id:p.id},'sm ghost'):B('온라인에 올리기','shopm',{id:p.id},'sm')};
 
+/* ───────── 굿즈 상세페이지 만들기·올리기 (굿즈 > 상세페이지 만들기·올리기) ─────────
+   ① 담당자: 사진과 정해야 하는 사실 값(가격·구성·크기·배송 등)을 넣는다
+   ② AI(9번): 총괄 관리자가 넣은 양식(page_templates)에 맞춰 '글로 쓰는 칸'만 쓴다. 사실 값은 쓰지 않고, 빈칸은 지어내지 않는다
+   ③ 담당자: 고치고, 붙일 규정(policies)을 고른다  ④ 굿즈샵에 올린다 → 사용자 웹 상세페이지(shop.js goodsDetail)가 이 칸을 그대로 그린다 */
+let TPL={body:'',at:'',loaded:false},POL=null;
+async function loadTpl(){if(TPL.loading)return;TPL.loading=true;try{if(SB&&SBS){const r=await sb('/rest/v1/page_templates?kind=eq.goods&select=body,updated_at');TPL={body:r?.[0]?.body||'',at:r?.[0]?.updated_at||'',loaded:true,online:true}}else TPL={body:S.tplGoods||'',at:'',loaded:true}}catch(e){TPL={body:S.tplGoods||'',at:'',loaded:true,err:e.message}}render()}
+const POL_FB={refund_goods:['굿즈 교환·환불','받은 날부터 7일 안에 교환·환불할 수 있어요. 단순 변심이면 반품 배송비는 내가 내요. 받은 물건이 설명과 다르면 3개월 안에(안 날부터 30일) 무를 수 있고, 배송비는 공명이 내요.'],refund_custom:['주문 제작 굿즈 환불 제한','이 상품은 주문을 받고 하나씩 만들어서, 만들기 시작한 뒤에는 단순 변심으로 무를 수 없어요. 주문 전에 동의를 받아요.'],kc_salbit:['살빛 KC 인증','전기안전·전자파 인증 대상이 아니에요 (USB 5V 전원, 켜기·끄기·밝기 조절만 있는 조명). 어댑터는 들어 있지 않아요. KC 인증 어댑터를 써 주세요.'],radio_dung:['둥 전파 인증','전파 인증을 받은 제품이에요 (인증번호 R-R-○○○).'],liquor:['전통주 판매','공명에서는 술을 팔지 않아요. 술의 이야기와 빚는 법, 빚는 곳만 소개해요.']};
+const GPOL=Object.keys(POL_FB);
+async function loadPol(){if(POL||!SB)return;POL={};try{(await sb('/rest/v1/policies?select=id,title,screen_text')).forEach(r=>POL[r.id]=[r.title,r.screen_text])}catch(e){}render()}
+const pol=id=>(POL&&POL[id])||POL_FB[id];
+const gL=a=>Array.isArray(a)?a.filter(r=>r&&typeof r==='object'):[];
+function gdet(p){
+ if(p.det)return p.det;
+ const cur=(ONLINE.products||[]).find(x=>x.id==='gm-'+p.id),v=x=>x==null?'':String(x);
+ const d={photos:(cur?.images||[]).slice(),title:cur?.title||p.name.replace(/\s*\(시안\)\s*$/,''),price:cur?v(cur.price):v(p.price||''),list_price:v(cur?.list_price),stock:cur?v(cur.stock):v(p.stock),
+  options:gL(cur?.options).map(o=>[o['이름'],o['추가 금액']??'',o['설명']||''].filter((x,i)=>i<2||x).join(' | ')).join('\n'),ship_fee:v(cur?.ship_fee),ship_type:cur?.ship_type||'',lead_days:v(cur?.lead_days),size:cur?.size||'',weight_g:v(cur?.weight_g),materials:cur?.materials||'',
+  pack:(cur?.package_items||[]).join(', ')||p.comp||'',care:cur?.care||'',maker:cur?.maker||'',origin:cur?.origin_country||'',ptype:cur?.product_type||(HIDDB[p.hid]==='hahyangju'?'술':''),memo:'',sample:cur?!!cur.is_sample:/시안/.test(p.name),
+  pols:HIDDB[p.hid]==='hahyangju'?['liquor']:['refund_goods'],ai:null,stage:'input'};
+ if(cur&&(cur.subtitle||cur.hook||cur.intro_scene||cur.description)){d.ai={subtitle:cur.subtitle||'',hook:cur.hook||'',intro_scene:cur.intro_scene||cur.description||'',story_tradition:cur.story_tradition||'',story_maker:cur.story_maker||'',
+  points:gL(cur.selling_points).map(r=>({title:r['제목']||'',text:r['설명']||''})),scenes:gL(cur.use_scenes).map(r=>r['장면']||''),recommend:gL(cur.recommend_for).map(r=>r['내용']||''),faq:gL(cur.faq).map(r=>({q:r['질문']||'',a:r['답']||''})),motifs:gL(cur.motifs).map(r=>({name:r['문양']||'',meaning:r['뜻']||''})),needsCheck:[]};d.stage=cur.status==='published'?'live':'draft';d.webAt=cur.updated_at||''}
+ return p.det=d;
+}
+const GF=['title','price','list_price','stock','options','ship_fee','ship_type','lead_days','size','weight_g','materials','pack','care','maker','origin','ptype','memo'];
+function gdetRead(f,p){
+ const d=gdet(p),fd=new FormData(f);
+ GF.forEach(k=>{if(fd.has(k))d[k]=String(fd.get(k)).trim()});d.sample=fd.get('sample')==='on';d.pols=GPOL.filter(id=>fd.get('pol_'+id)==='on');
+ if(d.ai){
+  const lines=k=>String(fd.get(k)||'').split('\n').map(x=>x.trim()).filter(Boolean),pairs=(k,a,b)=>lines(k).map(x=>{const [l,...r]=x.split('|');return{[a]:l.trim(),[b]:r.join('|').trim()}});
+  ['subtitle','hook','intro_scene','story_tradition','story_maker'].forEach(k=>{if(fd.has('ai_'+k))d.ai[k]=String(fd.get('ai_'+k)).trim()});
+  if(fd.has('ai_points'))d.ai.points=pairs('ai_points','title','text');if(fd.has('ai_scenes'))d.ai.scenes=lines('ai_scenes');if(fd.has('ai_recommend'))d.ai.recommend=lines('ai_recommend');
+  if(fd.has('ai_faq'))d.ai.faq=pairs('ai_faq','q','a');if(fd.has('ai_motifs'))d.ai.motifs=pairs('ai_motifs','name','meaning');
+  if(d.stage==='live')d.stage='draft';
+ }
+ if(d.title)p.name=d.title;if(+d.price>0)p.price=+d.price;if(d.stock!=='')p.stock=+d.stock||0;if(d.pack)p.comp=d.pack;
+ return d;
+}
+const GNEED=[['photos','사진'],['title','상품 이름'],['price','가격'],['pack','구성품'],['size','크기'],['materials','소재'],['ship_fee','배송비'],['ship_type','배송 방식'],['lead_days','출고까지 걸리는 날']];
+const gMiss=(d,p)=>GNEED.filter(([k])=>k==='photos'?!d.photos.length:k==='price'&&HIDDB[p.hid]==='hahyangju'?false:d[k]===''||d[k]==null).map(x=>x[1]);
+/* AI 를 쓰지 않을 때: 입력값과 종목 설명만으로 만든 예시 문구 (지어내는 사실 없이) */
+const gdetSample=(d,h)=>({subtitle:`${h.name}의 ${h.motif||'무늬'}를 담은 ${d.title}`.slice(0,40),hook:`${h.motif||h.name}, 곁에 두는 무형유산`.slice(0,40),
+ intro_scene:`${d.memo?d.memo.split(/[.\n]/)[0].trim()+'. ':''}매일 손이 가는 물건에 ${h.name}의 이야기를 담았어요.`,story_tradition:`${jo(h.name,'은','는')} ${h.easy}이에요.${h.motif?` 이 굿즈에는 ${jo(h.motif,'을','를')} 담았어요.`:''}`,story_maker:'',
+ points:[{title:'무형유산의 무늬',text:`${h.name}의 ${h.motif||'무늬'}를 옮겼어요.`},{title:'매일 쓰는 물건',text:'일상에서 자주 손이 가는 모양이에요.'}],scenes:['책상 위에 두고 볼 때','소중한 사람에게 선물할 때'],recommend:['무형유산을 가까이 두고 싶은 분','의미 있는 선물을 찾는 분'],
+ faq:d.lead_days!==''?[{q:'언제 받을 수 있나요?',a:`${d.ship_type==='주문 제작'?'주문을 받고 만들어서 ':''}약 ${d.lead_days}일 안에 보내 드려요.`}]:[],motifs:[],needsCheck:['AI 없이 만든 예시 문구예요. AI를 켜고 다시 쓰거나 직접 고쳐 주세요']});
+async function gdetAi(p){
+ const d=gdet(p),h=heri(p.hid),ai=aiFor(9),N=x=>x===''?null:+x;
+ const data={종목:{name:h.name,설명:h.easy,motif:h.motif||''},product:{name:d.title,price:N(d.price),list_price:N(d.list_price),options:d.options,구성:d.pack,size:d.size,weight_g:N(d.weight_g),materials:d.materials,care:d.care,maker:d.maker,origin_country:d.origin,ship_fee:N(d.ship_fee),ship_type:d.ship_type,lead_days:N(d.lead_days),product_type:d.ptype},memo:d.memo,photos:d.photos.length,template:TPL.body||''};
+ ui.gBusy=true;render();
+ try{
+  const o=ai==='none'?gdetSample(d,h):await callAgent(ai,9,data);
+  d.ai=o;d.aiBy=ai;d.aiAt=today();d.stage='draft';
+  if(ai!=='none')S.costLog.unshift({id:uid('k'),bid:'',title:d.title+' · 굿즈 상세페이지',kind:'goods',at:today(),via:AINAME[ai],high:1,light:0});
+  logAct('change',`굿즈 ‘${d.title}’ 상세페이지 초안을 ${AINAME[ai]}(으)로 씀`,'product:gm-'+p.id);save();
+  toast(ai==='none'?'AI 없이 예시 문구로 채웠어요. 고쳐 주세요':'AI 초안을 썼어요. 읽고 고쳐 주세요');
+ }catch(e){toast(e.message)}finally{ui.gBusy=false;render()}
+}
+async function gPhotos(p,files){
+ if(!SB||!SBS)return toast('사진은 직원 계정으로 온라인 연결한 뒤에 올릴 수 있어요');
+ const d=gdet(p),list=[...files].slice(0,Math.max(0,8-d.photos.length));if(!list.length)return toast('사진은 8장까지 올려요');
+ toast('사진을 올리는 중이에요');
+ try{for(const file of list){const blob=await shrink(file),name='products/gm-'+p.id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.jpg';
+  await sb('/storage/v1/object/media/'+name,{method:'POST',raw:blob,headers:{'Content-Type':'image/jpeg'}});d.photos.push(SB.url+'/storage/v1/object/public/media/'+name)}
+  save();toast('사진을 올렸어요')}catch(e){logAct('error','굿즈 사진 올리기 실패: '+e.message,'product:gm-'+p.id);toast('사진 올리기 실패: '+e.message)}
+ render();
+}
+const gRows=(arr,f)=>arr.map((r,i)=>({'순서':i+1,...f(r)}));
+async function gdetUp(p){
+ if(!SB||!SBS)return toast('굿즈샵에 올리려면 직원 계정으로 온라인 연결해 주세요');
+ const d=gdet(p),a=d.ai||{},alc=HIDDB[p.hid]==='hahyangju',pos=v=>{const n=Math.round(+v);return v!==''&&n>0?n:null},zero=v=>v===''||v==null||isNaN(+v)?null:Math.max(0,Math.round(+v));
+ if(!d.title)return toast('상품 이름을 적어 주세요');
+ const opts=String(d.options||'').split('\n').map(x=>x.trim()).filter(Boolean).map((x,i)=>{const [nm,ex,...ds]=x.split('|').map(s=>s.trim());const o={'순서':i+1,'이름':nm||'','추가 금액':+String(ex||'').replace(/[^\d-]/g,'')||0};if(ds.join(' | '))o['설명']=ds.join(' | ');return o}).filter(o=>o['이름']);
+ const row={id:'gm-'+p.id,item_id:HIDDB[p.hid],title:d.title.slice(0,60),description:(a.intro_scene||'').slice(0,2000),price:alc?null:pos(d.price),list_price:alc?null:pos(d.list_price),stock:zero(d.stock),options:opts,
+  ship_fee:zero(d.ship_fee),ship_type:d.ship_type||null,lead_days:zero(d.lead_days),size:d.size||null,weight_g:pos(d.weight_g),materials:d.materials||null,package_items:d.pack?d.pack.split(/\s*[,·]\s*/).filter(Boolean):[],care:d.care||null,maker:d.maker||null,origin_country:d.origin||null,product_type:d.ptype||null,
+  subtitle:a.subtitle||null,hook:a.hook||null,intro_scene:a.intro_scene||null,story_tradition:a.story_tradition||null,story_maker:a.story_maker||null,
+  selling_points:gRows((a.points||[]).filter(x=>x.title||x.text),x=>({'제목':x.title,'설명':x.text})),use_scenes:gRows((a.scenes||[]).filter(Boolean),x=>({'장면':x})),recommend_for:gRows((a.recommend||[]).filter(Boolean),x=>({'내용':x})),
+  faq:gRows((a.faq||[]).filter(x=>x.q&&x.a),x=>({'질문':x.q,'답':x.a})),motifs:gRows((a.motifs||[]).filter(x=>x.name),x=>({'문양':x.name,'뜻':x.meaning})),
+  notice:d.pols.filter(id=>id!=='refund_goods').map(id=>pol(id)?.[1]).filter(Boolean),warranty:d.pols.includes('refund_goods')?pol('refund_goods')[1]:null,
+  images:d.photos,is_sample:!!d.sample,status:'published',published_at:new Date().toISOString()};
+ try{
+  toast('굿즈샵에 올리는 중이에요');
+  const cur=(await sb('/rest/v1/products?select=updated_at&id=eq.'+encodeURIComponent(row.id)))?.[0];
+  if(cur&&d.webAt&&cur.updated_at!==d.webAt&&!confirm('다른 사람이 굿즈샵의 이 상품을 먼저 고쳤어요. 내 내용으로 덮어쓸까요?')){logAct('conflict',`상품 ‘${d.title}’ 을 올리는 사이에 다른 사람이 먼저 바꿈`,'product:'+row.id);return}
+  const r=await sb('/rest/v1/products?on_conflict=id',{method:'POST',body:row,headers:{Prefer:'resolution=merge-duplicates,return=representation'}});
+  d.webAt=r?.[0]?.updated_at||'';d.stage='live';p.published=true;p.live=true;
+  logAct('change',`굿즈 ‘${d.title}’ 상세페이지를 굿즈샵에 올림`,'product:'+row.id);save();await loadOnline();toast('굿즈샵에 올렸어요 · 사용자 웹 상세페이지에 바로 보여요');
+ }catch(e){logAct('error',`굿즈 ‘${d.title}’ 올리기 실패: `+e.message,'product:'+row.id);save();render();toast('올리기 실패: '+e.message)}
+}
+function tplModal(){
+ const ro=!isAdmin();
+ modal('굿즈 상세페이지 양식',`<form id="tplf" data-form="tpl"><p class="small muted">이 양식대로 AI가 ‘AI 작성’ 칸의 말투·길이·순서를 맞춰요. 가격·배송·환불 같은 사실 칸은 양식에 있어도 AI가 쓰지 않아요.${ro?' 양식은 총괄 관리자만 고쳐요.':''}</p><div class="f"><label for="tplb">양식</label><textarea id="tplb" name="body" rows="14" maxlength="20000" ${ro?'readonly':''} placeholder="예: 한 줄 끌림은 질문으로 시작해요. 공감 글은 3문장, 마지막 문장은 무형유산 보유자 이야기로 끝내요…">${esc(TPL.body)}</textarea></div></form>`,ro?'':'<button class="btn pri" form="tplf">양식 저장</button>');
+}
+async function saveTpl(fd){
+ if(!isAdmin())return;const body=String(fd.get('body')||'').trim();
+ try{if(SB&&SBS){const r=await sb('/rest/v1/page_templates?on_conflict=kind',{method:'POST',body:{kind:'goods',body},headers:{Prefer:'resolution=merge-duplicates,return=representation'}});TPL={body,at:r?.[0]?.updated_at||'',loaded:true,online:true}}
+  else{S.tplGoods=body;TPL={body,at:'',loaded:true}}
+  logAct('change','굿즈 상세페이지 양식을 바꿈','template:goods');save();closeModal();render();toast('양식을 저장했어요')}catch(e){toast('양식 저장 실패: '+e.message)}
+}
+function gnewModal(){
+ const hs=S.heritage.filter(h=>mine(h.id));
+ modal('새 굿즈 만들기',`<form id="gnf" data-form="gnew"><div class="f"><label for="gnn">상품 이름</label><input id="gnn" name="name" maxlength="60" required placeholder="예: 새김 명함케이스"></div><div class="f"><label for="gnh">종목</label><select id="gnh" name="hid">${hs.map(h=>`<option value="${h.id}" ${h.id===(who()||elder().hid)?'selected':''}>${esc(h.name)}</option>`).join('')}</select></div></form>`,'<button class="btn pri" form="gnf">만들기</button>');
+}
+function gnewSave(fd){
+ const name=String(fd.get('name')||'').trim(),hid=String(fd.get('hid')||'');if(!name||!heri(hid))return toast('상품 이름과 종목을 골라 주세요');
+ const p={id:uid('p'),hid,name,price:0,stock:0,comp:'',motif:heri(hid).motif||'',published:false};S.products.push(p);ui.gpid=p.id;
+ logAct('change',`굿즈 ‘${name}’ 를 새로 만듦`,'product:'+p.id);save();closeModal();render();
+}
+const gBtn=(l,a,d,c)=>B(l,a,d,c).replace('<button ','<button type="button" ');
+function gPreview(p,d){
+ const a=d.ai||{},h=heri(p.hid),alc=HIDDB[p.hid]==='hahyangju',M=t=>`<span class="gmiss">미입력 · ${t}</span>`,ul=arr=>(arr||[]).filter(Boolean).length?`<ul>${arr.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+ const sec=(t,body)=>body?`<section><h4>${t}</h4>${body}</section>`:'';
+ const ship=[d.ship_fee===''?'':+d.ship_fee===0?'무료 배송':'배송비 '+won(+d.ship_fee),d.lead_days===''?'':(d.ship_type==='주문 제작'?'주문 제작 · 주문 후 약 ':'결제 후 ')+d.lead_days+'일 안에 출고'].filter(Boolean).join(' · ');
+ const spec=[['크기',d.size,1],['무게',d.weight_g?'약 '+d.weight_g+'g':'',0],['소재',d.materials,1],['구성',d.pack,1],['만든 곳',d.maker,0],['제조국',d.origin,0]].filter(r=>r[1]||r[2]);
+ return `<div class="gprev"><div class="gpv-hd">사용자 웹 · 굿즈샵 상세페이지 미리 보기</div>
+ ${d.photos[0]?`<img class="gpv-img" src="${esc(d.photos[0])}" alt="${esc(d.title)} 대표 사진">`:`<div class="gpv-noimg">${M('대표 사진')}</div>`}
+ <div class="gpv-b"><p class="small muted">${esc(h.name)} × 공명</p><h3>${esc(d.title)||M('상품 이름')}</h3>${a.subtitle?`<p>${esc(a.subtitle)}</p>`:''}
+ <p class="gpv-price">${alc?'판매하지 않아요':+d.price>0?won(+d.price):M('가격')}</p><p class="small">${ship?esc(ship):M('배송')}</p>${d.sample?'<p class="small muted">시안이라 주문 버튼이 막혀 있어요</p>':''}
+ ${a.hook?`<p class="gpv-hook">${esc(a.hook)}</p>`:''}
+ ${sec('공감',a.intro_scene?`<p>${esc(a.intro_scene)}</p>`:'')}${sec('전통의 의미',a.story_tradition?`<p>${esc(a.story_tradition)}</p>`:'')}
+ ${sec('이 물건만의 이야기',(a.points||[]).map((x,i)=>`<p><b>POINT ${String(i+1).padStart(2,'0')} · ${esc(x.title)}</b><br>${esc(x.text)}</p>`).join(''))}
+ ${sec('담긴 무늬와 뜻',(a.motifs||[]).filter(x=>x.name).map(x=>`<p><b>${esc(x.name)}</b> ${esc(x.meaning)}</p>`).join(''))}${sec('만든 사람',a.story_maker?`<p>${esc(a.story_maker)}</p>`:'')}
+ ${sec('이럴 때 곁에',ul(a.scenes))}${sec('이런 분께 권해요',ul(a.recommend))}
+ ${sec('고를 수 있는 구성',ul(String(d.options||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [n,e,...r]=x.split('|').map(s=>s.trim());return n+(+e?' · +'+won(+e):'')+(r.join(' ')?' · '+r.join(' '):'')})))}
+ <section><h4>제품 정보</h4><table class="gpv-t">${spec.map(([k,v])=>`<tr><th>${k}</th><td>${v?esc(v):M(k)}</td></tr>`).join('')}</table></section>
+ ${sec('알아 두세요',d.pols.filter(id=>id!=='refund_goods').map(id=>`<p class="small">${esc(pol(id)?.[1]||'')}</p>`).join(''))}
+ ${sec('자주 묻는 질문',(a.faq||[]).filter(x=>x.q).map(x=>`<p><b>Q. ${esc(x.q)}</b><br>${esc(x.a)}</p>`).join(''))}${sec('교환·환불',d.pols.includes('refund_goods')?`<p class="small">${esc(pol('refund_goods')[1])}</p>`:'')}
+ ${d.ai?'':'<p class="small muted mt2">AI 초안을 쓰면 공감 글·이야기·추천·자주 묻는 질문이 여기에 채워져요.</p>'}</div></div>`;
+}
+function vGpage(){
+ if(!TPL.loaded&&!TPL.loading)setTimeout(loadTpl,0);if(SB&&!POL)setTimeout(loadPol,0);
+ const ps=S.products.filter(p=>mine(p.hid));let p=prd(ui.gpid);if(!p||!mine(p.hid))p=ps[0];
+ const head=ph('굿즈','상세페이지 만들기·올리기','사진과 담당자가 정할 값을 넣으면, AI가 양식에 맞춰 글 칸만 써요. 고친 뒤 굿즈샵에 올리면 사용자 웹 상세페이지에 바로 보여요.');
+ const tpl=`<div class="banner gtpl"><span><b>양식</b> · ${TPL.body?`총괄 관리자가 넣은 양식대로 써요${TPL.at?' ('+dayOf(TPL.at)+' 저장)':''}`:'아직 넣은 양식이 없어서 기본 구성(지금 굿즈샵 상세페이지 순서)으로 써요'}</span>${isAdmin()?B(TPL.body?'양식 고치기':'양식 넣기','tplm',{},'sm ghost'):TPL.body?B('양식 보기','tplm',{},'sm ghost'):''}</div>`;
+ const pick=`<div class="gpick"><label>상품 <select data-change="gpid" aria-label="상품 고르기">${ps.map(x=>`<option value="${x.id}" ${x===p?'selected':''}>${esc(x.name)} · ${esc(heri(x.hid).name)}${onSale(x)?' · 판매 중':''}</option>`).join('')}</select></label>${B('+ 새 굿즈','gnew',{},'sm')}</div>`;
+ if(!p)return head+tpl+pick+'<div class="empty">굿즈가 없어요. ‘+ 새 굿즈’로 만들어요.</div>';
+ ui.gpid=p.id;const d=gdet(p),miss=gMiss(d,p),a=d.ai,alc=HIDDB[p.hid]==='hahyangju',on=!!(SB&&SBS),live=d.stage==='live'&&onSale(p);
+ const done=[!miss.length,!!a,!!a&&d.stage!=='draft'||live,live],curI=done.findIndex(x=>!x);
+ const steps=`<div class="steps gsteps">${['사진·값 넣기','AI 초안','확인·고치기','굿즈샵에 올리기'].map((s,i)=>`<div class="${i===curI?'on':done[i]?'ok':''}"><i>${done[i]?'✓':i+1}</i>${s}</div>`).join('')}</div>`;
+ const fi=(k,l,o={})=>`<div class="f"><label for="g_${k}">${l}${o.hint?` <small>${o.hint}</small>`:''}${miss.includes(l)?' <span class="gmiss">미입력</span>':''}</label>${o.area?`<textarea id="g_${k}" name="${k}" rows="${o.rows||3}" placeholder="${esc(o.ph||'')}">${esc(d[k])}</textarea>`:o.sel?`<select id="g_${k}" name="${k}">${o.sel.map(([v,t])=>`<option value="${v}" ${d[k]===v?'selected':''}>${t}</option>`).join('')}</select>`:`<input id="g_${k}" name="${k}" ${o.num?'type="number" min="0" inputmode="numeric"':''} value="${esc(d[k])}" placeholder="${esc(o.ph||'')}" ${o.dis?'disabled':''}>`}</div>`;
+ const photos=`<div class="card"><h3>1. 사진 <span class="tag t-me">담당자</span> <small class="muted">첫 사진이 대표 사진 · 8장까지</small>${miss.includes('사진')?' <span class="gmiss">미입력</span>':''}</h3>${d.photos.length?`<div class="gph">${d.photos.map((u,i)=>`<figure><img src="${esc(u)}" alt="상품 사진 ${i+1}"><figcaption>${i?gBtn('대표로','gphfirst',{i},'sm ghost'):'<span class="chip green">대표</span>'}${gBtn('빼기','gphdel',{i},'sm ghost')}</figcaption></figure>`).join('')}</div>`:''}
+  <input type="file" multiple accept="image/jpeg,image/png,image/webp" data-change="gphoto" aria-label="상품 사진 고르기" ${on?'':'disabled'}>${on?'':'<p class="small muted">사진은 직원 계정으로 온라인 연결한 뒤에 올릴 수 있어요.</p>'}</div>`;
+ const staff=`<div class="card"><h3>2. 담당자가 정하는 것 <span class="tag t-me">담당자</span></h3><p class="small muted">사실 값이라 AI가 쓰지 않아요. 비워 두면 AI도 지어내지 않고 ‘미입력’으로 남아요.</p>
+  <div class="fg">${fi('title','상품 이름',{ph:'예: 새김 명함케이스'})}${fi('ptype','상품 종류',{sel:[['','해당 없음'],['금속','금속'],['조명','조명'],['전자','전자'],['잡화','잡화'],['술','술']]})}</div>
+  <div class="fg">${fi('price','가격',{num:1,hint:alc?'술은 팔지 않아요':'원',dis:alc})}${fi('list_price','할인 전 가격',{num:1,hint:'할인할 때만'})}${fi('stock','재고',{num:1,hint:'개'})}</div>
+  ${fi('options','고를 수 있는 구성',{area:1,rows:2,hint:'한 줄에 하나 · 이름 | 추가 금액 | 설명',ph:'기본형 | 0\n이름 각인 | 10000 | 영문 8자까지'})}
+  <div class="fg">${fi('pack','구성품',{hint:'쉼표로 나눠요',ph:'명함케이스 1개, 파우치 1개'})}${fi('size','크기',{ph:'9.5 × 6 × 1cm'})}${fi('weight_g','무게',{num:1,hint:'g'})}${fi('materials','소재',{ph:'황동, 은도금'})}</div>
+  <div class="fg">${fi('ship_fee','배송비',{num:1,hint:'원 · 무료면 0'})}${fi('ship_type','배송 방식',{sel:[['','고르기'],['재고','재고 상품'],['주문 제작','주문 제작']]})}${fi('lead_days','출고까지 걸리는 날',{num:1,hint:'일'})}</div>
+  <div class="fg">${fi('maker','만든 곳',{ph:'예: ○○공방'})}${fi('origin','제조국',{ph:'대한민국'})}</div>
+  ${fi('care','관리법',{area:1,rows:2})}
+  ${fi('memo','AI에게 알려 줄 것',{area:1,rows:3,hint:'용도·특징·꼭 넣을 말 · 손님에게 그대로 보이지 않아요',ph:'예: 2030 직장인 선물용, 명함 15장이 들어가요, 대나무 무늬는 곧은 마음을 뜻해요'})}
+  <label class="aioff"><input type="checkbox" name="sample" ${d.sample?'checked':''}> 시안이에요 (굿즈샵에서 주문 버튼을 막아요)</label></div>`;
+ const ta=(k,l,v,o={})=>`<div class="f"><label for="ga_${k}">${l} <span class="tag t-ai">AI 작성</span>${o.hint?` <small>${o.hint}</small>`:''}</label><textarea id="ga_${k}" name="ai_${k}" rows="${o.rows||2}">${esc(v||'')}</textarea></div>`;
+ const aiSec=`<div class="card"><h3>3. AI가 쓰는 것 <span class="tag t-ai">AI</span></h3>${a?`${a.needsCheck?.length?`<div class="walert" role="status"><b>▲ 확인 필요 ${a.needsCheck.length}개</b><span>${a.needsCheck.map(esc).join(' · ')}</span></div>`:''}
+  <div class="fg">${ta('subtitle','부제',a.subtitle)}${ta('hook','한 줄 끌림',a.hook)}</div>${ta('intro_scene','공감 글',a.intro_scene,{rows:3})}${ta('story_tradition','전통의 의미',a.story_tradition,{rows:3})}${ta('story_maker','만든 사람',a.story_maker,{hint:'입력에 없으면 비워 둬요'})}
+  ${ta('points','이 물건만의 이야기',(a.points||[]).map(x=>x.title+' | '+x.text).join('\n'),{rows:4,hint:'한 줄에 하나 · 제목 | 설명'})}
+  <div class="fg">${ta('scenes','이럴 때 곁에',(a.scenes||[]).join('\n'),{rows:3,hint:'한 줄에 하나'})}${ta('recommend','이런 분께 권해요',(a.recommend||[]).join('\n'),{rows:3,hint:'한 줄에 하나'})}</div>
+  ${ta('faq','자주 묻는 질문',(a.faq||[]).map(x=>x.q+' | '+x.a).join('\n'),{rows:3,hint:'질문 | 답'})}${ta('motifs','담긴 무늬와 뜻',(a.motifs||[]).map(x=>x.name+' | '+x.meaning).join('\n'),{rows:2,hint:'문양 | 뜻'})}
+  <p class="small muted">${d.aiBy?esc(AINAME[d.aiBy]||'')+'로 썼어요 · ':''}고친 글은 ‘저장’이나 ‘굿즈샵에 올리기’를 누르면 남아요.</p>`:`<div class="empty">아직 초안이 없어요. 위 칸을 채우고 아래 ‘AI 초안 쓰기’를 눌러요.${miss.length?`<br><span class="small">비어 있는 칸(${miss.map(esc).join(', ')})은 AI가 지어내지 않고 비워 둬요.</span>`:''}</div>`}</div>`;
+ const pols=`<div class="card"><h3>4. 자동으로 붙는 규정 <span class="tag t-auto">자동</span></h3><p class="small muted">공명이 원문으로 확인한 문구예요. 이 상품에 맞는 것만 고르면 상세페이지에 그대로 붙어요.</p>${GPOL.map(id=>{const x=pol(id);return `<label class="gpol"><input type="checkbox" name="pol_${id}" ${d.pols.includes(id)?'checked':''}><span><b>${esc(x[0])}</b>${esc(x[1])}</span></label>`}).join('')}</div>`;
+ const bar=`<div class="gbar">${miss.length?`<span class="gmiss">담당자 칸 미입력 ${miss.length}개</span>`:'<span class="small" style="color:var(--green);font-weight:700">✓ 담당자 칸을 다 채웠어요</span>'}<span class="sp"></span><button class="btn ghost" name="go" value="save">저장</button><button class="btn ai" name="go" value="ai" ${ui.gBusy?'disabled':''}>${ui.gBusy?'AI가 쓰는 중…':a?'AI로 다시 쓰기':'AI 초안 쓰기'}</button><button class="btn pri" name="go" value="up" ${a&&!ui.gBusy?'':'disabled'} title="${a?'':'AI 초안을 먼저 써요'}">${live?'고친 내용 다시 올리기':'굿즈샵에 올리기'}</button></div>`;
+ const state=live?chip('굿즈샵에 판매 중','green'):onSale(p)?chip('굿즈샵에 다른 내용으로 올라가 있음',''):chip('굿즈샵에 아직 없음','red');
+ return `<div class="gpage">${head}${tpl}<div class="gtop">${pick}${state}${on?'':`<span class="small muted">온라인 연결 전이라 이 컴퓨터에만 저장돼요 · ${B('온라인 연결하러 가기','nav',{to:'shop'},'sm ghost')}</span>`}</div>${steps}
+ <div class="gwrap"><form class="gform" data-form="gdet" data-id="${esc(p.id)}" novalidate>${photos}${staff}${aiSec}${pols}${bar}</form><aside class="gside">${gPreview(p,d)}</aside></div></div>`;
+}
+
 /* ───────── 클래스 개설·올리기 (사용자 웹에 올리기 > 클래스 개설·올리기) ─────────
    원데이 클래스 회차(날짜·시간·정원·참가비)를 AI 없이 바로 열고, 사용자 웹에 올려 신청을 받는다.
    홍보를 게시하면 클래스도 같이 올라가지만, 홍보 없이 회차만 열거나 같은 클래스를 다른 날짜로 또 열 때 여기서 한다. */
@@ -1721,18 +1902,18 @@ async function clsDown(c){
    세 칸은 늘 같은 순서: 지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼. 자세한 그래프는 각 칸의 '보기' 버튼 안에 있다. */
 function vDash(x){
  const {t,mineC,ing,todo,late,waits,askN,unsold,unlisted,live,oWait,oErr,pr,won,pc}=x;
- const KS={class:'원데이 클래스',goods:'굿즈',quiz:'전생 테스트'};
+ const KS={quiz:'마케팅 캐러셀',class:'원데이 클래스',goods:'굿즈'};
  const meOf=k=>ing.filter(b=>b.kind===k&&nextOf(b).who==='me').length,waitOf=k=>ing.filter(b=>b.kind===k&&nextOf(b).who==='wait').length;
  const newApps=S.applications.filter(a=>a.status==='new'&&mine(appHid(a))).length+appsNew().filter(appMine).length;
  const newOrds=S.orders.filter(o=>o.status==='new'&&mine(ordHid(o))).length+onlineNew().filter(onlineMine).length;
  /* 칸마다 할 일: 빨강=손님이 기다림, 노랑=내 차례 */
  const T={
   class:[newApps&&{c:'r',t:`새 신청 ${newApps}건에 답장하기`,go:'답장',a:'apps',d:{}},meOf('class')&&{c:'y',t:`확인할 홍보 ${meOf('class')}개 살펴보기`,go:'보기',a:'nav',d:{to:'review'}},unlisted.length&&{c:'y',t:`사용자 웹에 안 올린 회차 ${unlisted.length}개`,go:'올리기',a:'nav',d:{to:'classes'}}].filter(Boolean),
-  goods:[newOrds&&{c:'r',t:`새 주문 ${newOrds}건 확인하기`,go:'주문',a:'ordersgo',d:{}},meOf('goods')&&{c:'y',t:`확인할 홍보 ${meOf('goods')}개 살펴보기`,go:'보기',a:'nav',d:{to:'review'}},unsold.length&&{c:'y',t:`판매 안 올린 굿즈 ${unsold.length}개 올리기`,go:'올리기',a:'nav',d:{to:'shop'}}].filter(Boolean),
+  goods:[newOrds&&{c:'r',t:`새 주문 ${newOrds}건 확인하기`,go:'주문',a:'ordersgo',d:{}},meOf('goods')&&{c:'y',t:`확인할 홍보 ${meOf('goods')}개 살펴보기`,go:'보기',a:'nav',d:{to:'review'}},unsold.length&&{c:'y',t:`판매 안 올린 굿즈 ${unsold.length}개 올리기`,go:'올리기',a:'nav',d:{to:'gpage'}}].filter(Boolean),
   quiz:[meOf('quiz')&&{c:'y',t:`확인할 홍보 ${meOf('quiz')}개 살펴보기`,go:'보기',a:'nav',d:{to:'review'}}].filter(Boolean)};
- ['class','goods','quiz'].forEach(k=>{const w=waitOf(k);if(w)T[k].push({c:'ok',t:`보유자 답 기다리는 홍보 ${w}개`,go:'보기',a:'nav',d:{to:'review'}})});
+ ['quiz','class','goods'].forEach(k=>{const w=waitOf(k);if(w)T[k].push({c:'ok',t:`보유자 답 기다리는 홍보 ${w}개`,go:'보기',a:'nav',d:{to:'review'}})});
  /* 가장 급한 일 하나에 '여기부터' */
- let first=null;for(const c of ['r','y'])for(const k of ['class','goods','quiz']){if(first)break;const it=T[k].find(v=>v.c===c);if(it)first=it}
+ let first=null;for(const c of ['r','y'])for(const k of ['quiz','class','goods']){if(first)break;const it=T[k].find(v=>v.c===c);if(it)first=it}
  const nTodo=Object.values(T).flat().filter(v=>v.c!=='ok').length+askN+todo.length;
  const trow=v=>`<button class="dt ${v.c}" data-act="${v.a}" ${da(v.d)}><span class="dd" aria-hidden="true"></span><span class="dtt">${v.t}</span>${v===first?'<span class="dfirst">여기부터</span>':''}<span class="dgo">${v.go} →</span></button>`;
  const todoBox=k=>`<div><div class="dlbl"><span>지금 할 일 ${T[k].filter(v=>v.c!=='ok').length}개</span><span class="q">누르면 바로 그 화면으로</span></div><div class="dtodo">${T[k].length?T[k].map(trow).join(''):'<div class="dt ok none"><span class="dd" aria-hidden="true"></span><span class="dtt">지금 할 일은 없어요 ✓</span></div>'}</div></div>`;
@@ -1749,10 +1930,10 @@ function vDash(x){
    return `<div class="dperf"><b>${x.qN}<small>명 참여</small></b><div class="dtypes">${x.qN?[...top.slice(0,2),{name:`그 외 ${top.length-2}`,n:rest,o:1}].map(v=>`<div><span>${esc(v.name)}</span>${bar(pc(v.n,v.o?Math.max(mx,v.n):mx))}<span>${v.n}명</span></div>`).join(''):'<div class="note">아직 기록이 없어요</div>'}</div></div><div class="note">많이 나온 결과 유형이에요${!live?` · 결과 공유 ${S.quiz.shares}번`:''}</div>`})())};
  const btns={
   class:B('+ 클래스 개설','clsnew',{},'k')+B('홍보 만들기','nav',{to:'class'})+B('신청 보기','apps',{}),
-  goods:B('판매 올리기','nav',{to:'shop'},'k')+B('홍보 만들기','nav',{to:'goods'})+B('주문 보기','ordersgo',{}),
-  quiz:B('홍보 만들기','nav',{to:'quiz'},'k')+B('통계 보기','quizstat',{})};
- const meta={class:['🛠','보유자와 함께하는 체험 수업'],goods:['🎁','무형유산을 담은 상품 판매'],quiz:['🔮','나와 닮은 무형유산 찾기']};
- const tab=ui.dtab||'class';
+  goods:B('상세페이지 만들기','nav',{to:'gpage'},'k')+B('판매 관리','nav',{to:'shop'})+B('주문 보기','ordersgo',{}),
+  quiz:B('인스타 올리기','nav',{to:'review'},'k')+B('전생 테스트 홍보','nav',{to:'quiz'})+B('통계 보기','quizstat',{})};
+ const meta={class:['🛠','보유자와 함께하는 체험 수업'],goods:['🎁','무형유산을 담은 상품 판매'],quiz:['📣','인스타 카드뉴스 · 전생 테스트 통계']};
+ const tab=ui.dtab||'quiz';
  const card=k=>`<section class="dcard dk-${k} ${tab===k?'cur':''}" aria-label="${KS[k]}"><div class="dch"><span class="dic" aria-hidden="true">${meta[k][0]}</span><div><b>${KS[k]}</b><small>${meta[k][1]}</small></div></div><div class="dcb">${todoBox(k)}${steps(k)}${perf[k]}<div class="dfa">${btns[k]}</div></div></section>`;
  /* 일하는 순서 4칸: 인수인계 없이도 이 웹으로 하는 일이 한 줄로 보인다 */
  const nDraft=mineC.filter(b=>b.status==='draft').length,nCheck=ing.filter(b=>b.status!=='draft').length,nUp=unsold.length+unlisted.length,nCus=newApps+newOrds+askN;
@@ -1760,7 +1941,7 @@ function vDash(x){
  const flow=`<div class="dflow" role="group" aria-label="일하는 순서">`+
   fs(1,'알리기','AI가 홍보 초안을 써요',nDraft,'개 초안',nDraft?'warn':'',  'nav',{to:'class'})+
   fs(2,'확인하기','내가 고치고 보유자께 확인',nCheck,'개',nCheck?'warn':'','nav',{to:'review'})+
-  fs(3,'올리기','사용자 웹·굿즈샵·인스타',nUp,'개',nUp?'warn':'','nav',{to:unlisted.length?'classes':'shop'})+
+  fs(3,'올리기','사용자 웹·굿즈샵·인스타',nUp,'개',nUp?'warn':'','nav',{to:unlisted.length?'classes':'gpage'})+
   fs(4,'손님 응대','신청·주문·문의에 답장',nCus,'건',nCus?'hot':'','nav',{to:'inbox'})+
   `<span class="dtour">${B('울림이와 1분 둘러보기','tour',{},'pri')}</span></div>`;
  const hsel=`<label class="dsel">보유자 <select data-change="whosel" aria-label="보유자별로 보기"><option value="all">전체</option>${S.heritage.map(h=>`<option value="${h.id}" ${who()===h.id?'selected':''}>${esc(h.name)}</option>`).join('')}</select></label>`;
@@ -1769,8 +1950,8 @@ function vDash(x){
  return `<div class="dash3">
  <div class="dhd"><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p>${mdk(t)} (${DAY}) · ${nTodo?`남은 일 <b class="hot">${nTodo}개</b>예요. 빨간 ‘여기부터’부터 하면 돼요.`:'남은 일이 없어요. 새 홍보를 만들어 볼까요?'}</p><div class="dfil">${range}${hsel}</div></div>
  ${flow}
- <div class="dtabs" role="tablist">${['class','goods','quiz'].map(k=>{const n=T[k].filter(v=>v.c!=='ok').length;return `<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="dtab" data-k="${k}">${KS[k].replace('원데이 ','').replace('전생 ','')}${n?`<em>${n}</em>`:''}</button>`}).join('')}</div>
- <div class="d3">${card('class')}${card('goods')}${card('quiz')}</div>
+ <div class="dtabs" role="tablist">${['quiz','class','goods'].map(k=>{const n=T[k].filter(v=>v.c!=='ok').length;return `<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="dtab" data-k="${k}">${KS[k].replace('원데이 ','').replace('마케팅 ','')}${n?`<em>${n}</em>`:''}</button>`}).join('')}</div>
+ <div class="d3">${card('quiz')}${card('class')}${card('goods')}</div>
  <div class="detc"><b>세 기능 밖의 일</b><button class="lk" data-act="asks">답변 기다리는 문의 <b>${askN}건</b></button><button class="lk" data-act="nav" data-to="tasks">오늘 할 일 <b>${todo.length}개</b>${late?` <span class="hot">(밀린 일 ${late}개)</span>`:''}${todo[0]?` · “${esc(todo[0].text.slice(0,24))}”`:''}</button><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>
  </div>`;
 }
@@ -1778,8 +1959,8 @@ function vDash(x){
 const TOUR=[
  ['.dflow','이 웹으로 하는 일은 이 4단계예요. ① 알리기 → ② 확인하기 → ③ 올리기 → ④ 손님 응대. 숫자는 지금 남은 일이고, 누르면 그 화면으로 가요.'],
  ['.dfirst','가장 급한 일에는 빨간 ‘여기부터’가 붙어요. 첫날에는 여기부터 누르면 돼요.'],
- ['.d3','홈은 주요 기능 세 칸이에요. 세 칸 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서라 한 칸만 익히면 돼요.'],
- ['#side','왼쪽 메뉴도 일하는 순서대로예요. 홍보 만들기 → 사용자 웹에 올리기 → 손님 응대.'],
+ ['.d3','홈은 주요 기능 세 칸이에요 (마케팅 캐러셀 · 원데이 클래스 · 굿즈). 세 칸 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서라 한 칸만 익히면 돼요.'],
+ ['#side','왼쪽 메뉴도 같은 순서예요. 마케팅 캐러셀 → 원데이 클래스 → 굿즈 → 손님 응대 → 일정·성과.'],
  ['#hbslot .helppill, .hbface','헷갈리면 언제든 저(울림이)를 눌러 물어보세요. 어디로 가면 되는지 메뉴에 파랗게 표시해 드려요.']];
 function tourShow(){
  document.querySelectorAll('.tourhl').forEach(e=>e.classList.remove('tourhl'));$('#tourbox')?.remove();
@@ -1941,7 +2122,7 @@ const ordHid=o=>prd(o.productId)?.hid||'';
 const openTasks=()=>S.tasks.filter(x=>!x.done&&mine(taskHid(x))).sort((a,b)=>a.due.localeCompare(b.due)||(a.time||'99').localeCompare(b.time||'99'));
 const nTasks=h=>S.tasks.filter(x=>!x.done&&taskHid(x)===h).length;
 const nNews=h=>S.applications.filter(a=>a.status==='new'&&appHid(a)===h).length+S.orders.filter(o=>o.status==='new'&&ordHid(o)===h).length;
-const WHOROUTES=['tasks','inbox','review','classes','shop'];
+const WHOROUTES=['tasks','inbox','review','classes','shop','gpage'];
 const whoBar=()=>`<div class="whobar" role="group" aria-label="사람 골라 보기"><button class="${who()?'':'on'}" data-act="who" data-h="all">전체</button>${S.heritage.map(h=>{const n=nTasks(h.id)+nNews(h.id);return `<button class="${who()===h.id?'on':''}" data-act="who" data-h="${h.id}" aria-pressed="${who()===h.id}">${esc(h.name)}${n?`<em title="남은 할 일 ${nTasks(h.id)} · 새 신청·주문 ${nNews(h.id)}">${n}</em>`:''}</button>`}).join('')}</div>`;
 const whoChip=(h,t='')=>h&&!t.includes(heri(h).name)?`<span class="chip">${esc(heri(h).name)}</span> `:'';
 const when=x=>(x.due<today()&&!x.done?'밀림 · ':'')+mdk(x.due)+(x.time?' '+x.time:'');
@@ -2749,6 +2930,9 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  async shopoff(d){try{await sb('/rest/v1/products?id=eq.'+encodeURIComponent('gm-'+d.id),{method:'PATCH',body:{status:'closed'},headers:{Prefer:'return=minimal'}});toast('온라인에서 내렸어요')}catch(e){toast(e.message)}await loadOnline()},
 
  websync(d){syncWeb(d.id)},
+ tplm(){tplModal()},gnew(){gnewModal()},
+ gphdel(d){const f=$('form[data-form=gdet]'),p=f&&prd(f.dataset.id);if(!p)return;const g=gdetRead(f,p);g.photos.splice(+d.i,1);save();render()},
+ gphfirst(d){const f=$('form[data-form=gdet]'),p=f&&prd(f.dataset.id);if(!p)return;const g=gdetRead(f,p),[x]=g.photos.splice(+d.i,1);g.photos.unshift(x);save();render()},
  ordersgo(){ui.itab='orders';go('inbox')},dtab(d){ui.dtab=d.k;render()},
  tour(){ui.tour=0;if(ui.route!=='home')go('home');setTimeout(tourShow,50)},tournext(){ui.tour++;tourShow()},tourend(){ui.tour=null;tourShow()},
  clsnew(){clsModal(null)},clsedit(d){const c=cls(d.id);if(c)clsModal(c)},clscopy(d){const c=cls(d.id);if(c)clsModal(c,true)},
@@ -2873,6 +3057,8 @@ document.addEventListener('change',e=>{
  if(D.change==='aicompare'){setAiPref({...aiPref(),compare:el.checked});render();return}
  if(D.change==='aioff'){setAiPref({...aiPref(),off:el.checked});render();return}
  if(D.change==='elder'){S.elderId=el.value;save();render();return}
+ if(D.change==='gpid'){const f=$('form[data-form=gdet]'),cp=f&&prd(f.dataset.id);if(cp){gdetRead(f,cp);save()}ui.gpid=el.value;render();return}
+ if(D.change==='gphoto'){const f=el.closest('form'),p=f&&prd(f.dataset.id);if(!p)return;gdetRead(f,p);gPhotos(p,el.files);return}
  if(D.change==='whosel'){ACT.who({h:el.value});return}
  if(D.change==='task'){const t=S.tasks.find(x=>x.id===D.id);t.done=el.checked;save();render();return}
  if(D.change==='flag'){const b=bk(D.id),f=b.flags.find(x=>x.id===D.fid);f.resolved=el.checked;save();render();return}
@@ -2896,6 +3082,9 @@ document.addEventListener('submit',e=>{
  if(f.dataset.form==='sblogin'){sbToken('password',{email:String(fd.get('email')).trim(),password:String(fd.get('pw'))}).then(()=>loadOnline(),e=>toast(e.message));return}
  if(f.dataset.form==='answer'){saveAnswer(fd,f.dataset.id,f.dataset.v||'',e.submitter);return}
  if(f.dataset.form==='shop'){saveShop(fd,f.dataset.id,f.dataset.v||'');return}
+ if(f.dataset.form==='gdet'){const p=prd(f.dataset.id);if(!p)return;gdetRead(f,p);const g=e.submitter?.value;if(g==='ai'){if(gdet(p).ai&&!confirm('AI로 다시 쓰면 지금 고친 글이 새 초안으로 바뀌어요. 다시 쓸까요?'))return;save();gdetAi(p);return}if(g==='up'){save();gdetUp(p);return}save();render();toast('저장했어요');return}
+ if(f.dataset.form==='tpl'){saveTpl(fd);return}
+ if(f.dataset.form==='gnew'){gnewSave(fd);return}
  if(f.dataset.form==='cls'){saveCls(fd,f.dataset.id,e.submitter?.value==='up');return}
  if(f.dataset.form==='edit'){const b=bk(f.dataset.id);b.title=String(fd.get('title'));if(b.page&&fd.get('intro')!=null){b.page.intro=String(fd.get('intro'));b.page.name=b.title}b.slides.forEach((s,i)=>{s.h=String(fd.get('sh'+i));s.t=String(fd.get('st'+i))});b.post=String(fd.get('post'));if(fd.get('tags')!=null)b.tags=[...new Set(String(fd.get('tags')).split(/\s+/).map(t=>t.trim()).filter(Boolean).map(t=>t.startsWith('#')?t:'#'+t))].slice(0,5);
   const n=recheck(b);b.log.push({at:today(),t:'직접 고침 → 사실 확인'+(n?` (입력과 다름 ${n}개)`:'')});if(b.status!=='draft'&&b.status!=='pub'){b.status='draft';b.log.push({at:today(),t:'내용이 바뀌어 초안으로 돌아감'})}
