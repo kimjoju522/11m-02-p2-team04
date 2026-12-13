@@ -1,14 +1,15 @@
--- 원데이 클래스 에이전트 참고 표 (초안)
--- 2026-12-13 · HYUNHEE · 설명: one-day-class/db/표_구성안.md
--- 아직 실행하지 않았다. 구성은 승희 님이 확인함(2026-12-13). HYUNHEE가 supabase/migrations 에 넣는다.
+-- 원데이 클래스 기획안 에이전트가 읽는 참고 표 (HYUNHEE, 2026-12-13)
+-- 설명: one-day-class/db/표_구성안.md · 입력 구분: one-day-class/입력_구분_정리.md
+-- 구성은 승희 님이 확인함(2026-12-13). 공명 기획안(minju, 2026-12-13 13:36)의 4-1 데이터 표·3-5 정산 순서에 맞춤.
 --
--- 먼저 적용돼 있어야 하는 것:
---   baseline(heritage_items), 20261210120000_staff_and_shop.sql(my_role, is_editor), 20261212100300_agent_reference.sql(ref_benchmarks)
--- 여러 번 돌려도 같은 결과가 나온다. 기존 표와 행은 지우거나 바꾸지 않는다(ref_benchmarks 는 빈칸 허용 칸만 더한다).
--- 손님 화면에는 안 나가고, 직원과 서버의 에이전트만 읽는다.
--- 공명 기획안(minju, 2026-12-13)에 맞춤: 보유자 표 이름은 artisans, 환불 문구는 이미 있는 policies.refund_class 를 읽는다(여기서 만들지 않음).
-
-begin;
+-- 1) ref_benchmarks 에 종목·갈래 등 칸 8개를 더한다. 빈칸을 허용해서 이미 있는 행과 서버 에이전트(select 칸 지정)는 그대로 돈다.
+-- 2) 새 표 7개: oneday_templates · oneday_template_steps · oneday_template_notes · oneday_costs · holder_quotes (조사 자료)
+--             artisans · oneday_settings (한 번 정해 두는 값)
+-- 3) 이미 있는 것은 새로 만들지 않고 읽기만 한다: 환불 문구 policies.refund_class(D-13),
+--    보유자 이야기 heritage_items.holder_story, 클래스 회차 classes(유료·무료는 price = 0 으로 구분).
+-- 권한: 모두 직원만 읽는다(손님 anon 은 못 봄). 조사 자료 5개는 ref_benchmarks 처럼 SQL 로만 고치고,
+--       artisans·oneday_settings 는 총괄 관리자·운영 매니저(is_editor)가 화면에서 고칠 수 있다.
+-- 값(seed)은 따로 넣는다. 여러 번 돌려도 결과가 같다.
 
 -- ===== 1. ref_benchmarks 칸 추가 (비교 사례: 종목·갈래 등) =====
 alter table public.ref_benchmarks
@@ -112,13 +113,13 @@ create index if not exists holder_quotes_item_idx on public.holder_quotes (item_
 
 -- ===== 7. 보유자 (기획안 4-1 artisans. 보유자, 당일 운영 인원 기본값) =====
 -- 이름은 국가유산청 원문에 공개된 이름만 (기획안 D-06). 연락처는 넣지 않는다.
+-- 보유자 이야기는 이미 있는 heritage_items.holder_story 를 쓴다(여기 두지 않음).
 create table if not exists public.artisans (
   item_id        text not null references public.heritage_items (id),
   name           text not null,
   role_title     text not null,                                            -- 보유자, 전승교육사, 이수자 등
   is_holder      boolean not null default false,                           -- 기획안의 강사(보유자)
   on_site        boolean not null default false,                           -- 당일 운영 인원 기본값
-  story          text,                                                     -- 보유자 이야기
   public_consent boolean not null default false,                           -- 사진·이야기 공개 동의
   sort_order     int not null default 0,
   source_url     text,                                                     -- 이름 출처
@@ -136,7 +137,9 @@ create table if not exists public.oneday_settings (
   updated_at  timestamptz not null default now()
 );
 
--- ===== 9. 권한: 직원만 읽기, 총괄 관리자·운영 매니저만 쓰기 =====
+-- ===== 9. 권한 =====
+-- 모두: 직원만 읽기 (ref_benchmarks 와 같은 staff_read)
+-- 조사 자료 5개: 고치기는 SQL 로만 / artisans·oneday_settings: 총괄 관리자·운영 매니저가 고침
 do $$
 declare t text;
 begin
@@ -144,15 +147,18 @@ begin
                            'oneday_costs', 'holder_quotes', 'artisans', 'oneday_settings']
   loop
     execute format('alter table public.%I enable row level security', t);
-    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+    execute format('grant select on public.%I to authenticated', t);
     execute format('drop policy if exists staff_read on public.%I', t);
     execute format('create policy staff_read on public.%I for select to authenticated using (public.my_role() is not null)', t);
+  end loop;
+  foreach t in array array['artisans', 'oneday_settings']
+  loop
+    execute format('grant insert, update, delete on public.%I to authenticated', t);
     execute format('drop policy if exists editor_write on public.%I', t);
     execute format('create policy editor_write on public.%I for all to authenticated using (public.is_editor()) with check (public.is_editor())', t);
   end loop;
 end $$;
 
-commit;
 
 -- 실행 뒤 확인: 새 표 7개와 ref_benchmarks 추가 칸
 select table_name from information_schema.tables
