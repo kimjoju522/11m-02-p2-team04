@@ -766,9 +766,9 @@ function fixOldTasks(s){
 /* 메뉴: 하는 일 순서대로 (만들기 → 올리기 전 확인 → 손님 응대), 이름은 화면의 버튼 말과 같게 */
 const NAV=[
  {g:'',s:'',items:[['home','홈']]},
- {g:'마케팅 캐러셀',s:'인스타 카드뉴스 · AI 초안',items:[['carousel','주제 고르기·만들기'],['review','확인·게시물 올리기']]},
  {g:'원데이 클래스',s:'사용자 웹 클래스',items:[['classes','클래스 개설·올리기']]},
  {g:'굿즈',s:'사용자 웹 굿즈샵',items:[['gpage','상세페이지 만들기'],['shop','판매·재고 관리']]},
+ {g:'마케팅 캐러셀',s:'인스타 카드뉴스 · AI 초안',items:[['carousel','주제 고르기·만들기'],['review','확인·게시물 올리기']]},
  {g:'손님 응대',s:'답장이 필요해요',items:[['inbox','신청·주문·문의 답하기']]},
  {g:'일정·성과',s:'필요할 때',items:[['tasks','일정·할 일'],['stats','성과·통계']]},
  {g:'설정',s:'총괄 관리자',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
@@ -2038,7 +2038,7 @@ function vDash(x){
   quiz:[(meOf('quiz')+meOf('notice'))&&{c:'y',t:`확인할 홍보 ${meOf('quiz')+meOf('notice')}개`,info:1}].filter(Boolean)};
  ['quiz','class','goods'].forEach(k=>{const w=waitOf(k);if(w)T[k].push({c:'ok',t:`보유자 답 기다리는 홍보 ${w}개`,info:1})});
  /* 가장 급한 일 하나에 '여기부터' */
- let first=null;for(const c of ['r','y'])for(const k of ['quiz','class','goods']){if(first)break;const it=T[k].find(v=>v.c===c);if(it)first=it}
+ let first=null;for(const c of ['r','y'])for(const k of ['class','goods','quiz']){if(first)break;const it=T[k].find(v=>v.c===c);if(it)first=it}
  const nTodo=Object.values(T).flat().filter(v=>v.c!=='ok').length+askN+todo.length;
  const trow=v=>v.info?`<div class="dt ${v.c} info"><span class="dd" aria-hidden="true"></span><span class="dtt">${v.t}</span>${v===first?'<span class="dfirst">여기부터</span>':''}<span class="dgo">위 ‘2 확인하기’에서</span></div>`:`<button class="dt ${v.c}" data-act="${v.a}" ${da(v.d)}><span class="dd" aria-hidden="true"></span><span class="dtt">${v.t}</span>${v===first?'<span class="dfirst">여기부터</span>':''}<span class="dgo">${v.go} →</span></button>`;
  const todoBox=k=>`<div><div class="dlbl"><span>지금 할 일 ${T[k].filter(v=>v.c!=='ok').length}개</span><span class="q">누르면 바로 그 화면으로</span></div><div class="dtodo">${T[k].length?T[k].map(trow).join(''):'<div class="dt ok none"><span class="dd" aria-hidden="true"></span><span class="dtt">지금 할 일은 없어요 ✓</span></div>'}</div></div>`;
@@ -2059,7 +2059,7 @@ function vDash(x){
   goods:B('상세페이지 만들기','nav',{to:'gpage'},'k')+B('판매·재고 관리','nav',{to:'shop'})+(newOrds?'':B('주문 보기','ordersgo',{})),
   quiz:B('주제 고르기','nav',{to:'carousel'},'k')+B('통계 보기','quizstat',{})};
  const meta={class:['🛠','보유자와 함께하는 체험 수업'],goods:['🎁','무형유산을 담은 상품 판매'],quiz:['📣','인스타 카드뉴스 · 전생 테스트 통계']};
- const tab=ui.dtab||'quiz';
+ const tab=ui.dtab||'class';
  const card=k=>`<section class="dcard dk-${k} ${tab===k?'cur':''}" aria-label="${KS[k]}"><div class="dch"><span class="dic" aria-hidden="true">${meta[k][0]}</span><div><b>${KS[k]}</b><small>${meta[k][1]}</small></div></div><div class="dcb">${todoBox(k)}${steps(k)}${perf[k]}<div class="dfa">${btns[k]}</div></div></section>`;
  /* 일하는 순서 4칸: 인수인계 없이도 이 웹으로 하는 일이 한 줄로 보인다 */
  const nDraft=mineC.filter(b=>b.status==='draft').length,nCheck=ing.filter(b=>b.status!=='draft').length,nUp=unsold.length+unlisted.length,nCus=newApps+newOrds+askN;
@@ -2077,7 +2077,7 @@ function vDash(x){
  <div class="dhd"><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p>${mdk(t)} (${DAY}) · ${nTodo?`남은 일 <b class="hot">${nTodo}개</b>예요. 빨간 ‘여기부터’부터 하면 돼요.`:'남은 일이 없어요. 새 홍보를 만들어 볼까요?'}</p><div class="dfil">${range}</div></div>
  ${whoBar()}
  ${flow}
- <div class="d3">${card('quiz')}${card('class')}${card('goods')}</div>
+ <div class="d3">${card('class')}${card('goods')}${card('quiz')}</div>
  <div class="dsec"><h2>업무 현황 한눈에</h2><span class="note">그래프에 마우스를 올리면 정확한 숫자가, 누르면 그 화면이 열려요.</span></div>
  ${x.glance}
  ${recsHtml().replace('성과를 보고 고르기','다음 홍보 추천')}
