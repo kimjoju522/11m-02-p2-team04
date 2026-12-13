@@ -16,6 +16,8 @@
     set: (v) => { store.set('session', v); header(); }
   };
 
+  /* 무형유산 보유자 사진이 있는 종목 (goods/<종목>_artisan.webp) */
+  const HOLDER_PIC = ['jogakjang', 'somokjang', 'changhojang', 'daegojang', 'dancheongjang', 'mopiljang', 'hahyangju'];
   async function api(path, { method = 'GET', body, auth = false, headers = {}, retry = true } = {}) {
     const s = session.get();
     const res = await fetch(cfg.url + path, {
@@ -299,6 +301,11 @@
 
   function goodsDetail(p) {
     const h = item(p.item_id), cls = D.classes.find((c) => c.item === p.item_id);
+    /* '만든 사람' 사진은 그 종목의 무형유산 보유자 사진(Minji 브랜치 data/goods/사진 → goods/<종목>_artisan.webp)을 먼저 쓴다.
+       DB maker_photo 가 아직 예전 사진이어도(배포 때 바뀜) 보유자 사진이 보이게. 사진이 없는 종목만 DB 값을 쓴다 */
+    const maker = HOLDER_PIC.includes(p.item_id)
+      ? { src: `goods/${p.item_id}_artisan.webp`, alt: `${h.name} ${h.who || ''} 무형유산 보유자`.replace(/\s+/g, ' '), cap: `${h.name} ${h.who || ''} 무형유산 보유자`.replace(/\s+/g, ' ') }
+      : { src: p.maker_photo || '', alt: `${h.name} 보유자의 작업 모습`, cap: p.maker_photo_credit || '' };
     const liked = store.get('likes', []).includes(p.id);
     const adult = isLiquor(p), ok = adult && G.adultOk && G.adultOk();
     const can = (!p.is_sample && p.price && (!adult || ok)) || demoBuy(p);
@@ -343,7 +350,7 @@
       X['보여 주기 사진'] ? figure(X['보여 주기 사진']) : pic(),
       block('포인트', '이 물건만의 이야기', points + (swatch ? `<ul class="gd-swatch">${swatch}</ul>` : '')), pic(),
       block('문양', '담긴 무늬와 뜻', motifs, 'cream'),
-      block('만든 사람', '만든 사람', (p.maker_photo ? `<figure class="gd-img"><img src="${esc(p.maker_photo)}" alt="${esc(h.name)} 보유자의 작업 모습" loading="lazy">${p.maker_photo_credit ? `<figcaption class="gd-cap">${tx(p.maker_photo_credit)}</figcaption>` : ''}</figure>` : '') + para(p.story_maker)),
+      block('만든 사람', '만든 사람', (maker.src ? `<figure class="gd-img"><img src="${esc(maker.src)}" alt="${esc(maker.alt)}" loading="lazy">${maker.cap ? `<figcaption class="gd-cap">${tx(maker.cap)}</figcaption>` : ''}</figure>` : '') + para(p.story_maker)),
       block('과정', '만드는 과정', steps(rowsOf(p.process_steps), '단계', '설명')),
       block('사용 장면', '이럴 때 곁에', cards(rowsOf(p.use_scenes), '장면'), 'cream'), pic(),
       block('추천', '이런 분께 권해요', cards(rowsOf(p.recommend_for), '내용')),
