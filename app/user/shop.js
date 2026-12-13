@@ -757,7 +757,7 @@
       const pick = (k) => { const l = lines.find((s) => s.startsWith(k + ':')); return l ? l.slice(k.length + 1).trim() : ''; };
       const bring = pick('준비물');
       return {
-        id: r.id, item: r.item_id, name: r.title, intro: r.activity, points: lines.filter((s) => !/^[(（]/.test(s)),
+        id: r.id, item: r.item_id, name: r.title, intro: r.activity, points: lines.filter((s) => !/^[(（]/.test(s) && !/^(준비물|안전|환불):/.test(s)), detail: r.detail && typeof r.detail === 'object' ? r.detail : null,
         startsAt: r.starts_at, minutes: r.duration_min, place: r.place, price: r.price, capacity: r.capacity, takeaway: r.takeaway,
         minPeople: r.min_people, level: r.level, target: r.target, steps: Array.isArray(r.steps) ? r.steps : [],
         give: Array.isArray(r.materials) ? r.materials : [], bring: bring ? [bring] : [], refund: pick('환불'),

@@ -172,7 +172,7 @@
         if (!c) return pages.missing();
         const h = item(c.item);
         /* 킹 v85 클래스 상세 구성 + 현희 원데이 클래스 기획안(하는 일·준비물·대상·환불) */
-        const steps = c.steps || [], give = c.give || [], bring = c.bring || [], x = (D.cdet || {})[h.id];
+        const steps = c.steps || [], give = c.give || [], bring = c.bring || [], x = cdetOf(c, h);
         const facts = [['날짜', c.startsAt && when(c.startsAt) + (c.minutes ? ' · ' + c.minutes + '분' : '')], ['장소', c.place], ['진행', h.who && h.who + ' ' + h.name + ' 보유자'],
           ['대상', [c.target, c.level].filter(Boolean).join(' · ')], ['정원', c.capacity && (c.minPeople ? `${c.minPeople}~${c.capacity}명` : c.capacity + '명')],
           ['금액', c.price != null && '1명 ' + won(c.price) + ' · 재료비 포함'], ['남은 자리', c.left != null && !isPast(c) && c.left + '명'], ['들고 가는 것', c.takeaway]].filter((f) => f[1]);
@@ -277,6 +277,14 @@
   /* 클래스 상세 본문: 킹 v89 구성(한눈에 보기·이 클래스는·누가 무엇을·다른 점·만나는 장인·안전·가져간 뒤에·자주 묻는 것).
      진행 순서·준비물·대상·환불은 현희 기획안(DB 또는 data.js) 값 */
   const LVL = ['', '쉬움', '보통', '어려움'];
+  /* 운영 매니저 웹이 기획안으로 만든 상세(classes.detail)가 있으면 그 칸을 먼저 쓰고, 빈 칸은 종목 기본 상세(cdet)로 채운다 */
+  function cdetOf(c, h) {
+    const base = (D.cdet || {})[h.id], d = c.detail;
+    if (!d) return base;
+    const arr = (v) => (Array.isArray(v) ? v.filter(Boolean) : []), pick = (k) => (arr(d[k]).length ? arr(d[k]) : arr(base && base[k]));
+    return { lvl: base && base.lvl, maker: (base && base.maker) || '', intro: pick('intro'), me: pick('me'), help: pick('help'), diff: pick('diff').filter((v) => Array.isArray(v) && v[0]),
+      safe: pick('safe'), after: pick('after'), faq: pick('faq').filter((v) => Array.isArray(v) && v[0] && v[1]) };
+  }
   function classMore(c, h, x, steps, give, bring) {
     const ul = (a, cls) => `<ul${cls ? ` class="${cls}"` : ''}>${a.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
     let t = 0;
