@@ -134,8 +134,9 @@
     ['#/items/somokjang', '못 없이 짜 맞춘 펜꽂이', '소목장 · 굿즈 홍보', 'somokjang']
   ];
 
-  /* 인스타 계정: 운영 매니저 웹이 게시하는 계정(api/insta 가 이름만 알려 줌). 알면 타일과 버튼이 그 계정으로 간다 */
-  let igUser = '';
+  /* 인스타 계정: 공명 공식 계정 gg_meon(사용자 확인 2026-12-13). 운영 매니저 웹에 다른 계정을 연결하면
+     api/insta 가 그 이름을 알려 주고, 타일과 버튼이 그 계정으로 간다 */
+  let igUser = 'gg_meon';
   const igUrl = () => `https://www.instagram.com/${encodeURIComponent(igUser)}/`;
   const igApply = () => {
     const sec = document.querySelector('[data-insta]');
@@ -146,7 +147,7 @@
     const sub = sec.querySelector('.sub');
     if (sub) sub.textContent = '운영 매니저가 무형유산 보유자에게 확인하고 올린 홍보물은 공명 인스타그램에 올라갑니다. 눌러서 계정에서 모두 보세요.';
   };
-  fetch('api/insta').then((r) => (r.ok ? r.json() : {})).then((j) => { igUser = (j && j.username) || ''; igApply(); }).catch(() => {});
+  fetch('api/insta').then((r) => (r.ok ? r.json() : {})).then((j) => { if (j && j.username) igUser = j.username; igApply(); }).catch(() => {});
 
   const pages = {
     /* v48 처음 화면: 소개 · 일곱 종목 · 인스타 모아 보기 */
