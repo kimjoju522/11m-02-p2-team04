@@ -373,7 +373,7 @@
   G.pages.goods = (id) => {
     if (!goodsReady) return `<div class="svc">${id ? back('#/goods', '굿즈샵') : G.head('굿즈샵')}${ulimiAlley.html('상품을 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp')}</div>`;
     const p = products.find((x) => x.id === id);
-    if (p) return goodsDetail(p);
+    if (p) return goodsDetail(p) + (p.price ? `<div class="svc">${G.payHtml('goods', p.price, p.is_sample ? '예정가 {w}으로 팔리면' : '1개 {w}을 결제하면')}</div>` : '');
     if (id) return dbOk ? G.pages.missing() : base.goods(id);   /* DB에서 내린 상품은 예전 시안 상세로도 열리지 않게 */
     const ids = products.map((x) => x.id).concat(dbOk ? D.products.map((x) => x.id) : []);   /* DB를 읽었으면 시안 카드는 하나도 안 붙인다 */
     return base.goods(undefined, products.map(card).join(''), { ids, sample: products.length > 0 && products.every((x) => x.is_sample) });
@@ -467,6 +467,37 @@
   }
   const orderNo = (o) => 'GM-' + new Date(o.created_at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }).replace(/-/g, '') + '-' + String(o.id).slice(0, 4).toUpperCase();
 
+  /* 기획안 3-5 '결제 이야기': 이 주문·신청에서 보유자께 가는 몫 (app.js 의 paySplit 규칙) */
+  const PAID_ORDER = ['paid', 'preparing', 'shipped', 'delivered'], PAID_APP = ['confirmed', 'attended'];
+  const orderShare = (o) => {
+    const p = products.find((x) => x.id === o.product_id), ship = (p && Number(p.ship_fee)) || 0, s = G.paySplit('goods', (Number(o.amount) || 0) - ship);
+    return s ? s.holder : 0;
+  };
+  const appShare = (a) => { const s = G.paySplit('class', a.classes && a.classes.price); return s ? s.holder * (Number(a.people) || 1) : 0; };
+  const maekLine = (o) => {
+    const v = orderShare(o);
+    if (!v || ['canceled', 'refunded'].includes(o.status)) return '';
+    return `<p class="done-maek">${PAID_ORDER.includes(o.status) ? `무형유산 보유자께 <b>${won(v)}</b>이 전해졌어요` : `결제가 확인되면 무형유산 보유자께 <b>${won(v)}</b>이 전해져요`}</p>`;
+  };
+
+  /* 기획안 5-9: 클래스가 없는 종목에 '클래스 열리면 알림 받기'. 표 class_alerts(item_id, user_id, created_at).
+     알림 신청 수(class_alert_counts)는 매니저 웹이 다음 클래스를 고르는 근거로 읽는다 */
+  let alertMine = new Set(), alertCount = {};
+  async function loadAlerts() {
+    if (!cfg.url) return;
+    try { alertCount = Object.fromEntries((await api('/rest/v1/rpc/class_alert_counts', { method: 'POST', body: {} })).map((r) => [r.item_id, Number(r.alerts)])); } catch (e) { alertCount = {}; }
+    if (!session.get()) { alertMine = new Set(); return; }
+    try { alertMine = new Set((await api('/rest/v1/class_alerts?select=item_id&user_id=eq.' + encodeURIComponent(session.get().id), { auth: true })).map((r) => r.item_id)); } catch (e) { /* 표가 없으면 버튼만 보인다 */ }
+  }
+  G.alertBtn = (id) => {
+    if (!cfg.url) return '';
+    const now = new Date(), open = D.classes.some((c) => c.item === id && !c.example && !(c.startsAt && new Date(c.startsAt) < now));
+    if (open) return '';
+    const on = alertMine.has(id), n = alertCount[id] || 0;
+    return `<div class="alert-box"><button type="button" class="cta line alert-btn" data-act="classAlert" data-item="${esc(id)}" aria-pressed="${on}">${on ? '알림 신청했어요 · 취소' : '클래스 열리면 알림 받기'}</button>
+      <p class="fine">${n ? `${n}명이 이 종목 클래스를 기다리고 있어요. ` : ''}${on ? '클래스가 열리면 알려 드려요.' : '신청이 많은 종목부터 클래스를 열어요.'}</p></div>`;
+  };
+
   /* 주문 완료: 주문번호, 금액, 구성, 받는 곳, 진행 단계 */
   let lastOrder = null, doneMiss = null;
   G.pages.done = (id) => {
@@ -485,6 +516,7 @@
     return `<div class="svc narrow"><div class="done">
       <p class="done-ic" aria-hidden="true">✓</p><h2>주문이 접수됐어요</h2><p class="sub">주문번호 ${esc(orderNo(o))}</p>
       <section class="obox">${row('상품', tx(title) + ` · ${o.qty}개`)}${o.option_label ? row('구성', esc(o.option_label) + (o.engrave_text ? ` · ${esc(o.engrave_text)}` : '')) : ''}${row('주문 금액', won(o.amount))}${row('받는 곳', esc(o.address))}</section>
+      ${maekLine(o)}
       <section class="obox"><h3>주문 진행</h3>${flowBar(o)}<p class="sub">담당자가 결제 방법을 안내드려요.${p && p.ship_type === '주문 제작' ? ' 장인이 만드는 동안 ‘제작 중’으로 보여요.' : ''}</p></section>
       <div class="stack"><a class="cta" href="#/orders" data-mytab="order">내 주문 보기</a><a class="cta line" href="#/goods">굿즈 더 둘러보기</a></div>
     </div></div>`;
@@ -832,6 +864,9 @@
     const c = { upcoming: apps.filter((a) => ACTIVE_APP.includes(a.status)).length, attended: apps.filter((a) => a.status === 'attended').length, order: orders.filter((o) => !['canceled', 'refunded'].includes(o.status)).length };
     Object.keys(c).forEach((k) => { $('#c-' + k).textContent = c[k]; });
     d.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === mpTab)));
+    const maek = myApps && myOrders ? orders.filter((o) => PAID_ORDER.includes(o.status)).reduce((t, o) => t + orderShare(o), 0) + apps.filter((a) => PAID_APP.includes(a.status)).reduce((t, a) => t + appShare(a), 0) : 0;
+    const mk = $('#mp-maek');
+    if (mk) mk.innerHTML = `<span>내가 이은 맥<small>지금까지 무형유산 보유자께 전한 금액</small></span><b>${won(maek)}</b>`;
     $('#mp-who').textContent = (myProfile && myProfile.nickname ? myProfile.nickname + ' · ' : '') + ((session.get() || {}).email || '');
     if (!myApps || !myOrders) { $('#mp-list').innerHTML = ulimiAlley.html('신청·주문 내역을 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp'); return; }
     const list = mpTab === 'order' ? orders.map(orderRec) : apps.filter((a) => (mpTab === 'attended') === (a.status === 'attended')).map(appRec);
@@ -849,11 +884,12 @@
     /* 직원 계정은 모든 신청·주문을 읽을 수 있어서 내 것만 고른다 */
     const mine = 'user_id=eq.' + encodeURIComponent(session.get().id) + '&order=created_at.desc';
     const [apps, orders, reviews] = await Promise.all([
-      api('/rest/v1/applications?select=id,class_id,people,status,created_at,classes(title,starts_at,place)&' + mine, { auth: true }).catch(() => []),
+      api('/rest/v1/applications?select=id,class_id,people,status,created_at,classes(title,starts_at,place,price)&' + mine, { auth: true }).catch(() => []),
       api('/rest/v1/orders?select=*,products(title)&' + mine, { auth: true }).catch((e) => { toast(e.message); return []; }),
       api('/rest/v1/reviews?select=application_id,body&' + mine, { auth: true }).catch(() => [])
     ]);
     myApps = apps; myOrders = orders; myReviews = reviews;
+    loadAlerts().then(() => { if (/^#\/(items|classes)\//.test(location.hash)) G.render(false); });
     if (myProfile === undefined) await loadProfile();
     header();
     paintMy();
@@ -931,7 +967,19 @@
     oauth(el) {
       location.href = cfg.url + '/auth/v1/authorize?provider=' + encodeURIComponent(el.dataset.provider) + '&redirect_to=' + encodeURIComponent(here());
     },
-    logout() { session.set(null); myOrders = null; myApps = null; myReviews = []; myProfile = undefined; adultAt = null; header(); location.hash = '#/'; },
+    logout() { session.set(null); myOrders = null; myApps = null; myReviews = []; myProfile = undefined; adultAt = null; alertMine = new Set(); header(); location.hash = '#/'; },
+    async classAlert(el) {
+      if (!session.get()) { store.set('after', location.hash); toast('로그인하면 알림을 받을 수 있어요'); location.hash = '#/login'; return; }
+      const id = el.dataset.item, on = alertMine.has(id);
+      el.disabled = true;
+      try {
+        if (on) await api('/rest/v1/class_alerts?item_id=eq.' + encodeURIComponent(id) + '&user_id=eq.' + encodeURIComponent(session.get().id), { method: 'DELETE', auth: true, headers: { Prefer: 'return=minimal' } });
+        else await api('/rest/v1/class_alerts?on_conflict=item_id,user_id', { method: 'POST', auth: true, headers: { Prefer: 'return=minimal,resolution=ignore-duplicates' }, body: { item_id: id, user_id: session.get().id } });
+        toast(on ? '알림 신청을 취소했어요' : '알림을 신청했어요. 클래스가 열리면 알려 드려요');
+        await loadAlerts();
+      } catch (e) { toast(e.message); }
+      G.render(false);
+    },
     async findAddr(el) {
       const f = el.closest('form');
       try { await postcode(); } catch (e) { toast(e.message); return; }
@@ -1087,7 +1135,7 @@
     if (cfg.url) {
       const back_ = await fromRedirect();
       try { external = (await api('/auth/v1/settings')).external || {}; } catch (e) { external = {}; }
-      await Promise.all([loadProducts(), loadClasses(), loadPosts()]);
+      await Promise.all([loadProducts(), loadClasses(), loadPosts(), loadAlerts()]);
       goodsReady = true;
       header();
       if (back_) return enter();

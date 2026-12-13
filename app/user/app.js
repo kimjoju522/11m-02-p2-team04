@@ -161,6 +161,7 @@
         ${c.left != null && c.capacity ? `<div class="room-seat"><span>남은 자리 ${c.left}</span><i><b style="width:${Math.round(100 * (c.capacity - c.left) / c.capacity)}%"></b></i><span>정원 ${c.capacity}</span></div>` : ''}
         <a class="room-go" href="#/classes/${esc(c.id)}">클래스 보고 신청하기</a>${c.example ? '<p class="fine">날짜·금액·정원은 임시값이에요. 신청은 클래스 화면에서 받아요.</p>' : ''}`
         : `<p class="k">원데이 클래스</p><h3 id="rc-h">클래스를 준비하고 있어요</h3>`}
+        ${window.GM.alertBtn ? window.GM.alertBtn(h.id) : ''}
         ${h.alcohol ? '<p class="fine">술이라서 휴대폰 본인인증으로 19세 이상임을 확인한 분만 살 수 있어요.</p>' : ''}
         <div class="room-next"><a href="#/items/${prev.id}">← ${esc(prev.name)}</a><a href="#/items/${next.id}">${esc(next.name)} →</a></div>
         <p class="fine"><a href="past-life/">전생 테스트 해 보기</a></p></aside></div>`;
@@ -182,7 +183,7 @@
           ${figure(h)}
           ${classMore(c, h, x, steps, give, bring)}
         </article><aside class="panel">${c.example ? '<p class="plain">날짜·금액·정원은 임시값이에요. 신청은 아직 받지 않아요.</p>' : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-          <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
+          <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' + (window.GM.alertBtn ? window.GM.alertBtn(h.id) : '') : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
       }
       return `<div class="svc">${head('원데이 클래스', `한두 시간, 무형유산 보유자에게 직접 배우고 만든 것을 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '‘예시’ 표시는 화면을 보여 주는 보기예요.' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
       ${classGrid(D.classes)}
@@ -268,6 +269,27 @@
   }
 
   /* 종목 하나에 직접 만들어 보는 클래스와 곁에 두는 굿즈를 붙인다 */
+  /* 기획안 최종(12/13) 3-5 '결제 이야기': 내 결제가 어디로 가는지. AI 가 아니라 아래 규칙으로 계산한다.
+     비율은 기획안의 [가정] 값: 결제 수수료 3%, 공명 운영(클래스 5%·굿즈 5.5%), 재료·장소(클래스 25%) 또는 제작·재료(굿즈 40%),
+     남은 금액을 보유자와 연합회가 나눔(클래스 65:35, 굿즈 70:30). 40,000원 클래스 → 보유자 17,420원·연합회 9,380원,
+     20,000원 굿즈 → 보유자 7,210원·연합회 3,090원으로 기획안 숫자와 같다. 10원 단위로 맞추고 나머지는 연합회 몫에서 맞춘다 */
+  const SPLIT = { class: { cost: ['재료·장소', 0.25], gm: 0.05, holder: 0.65 }, goods: { cost: ['제작·재료', 0.40], gm: 0.055, holder: 0.70 } };
+  function paySplit(kind, price) {
+    const r = SPLIT[kind], total = Math.round(Number(price) || 0);
+    if (!r || total <= 0) return null;
+    const ten = (v) => Math.round(v / 10) * 10;
+    const pg = ten(total * 0.03), gm = ten(total * r.gm), cost = ten(total * r.cost[1]), rest = total - pg - gm - cost, holder = ten(rest * r.holder);
+    return { total, holder, parts: [['holder', '무형유산 보유자', holder], ['union', '연합회', rest - holder], ['cost', r.cost[0], cost], ['gm', '공명 운영', gm], ['pg', '결제 수수료', pg]] };
+  }
+  const payHtml = (kind, price, lead) => {
+    const s = paySplit(kind, price);
+    if (!s) return '';
+    const pct = (v) => Math.round((v / s.total) * 1000) / 10 + '%';
+    return `<section class="dt-sec pay-use"><h3>내 결제는 이렇게 쓰여요</h3><p class="pay-base">${(lead || '{w}을 결제하면').replace('{w}', won(s.total))}</p>
+      <div class="pay-bar" role="img" aria-label="${s.parts.map(([, l, v]) => `${l} ${won(v)}`).join(', ')}">${s.parts.map(([k, , v]) => `<i class="pay-${k}" style="width:${(v / s.total) * 100}%"></i>`).join('')}</div>
+      <ul class="pay-list">${s.parts.map(([k, l, v]) => `<li class="pay-${k}"><i aria-hidden="true"></i><span>${l}</span><b>${won(v)}</b><small>${pct(v)}</small></li>`).join('')}</ul>
+      <p class="cd-fine">기획안의 가정 비율로 계산한 금액이에요. 연합회·보유자와 정산 비율을 정하면 바뀔 수 있어요.</p></section>`;
+  };
   /* 종목 화면 '걸어온 길' (킹 v87 글, 사진은 뺌) */
   const roadHtml = (h) => {
     const r = (D.road || {})[h.id];
@@ -305,6 +327,7 @@
       ${x ? `<section class="dt-sec"><h3>안전하게 하려면</h3>${ul(x.safe, 'cd-list')}</section>
       <section class="dt-sec"><h3>가져간 뒤에</h3>${c.takeaway ? `<p class="cd-p">${esc(c.takeaway)}. 만든 것은 그날 들고 갑니다.</p>` : ''}${ul(x.after, 'cd-list')}</section>` : ''}
       <section class="dt-sec"><h3>신청과 환불</h3><p>${esc(c.refund || D.refund)}</p></section>
+      ${payHtml('class', c.price, '1명 {w}을 결제하면')}
       ${faq.length ? `<section class="dt-sec"><h3>자주 묻는 것</h3><div class="cd-faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>` : ''}`;
   }
   /* 보유자의 말: 현희 기획안 seed 의 공개 인터뷰 인용(출처 함께) */
@@ -367,6 +390,7 @@
   window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, after: [] };
   /* 첫 화면 3D(design/hall85.js, 킹 v85)가 읽는 것: 일곱 종목의 이름·한자·작품 사진, 한 줄 설명. '자세히 보기'는 종목 화면으로 간다 */
   Object.assign(window.GM, {
+    paySplit, payHtml,
     HALL: D.items.map((h) => ({ name: h.name, hj: ART[h.id].hj, img: photo(h), work: ART[h.id].work, from: ART[h.id].from, id: h.id })),
     info: (i) => { const h = D.items[i]; return { desc: h.about || h.desc, k: `${h.kind || '무형유산'} · 대구 ${h.gu || ''}에서 전승` }; },
     openRoom: (i) => { location.hash = '#/items/' + D.items[i].id; },

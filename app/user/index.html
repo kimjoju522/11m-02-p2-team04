@@ -44,7 +44,7 @@
   <nav class="crumb" aria-label="현재 위치"><a href="#/">처음으로</a><span aria-hidden="true">/</span><span id="crumb-t"></span></nav>
   <!-- 첫 화면: 킹 브랜치 v85 '문살 너머, 일곱 장인의 방' (3D 마당 · 종목 탭 · 한지 들여다보기). 그리는 일은 design/hall85.js -->
   <section class="hero hx hx-85" id="gate-hero" aria-label="공명 — 창호 너머 일곱 장인의 방"><canvas id="g3d" aria-hidden="true"></canvas><p class="g3-load">선을 긋는 중</p><i id="ch-theme" data-theme="mono" hidden></i>
-    <div class="ch-lintel"><h1 class="ch-title">문살 너머,<br>일곱 장인의 방</h1></div><div class="ch-cta"><a href="#/classes">클래스 신청하기</a><a href="#/goods">굿즈 보러 가기</a><a href="past-life/">전생 테스트 시작</a></div>
+    <div class="ch-lintel"><p class="ch-kick">맥이 끊기면, 역사 하나가 사라집니다</p><h1 class="ch-title">문살 너머,<br>일곱 장인의 방</h1></div><div class="ch-cta"><a href="#/classes">클래스 신청하기</a><a href="#/goods">굿즈 보러 가기</a><a href="past-life/">전생 테스트 시작</a></div>
     <div class="ch-rail" id="ch-rail"></div>
     <div class="ch-sill"><nav class="g3-nav" id="g3-nav" aria-label="장인 고르기"></nav><button type="button" id="ch-reset">한지 새로 바르기</button></div>
     <div class="ch-peek" id="ch-peek" aria-hidden="true"><div class="pk-scene" id="pk-scene"><i class="pk-bg"></i><canvas id="pk-cv"></canvas><img id="pk-img" alt=""><video id="pk-vid" muted loop playsinline preload="none" aria-hidden="true"></video></div><div class="pk-ytw" id="pk-ytw" aria-hidden="true"><div id="pk-yt"></div><div class="pk-ytc"></div></div></div>
@@ -72,6 +72,7 @@
   <dialog class="mypage" id="mypage" aria-labelledby="mp-h">
     <div class="mp-top"><h2 id="mp-h">마이페이지</h2><button class="mp-x" type="button" data-mp-close>닫기 ✕</button></div>
     <p class="mp-lead">신청한 클래스와 주문한 굿즈를 여기서 확인하고 취소할 수 있어요.</p>
+    <p class="mp-maek" id="mp-maek"></p>
     <div class="mp-sum" role="tablist" aria-label="내 기록">
       <button type="button" role="tab" data-tab="upcoming" aria-selected="true"><b id="c-upcoming">0</b><span>신청한 클래스</span></button>
       <button type="button" role="tab" data-tab="attended" aria-selected="false"><b id="c-attended">0</b><span>들은 클래스</span></button>

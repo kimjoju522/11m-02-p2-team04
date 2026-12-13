@@ -600,3 +600,28 @@ dl.gd-dl,.panel dl.gd-dl{margin:14px 0 0;padding:12px 0 0;border-top:1px solid r
 .road .road-src{font-size:13px;line-height:1.7;color:var(--muted)}
 .road .road-src a{color:inherit;text-underline-offset:3px}
 @media(max-width:420px){.room-class{padding:22px 18px 20px}.room-class dl{grid-template-columns:1fr;gap:2px}.room-class dd{margin:0 0 10px}}
+
+/* 2026-12-13 기획안 최종: 첫 화면 한 줄 · 내 결제는 이렇게 쓰여요 · 내가 이은 맥 · 클래스 알림 */
+.hx-85 .ch-lintel .ch-kick{margin:0 0 .55em;font-weight:500;font-size:clamp(15px,1.25vw,20px);line-height:1.5;letter-spacing:.02em;text-indent:0;color:#000;text-shadow:0 0 14px #fff,0 0 5px #fff;word-break:keep-all}
+@media (max-width:720px){.hx-85 .ch-lintel .ch-kick{font-size:14px;margin-bottom:.4em}}
+.pay-use .pay-base{margin:0 0 10px;color:var(--muted);font-size:14px}
+.pay-bar{display:flex;height:18px;border:1px solid #000;margin:0 0 14px;max-width:36em}
+.pay-bar i{display:block;height:100%;background:var(--c)}
+.pay-bar i+i{border-left:1px solid #fff}
+.pay-holder{--c:#000}.pay-union{--c:#555}.pay-cost{--c:#9a9a9a}.pay-gm{--c:#cfcfcf}.pay-pg{--c:#ececec}
+.pay-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:7px;max-width:30em}
+.pay-list li{display:grid;grid-template-columns:14px 1fr auto 4.2em;gap:10px;align-items:center;word-break:keep-all;font-size:15px}
+.pay-list li i{width:14px;height:14px;background:var(--c);border:1px solid #000}
+.pay-list b{text-align:right;font-weight:500}
+.pay-list small{text-align:right;color:var(--muted);font-size:13px}
+.pay-list .pay-holder span,.pay-list .pay-holder b{font-weight:700}
+.done-maek{margin:0 0 14px;padding:14px 16px;border:1px solid #000;font-size:16px;line-height:1.6;word-break:keep-all;text-align:left}
+.mp-maek{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid #000;word-break:keep-all}
+.mp-maek:empty{display:none}
+.mp-maek span{font-weight:700}
+.mp-maek small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.mp-maek b{font-size:20px}
+.alert-box{margin-top:14px}
+.alert-box .cta{width:100%}
+.alert-btn[aria-pressed="true"]{background:#000;color:#fff}
+.alert-box .fine{margin:8px 0 0;word-break:keep-all}
