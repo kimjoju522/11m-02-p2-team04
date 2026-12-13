@@ -831,7 +831,12 @@
 
   G.pages.apply = (id) => {
     const c = D.classes.find((x) => x.id === id);
-    if (!c || c.example || c.left === 0 || (c.startsAt && new Date(c.startsAt) < new Date())) return G.pages.missing();
+    if (!c || c.example) return G.pages.missing();
+    /* 자리가 찼거나 지난 클래스로 들어온 경우: '없는 화면' 대신 까닭과 갈 곳을 알려 준다 */
+    const past = c.startsAt && new Date(c.startsAt) < new Date();
+    if (past || c.left === 0) return `${back('#/classes/' + esc(id), '클래스')}<h1>${past ? '이미 끝난 클래스예요' : '자리가 다 찼어요'}</h1>
+      <p class="sub">${esc(c.name)}</p>
+      <div class="stack"><a class="btn red wide" href="#/classes">다른 클래스 보기</a>${G.alertBtn && c.item ? G.alertBtn(c.item) : ''}</div>`;
     if (!session.get()) {
       store.set('after', '#/apply/' + id);
       return `<h1>로그인하면 신청할 수 있어요</h1><div class="stack"><a class="btn red wide" href="#/login">로그인 · 회원가입</a></div>`;
