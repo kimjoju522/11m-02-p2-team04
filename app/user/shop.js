@@ -893,8 +893,10 @@
   /* ── 클래스·홍보물 ── 운영 매니저 웹에서 게시한 것(id가 gm- 로 시작)과, 아래 SHOW_CLASSES 에 적은 DB 클래스만 보여 준다 */
   let posts = [];
   const examples = D.classes;
-  /* 시연 클래스 '나만의 은반지 만들기'(c-jogak)는 2026-12-13 사용자 요청으로 내림. 다시 보이려면 id 를 넣는다 */
-  const SHOW_CLASSES = [];
+  /* 시연 클래스 '나만의 은반지 만들기'(c-jogak)는 2026-12-13 사용자 요청으로 내림. 다시 보이려면 id 를 넣는다.
+     원데이 클래스 6개는 2026-12-13 사용자 요청("신청할 수 있게 열어줘")으로 DB 클래스로 열었다(supabase/migrations/20261213220000_open_oneday_classes.sql).
+     신청은 applications 표에 들어가 운영 매니저 웹 '클래스 신청'에 뜬다 */
+  const SHOW_CLASSES = ['c-somokjang', 'c-changhojang', 'c-dancheongjang', 'c-daegojang', 'c-mopiljang', 'c-hahyangju'];
   async function loadClasses() {
     let rows = [];
     const taken = {};
@@ -953,6 +955,7 @@
       <label>남길 말 (선택)<input name="message" maxlength="500"></label>
       <p class="sub">클래스 안내와 연락을 위해 이름·연락처를 저장하고, 담당 직원만 봐요. 담당자가 연락해서 확정해요. 결제는 아직 받지 않아요.</p>
       <label class="check"><input type="checkbox" required> 위 내용에 동의해요 (필수)${pol('privacy')}</label>
+      ${c.item === 'hahyangju' ? '<label class="check"><input type="checkbox" required> 참가하는 사람 모두 만 19세 이상이에요 (필수)</label>' : ''}
       <p class="sub">취소와 환불은 ${pol('refund').trim().replace('자세히 보기', '환불 규정')}을 따라요.</p>
       <button class="btn red wide">신청하기</button>
     </form>`;
