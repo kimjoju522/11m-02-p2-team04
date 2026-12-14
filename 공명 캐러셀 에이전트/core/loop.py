@@ -203,4 +203,12 @@ class Agent:
 
 def new_run_dir(label: str, parent: Path | None = None) -> Path:
     base = parent or config.OUTPUTS_DIR
-    return base / f"{datetime.now():%Y%m%d_%H%M%S}_{label}"
+    stem = f"{datetime.now():%Y%m%d_%H%M%S}_{label}"
+    for n in range(1, 100):                      # 같은 초에 두 개가 시작돼도 폴더가 겹치지 않게 미리 만들어 둔다
+        path = base / (stem if n == 1 else f"{stem}_{n}")
+        try:
+            path.mkdir(parents=True, exist_ok=False)
+            return path
+        except FileExistsError:
+            continue
+    raise RuntimeError(f"결과 폴더를 만들 수 없습니다: {stem}")

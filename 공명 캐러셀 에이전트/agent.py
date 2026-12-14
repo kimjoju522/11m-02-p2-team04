@@ -5,11 +5,12 @@
   python agent.py render 양식/굿즈/예시.json              (LLM 없이: 채울 자리 JSON → PNG)
   python agent.py card 굿즈 --file inputs/요청.txt --photos inputs/표지.jpg inputs/컷2.jpg
   python agent.py card 클래스 "창호장 작은 창살 액자 수업, 12월 27일 오후 2시, 3만원, 정원 10명"
+  python agent.py card 장인 --file 양식/장인/자료/모필장.txt --photos inputs/장인/모필장/1_장인.png inputs/장인/모필장/2_작품1.jpg
   python agent.py list
 
 card 의 흐름 (단계·순서·종료를 코드가 결정):
   1단계  LLM 이 요청을 읽고 '채울 자리' JSON 을 쓴다 (skills_local/gongmyeong-card/SKILL.md)
-  2단계  코드가 양식(양식/굿즈, 양식/클래스)에 끼워 1080x1350 PNG 로 뽑는다
+  2단계  코드가 양식(양식/굿즈, 양식/클래스, 양식/장인)에 끼워 1080x1350 PNG 로 뽑는다
   3단계  글 규칙·레이아웃을 점검해 점검.md 에 적는다
 """
 import argparse
@@ -176,11 +177,11 @@ def main() -> None:
     sub.add_parser("list", help="LLM 백엔드와 쓸 수 있는 에이전트(스킬) 목록")
     sub.add_parser("setup", help="API 키 등록 (Gemini). OpenAI 는 .env 의 OPENAI_API_KEY")
     p = sub.add_parser("card", help="공명 카드뉴스: 요청 → 글(LLM) → 양식 → PNG")
-    p.add_argument("kind", help="굿즈 또는 클래스")
+    p.add_argument("kind", help="굿즈, 클래스, 장인, 전생")
     p.add_argument("request", nargs="?", default="")
     p.add_argument("--file", help="요청을 적은 글 파일")
     p.add_argument("--photos", nargs="*", default=[],
-                   help="사진 경로를 차례로. 굿즈: 표지, 2장, 3장 / 클래스: 표지, 현장1, 현장2, 장인")
+                   help="사진 경로를 차례로. 굿즈: 표지, 2장, 3장 / 클래스: 표지, 현장1, 현장2, 장인 / 장인: 장인 사진, 작품1, 작품2")
     p = sub.add_parser("render", help="채울 자리 JSON 을 양식에 끼워 PNG 로 (LLM 없음)")
     p.add_argument("data", help="JSON 경로 (예: 양식/굿즈/예시.json 또는 결과 폴더의 data.json)")
     p.add_argument("--photos", nargs="*", default=[], help="JSON 의 사진 대신 쓸 사진 (card 와 같은 순서)")

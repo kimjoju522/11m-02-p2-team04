@@ -1,0 +1,68 @@
+{
+  "kind": "전생",
+  "craft": "전생테스트",
+  "craft_hanja": "前生",
+  "title": "나는 전생에 어떤 장인이었을까?",
+  "cover": {
+    "tag": "대구 일곱 장인 전생테스트",
+    "headline": "나는 전생에\n*어떤 장인*이었을까?",
+    "sub": "질문 6개면 1분.\n내 전생을 찾아 드려요.",
+    "chip": "일곱 장인 중\n*당신*은?",
+    "mascot": "somokjang"
+  },
+  "hook": {
+    "headline": "이런 말,\n들어 본 적 있나요?",
+    "types": [
+      "jogakjang",
+      "daegojang",
+      "mopiljang"
+    ],
+    "body": "그 성격, 어쩌면 전생에서 왔을지도 몰라요."
+  },
+  "seven": {
+    "headline": "결과는\n*일곱 장인* 중 하나.",
+    "body": "모두 지금도 대구에서 이어지는 무형유산이에요."
+  },
+  "result": {
+    "headline": "결과는\n이렇게 나와요.",
+    "type": "daegojang"
+  },
+  "how": {
+    "headline": "질문 *6개*,\n가입 없이 바로.",
+    "question": "딱 한 가지 능력을 키울 수 있다면?",
+    "options": [
+      "뭐든 뚝딱 만드는 금손",
+      "한눈에 반하게 하는 색감",
+      "어디서든 분위기 띄우는 흥",
+      "맛을 기막히게 아는 입맛"
+    ],
+    "steps": [
+      "질문 6개",
+      "내 전생 장인",
+      "진짜 장인 이야기"
+    ]
+  },
+  "real": {
+    "headline": "한 사람의 손에서,\n다음 사람의 손으로.",
+    "body": "재미로 시작한 테스트 끝에는 진짜 장인이 있어요. 결과 화면에서 지금 그 기술을 잇고 있는 대구의 장인을 만나 보세요."
+  },
+  "cta": {
+    "headline": "지금,\n*내 전생* 알아보기",
+    "button": "내 전생 알아보기 →",
+    "body": "가입 없이 바로, 재미로 보는 테스트예요.\n프로필 링크에서도 할 수 있어요.",
+    "url": "https://gongmyeong-web.vercel.app/past-life/",
+    "mascot": "hahyangju"
+  },
+  "photos": {},
+  "caption": "나는 전생에 어떤 장인이었을까?\n질문 6개로 대구 일곱 장인 중 내 전생을 찾아 보세요.\n결과 끝에서는 지금 그 기술을 잇고 있는 진짜 장인을 만날 수 있어요.\n테스트는 프로필 링크에서!",
+  "hashtags": [
+    "공명",
+    "전생테스트",
+    "심리테스트",
+    "무형유산",
+    "대구",
+    "장인",
+    "공명자"
+  ],
+  "notes": "결과 일곱 개의 이름·한 줄 소개·설명은 전생테스트 화면(quiz-data.js)에서 가져온다. hook.types, result.type, mascot 에는 결과 id(jogakjang·somokjang·changhojang·dancheongjang·daegojang·mopiljang·hahyangju)나 종목 이름을 쓴다. *글* 은 주홍색으로 강조된다."
+}

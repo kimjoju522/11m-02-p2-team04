@@ -1,0 +1,141 @@
+/* 공명 장인 이야기 카드뉴스 양식 (v1, 7장)
+   흐름: 1 표지 → 2 숫자 하나 → 3 걸어온 길 → 4 작품 → 5 장인의 말 → 6 지금 → 7 맺음
+   굿즈 양식과 같은 뼈대(색·글꼴·줄·아래 표시)를 쓰고, 장인 이야기에만 있는 장을 더한다.
+   사진은 전수교육관이 올린 보유자·작품 사진처럼 흰 바탕 사진이 많아서, 꽉 채워 자르지 않고 여백 안에 앉힌다. */
+@import url("../굿즈/goods.css");
+
+/* 사진 출처: 사진이 있는 장의 줄 바로 위, 오른쪽에 작게 */
+.credit {
+  position: absolute; right: var(--pad); top: calc(var(--line-y) - 44px);
+  font-size: 20px; line-height: 1; color: var(--muted);
+}
+.dark .credit { color: rgba(255, 255, 255, .55); }
+.jcover .credit { right: auto; left: var(--pad); }   /* 표지는 사진과 겹치지 않게 왼쪽에 */
+
+/* ── 1 표지: 장인 사진과 작품 한 점이 같은 줄(바닥) 위에 선다 ──
+   기본: 이름·글은 왼쪽, 장인 사진은 오른쪽.
+   side-left  : 사진 왼쪽이 잘린 장인 → 사진을 왼쪽 끝에 붙이고 글은 오른쪽으로.
+   bleed-right: 사진 오른쪽이 잘린 장인 → 사진을 오른쪽 끝에 붙인다.
+   잘린 면이 슬라이드 끝과 겹쳐야 사진이 떠 보이지 않는다. */
+.jcover { --ground: calc(1350px - var(--line-y) + 1px); }    /* 줄 바로 위가 바닥 */
+.jcover .who { position: absolute; left: var(--pad); top: 120px; width: 420px; }
+.jcover .who .status { font-size: 26px; line-height: 1.5; color: var(--muted); }
+.jcover .who h1 { margin-top: 28px; font-size: 112px; line-height: 1.1; letter-spacing: .02em; }
+.jcover .who .name-hj { margin-top: 18px; font-family: var(--serif); font-size: 34px; letter-spacing: .3em; color: var(--muted); }
+.jcover .who .craft-name { margin-top: 48px; padding-top: 26px; border-top: var(--hair) solid; font-family: var(--serif); font-size: 40px; }
+.jcover .who .craft-name span { margin-left: .4em; font-size: 32px; letter-spacing: .15em; color: var(--muted); }
+.jcover .headline { position: absolute; left: var(--pad); width: 420px; top: 610px; }
+.jcover .headline .display { font-size: 44px; line-height: 1.5; letter-spacing: -.01em; }
+
+.jcover .portrait { position: absolute; left: 500px; right: 40px; top: 110px; bottom: var(--ground); }
+.jcover .portrait img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; }
+.jcover.bleed-right .portrait { right: 0; left: 520px; }
+.jcover.bleed-right .portrait img { object-position: right bottom; }
+
+/* 작품 한 점: 글 쪽 바닥에 놓는다. 설명은 작품 옆, 바닥에 맞춰 */
+.jcover .piece { position: absolute; left: var(--pad); bottom: var(--ground); display: flex; align-items: flex-end; gap: 18px; }
+.jcover .piece .pic { line-height: 0; }
+.jcover .piece img { display: block; width: auto; height: auto; max-width: 240px; max-height: 220px; }   /* 작품 크기만큼만: 설명이 작품 바로 옆에 붙게 */
+.jcover .piece figcaption { width: 150px; padding-bottom: 4px; font-size: 20px; line-height: 1.4; color: var(--muted); }
+
+/* 출처는 바닥이 아니라 위쪽 끝에 (바닥에는 사진들이 선다) */
+.jcover .credit { top: 52px; bottom: auto; left: auto; right: var(--pad); }
+
+/* 왼쪽형: 사진이 왼쪽 끝에 붙고, 이름·글·작품은 오른쪽 칸에 */
+.jcover.side-left .portrait { left: 0; right: 500px; }
+.jcover.side-left .portrait img { object-position: left bottom; }
+.jcover.side-left .who, .jcover.side-left .headline { left: 620px; width: 372px; }
+.jcover.side-left .headline .display { font-size: 42px; }
+.jcover.side-left .piece { left: 620px; }
+.jcover.side-left .piece img { max-width: 210px; max-height: 200px; }
+.jcover.side-left .piece figcaption { width: 150px; }
+.jcover.side-left .credit { left: var(--pad); right: auto; }
+
+.jcover.no-photo .who { width: 900px; }
+.jcover.no-photo .headline { width: 900px; top: auto; bottom: calc(var(--ground) + 64px); }
+.jcover.no-photo .headline .display { font-size: 70px; line-height: 1.35; }
+
+/* ── 2 숫자 하나: 이 종목을 한 번에 보여 주는 숫자 ── */
+.num .hanja-v { position: absolute; right: var(--pad); top: var(--pad); color: var(--muted); }
+.num .figure { position: absolute; left: var(--pad); top: 340px; width: 860px; }
+.num .figure b { display: block; font-family: var(--serif); font-weight: 400; font-size: 190px; line-height: 1.05; letter-spacing: -.03em; }
+.num.long .figure b { font-size: 140px; white-space: nowrap; }   /* 숫자가 6자를 넘으면 한 줄에 들어가게 */
+.num .figure span { display: block; margin-top: 36px; font-family: var(--serif); font-size: 48px; line-height: 1.4; }
+.num .body { position: absolute; left: var(--pad); top: 760px; padding-top: 44px; border-top: var(--hair) solid; max-width: none; right: var(--pad); }
+/* 일하는 장면 사진이 있을 때: 사진을 위쪽 가장자리까지 꽉 채우고, 숫자를 그 아래로 내린다 */
+.num.has-photo .scene { position: absolute; left: 0; right: 0; top: 0; }
+.num.has-photo .scene .pic { height: 520px; overflow: hidden; }
+.num.has-photo .scene img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }   /* 얼굴이 잘리지 않게 조금 위쪽을 살린다 */
+.num.has-photo .scene figcaption { margin: 16px var(--pad) 0; font-size: 22px; line-height: 1.4; color: var(--muted); }
+.num.has-photo .figure { top: 610px; }
+.num.has-photo .figure b { font-size: 150px; }
+.num.has-photo.long .figure b { font-size: 120px; }
+.num.has-photo .figure span { margin-top: 20px; font-size: 40px; }
+.num.has-photo .body { top: 900px; padding-top: 32px; font-size: 30px; }
+
+/* ── 3 걸어온 길: 실제 계보. 줄 끝에 공명자 칸 ── */
+.path .text { position: absolute; left: var(--pad); top: 120px; }
+.lineage { position: absolute; left: var(--pad); right: var(--pad); top: 520px; display: grid; }
+.lineage::before { content: ""; position: absolute; left: 0; right: var(--last-col, 20%); top: 27px; border-top: var(--hair) solid; }
+.lineage li { list-style: none; position: relative; padding: 76px 12px 0 0; }
+.lineage li::before {
+  content: ""; position: absolute; left: 0; top: 18px; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--ink);
+}
+.lineage li b { display: block; font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.3; }
+.lineage li small { display: block; margin-top: 10px; font-size: 22px; line-height: 1.4; color: var(--muted); }
+.lineage li.me b { font-weight: 700; }
+.lineage li.me::before { top: 12px; width: 32px; height: 32px; left: -6px; }
+.lineage li.none::before { background: var(--paper); border: var(--hair) dashed var(--muted); }
+.lineage li.none b { color: var(--muted); }
+.lineage li.new b { font-weight: 700; }
+.lineage li.new::before { top: 0; width: 56px; height: 56px; border-radius: 0; background: var(--paper); border: var(--hair) solid var(--ink); }
+.path .body { position: absolute; left: var(--pad); right: var(--pad); top: 880px; padding-top: 44px; border-top: var(--hair) solid; max-width: none; }
+
+/* ── 4 작품: 흰 바탕 작품 사진 두 컷을 나란히 ── */
+.works .text { position: absolute; left: var(--pad); top: 120px; width: 900px; }
+.works .body { margin-top: 28px; max-width: none; }
+.works .pieces { position: absolute; left: var(--pad); right: var(--pad); top: 520px; height: 560px; display: flex; gap: 48px; }
+.works figure { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.works figure .pic { flex: 1; min-height: 0; }
+.works figure img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; }
+.works figure img.fill { object-fit: cover; object-position: center; }   /* 일하는 장면 사진은 칸을 꽉 채운다 */
+.works figcaption { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(0, 0, 0, .25); font-size: 26px; line-height: 1.4; color: var(--muted); }
+.works.no-photo .text { top: 420px; }
+.works.no-photo .display.small { font-size: 78px; line-height: 1.32; }
+.works.no-photo .body { margin-top: 56px; }
+
+/* ── 5 장인의 말: 큰 따옴표 하나와 출처 ── */
+.say .mark-q { position: absolute; left: calc(var(--pad) - 10px); top: 90px; font-family: var(--serif); font-size: 260px; line-height: 1; }
+.say .text { position: absolute; left: var(--pad); right: var(--pad); top: 400px; }
+.say .display { font-size: 68px; line-height: 1.45; }
+.say cite { display: block; margin-top: 60px; font-style: normal; font-size: 28px; line-height: 1.5; color: var(--muted); }
+.say .who-line { position: absolute; left: var(--pad); top: 1080px; font-family: var(--serif); font-size: 34px; }
+/* 사진이 있을 때: 오른쪽에 세로로 긴 사진, 말은 왼쪽에 */
+.say.has-photo .shot { position: absolute; right: 0; top: 0; width: 430px; bottom: calc(1350px - var(--line-y)); display: flex; flex-direction: column; }
+.say.has-photo .shot .pic { flex: 1; min-height: 0; overflow: hidden; }
+.say.has-photo .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.say.has-photo .shot figcaption { padding: 14px 24px 60px; font-size: 20px; line-height: 1.4; color: var(--muted); }
+.say.has-photo .text { right: calc(430px + 48px); }
+.say.has-photo .display { font-size: 52px; line-height: 1.5; }
+.say.has-photo .who-line { right: calc(430px + 48px); font-size: 28px; }
+.say.has-photo .credit { right: 24px; }
+
+/* ── 6 지금: 전승 현황 ── */
+.now .text { position: absolute; left: var(--pad); top: 120px; width: 900px; }
+.now .spec { top: 450px; }
+.now .spec div { padding: 26px 0; }
+.now .spec dd { font-size: 34px; }
+.now .body { position: absolute; left: var(--pad); right: var(--pad); top: 1010px; max-width: none; font-size: 30px; }
+/* 뒤를 잇는 사람 사진: 오른쪽 위에 작게 */
+.now .people { position: absolute; right: var(--pad); top: 96px; }
+.now .people .pics { display: flex; gap: 14px; }
+.now .people .pic { width: 210px; height: 260px; overflow: hidden; }
+.now .people.n2 .pic { width: 170px; height: 226px; }
+.now .people img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.now .people figcaption { margin-top: 10px; max-width: 354px; width: min-content; min-width: 210px; font-size: 20px; line-height: 1.4; color: var(--muted); }
+.now .people.n2 figcaption { min-width: 354px; }
+.now.has-photo .text { width: 520px; }
+.now.has-photo .display.small { font-size: 50px; }
+
+/* ── 7 맺음: 굿즈 양식의 맺음(.close)을 그대로 쓴다 ── */
