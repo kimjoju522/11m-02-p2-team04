@@ -18,6 +18,7 @@ import secrets
 import shutil
 import socket
 import subprocess
+import concurrent.futures
 import sys
 import tempfile
 import threading
@@ -670,6 +671,129 @@ def ref_for(agent, token):
     return out
 
 
+# ───── 종목 근거 (공명 DB · 국가유산청 · 위키백과) ─────
+# 굿즈 상세페이지(9)가 종목·문양 이야기를 지어내지 않고 근거로 쓰게, AI 를 부르기 전에 서버가 찾아 붙인다.
+# DB 는 누구나 읽는 공개 표(heritage_items·heritage_steps·게시된 products)만 공개 키로 읽는다. 바깥 검색에는 종목·문양 이름만 보낸다.
+FACT_AGENTS = {9}
+FACT_CACHE = {}
+FACT_LOCK = threading.Lock()
+TAG = re.compile(r'<[^>]+>')
+
+
+def fetch_text(url, timeout=8):
+    req = urllib.request.Request(url, headers={'User-Agent': 'gongmyeong-manager/1.0 (heritage research)'})
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        return res.read(800_000).decode('utf-8', 'replace')
+
+
+def xml_field(block, tag):
+    m = re.search(r'<%s>\s*(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?\s*</%s>' % (tag, tag), block, re.S)
+    return m.group(1).strip() if m else ''
+
+
+def plain(text, n):
+    text = re.sub(r'\s+', ' ', TAG.sub(' ', text or '')).strip()
+    return text[:n]
+
+
+def khs_fact(name):
+    """국가유산청 공개 API 에서 종목 설명 본문. 국가무형유산(17) 또는 대구 지정(22)만 고른다."""
+    q = urllib.parse.quote(name)
+    xml = fetch_text('https://www.khs.go.kr/cha/SearchKindOpenapiList.do?pageUnit=30&ccbaMnm1=' + q)
+    for it in re.findall(r'<item>(.*?)</item>', xml, re.S):
+        kd, asno, ct = xml_field(it, 'ccbaKdcd'), xml_field(it, 'ccbaAsno'), xml_field(it, 'ccbaCtcd')
+        if xml_field(it, 'ccbaMnm1') == name and (kd == '17' or ct == '22') and re.fullmatch(r'\d{1,13}', asno or ''):
+            args = 'ccbaKdcd=%s&ccbaAsno=%s&ccbaCtcd=%s' % (kd, asno, ct)
+            body = plain(xml_field(fetch_text('https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?' + args), 'content'), 1500)
+            if body:
+                return {'name': '국가유산청 국가유산포털 · ' + name,
+                        'url': 'https://www.heritage.go.kr/heri/cul/culSelectDetail.do?' + args, 'text': body}
+    return None
+
+
+def wiki_facts(words):
+    """위키백과(한국어)에서 문양 이름으로 찾은 첫 문단. 제목이나 본문에 그 말이 있는 것만."""
+    out = []
+    api = 'https://ko.wikipedia.org/w/api.php?format=json&utf8=1&'
+    for w in words[:3]:
+        hits = json.loads(fetch_text(api + 'action=query&list=search&srlimit=5&srsearch=' + urllib.parse.quote(w + ' 문양'))).get('query', {}).get('search', [])
+        hits.sort(key=lambda x: (w not in x.get('title', ''), len(x.get('title', ''))))   # 제목에 그 문양 이름이 있는 짧은 글부터
+        for hit in hits[:2]:
+            t = hit.get('title', '')
+            pages = json.loads(fetch_text(api + 'action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=' + urllib.parse.quote(t))).get('query', {}).get('pages', {})
+            text = plain(next(iter(pages.values()), {}).get('extract', ''), 700)
+            if text and w in t + text:
+                out.append({'name': '위키백과 · ' + t, 'url': 'https://ko.wikipedia.org/wiki/' + urllib.parse.quote(t.replace(' ', '_')), 'text': text})
+                break
+    return out
+
+
+def db_facts(name):
+    """공명 DB 의 공개 표: 종목 소개, 만드는 과정, 같은 종목 굿즈에 이미 쓴 문양 뜻·전통 이야기."""
+    pub = supabase_public()
+    if not pub:
+        return None
+    head = {'apikey': pub['key'], 'Authorization': 'Bearer ' + pub['key']}
+    rows = fetch_json(pub['url'] + '/rest/v1/heritage_items?select=*&name=eq.' + urllib.parse.quote(name), head, None, 8)
+    if not isinstance(rows, list) or not rows:
+        return None
+    it = rows[0]
+    keep = ('name', 'level', 'national_no', 'daegu_no', 'designated_year', 'summary', 'description', 'detail_title',
+            'holder_name', 'holder_story', 'work_example', 'source_links')
+    out = {'종목': {k: (clip(it[k], 600) if isinstance(it[k], str) else it[k]) for k in keep if it.get(k) not in (None, '', [])}}
+    iid = urllib.parse.quote(str(it.get('id', '')))
+    steps = fetch_json(pub['url'] + '/rest/v1/heritage_steps?select=step_no,easy_title,term,body&order=step_no&item_id=eq.' + iid, head, None, 8)
+    if isinstance(steps, list) and steps:
+        out['종목의_만드는_과정'] = [{k: v for k, v in s.items() if v not in (None, '')} for s in steps[:8] if isinstance(s, dict)]
+    prods = fetch_json(pub['url'] + '/rest/v1/products?select=title,motifs,story_tradition&status=eq.published&limit=3&item_id=eq.' + iid, head, None, 8)
+    if isinstance(prods, list) and prods:
+        out['같은_종목_다른_굿즈'] = [{'title': p.get('title'), 'motifs': (p.get('motifs') or [])[:4], 'story_tradition': clip(p.get('story_tradition'), 500)}
+                                  for p in prods if isinstance(p, dict)]
+    return out
+
+
+def facts_for(agent, data):
+    if agent not in FACT_AGENTS or not isinstance(data, dict) or not isinstance(data.get('종목'), dict):
+        return None
+    name = str(data['종목'].get('name') or '').strip()[:20]
+    if not re.fullmatch(r'[가-힣]{2,10}', name):
+        return None
+    title = str((data.get('product') or {}).get('name') or '') if isinstance(data.get('product'), dict) else ''
+    raw = re.split(r'[\s,·/()「」\'"]+', str(data['종목'].get('motif') or ''))
+    raw += [w for w in re.split(r'\s+', title) if re.fullmatch(r'[가-힣]{1,6}문', w)]   # 상품 이름 속 문양 이름 (수복문·연화문 …)
+    words = list(dict.fromkeys(w for w in raw if re.fullmatch(r'[가-힣A-Za-z]{2,12}', w) and w != name))[:3]
+    key = name + '|' + ','.join(words)
+    with FACT_LOCK:
+        hit = FACT_CACHE.get(key)
+        if hit and time.time() - hit[0] < 3600:
+            return hit[1]
+    out, web = {}, []
+    jobs = {'db': lambda: db_facts(name), 'khs': lambda: khs_fact(name), 'wiki': lambda: wiki_facts(words)}
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        futs = {k: pool.submit(f) for k, f in jobs.items()}
+        for k, fu in futs.items():
+            try:
+                r = fu.result(timeout=12)
+            except Exception as e:   # 근거를 못 찾아도 글은 쓴다
+                sys.stderr.write('[facts] %s %s\n' % (k, type(e).__name__))
+                continue
+            if k == 'db' and r:
+                out['공명_DB'] = r
+            elif k == 'khs' and r:
+                web.append(r)
+            elif k == 'wiki' and r:
+                web.extend(r)
+    if web:
+        out['바깥_자료'] = web
+    if not out:
+        return None
+    out['안내'] = ('종목과 문양을 설명할 근거다. 이 안에 있는 사실만 쓰고, 문장을 그대로 베끼지 말고 쉬운 말로 다시 쓴다. '
+                  '근거끼리 다르면 공명_DB 를 먼저 따른다. 바깥_자료는 다른 지역·다른 물건 이야기일 수 있으니 이 종목·이 문양 이야기인 것만 쓴다.')
+    with FACT_LOCK:
+        FACT_CACHE[key] = (time.time(), out)
+    return out
+
+
 def call_agent(provider, agent, data, token=None):
     spec = prompts.AGENTS.get(agent)
     if spec is None or provider not in ASK:
@@ -681,6 +805,9 @@ def call_agent(provider, agent, data, token=None):
     ref = ref_for(agent, token)
     if ref and isinstance(data, dict):
         data = dict(data, 참고_자료=ref)
+    fact = facts_for(agent, data)
+    if fact:
+        data = dict(data, 종목_근거=fact)
     user = json.dumps(data, ensure_ascii=False)
     gate = GATES[provider]
     if not gate.acquire(timeout=120):

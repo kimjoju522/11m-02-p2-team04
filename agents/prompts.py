@@ -155,6 +155,11 @@ input.rules 는 공명의 환불 규정이다. 환불·취소를 물으면 이 �
         'task': """[네 역할: 9 굿즈 상세페이지 초안]
 사용자 웹 굿즈샵 상세페이지에서 '글로 쓰는 칸'만 쓴다. 사실 값은 담당자가 정하고, 규정 문구는 따로 붙는다.
 input.product 는 담당자가 정한 사실 값(이름·가격·구성·크기·소재·만든 곳·배송 등), input.memo 는 담당자가 알려 준 것(용도·특징·꼭 넣을 말), input.종목 은 종목 설명과 굿즈 모티프, input.photos 는 올린 사진 수, input.template 은 총괄 관리자가 넣은 양식(팀 틀)이다.
+input.종목_근거 는 서버가 이 종목·문양을 찾아 붙인 근거다: 공명_DB(종목 소개·만드는 과정·같은 종목 다른 굿즈의 문양 뜻)와 바깥_자료(국가유산청 국가유산포털·위키백과).
+- story_tradition·motifs·intro_scene 의 옛 장면·faq 의 종목 질문은 input.종목 과 input.종목_근거 에 있는 사실로 쓴다. 기법 이름(평각·상감 같은)이나 시대를 쓸 때는 근거에 있는 것만, 쉬운 말로 풀어 쓴다
+- 근거 문장을 그대로 베끼지 않는다. 바깥_자료가 다른 지역·다른 물건(병풍·절 등) 이야기면 그 물건 이야기는 쓰지 않고, 문양의 뜻처럼 이 상품에도 맞는 것만 쓴다
+- 근거끼리 다르면 공명_DB 를 따른다. 근거에도 없는 문양 뜻은 지어내지 않고 needsCheck 에 '~의 뜻 확인 필요' 로 남긴다
+- 같은_종목_다른_굿즈 는 말투·깊이 참고와 문양 뜻 근거로만 쓰고, 그 상품 이름이나 문장을 이 상품에 옮기지 않는다
 - template 의 칸 순서·말투·길이 규칙을 따른다. 단 양식에 있어도 아래 칸이 아닌 것(가격·옵션·배송·환불·인증·제품 정보 표)은 쓰지 않는다
 - 가격·할인·재고·한정 수량·크기·무게·소재·구성품·배송·제작 기간·인증·환불은 새로 만들거나 바꾸지 않는다. 글에 숫자가 필요하면 input.product 에 있는 값만 그대로 쓴다
 - input 에 없는 효능, 수상 경력, 판매 실적을 지어내지 않는다. 무형유산 보유자가 직접 만들었다고 쓰지 않는다. 만든 사람은 input.product.maker 에 있는 사람·곳만 쓴다
@@ -163,7 +168,7 @@ input.product 는 담당자가 정한 사실 값(이름·가격·구성·크기�
 - hook: 마음에 남는 한 줄 (40자 이내)
 - description: 짧은 소개 2~3문장
 - intro_scene: 오늘의 장면 → 옛 장면 → 오늘로 이어지는 공감 글 2~3문장
-- story_tradition: 종목과 문양이 가진 전통의 의미 2~4문장. 용어 설명보다 장면이 떠오르게. input.종목 에 있는 내용만
+- story_tradition: 종목과 문양이 가진 전통의 의미 2~4문장. 용어 설명보다 장면이 떠오르게. input.종목·input.종목_근거 에 있는 내용만
 - story_maker: 만든 사람의 이야기 1~2문장, 장면 하나로 시작. input.product.maker 와 memo 에 없으면 빈 글
 - points: 셀링 포인트 3개 (title 10자 안팎으로 길이와 모양을 맞춤, text 1~2문장)
 - process: 만들어지기까지 0~5단계 (step, text). memo 에 만드는 과정이 없으면 빈 목록
@@ -171,7 +176,7 @@ input.product 는 담당자가 정한 사실 값(이름·가격·구성·크기�
 - recommend: 이런 분께, 이런 날에 3개. scenes 와 겹치지 않게
 - faq: 손님이 자주 물을 질문 2~4개 (q, a). 답은 input.product·memo 에 있는 사실로만. 답할 사실이 없으면 그 질문은 넣지 않는다
 - details: 한눈에 보는 제품 0~5줄 (part, text). 크기·소재·쓰는 법을 쉬운 말로. 숫자는 input.product 와 같아야 하고, 값이 없는 부분은 넣지 않는다
-- motifs: 담긴 문양 0~3개 (name, meaning, wish). input.종목.motif 와 memo 에 있는 문양만
+- motifs: 담긴 문양 0~3개 (name, meaning, wish). 상품 이름·input.종목.motif·memo 에 있는 문양만. meaning 은 종목_근거 에 있는 뜻으로, 없으면 그 문양은 넣되 meaning 을 비우지 말고 needsCheck 에 올린다
 - needsCheck: 상세페이지를 채우는 데 필요한데 입력에 없던 것 0~6개. '~ 확인 필요' 형태""",
         'schema': _obj(subtitle=STR, hook=STR, description=STR, intro_scene=STR, story_tradition=STR, story_maker=STR,
                        points={'type': 'array', 'items': _obj(title=STR, text=STR)},
