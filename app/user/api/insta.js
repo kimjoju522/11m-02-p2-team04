@@ -31,18 +31,20 @@ module.exports = async (req, res) => {
   const admin = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   const base = (process.env.SNS_TOKEN_KEY || process.env.IG_APP_SECRET || '').trim();
   const url = (process.env.SUPABASE_URL || PUBLIC_URL).replace(/\/$/, '');
-  let username = '', posts = [], why = admin ? '' : 'no-service-key';
+  let username = '', posts = [], why = admin ? '' : 'no-service-key', step = 'db';
   if (admin) {
     try {
       const r = await fetch(url + '/rest/v1/sns_account?id=eq.1&select=mode,account_id,username,token,expires_at,needs_reconnect', { headers: { apikey: admin, Authorization: 'Bearer ' + admin } });
       const a = r.ok ? (await r.json())[0] : null;
       if (!r.ok) why = 'db-' + r.status; else if (!a) why = 'no-account';
+      step = 'token';
       const name = String((a && a.username) || '').replace(/^@/, '').trim();
       if (NAME.test(name)) username = name;
       const live = a && !a.needs_reconnect && Number(a.expires_at || 0) * 1000 > Date.now();
       const token = live && base ? unseal(a.token || '', base) : '';
       if (a && !why) why = a.needs_reconnect ? 'needs-reconnect' : !live ? 'expired' : !base ? 'no-token-key' : !token ? 'token-key-mismatch' : '';
       if (token && /^\d+$/.test(String(a.account_id || ''))) {
+        step = 'instagram';
         const graph = a.mode === 'unified' ? 'https://graph.facebook.com/' + VERSION : 'https://graph.instagram.com/' + VERSION;
         const q = new URLSearchParams({ fields: 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp', limit: '6', access_token: token });
         const m = await fetch(`${graph}/${a.account_id}/media?${q}`);
@@ -56,7 +58,7 @@ module.exports = async (req, res) => {
           at: String(p.timestamp || '').slice(0, 10)
         })).filter((p) => p.link && p.image);
       }
-    } catch (e) { why = 'error'; /* 못 읽으면 빈 목록 */ }
+    } catch (e) { why = 'error-' + step + '-' + String((e && e.name) || 'Error').replace(/[^A-Za-z]/g, '').slice(0, 30); /* 못 읽으면 빈 목록. 어느 단계에서 어떤 종류의 오류인지만 남긴다(값·메시지는 담지 않음) */ }
   }
   res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=3600');
   /* why: 게시물이 안 보일 때 어느 단계에서 멈췄는지(비밀 값은 담지 않음) */
