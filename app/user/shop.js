@@ -422,7 +422,7 @@
     const p = products.find((x) => x.id === id);
     const demo = demoBuy(p);
     if (!p || (p.is_sample && !demo) || !p.price) return G.pages.missing();
-    if (!session.get() && !demo) {
+    if (!session.get()) {   /* 견본 상품도 로그인·회원가입을 해야 주문서가 열린다(사용자 결정 2026-12-14) */
       store.set('after', '#/order/' + id);
       return `<div class="svc narrow">${G.head('로그인하면 주문할 수 있어요')}<div class="stack"><a class="cta" href="#/login">로그인 · 회원가입</a></div></div>`;
     }
