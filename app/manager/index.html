@@ -861,26 +861,27 @@ function seed(){
 
 /* ───────── 에이전트 (AI 연결 전 시안 문구 생성기) ───────── */
 function genClass(inp,h,pv=0,sv=0){
- const out=inp.output;
+ const out=inp.output,one=/\d/.test(out)?out:out+' 하나';   /* '은반지 1개 하나' 처럼 겹치지 않게 */
  const name=pick([`${jo(h.name,'과','와')} 보내는 하루 — ${out} 만들기`,`손끝으로 만나는 ${h.name} — ${out} 체험`,`${h.name} 원데이 클래스 · 내 손으로 만드는 ${out}`],pv);
  const introOf=v=>pick([
-  `${jo(h.name,'은','는')} ${h.easy}이에요. ${inp.duration} 동안 그 손길을 가까이서 만나고, ${out} 하나를 직접 만들어 가져가요.`,
-  `${clean(inp.msg)}. ${inp.duration} 안에 ${out} 하나가 내 손에 남아요.`,
-  `처음이어도 괜찮아요. ${h.name} 선생님과 함께 ${inp.duration}, 결과물은 ${out} 하나예요.`],v);
+  `${jo(h.name,'은','는')} ${h.easy}이에요. ${inp.duration} 동안 그 손길을 가까이서 만나고, ${one}, 직접 만들어 가져가요.`,
+  `${clean(inp.msg)}. ${inp.duration} 안에 ${jo(one,'이','가')} 내 손에 남아요.`,
+  `처음이어도 괜찮아요. ${h.name} 선생님과 함께 ${inp.duration}, 결과물은 ${one}예요.`],v);
  const intro=introOf(pv);
- const pts=[pick(['처음이어도 괜찮아요. 선생님이 곁에서 알려 드려요','손이 서툴러도 괜찮아요. 천천히 함께 만들어요'],pv),`소요 시간 ${inp.duration}`,`결과물 ${out} — 집에 가져갈 수 있어요`];
+ /* 입력에 없는 수업 방식(곁에서 알려 준다 등)은 쓰지 않는다. '입문'이라고 넣었을 때만 처음이어도 된다고 말한다 */
+ const pts=[...(inp.level==='입문'?['처음 해 보는 분을 위한 입문 수업이에요']:[]),`소요 시간 ${inp.duration}`,`결과물 ${out} — 집에 가져갈 수 있어요`];
  if((inp.who||[]).includes('친구·연인과'))pts.push('친구·연인과 함께 오기 좋아요');
  if((inp.who||[]).includes('혼자 조용히'))pts.push('혼자 와서 조용히 집중하기 좋아요');
  if(inp.ready)pts.push('준비물 '+inp.ready);
  const info=[['일정',`${mdk(inp.date)} ${inp.time}`],['장소',inp.place],['정원',`${inp.cap}명`],['가격',won(inp.price)],['소요 시간',inp.duration]];
  const page={name,intro,points:pts,info};
- const ampm=String(inp.time||'14:00')<'12'?'오전':'오후',ph=phList(h.id,'class'),steps=String(inp.steps||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4),one=/\d/.test(out)?out:out+' 하나';
+ const ampm=String(inp.time||'14:00')<'12'?'오전':'오후',ph=phList(h.id,'class'),steps=String(inp.steps||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4);
  const slides=[
   {lay:'cover',h:pick([`${CLASS_COVER[h.id]||'손으로 만나는'} ${ampm}`,`${out}, 내 손으로`],sv),t:`${h.name} 원데이 클래스 · ${out}`,ph:[nth(ph,0)]},
   {lay:'hook',h:'주말에 뭘 할지\n고민될 때.\n\n손에 남는 취미가\n필요할 때.',t:`${h.name}의 공방에 당신 자리를 비워 두었습니다.`},
   {lay:'story',h:'한 사람의 손에서,\n다음 사람의\n손으로.',t:`${jo(h.name,'은','는')} ${h.easy}입니다. 그 법은 책에 다 적을 수 없어, 손에서 손으로 건너왔습니다.`,badge:'무형유산 보유자 이름·소개 확인 필요'},
   {lay:'steps',h:name.length<=14?name:out,t:clean(inp.msg)+'.',list:steps.length?steps:['진행 순서는 무형유산 보유자와 정한 뒤 채워요']},
-  {lay:'table',h:`${inp.duration},\n${one}.`,t:'',rows:[['소요 시간',inp.duration],['난이도',inp.level||'확인 필요'],['정원',`${inp.cap}명`],['준비물',inp.ready||'없음'],['결과물',out]]},
+  {lay:'table',h:`${inp.duration},\n${one}.`,t:'',rows:[['소요 시간',inp.duration],['난이도',inp.level||'확인 필요'],['정원',`${inp.cap}명`],...(inp.ready?[['준비물',inp.ready]]:[]),['결과물',out]]},
   {lay:'photos',h:`공방의 ${jo(ampm,'은','는')}\n이렇게 흘러갑니다.`,t:'',ph:[nth(ph,1),nth(ph,2)]},
   {lay:'line',h:'그 줄 끝에,\n한 칸을 더.',h2:'수업을 마치면\n공명자가 됩니다.',t:`울림을 이어 갈 사람이라는 뜻입니다. ${h.name} 순번이 적힌 증서를 드립니다.`},
   {lay:'cta',h:'줄 끝에 당신 자리를\n비워 두었습니다.',t:'함께해 주세요.',rows:[['일시',`${mdk(inp.date)} ${inp.time}`],['장소',inp.place],['참가비',won(inp.price)],['예약','프로필 링크에서 신청']]}];
@@ -2975,7 +2976,7 @@ function planDoc(b){
    ['3. 대상',[{t:'pairs',rows:[['대상 연령',v(o.targetAge)],['난이도',v(o.level)],['정원',o.minPeople||o.maxPeople?`최소 ${o.minPeople||'?'}명 ~ 최대 ${o.maxPeople||'?'}명`:NEED],['추천 대상',at(A?.targetDescription)]]}]],
    ['4. 일시·장소',[{t:'pairs',rows:[['날짜',fmtDay(o.date)||NEED],['시간',o.startTime&&o.endTime?`${o.startTime} ~ ${o.endTime}${dur?` (${fmtDur(dur)})`:''}`:NEED],['장소',v(o.place)],['주소',v(o.address)],['오시는 길',v(o.directions)]]}]],
    [`5. 진행 순서 (${AI_MARK})`,[A&&A.timetable.length?{t:'table',head:['시간','단계','내용','진행자'],rows:A.timetable.map(r=>[`${r.start}~${r.end}`,r.stage,r.content,r.lead])}:{t:'list',items:[PRE7]},...ttRef]],
-   ['6. 준비물·재료·안전',[{t:'list',label:'주최 준비물',items:o.host.length?o.host:[NEED]},{t:'list',label:'참가자 준비물',items:o.bring.length?o.bring:['없음']},{t:'list',label:'안전 주의사항',items:safety.length?safety:['제안된 안전 주의사항 없음 (도구·재료를 확인한 뒤 보완 필요)']}]],
+   ['6. 준비물·재료·안전',[{t:'list',label:'주최 준비물',items:o.host.length?o.host:[NEED]},{t:'list',label:'참가자 준비물',items:o.bring.length?o.bring:[NEED]},{t:'list',label:'안전 주의사항',items:safety.length?safety:['제안된 안전 주의사항 없음 (도구·재료를 확인한 뒤 보완 필요)']}]],
    ['7. 참가비와 수익 구조',M.blocks],
    ['8. 모집·운영',[{t:'pairs',rows:[['신청 방법',v(o.method)],['신청 마감',fmtDay(o.deadline)||NEED],['환불·취소 기준',v(o.refund)],['문의처',v(o.contact)],['당일 운영 인원',[master,...o.staff.map(s=>`${s.name} (${s.role})`)].filter(Boolean).join(', ')||NEED]]},
      {t:'table',label:`당일 역할 분담 (${AI_MARK})`,head:['담당','할 일'],rows:A&&A.roleSuggestions.length?A.roleSuggestions.map(r=>[r.who,r.task]):[['-',PRE7]]}]],
