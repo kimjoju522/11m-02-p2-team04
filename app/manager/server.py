@@ -715,21 +715,22 @@ def wiki_facts(words):
     """위키백과(한국어)에서 문양 이름으로 찾은 첫 문단. 제목이나 본문에 그 말이 있는 것만."""
     out = []
     api = 'https://ko.wikipedia.org/w/api.php?format=json&utf8=1&'
-    for w in words[:3]:
+    for w in words[:4]:
         hits = json.loads(fetch_text(api + 'action=query&list=search&srlimit=5&srsearch=' + urllib.parse.quote(w + ' 문양'))).get('query', {}).get('search', [])
         hits.sort(key=lambda x: (w not in x.get('title', ''), len(x.get('title', ''))))   # 제목에 그 문양 이름이 있는 짧은 글부터
         for hit in hits[:2]:
             t = hit.get('title', '')
             pages = json.loads(fetch_text(api + 'action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=' + urllib.parse.quote(t))).get('query', {}).get('pages', {})
             text = plain(next(iter(pages.values()), {}).get('extract', ''), 700)
-            if text and w in t + text:
+            if text and (w in t if len(w) < 3 else w in t + text):
                 out.append({'name': '위키백과 · ' + t, 'url': 'https://ko.wikipedia.org/wiki/' + urllib.parse.quote(t.replace(' ', '_')), 'text': text})
                 break
     return out
 
 
 def db_facts(name):
-    """공명 DB 의 공개 표: 종목 소개, 만드는 과정, 같은 종목 굿즈에 이미 쓴 문양 뜻·전통 이야기."""
+    """공명 DB 의 공개 표: 종목 소개, 만드는 과정, 판매 중인 같은 종목 굿즈의 문양 뜻·전통 이야기.
+    초안 굿즈는 RLS 로 직원도 읽지 못하니, 그 문양 뜻은 담당자가 메모에 적어 준다."""
     pub = supabase_public()
     if not pub:
         return None
@@ -745,11 +746,15 @@ def db_facts(name):
     steps = fetch_json(pub['url'] + '/rest/v1/heritage_steps?select=step_no,easy_title,term,body&order=step_no&item_id=eq.' + iid, head, None, 8)
     if isinstance(steps, list) and steps:
         out['종목의_만드는_과정'] = [{k: v for k, v in s.items() if v not in (None, '')} for s in steps[:8] if isinstance(s, dict)]
-    prods = fetch_json(pub['url'] + '/rest/v1/products?select=title,motifs,story_tradition&status=eq.published&limit=3&item_id=eq.' + iid, head, None, 8)
+    prods = fetch_json(pub['url'] + '/rest/v1/products?select=title,motifs,story_tradition&status=eq.published&limit=4&item_id=eq.' + iid, head, None, 8)
     if isinstance(prods, list) and prods:
         out['같은_종목_다른_굿즈'] = [{'title': p.get('title'), 'motifs': (p.get('motifs') or [])[:4], 'story_tradition': clip(p.get('story_tradition'), 500)}
                                   for p in prods if isinstance(p, dict)]
     return out
+
+
+MOTIF_WORDS = ('삼태극', '태극', '오방색', '십장생', '봉황', '용', '구름', '연꽃', '매화', '대나무', '난초', '국화', '모란', '당초',
+               '박쥐', '학', '거북', '소나무', '사슴', '물고기', '석류', '포도', '나비', '수복', '만자', '번개무늬', '칠보')
 
 
 def facts_for(agent, data):
@@ -760,8 +765,10 @@ def facts_for(agent, data):
         return None
     title = str((data.get('product') or {}).get('name') or '') if isinstance(data.get('product'), dict) else ''
     raw = re.split(r'[\s,·/()「」\'"]+', str(data['종목'].get('motif') or ''))
-    raw += [w for w in re.split(r'\s+', title) if re.fullmatch(r'[가-힣]{1,6}문', w)]   # 상품 이름 속 문양 이름 (수복문·연화문 …)
-    words = list(dict.fromkeys(w for w in raw if re.fullmatch(r'[가-힣A-Za-z]{2,12}', w) and w != name))[:3]
+    memo = str(data.get('memo') or '')
+    raw += [w for w in re.findall(r'[가-힣]+', title + ' ' + memo) if re.fullmatch(r'[가-힣]{1,6}문', w)]   # 이름·메모 속 문양 이름 (수복문·연화문 …)
+    raw = [w for w in MOTIF_WORDS if w in title + ' ' + memo] + raw   # 메모에 적힌 전통 문양 (삼태극·용·구름 …)
+    words = list(dict.fromkeys(w for w in raw if re.fullmatch(r'[가-힣A-Za-z]{1,12}', w) and w != name))[:4]
     key = name + '|' + ','.join(words)
     with FACT_LOCK:
         hit = FACT_CACHE.get(key)

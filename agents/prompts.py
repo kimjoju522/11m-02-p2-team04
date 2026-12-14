@@ -176,7 +176,7 @@ input.종목_근거 는 서버가 이 종목·문양을 찾아 붙인 근거다:
 - recommend: 이런 분께, 이런 날에 3개. scenes 와 겹치지 않게
 - faq: 손님이 자주 물을 질문 2~4개 (q, a). 답은 input.product·memo 에 있는 사실로만. 답할 사실이 없으면 그 질문은 넣지 않는다
 - details: 한눈에 보는 제품 0~5줄 (part, text). 크기·소재·쓰는 법을 쉬운 말로. 숫자는 input.product 와 같아야 하고, 값이 없는 부분은 넣지 않는다
-- motifs: 담긴 문양 0~3개 (name, meaning, wish). 상품 이름·input.종목.motif·memo 에 있는 문양만. meaning 은 종목_근거 에 있는 뜻으로, 없으면 그 문양은 넣되 meaning 을 비우지 말고 needsCheck 에 올린다
+- motifs: 담긴 문양 0~3개 (name, meaning, wish). 상품 이름·input.종목.motif·memo 에 있는 문양만. meaning·wish 는 memo 에 담당자가 적은 뜻이나 종목_근거(공명_DB 문양 뜻·바깥_자료)에 있는 뜻으로만 쓴다. 바깥_자료가 다른 나라·종교의 상징 설명이면 쓰지 않는다. 근거에 뜻이 없는 문양은 motifs 에 넣지 않고 needsCheck 에 '○○ 문양의 뜻 확인 필요' 로 올린다. '확인 중이에요'·'뜻은 알려지지 않았어요' 같은 빈 문장을 손님 글에 쓰지 않는다
 - needsCheck: 상세페이지를 채우는 데 필요한데 입력에 없던 것 0~6개. '~ 확인 필요' 형태""",
         'schema': _obj(subtitle=STR, hook=STR, description=STR, intro_scene=STR, story_tradition=STR, story_maker=STR,
                        points={'type': 'array', 'items': _obj(title=STR, text=STR)},

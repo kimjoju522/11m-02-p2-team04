@@ -1965,7 +1965,7 @@ function vGpage(){
   <div class="fg">${fi('ship_fee','배송비',{num:1,hint:'원 · 무료면 0'})}${fi('ship_type','배송 방식',{sel:[['','고르기'],['재고','재고 상품'],['주문 제작','주문 제작']]})}${fi('lead_days','출고까지 걸리는 날',{num:1,hint:'일'})}</div>
   <div class="fg">${fi('maker','만든 곳',{ph:'예: ○○공방'})}${fi('origin','제조국',{ph:'대한민국'})}</div>
   ${fi('care','관리법',{area:1,rows:2})}
-  ${fi('memo','AI에게 알려 줄 것',{area:1,rows:3,hint:'용도·특징·꼭 넣을 말 · 손님에게 그대로 보이지 않아요',ph:'예: 2030 직장인 선물용, 명함 15장이 들어가요, 대나무 무늬는 곧은 마음을 뜻해요'})}
+  ${fi('memo','AI에게 알려 줄 것',{area:1,rows:3,hint:'용도·특징·문양 뜻·꼭 넣을 말 · 손님에게 그대로 보이지 않아요',ph:'예: 2030 직장인 선물용, 명함 15장이 들어가요, 대나무 무늬는 곧은 마음을 뜻해요'})}
   <label class="aioff"><input type="checkbox" name="sample" ${d.sample?'checked':''}> 시안이에요 (굿즈샵에서 주문 버튼을 막아요)</label></div>`;
  const ta=(k,l,v,o={})=>`<div class="f"><label for="ga_${k}">${l} <span class="tag t-ai">AI 작성</span>${o.hint?` <small>${o.hint}</small>`:''}</label><textarea id="ga_${k}" name="ai_${k}" rows="${o.rows||2}">${esc(v||'')}</textarea></div>`;
  const aiSec=`<div class="card"><h3>3. AI가 쓰는 것 <span class="tag t-ai">AI</span></h3>${a?`${a.needsCheck?.length?`<div class="walert" role="status"><b>▲ 확인 필요 ${a.needsCheck.length}개</b><span>${a.needsCheck.map(esc).join(' · ')}</span></div>`:''}
