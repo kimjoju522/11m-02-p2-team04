@@ -798,3 +798,26 @@ body{top:0!important}
   .room-gal figcaption{max-width:36vw}
   .gal-main figcaption{max-width:74vw}
 }
+/* ── 클래스 신청서 (2026-12-14): 가운데 좁은 칸, 휴대폰은 화면 폭 ── */
+.apply .ap-cls{margin:18px 0 22px;padding:16px 18px;border:1px solid var(--black);display:grid;gap:4px}
+.apply .ap-cls b{font-size:17px;word-break:keep-all}
+.apply .ap-cls span{font-size:13.5px;color:var(--muted);word-break:keep-all}
+.ap-form{gap:18px}
+.ap-form .ap-n{max-width:160px}
+.ap-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ap-form textarea{min-height:96px}
+.ap-agree{display:grid;gap:10px;padding-top:6px;border-top:1px solid rgba(0,0,0,.12)}
+.ap-agree .sub{margin:0}
+.ap-form label.check{flex-wrap:wrap;row-gap:4px}
+.ap-form>.cta{min-height:54px;font-size:16.5px;font-weight:700;margin-top:4px}
+@media(max-width:560px){.ap-two{grid-template-columns:1fr}.ap-form .ap-n{max-width:none}}
+/* 로그인 먼저 하라는 창 */
+.login-ask{width:min(400px,calc(100% - 40px));padding:30px 26px 22px;border:1px solid var(--black);background:var(--white);color:var(--ink);text-align:center}
+.login-ask::backdrop{background:rgba(0,0,0,.55)}
+.login-ask h2{margin:0;font-size:20px;line-height:1.4;word-break:keep-all}
+.login-ask .la-sub{margin:10px 0 22px;font-size:14px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.login-ask .la-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.login-ask .la-btns .cta{min-height:50px;font-size:16px;font-weight:700}
+.login-ask .la-x{margin-top:14px;padding:8px 12px;border:0;background:none;font:inherit;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.login-ask{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100svh - 40px)}
+.login-ask[open]{display:block}

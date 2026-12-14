@@ -946,20 +946,23 @@
       <div class="stack"><a class="btn red wide" href="#/classes">다른 클래스 보기</a>${G.alertBtn && c.item ? G.alertBtn(c.item) : ''}</div>`;
     if (!session.get()) {
       store.set('after', '#/apply/' + id);
-      return `<h1>로그인하면 신청할 수 있어요</h1><div class="stack"><a class="btn red wide" href="#/login">로그인 · 회원가입</a></div>`;
+      return `<div class="svc narrow">${back('#/classes/' + esc(id), '클래스')}${G.head('로그인하면 신청할 수 있어요', esc(c.name))}<div class="stack"><a class="cta" href="#/login">로그인</a><a class="cta line" href="#/signup">회원가입</a></div></div>`;
     }
-    return `${back('#/classes/' + esc(id), '클래스')}<h1>클래스 신청</h1><div class="box"><b>${esc(c.name)}</b></div>
-    <form id="applyForm" class="form" data-id="${esc(c.id)}">
-      <label>인원<input name="people" type="number" min="1" max="${Math.min(10, c.left == null ? 10 : c.left)}" value="1" required></label>
-      <label>이름<input name="name" maxlength="40" autocomplete="name" required></label>
-      <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" value="${esc((myProfile && myProfile.phone) || '')}" required></label>
-      <label>남길 말 (선택)<input name="message" maxlength="500"></label>
-      <p class="sub">클래스 안내와 연락을 위해 이름·연락처를 저장하고, 담당 직원만 봐요. 담당자가 연락해서 확정해요. 결제는 아직 받지 않아요.</p>
+    /* 신청서: 주문서처럼 가운데 좁은 칸(최대 760px). 휴대폰에서는 화면 폭에 맞춘다 */
+    const when = c.startsAt ? new Date(c.startsAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+    return `<div class="svc narrow apply">${back('#/classes/' + esc(id), '클래스')}${G.head('클래스 신청', '담당자가 연락해서 확정해요. 결제는 아직 받지 않아요.')}
+    <div class="ap-cls"><b>${esc(c.name)}</b><span>${[when, c.place, c.price != null ? Number(c.price).toLocaleString('ko-KR') + '원' : ''].filter(Boolean).map(esc).join(' · ')}</span></div>
+    <form id="applyForm" class="form ap-form" data-id="${esc(c.id)}">
+      <label class="ap-n">인원<input name="people" type="number" min="1" max="${Math.min(10, c.left == null ? 10 : c.left)}" value="1" required></label>
+      <div class="ap-two"><label>이름<input name="name" maxlength="40" autocomplete="name" required></label>
+      <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" value="${esc((myProfile && myProfile.phone) || '')}" required></label></div>
+      <label>남길 말 (선택)<textarea name="message" maxlength="500" rows="3" placeholder="궁금한 점이나 미리 알려 줄 것을 적어 주세요"></textarea></label>
+      <div class="ap-agree"><p class="sub">클래스 안내와 연락을 위해 이름·연락처를 저장하고, 담당 직원만 봐요.</p>
       <label class="check"><input type="checkbox" required> 위 내용에 동의해요 (필수)${pol('privacy')}</label>
       ${c.item === 'hahyangju' ? '<label class="check"><input type="checkbox" required> 참가하는 사람 모두 만 19세 이상이에요 (필수)</label>' : ''}
-      <p class="sub">취소와 환불은 ${pol('refund').trim().replace('자세히 보기', '환불 규정')}을 따라요.</p>
-      <button class="btn red wide">신청하기</button>
-    </form>`;
+      <p class="sub">취소와 환불은 ${pol('refund').trim().replace('자세히 보기', '환불 규정')}을 따라요.</p></div>
+      <button class="cta">신청하기</button>
+    </form></div>`;
   };
   /* ── 마이페이지 (v48 의 오른쪽 서랍) ── 신청한 클래스 · 들은 클래스 · 주문한 굿즈 · 찜(2026-12-14) */
   let mpTab = 'upcoming';

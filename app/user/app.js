@@ -436,10 +436,41 @@
     <section class="dt-sec" id="keep"><h3>곁에 두기 · 굿즈</h3>${cards ? `<div class="shop">${cards}</div>` : `<div class="dt-wait"><b>${esc(h.keep)}</b>준비하고 있어요.</div>`}</section>`;
   }
 
+  /* 로그인 먼저 하라는 창 (사용자 결정 2026-12-14): 클래스 신청·굿즈 구매·찜을 누르면, 로그인 안 했을 때 화면을 넘기지 않고 이 창을 띄운다.
+     로그인·회원가입을 마치면 누르려던 곳(after)으로 돌아간다 */
+  function askLogin(after, what) {
+    store.set('after', after);
+    let d = document.getElementById('login-ask');
+    if (!d) {
+      d = document.createElement('dialog');
+      d.id = 'login-ask';
+      d.className = 'login-ask';
+      d.setAttribute('aria-labelledby', 'la-h');
+      d.innerHTML = `<h2 id="la-h"></h2><p class="la-sub">공명 회원만 할 수 있어요. 가입은 이메일로 1분이면 끝나요.</p>
+        <div class="la-btns"><a class="cta" href="#/login">로그인</a><a class="cta line" href="#/signup">회원가입</a></div>
+        <button type="button" class="la-x" aria-label="닫기">닫기</button>`;
+      d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.la-x') || e.target.closest('.la-btns a')) d.close(); });
+      document.body.appendChild(d);
+    }
+    d.querySelector('#la-h').textContent = `로그인하면 ${what} 수 있어요`;
+    document.querySelectorAll('dialog[open]').forEach((x) => { if (x !== d) x.close(); });
+    if (!d.open) d.showModal();
+    d.querySelector('.la-btns a').focus();
+  }
+  /* 클래스 신청·굿즈 구매 링크는 로그인 안 했으면 넘어가지 않고 창을 띄운다(주소로 바로 들어오면 그 화면에서 안내) */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#/apply/"], a[href^="#/order/"]');
+    if (!a || store.get('session', null)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const href = a.getAttribute('href');
+    askLogin(href, href.startsWith('#/apply/') ? '클래스를 신청할' : '굿즈를 구매할');
+  }, true);
+
   const actions = {
     go(el) { location.hash = el.dataset.to; },
     like(el) {
-      if (!store.get('session', null)) { store.set('after', location.hash); toast('로그인하면 찜할 수 있어요'); location.hash = '#/login'; return; }
+      if (!store.get('session', null)) { askLogin(location.hash, '찜할'); return; }
       const id = el.dataset.id, set = new Set(likes());
       const on = !set.has(id);
       on ? set.add(id) : set.delete(id);
@@ -479,7 +510,7 @@
   });
   window.addEventListener('hashchange', () => render(true));
   /* shop.js 가 화면과 동작을 더한다 */
-  window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, likes, likeKey, after: [] };
+  window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, likes, likeKey, askLogin, after: [] };
   /* 첫 화면 3D(design/hall85.js, 킹 v85)가 읽는 것: 일곱 종목의 이름·한자·작품 사진, 한 줄 설명. '자세히 보기'는 종목 화면으로 간다 */
   Object.assign(window.GM, {
     paySplit, payHtml,
