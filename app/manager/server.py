@@ -728,13 +728,14 @@ def wiki_facts(words):
     return out
 
 
-def db_facts(name):
-    """공명 DB 의 공개 표: 종목 소개, 만드는 과정, 판매 중인 같은 종목 굿즈의 문양 뜻·전통 이야기.
-    초안 굿즈는 RLS 로 직원도 읽지 못하니, 그 문양 뜻은 담당자가 메모에 적어 준다."""
+def db_facts(name, token=None):
+    """공명 DB: 종목 소개, 만드는 과정, 같은 종목 굿즈의 문양 뜻·전통 이야기.
+    직원 토큰이 있으면 그 토큰으로 읽어(staff_read 정책) 아직 초안인 팀 굿즈(둥 등)의 문양 뜻도 근거로 쓴다.
+    토큰이 없으면 공개 키로 판매 중인 굿즈만 읽힌다."""
     pub = supabase_public()
     if not pub:
         return None
-    head = {'apikey': pub['key'], 'Authorization': 'Bearer ' + pub['key']}
+    head = {'apikey': pub['key'], 'Authorization': 'Bearer ' + (token if TOKEN_OK.fullmatch(token or '') else pub['key'])}
     rows = fetch_json(pub['url'] + '/rest/v1/heritage_items?select=*&name=eq.' + urllib.parse.quote(name), head, None, 8)
     if not isinstance(rows, list) or not rows:
         return None
@@ -746,7 +747,7 @@ def db_facts(name):
     steps = fetch_json(pub['url'] + '/rest/v1/heritage_steps?select=step_no,easy_title,term,body&order=step_no&item_id=eq.' + iid, head, None, 8)
     if isinstance(steps, list) and steps:
         out['종목의_만드는_과정'] = [{k: v for k, v in s.items() if v not in (None, '')} for s in steps[:8] if isinstance(s, dict)]
-    prods = fetch_json(pub['url'] + '/rest/v1/products?select=title,motifs,story_tradition&status=eq.published&limit=4&item_id=eq.' + iid, head, None, 8)
+    prods = fetch_json(pub['url'] + '/rest/v1/products?select=title,motifs,story_tradition&status=in.(published,draft)&limit=6&item_id=eq.' + iid, head, None, 8)
     if isinstance(prods, list) and prods:
         out['같은_종목_다른_굿즈'] = [{'title': p.get('title'), 'motifs': (p.get('motifs') or [])[:4], 'story_tradition': clip(p.get('story_tradition'), 500)}
                                   for p in prods if isinstance(p, dict)]
@@ -757,7 +758,7 @@ MOTIF_WORDS = ('삼태극', '태극', '오방색', '십장생', '봉황', '용',
                '박쥐', '학', '거북', '소나무', '사슴', '물고기', '석류', '포도', '나비', '수복', '만자', '번개무늬', '칠보')
 
 
-def facts_for(agent, data):
+def facts_for(agent, data, token=None):
     if agent not in FACT_AGENTS or not isinstance(data, dict) or not isinstance(data.get('종목'), dict):
         return None
     name = str(data['종목'].get('name') or '').strip()[:20]
@@ -769,13 +770,13 @@ def facts_for(agent, data):
     raw += [w for w in re.findall(r'[가-힣]+', title + ' ' + memo) if re.fullmatch(r'[가-힣]{1,6}문', w)]   # 이름·메모 속 문양 이름 (수복문·연화문 …)
     raw = [w for w in MOTIF_WORDS if w in title + ' ' + memo] + raw   # 메모에 적힌 전통 문양 (삼태극·용·구름 …)
     words = list(dict.fromkeys(w for w in raw if re.fullmatch(r'[가-힣A-Za-z]{1,12}', w) and w != name))[:4]
-    key = name + '|' + ','.join(words)
+    key = name + '|' + ','.join(words) + ('|staff' if token else '')
     with FACT_LOCK:
         hit = FACT_CACHE.get(key)
         if hit and time.time() - hit[0] < 3600:
             return hit[1]
     out, web = {}, []
-    jobs = {'db': lambda: db_facts(name), 'khs': lambda: khs_fact(name), 'wiki': lambda: wiki_facts(words)}
+    jobs = {'db': lambda: db_facts(name, token), 'khs': lambda: khs_fact(name), 'wiki': lambda: wiki_facts(words)}
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         futs = {k: pool.submit(f) for k, f in jobs.items()}
         for k, fu in futs.items():
@@ -812,7 +813,7 @@ def call_agent(provider, agent, data, token=None):
     ref = ref_for(agent, token)
     if ref and isinstance(data, dict):
         data = dict(data, 참고_자료=ref)
-    fact = facts_for(agent, data)
+    fact = facts_for(agent, data, token)
     if fact:
         data = dict(data, 종목_근거=fact)
     user = json.dumps(data, ensure_ascii=False)
