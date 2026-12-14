@@ -628,6 +628,21 @@ tr.unsold td{background:#fdf0ee}
 /* 홈 단계 칸: 좁은 폭에서 '알리기'가 한 글자씩 끊기지 않게, 단계 이름은 한 줄로 두고 건수 표시는 아래 줄로 내린다 */
 .dfx b{white-space:nowrap}
 @media(max-width:600px){.dfs{flex-wrap:wrap;row-gap:4px}.dfx{flex:1 1 56px}}
+/* 울림이 dot: 운영 매니저만의 비서봇. 넓은 화면에서는 어느 화면이든 오른쪽 아래에 떠 있고, 누르면 오른쪽에 패널이 열린다.
+   할 일이 있으면 빨간 점, 가만히 있으면 위로 도움 말풍선이 뜬다. 휴대폰은 맨 위 얼굴 버튼을 쓴다 */
+.hbtopw{position:fixed;right:24px;bottom:24px;z-index:22;display:flex}
+body.hbdock .hbtopw{display:none}
+.hbtop{position:relative;display:grid;place-items:center;width:72px;height:72px;padding:0;border:3px solid #fff;border-radius:50%;background:#efe6da;box-shadow:0 0 0 2px #bfae97,0 12px 28px rgba(20,24,32,.28);cursor:pointer;transition:transform .2s}
+.hbtop .hbchar{width:64px;height:64px;border-radius:50%;background:var(--hb-a) center 85%/88% auto no-repeat}
+.hbtop:hover{transform:translateY(-3px)}.hbtop:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.hbtop b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hbtop .hbdot{top:3px;right:3px;left:auto;width:14px;height:14px}
+@media (prefers-reduced-motion:reduce){.hbtop .hbchar{background-image:var(--hb-s)}.hbtop{transition:none}}
+.hbtopw .hbtip{left:auto;right:0;bottom:calc(100% + 12px);top:auto;transform-origin:85% 100%}
+.hbtopw .hbtip::after{left:auto;right:28px}
+#view{padding-bottom:110px}
+@media(min-width:901px){#dock{bottom:110px}body.hbdock #dock{right:calc(var(--hbw) + 12px);bottom:12px}}
+@media(max-width:900px){.hbtopw{display:none}}
 /* 직원 계정 연결 전: 화면 맨 위 한 줄 알림 */
 .sbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue,#3b6fb6);border-radius:10px;padding:8px 10px 8px 14px;margin-bottom:14px;font-size:13.5px}
 .sbbar>span{flex:1 1 260px;min-width:0}.sbbar .btn{flex:none}
@@ -642,6 +657,7 @@ tr.unsold td{background:#fdf0ee}
 <div class="modal" id="modal"></div>
 <div id="dock"></div>
 <div id="helpbot"></div>
+<div id="hbtopslot" class="hbtopw"></div>
 <div id="newver" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1087,7 +1103,7 @@ async function helpAsk(q){
 let hbPillHtml='';
 function placeHelpPill(html){
  if(html!==undefined)hbPillHtml=html;
- const slot=$('#hbslot');if(!slot)return;
+ const slot=$('#hbtopslot');if(!slot)return;
  slot.innerHTML=sess&&innerWidth>900?hbPillHtml:'';
  /* 울림이가 '○○ 화면으로 가기'를 알려 줬으면, 대화창이 열려 있는 동안 왼쪽 메뉴의 그 칸을 파랗게 표시한다 */
  const last=(ui.help||[]).filter(m=>m.role!=='me').pop();
@@ -1104,7 +1120,7 @@ function renderHelp(){
  <div class="row quick">${HELPQ.map(q=>B(q,'helpq',{q},'sm ghost')).join('')}${list.length?B('대화 지우기','helpclear',{},'sm ghost'):''}</div>
  <form data-form="help" class="botform"><textarea name="msg" rows="2" placeholder="궁금한 것을 적어 주세요" title="Enter로 보내고, Shift+Enter로 줄을 바꿔요" aria-label="울림이에게 물어보기">${esc(ui.helpDraft||'')}</textarea><button class="btn ai" ${ui.helpBusy?'disabled':''}>묻기</button></form>
  </div>`:'');
- placeHelpPill(`<div class="hbwrap">${open?'':`<button class="hbtip ${ui.hbTipOn&&ui.hbTip?'on':''}" data-act="hbtip" aria-hidden="${!(ui.hbTipOn&&ui.hbTip)}" tabindex="${ui.hbTipOn&&ui.hbTip?0:-1}">${esc(ui.hbTip?.t||'')}<small>눌러서 물어보기</small></button>`}<button class="helppill" data-act="helptoggle" aria-expanded="${open}" aria-label="${open?'울림이 닫기':'도움 봇 울림이 열기'}" title="${open?'울림이 닫기':'울림이에게 물어보기'}"><span class="hbchar" aria-hidden="true"></span></button>${open?'<span class="hbtalk">대화 중</span>':''}</div>`);
+ placeHelpPill(`${open?'':`<button class="hbtip ${ui.hbTipOn&&ui.hbTip?'on':''}" data-act="hbtip" aria-hidden="${!(ui.hbTipOn&&ui.hbTip)}" tabindex="${ui.hbTipOn&&ui.hbTip?0:-1}">${esc(ui.hbTip?.t||'')}<small>눌러서 물어보기</small></button>`}<button class="hbtop ${open?'on':''}" data-act="helptoggle" aria-expanded="${open}" aria-label="${open?'울림이 닫기':'도움 봇 울림이 열기'}" title="${open?'울림이 닫기':'헷갈리면 울림이에게 물어보세요'}"><span class="hbchar" aria-hidden="true"></span><b>${open?'울림이 닫기':'울림이에게 묻기'}</b>${!open&&hbNews()?'<i class="hbdot" aria-hidden="true"></i>':''}</button>`);
  const c=d.querySelector('.chat');if(c)c.scrollTop=c.scrollHeight;
 }
 /* 울림이 말풍선: 마우스·키보드·스크롤·터치가 5초 넘게 없으면 도와줄 수 있는 일을 무작위로 7초 동안 말한다.
@@ -1255,7 +1271,7 @@ function renderSide(){
   return `<button class="nav ${ui.route===k||(k==='carousel'&&TOPICS.includes(ui.route))?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="hbface ${ui.helpOpen?'on':''}" data-act="helptoggle" aria-expanded="${!!ui.helpOpen}" aria-label="${ui.helpOpen?'울림이 닫기':'도움 봇 울림이 열기'}" title="울림이에게 물어보기"><span class="hbchar" aria-hidden="true"></span>${hbNews()&&!ui.helpOpen?'<i class="hbdot" aria-hidden="true"></i>':''}</button><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<span class="n">${tot}</span>`:''}</button></div>`+navHtml+
- `<div id="hbslot" class="hbslot"></div><div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
+ `<div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
  placeHelpPill();
 }
 function renderTop(){
@@ -1265,6 +1281,7 @@ function renderTop(){
  <span class="sp"></span>
  ${shareBadge()}
  <details class="acct"><summary class="badge" title="내 계정 · 글씨 크기 · AI 사용 기록 · 나가기">내 계정 · ${esc(S.user||'')} ▾</summary><div class="acctm"><span class="small muted">${ROLEL[sess.role]||'운영 매니저'}</span><button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><button class="btn sm ghost" data-act="cost" title="AI에 글을 맡긴 횟수예요">AI 사용 기록 (${hi+li}회)</button><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?`<button class="btn sm ghost" data-act="accts">${HOSTED?'계정 관리':'운영 매니저 계정 관리'}</button>`:''}<button class="btn sm ghost" data-act="logout">나가기</button></div></details>`;
+ placeHelpPill();
 }
 /* ───────── 로그인 (연합회 직원 전용: 총괄 관리자 · 운영 매니저) ─────────
    사람마다 아이디·비밀번호 계정을 쓴다. 내부 값 admin=총괄 관리자, staff=운영 매니저. 비밀번호는 PBKDF2 해시로만 이 브라우저에 저장한다.
@@ -2178,7 +2195,7 @@ const TOUR=[
  ['.dfirst','가장 급한 일에는 빨간 ‘여기부터’가 붙어요. 첫날에는 여기부터 누르면 돼요.'],
  ['.d3','홈은 주요 기능 세 칸이에요 (마케팅 캐러셀 · 원데이 클래스 · 굿즈). 세 칸 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서라 한 칸만 익히면 돼요.'],
  ['#side','왼쪽 메뉴도 같은 순서예요. 마케팅 캐러셀 → 원데이 클래스 → 굿즈 → 손님 응대 → 일정·성과.'],
- ['#hbslot .helppill, .hbface','헷갈리면 언제든 저(울림이)를 눌러 물어보세요. 어디로 가면 되는지 메뉴에 파랗게 표시해 드려요.']];
+ ['.hbtop, .hbface','헷갈리면 언제든 저(울림이)를 눌러 물어보세요. 어디로 가면 되는지 메뉴에 파랗게 표시해 드려요.']];
 function tourShow(){
  document.querySelectorAll('.tourhl').forEach(e=>e.classList.remove('tourhl'));$('#tourbox')?.remove();
  if(ui.tour==null)return;
@@ -3311,7 +3328,7 @@ const ACT={
 menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0,0)},
  hbtip(){const t=ui.hbTip;clearTimeout(ui.hbTipT);ui.hbTipOn=false;ui.hbTipHid=Date.now();ui.helpOpen=true;if(t)ui.helpDraft=t.q;renderHelp();setTimeout(()=>{const a=$('#helpbot textarea');if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}},0)},
  sbconnect(){sbConnect()},
- helptoggle(){ui.hbTipOn=false;ui.helpOpen=!ui.helpOpen;renderHelp();if(ui.helpOpen)helpLoad();if(sess)renderSide();if(ui.helpOpen)setTimeout(()=>$('#helpbot textarea')?.focus(),0)},
+ helptoggle(){ui.hbTipOn=false;ui.helpOpen=!ui.helpOpen;renderHelp();if(ui.helpOpen)helpLoad();if(sess)renderSide();setTimeout(()=>(ui.helpOpen?$('#helpbot textarea'):(innerWidth>900?$('.hbtop'):$('.hbface')))?.focus(),0)},
  helpq(d){helpAsk(d.q)},
  helpclear(){ui.help=[];renderHelp();helpClearSaved()},
  helprate(d){const m=(ui.help||[]).find(x=>String(x.id)===String(d.id));const v=d.v==='1';if(m&&m.helpful===v)return helpRate(d.id,null,'');if(!v){const f=prompt('어떤 점이 아쉬웠나요? (한 줄, 비워도 돼요)','');if(f===null)return;return helpRate(d.id,false,f)}helpRate(d.id,true,'')},
@@ -3544,7 +3561,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.name==='msg'&&e.target.closest('[data-form=bot]')){e.preventDefault();e.target.form.requestSubmit()}});
 document.addEventListener('keydown',e=>{const t=e.target;if(!t.closest||!t.closest('#helpbot'))return;
- if(e.key==='Escape'){ui.helpOpen=false;renderHelp();$('#helpbot .helppill')?.focus();return}
+ if(e.key==='Escape'){ui.helpOpen=false;renderHelp();(innerWidth>900?$('.hbtop'):$('.hbface'))?.focus();return}
  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&t.name==='msg'){e.preventDefault();t.form.requestSubmit()}});
 document.addEventListener('input',e=>{if(e.target.name==='msg'&&e.target.closest&&e.target.closest('#helpbot'))ui.helpDraft=e.target.value});
 document.addEventListener('submit',e=>{
