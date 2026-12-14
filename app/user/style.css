@@ -738,3 +738,25 @@ footer a b{font-weight:700}
 .room-ph.is-color img,.room-ph.is-photo img{filter:none}
 .room-ph.is-photo img{width:auto;height:auto;max-width:min(86%,1100px);max-height:62svh;object-fit:contain;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 @media (max-width:760px){.room-ph.is-photo img{max-width:calc(100% - 2*var(--pad));max-height:46svh}}
+/* 언어 바꾸기 (lang.js, 2026-12-14): 로그인·회원가입·마이 왼쪽 지구본 버튼. 넓으면 'English', 좁으면 'EN' */
+.topbar .right{display:flex;align-items:center;gap:10px}
+.lang{position:relative}
+.lg-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:clamp(14px,.95vw,17px);font-weight:500;color:var(--ink);background:none;border:0;padding:7px 4px;cursor:pointer;white-space:nowrap}
+.lg-btn>svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+.lg-btn .lg-chev{width:16px;height:16px;stroke-width:2.4;transition:transform .2s}
+.lg-btn[aria-expanded="true"] .lg-chev{transform:rotate(180deg)}
+.lg-btn:hover .lg-full,.lg-btn:hover .lg-short{text-decoration:underline;text-underline-offset:4px}
+.lg-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lg-short{display:none}
+.lg-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:140px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.lg-menu[hidden]{display:none}
+.lg-menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;font:inherit;font-size:15px;color:var(--ink);background:none;border:0;padding:9px 10px;cursor:pointer;text-align:left;white-space:nowrap}
+.lg-menu button:hover,.lg-menu button:focus-visible{background:var(--ink);color:var(--white);outline:none}
+.lg-menu button[aria-checked="true"]::after{content:"✓";font-weight:600}
+@media(max-width:720px){.topbar .right{gap:6px}.lg-full{display:none}.lg-short{display:inline}.lg-btn{font-size:13px;gap:3px;padding:7px 2px}.lg-btn>svg{width:18px;height:18px}.lg-btn .lg-chev{width:13px;height:13px}}
+/* Google 번역기의 위쪽 막대·말풍선·밑줄 숨기기 (번역은 그대로 된다) */
+.skiptranslate iframe,iframe.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important}
+body{top:0!important}
+.goog-text-highlight,font[style]{background:none!important;box-shadow:none!important}
+#gt-el{display:none}
+@media(max-width:420px){.lg-btn .lg-chev{display:none}.lg-btn{padding:7px 0}}
