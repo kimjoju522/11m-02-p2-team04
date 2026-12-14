@@ -199,6 +199,11 @@
     "title": "한 잔에 담긴 맛",
     "content": [
       {
+        "type": "image",
+        "src": "hahyangju_color.webp",
+        "alt": "꽃잎 모양 흰 연꽃 잔에 따른 맑은 노란빛 하향주"
+      },
+      {
         "type": "table",
         "rows": [
           {
