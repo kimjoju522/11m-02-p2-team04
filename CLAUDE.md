@@ -18,4 +18,4 @@
 7. 성공하면 두 사이트(gongmyeong-user, gongmyeong-manager)가 200 인지, 이번 수정이 화면에 보이는지 확인하고 3~5줄로 알린다.
 - `main` 브랜치에 push 하면 이 규칙(`[배포]` 표시)이 없어서 Vercel 이 바로 배포를 시도한다. 사용자가 시키지 않으면 `main` 에 push 하지 않는다.
 
-자세한 내용: [README.md 배포 규칙](README.md)
+자세한 내용: [배포 규칙](docs/김승희_브랜치_안내.md)
