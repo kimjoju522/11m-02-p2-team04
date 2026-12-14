@@ -314,9 +314,9 @@ async function logRow(table,row){
 let live=null;
 const liveReady=(async()=>{
  await sbReady;if(!sb)return;
- try{const r=await fetch(`${sb.url}/rest/v1/products?select=id,item_id,title,subtitle,images,price,is_sample&status=eq.published&order=created_at`,{headers:{apikey:sb.key,Authorization:'Bearer '+sb.key}});
+ try{const r=await fetch(`${sb.url}/rest/v1/products?select=id,item_id,title,subtitle,images,price,list_price,is_sample&status=eq.published&order=created_at`,{headers:{apikey:sb.key,Authorization:'Bearer '+sb.key}});
   if(!r.ok)return;const rows=await r.json();live={};
-  for(const p of rows)if(!live[p.item_id])live[p.item_id]={productId:p.id,name:p.title,what:p.subtitle||'',img:(p.images||[])[0]||'',price:p.price,sample:p.is_sample};
+  for(const p of rows)if(!live[p.item_id])live[p.item_id]={productId:p.id,name:p.title,what:p.subtitle||'',img:(p.images||[])[0]||'',price:p.price,list:p.list_price,sample:p.is_sample};
  }catch(e){}
 })();
 /* ---- 문항·결과: Supabase quiz_types · quiz_questions 표에서 읽기 (못 읽으면 quiz-data.js 의 예비 값) ---- */
@@ -336,13 +336,15 @@ const dataReady=(async()=>{
 })();
 const webUrl=p=>!p||/^(https?:)?\/\//.test(p)||p.startsWith('/')?p:(C.userWeb||'')+p;
 const won=n=>Number(n).toLocaleString('ko-KR')+'원';
-const priceText=g=>g.sample?(g.price?'예정가 '+won(g.price):'판매 준비 중'):(g.price?won(g.price):'가격 미정');
+const priceText=g=>g.price?won(g.price):g.sample?'판매 준비 중':'가격 미정';
+/* 할인하는 굿즈만 할인 전 가격·할인율을 붙인다 (사용자 웹 굿즈샵과 같은 규칙) */
+const priceHtml=g=>{const off=g.list&&g.price&&g.list>g.price?Math.round((1-g.price/g.list)*100):0;const t=priceText(g).replace(/[&<>]/g,'');return off?`<s style="color:#888;font-weight:400;margin-right:6px">${won(g.list)}</s><span style="color:#d9382c;font-weight:800">${off}%</span> ${t}`:t};
 function goods(k){
  const base=T[k].goods,g=live?(live[k]?{...live[k],story:base?base.story:''}:null):base;
  $('gd').style.display=g?'block':'none';if(!g)return;
  $('shot').innerHTML=g.img?`<img alt="">`:'';   /* 가격 표시는 사진 위가 아니라 이름 아래에 (글씨가 사진에 겹치지 않게) */
  if(g.img){const im=$('shot').querySelector('img');im.src=webUrl(g.img);im.alt=`${g.name} 사진`}
- $('gName').textContent=g.name;$('gWhat').textContent=g.what;$('gPrice').textContent=priceText(g);$('gStory').textContent=g.story||'';
+ $('gName').textContent=g.name;$('gWhat').textContent=g.what;$('gPrice').innerHTML=priceHtml(g);$('gStory').textContent=g.story||'';
  $('cta2').innerHTML='';$('cta2').append(`‘${g.name.replace(/\s+[A-Z]+$/,'')}’ 구경하러 가기 `);$('cta2').insertAdjacentHTML('beforeend','<span class="arrow" aria-hidden="true">→</span>');$('cta2').href=link('goods',g.productId);
 }
 

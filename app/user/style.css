@@ -295,6 +295,8 @@ body:has(.buysheet[open]){overflow:hidden}
 .g-dots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.2)}
 .g-dots i.on{background:var(--black)}
 .gd-off{color:#d9382c;font-weight:800}
+.sitem .p .pr-was{display:block;font-size:.86em;color:var(--muted);font-weight:400}
+.sitem .p .gd-off{margin-right:2px}
 .gd-tabs{position:sticky;top:var(--hdr,0px);z-index:5;display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0 0;background:var(--white);border-bottom:1px solid rgba(0,0,0,.16)}
 .gd-tabs button{min-height:48px;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:14.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .gd-tabs button[aria-current="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--black)}

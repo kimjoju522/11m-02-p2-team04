@@ -60,8 +60,11 @@
   const isLiquor = (p) => p.product_type === '술' || p.item_id === 'hahyangju';
   /* 견본(기획 예시) 상품은 주문서·결제 수단까지 미리 보여 주고, 마지막 결제는 막는다. 정식 판매(is_sample 해제) 뒤에만 실제 주문·결제. 술은 미리보기도 하지 않는다 */
   const demoBuy = (p) => !!(p && p.is_sample && p.price && !isLiquor(p));
-  const priceText = (p) => (p.is_sample ? (p.price ? '예정가 ' + won(p.price) : '판매 준비 중') : p.price ? won(p.price) : '가격 미정');
-  const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '' : '판매 중', kicker: `${esc(item(p.item_id).name)} 굿즈`, name: esc(p.title), price: esc(priceText(p)), like: p.id });
+  const priceText = (p) => (p.price ? won(p.price) : p.is_sample ? '판매 준비 중' : '가격 미정');
+  const offOf = (p) => (p.list_price && p.price && p.list_price > p.price ? Math.round((1 - p.price / p.list_price) * 100) : 0);
+  /* 목록 카드 가격: 할인하면 할인 전 가격(줄 긋기) · 할인율 · 할인가, 아니면 판매가만 */
+  const priceHtml = (p) => { const off = offOf(p); return off ? `<s class="pr-was">${won(p.list_price)}</s><span class="gd-off">${off}%</span> <b>${esc(priceText(p))}</b>` : esc(priceText(p)); };
+  const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '' : '판매 중', kicker: `${esc(item(p.item_id).name)} 굿즈`, name: esc(p.title), price: priceHtml(p), like: p.id });
 
   /* 종목 화면 '곁에 두기'에 쓰는 DB 상품 카드 */
   /* 종목 화면·전생 결과의 굿즈 카드. DB를 읽었으면 DB에 게시된 것만 (내린 상품은 예전 시안 카드로도 안 보인다).
@@ -168,7 +171,7 @@
   const pickName = (o, text) => (o ? esc(o['이름']) + (o['입력'] && text ? ` · ${esc(text)}` : '') : '');
   function buyInner(p) {
     const { o, text, qty } = pick(p), hasOpt = optList(p).length > 0;
-    const label = p.is_sample ? '총 예정 금액' : '총 상품 금액';
+    const label = '총 상품 금액';
     if (hasOpt && !o) return `<p class="buy-empty">${optSteps(p).length ? '옵션' : '구성'}을 선택하면 여기에 담겨요</p><p class="buy-total"><span>${label}</span><b>0원</b></p>`;
     const sum = won(lineSum(p, o, qty));
     return `<div class="buy-line"><div class="buy-top"><p class="buy-name">${pickName(o, text) || tx(p.title)}</p>${hasOpt ? '<button type="button" class="buy-x" data-unpick aria-label="담은 구성 빼기">✕</button>' : ''}</div>
@@ -334,7 +337,7 @@
     }).join('');
     const box = rowsOf(p.box_contents).map((r) => `<li><b>${tx(r['구성품'])}${r['수량'] ? ` <small>× ${tx(r['수량'])}</small>` : ''}</b>${r['설명'] ? `<span>${tx(r['설명'])}</span>` : ''}</li>`).join('');
     const useBody = usage.length ? `<ol class="gd-steps">${usage.filter((r) => r['순서'] !== '-').map((r) => `<li><span>${tx(r['방법'])}</span></li>`).join('')}</ol>${usage.filter((r) => r['순서'] === '-').map((r) => `<p class="gd-note">${tx(r['방법'])}</p>`).join('')}` : '';
-    const off = p.list_price && p.price && p.list_price > p.price ? Math.round((1 - p.price / p.list_price) * 100) : 0;
+    const off = offOf(p);
     const imgs = p.images || [];
     /* 가격·배송 칸: 네이버 쇼핑처럼 할인 전 가격 → 할인율·판매가, 그 아래 배송 줄 */
     const priceBlk = (cls) => `<div class="${cls}">${off ? `<s>${won(p.list_price)}</s>` : ''}<p>${off ? `<span class="gd-off">${off}%</span>` : ''}<b>${esc(priceText(p))}</b></p></div>`;
@@ -408,7 +411,7 @@
   G.pages.goods = (id) => {
     if (!goodsReady) return `<div class="svc">${id ? back('#/goods', '굿즈샵') : G.head('굿즈샵')}${ulimiAlley.html('상품을 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp')}</div>`;
     const p = products.find((x) => x.id === id);
-    if (p) return goodsDetail(p) + (p.price ? `<div class="svc">${G.payHtml('goods', p.price, p.is_sample ? '예정가 {w}으로 팔리면' : '1개 {w}을 결제하면')}</div>` : '');
+    if (p) return goodsDetail(p) + (p.price ? `<div class="svc">${G.payHtml('goods', p.price, p.is_sample ? '1개 {w}에 팔리면' : '1개 {w}을 결제하면')}</div>` : '');
     if (id) return dbOk ? G.pages.missing() : base.goods(id);   /* DB에서 내린 상품은 예전 시안 상세로도 열리지 않게 */
     const ids = products.map((x) => x.id).concat(dbOk ? D.products.map((x) => x.id) : []);   /* DB를 읽었으면 시안 카드는 하나도 안 붙인다 */
     return base.goods(undefined, products.map(card).join(''), { ids, sample: products.length > 0 && products.every((x) => x.is_sample) });
