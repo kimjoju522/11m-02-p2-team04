@@ -460,7 +460,7 @@ function unpeek() { if (!Z) return; if (calm.matches) return endPeek(); storyOff
 function b_focusOut() { if (ui.contains(document.activeElement)) document.activeElement.blur(); }
 const pkSize = () => { if (!Z) return; const r = hero.getBoundingClientRect(); if (Math.abs(r.width - Z.w) > 24 || Math.abs(r.height - Z.h) > 24) endPeek(); };                  // 창 크기가 바뀌면 문 앞으로 돌아온다
 ui.querySelector('.pk-back').addEventListener('click', unpeek);
-ui.querySelector('.pk-more').addEventListener('click', () => { const i = peekOn.i; endPeek(); GM.openRoom(i); });
+ui.querySelector('.pk-more').addEventListener('click', () => { if (!peekOn) return; const i = peekOn.i; endPeek(); GM.openRoom(i); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && peekOn && !GM.roomOpen()) unpeek(); });
 function drawPeek(now) {
   const f = Z && Z.fig; if (!f) return;

@@ -267,7 +267,8 @@
           ${classPic(h) ? `<figure class="dt-fig cls-fig"><img src="${classPic(h)}" alt="${esc(c.name)} 예시 이미지"><figcaption>클래스 예시 이미지예요. 실제 수업 모습과 다를 수 있어요.</figcaption></figure>` : figure(h)}
           ${classMore(c, h, x, steps, give, bring)}
         </article><aside class="panel">${c.example ? '<p class="plain">날짜·금액·정원은 임시값이에요. 신청은 아직 받지 않아요.</p>' : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-          <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' + (window.GM.alertBtn ? window.GM.alertBtn(h.id) : '') : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
+          <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' + (window.GM.alertBtn ? window.GM.alertBtn(h.id) : '') : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div>
+          ${!c.example && !isPast(c) && c.left !== 0 ? `<div class="buybar"><p><span>1명${c.left != null ? ' · 남은 자리 ' + c.left : ''}</span><b>${c.price != null ? won(c.price) : ''}</b></p><a class="cta" href="#/apply/${esc(c.id)}">신청하기</a></div>` : ''}</div>`;
       }
       return `<div class="svc">${head('원데이 클래스', `한두 시간, 무형유산 보유자에게 직접 배우고 만든 것을 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
       ${classGrid(D.classes)}

@@ -55,10 +55,35 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); } });
   }
 
+  /* 자동 번역이 뜻을 틀리게 옮기는 글은 미리 정한 번역으로 바꾸고, 번역기가 다시 손대지 않게 막는다 */
+  const FIX = {
+    en: { '문살 너머,': 'Beyond the lattice,', '일곱 장인의 방': 'rooms of seven artisans', '맥이 끊기면, 역사 하나가 사라집니다': 'When the line breaks, a piece of history disappears', '전생 테스트': 'Past-life test', '전생 테스트 시작': 'Start the past-life test', '로그인': 'Log in', '회원가입': 'Sign up' },
+    ja: { '문살 너머,': '格子戸の向こう、', '일곱 장인의 방': '七人の職人の部屋', '맥이 끊기면, 역사 하나가 사라집니다': '受け継ぐ人が途絶えれば、歴史がひとつ消えます', '전생 테스트': '前世テスト', '전생 테스트 시작': '前世テストを始める' },
+    'zh-CN': { '문살 너머,': '穿过格子窗，', '일곱 장인의 방': '七位工匠的房间', '맥이 끊기면, 역사 하나가 사라집니다': '传承一旦中断，一段历史就会消失', '전생 테스트': '前世测试', '전생 테스트 시작': '开始前世测试' }
+  };
+  function fixWords(root) {
+    const map = FIX[cur.code];
+    if (!map || !root) return;
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hits = [];
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const t = n.nodeValue.trim();
+      if (map[t] && !(n.parentElement && n.parentElement.closest('.notranslate'))) hits.push(n);
+    }
+    hits.forEach((n) => {
+      const s = document.createElement('span');
+      s.className = 'notranslate';
+      s.setAttribute('translate', 'no');
+      s.textContent = map[n.nodeValue.trim()];
+      n.replaceWith(s);
+    });
+  }
+
   /* 한국어가 아니면 번역기를 불러온다. 번역기 자체의 막대·말풍선은 CSS(style.css)로 숨긴다 */
   function loadTranslator() {
     if (cur.code === 'ko') return;
     document.documentElement.lang = cur.code;
+    fixWords(document.body);
+    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) fixWords(n); }))).observe(document.body, { childList: true, subtree: true });
     const holder = document.createElement('div');
     holder.id = 'gt-el';
     holder.hidden = true;
