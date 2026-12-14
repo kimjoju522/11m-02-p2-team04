@@ -12,6 +12,10 @@
     set(k, v) { try { localStorage.setItem('gm_user_' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 화면은 돈다 */ } }
   };
 
+  /* 찜은 로그인한 회원만(사용자 결정 2026-12-14). 같은 컴퓨터를 여러 사람이 써도 섞이지 않게 회원마다 따로 둔다 */
+  const likeKey = () => 'likes_' + ((store.get('session', null) || {}).id || 'guest');
+  const likes = () => store.get(likeKey(), []);
+
   let toastTimer;
   function toast(m) {
     const t = $('#toast');
@@ -112,7 +116,7 @@
   const classList = (list) => `<ul class="cls">${list.map(classRow).join('')}</ul>`;
   /* 카드 사진 오른쪽 위 찜 하트 (킹 브랜치 v84). label 은 이미 esc 한 이름 */
   const heart = (id, label) => {
-    const on = store.get('likes', []).includes(id);
+    const on = likes().includes(id);
     return `<button type="button" class="like" data-act="like" data-id="${esc(id)}" aria-pressed="${on}" aria-label="${label} ${on ? '찜 풀기' : '찜하기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.7-7.6-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.7c0 5.5-7.6 10.2-7.6 10.2z"/></svg></button>`;
   };
   /* 굿즈 한 칸. 사진이 없으면 종목의 선 무늬를 그린다. o.like 가 있으면 찜 하트를 단다 */
@@ -273,7 +277,7 @@
         const p = D.products.find((x) => x.id === id);
         if (!p) return pages.missing();
         if (window.GOODS_DETAIL && window.GOODS_DETAIL[id]) return detailPage(p, window.GOODS_DETAIL[id]);
-        const h = item(p.item), liked = store.get('likes', []).includes(p.id);
+        const h = item(p.item), liked = likes().includes(p.id);
         const cls = D.classes.find((c) => c.item === h.id);
         return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈샵')}<div class="gallery">${p.images.map((src, i) => `<img src="${src}" alt="${esc(p.name)} 사진 ${i + 1}">`).join('')}</div></article>
         <aside class="panel"><p class="plain"><b>${esc(h.name)} 굿즈</b></p><h2 class="pname">${esc(p.name)}</h2><p class="plain"><b>${esc(p.hook)}</b><br>${esc(p.desc)}</p>
@@ -427,10 +431,11 @@
   const actions = {
     go(el) { location.hash = el.dataset.to; },
     like(el) {
-      const id = el.dataset.id, set = new Set(store.get('likes', []));
+      if (!store.get('session', null)) { store.set('after', location.hash); toast('로그인하면 찜할 수 있어요'); location.hash = '#/login'; return; }
+      const id = el.dataset.id, set = new Set(likes());
       const on = !set.has(id);
       on ? set.add(id) : set.delete(id);
-      store.set('likes', [...set]);
+      store.set(likeKey(), [...set]);
       render(false);
       if (el.classList.contains('like')) { const b = document.querySelector(`.like[data-id="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true }); }
       toast(on ? '찜했어요' : '찜을 풀었어요');
@@ -466,7 +471,7 @@
   });
   window.addEventListener('hashchange', () => render(true));
   /* shop.js 가 화면과 동작을 더한다 */
-  window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, after: [] };
+  window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, likes, after: [] };
   /* 첫 화면 3D(design/hall85.js, 킹 v85)가 읽는 것: 일곱 종목의 이름·한자·작품 사진, 한 줄 설명. '자세히 보기'는 종목 화면으로 간다 */
   Object.assign(window.GM, {
     paySplit, payHtml,

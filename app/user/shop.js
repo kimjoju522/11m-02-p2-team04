@@ -307,7 +307,7 @@
     const maker = HOLDER_PIC.includes(p.item_id)
       ? { src: `goods/${p.item_id}_artisan.webp`, alt: `${h.name} ${h.who || ''} 무형유산 보유자`.replace(/\s+/g, ' '), cap: `${h.name} ${h.who || ''} 무형유산 보유자`.replace(/\s+/g, ' ') }
       : { src: p.maker_photo || '', alt: `${h.name} 보유자의 작업 모습`, cap: p.maker_photo_credit || '' };
-    const liked = store.get('likes', []).includes(p.id);
+    const liked = G.likes().includes(p.id);
     const adult = isLiquor(p), ok = adult && G.adultOk && G.adultOk();
     const can = (!p.is_sample && p.price && (!adult || ok)) || demoBuy(p);
     const X = extraOf(p);
