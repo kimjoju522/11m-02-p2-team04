@@ -40,7 +40,7 @@ const TH = ({
 const rail = document.getElementById('ch-rail');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SERIF = '"Noto Serif KR", serif';
-const SIL = {}; /* 사용자 웹: 장인 실루엣은 쓰지 않는다(사진 사용 허락 없음) */ Object.entries({}).forEach(([k, u]) => { const im = new Image(); im.src = u; SIL[k] = im; });   /* 한지 뒤에 비치는 장인 실루엣(종목 이름 → 그림) */
+const SIL = {}; /* 사용자 웹: 킹 v90 처럼 보유자 실루엣을 한지 뒤에 비춘다(data-artisan.js, 사용자 결정 2026-12-14) */ Object.entries(window.GM_SIL || {}).forEach(([k, u]) => { const im = new Image(); im.src = u; SIL[k] = im; });   /* 한지 뒤에 비치는 장인 실루엣(종목 이름 → 그림) */
 const SHADOWS = false;                           /* 한지에 비치던 장인·작품 그림자를 뺀다: 한지와 문살만 남긴다 */
 const COLS = 8, ROWS = 9, FOOT = 0.17;          // 살 칸 수, 아래 궁판(나무판) 높이 비율
 let seed = 5; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };

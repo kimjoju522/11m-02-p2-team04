@@ -90,7 +90,15 @@
     mopiljang: { src: 'images/heritage/mopiljang-4.jpg', alt: '붓대에 촉을 끼워 완성한 붓 네 자루', credit: '대구무형유산전수교육관, 모필장 페이지 완성한 붓 네 자루 · 재사용 허락 미확인 · 내부 MVP 시연용' },
     hahyangju: { src: 'images/heritage/hahyangju-3.jpg', alt: '찐 쌀을 손으로 헤치는 모습', credit: '하향주 누리집 OUR ORIGIN 사진 · 재사용 허락 미확인 · 내부 MVP 시연용' }
   };
+  /* 종목 화면(소개 보기) 맨 위: 킹 v90 처럼 어두운 벽에 건 사진 세 점 — 보유자 사진과 작품 둘 (data-artisan.js, 2026-12-14) */
+  const DGMH = '대구무형유산전수교육관';
   const roomFig = (h) => {
+    const x = ((D.artisan || {}).room || {})[h.id];
+    if (x && x.gal && x.gal.length) {
+      const [main, ...rest] = x.gal;
+      return `<div class="room-gal"><figure class="gal-main"><span class="gal-mat"><img src="${esc(main[0])}" alt="${esc(main[1])}${main[2] ? ' — ' + esc(main[2]) : ''}"></span><figcaption><b>${esc(main[1])}</b><span>${main[2] ? esc(main[2]) + ' · ' : ''}사진: ${DGMH}</span></figcaption></figure>
+        <div class="gal-side">${rest.map(([f, t, d, ex]) => `<figure class="gal-f"><span class="gal-mat"><img src="${esc(f)}" alt="${ex ? esc(h.name) + ' 유형 예시 — ' + esc(t) : esc(x.who) + ' 보유자 작품 — ' + esc(t)}" loading="lazy"></span><figcaption><b>${esc(t)}</b><span>${esc(d)}${ex ? '' : ' · 사진: ' + DGMH}</span></figcaption></figure>`).join('')}</div></div>`;
+    }
     const r = ROOM_PIC[h.id];
     return r ? `<figure class="room-ph is-photo"><img src="${r.src}" alt="${esc(r.alt)}"><figcaption>${esc(r.credit)}</figcaption></figure>`
       : `<figure class="room-ph is-color"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>`;
@@ -147,17 +155,18 @@
   };
 
   /* 홈 '장인이 걸어온 길' (킹 브랜치 v84): 가운데 세로선 양옆으로 일곱 종목이 번갈아 놓인다.
-     사진은 장인 사진이 아니라 종목의 유형 예시(공공누리 제1유형) — 장인 사진은 사용 허락이 없어 쓰지 않는다 */
+     사진은 킹 v90 처럼 무형유산 보유자 사진(대구무형유산전수교육관, data-artisan.js — 사용자 결정 2026-12-14). 없으면 종목의 유형 예시 */
   const chainHtml = (s, h) => `<ol class="pc" aria-label="${esc(h.name)}이 이어져 온 길">${s.chain.map((c) => typeof c === 'string'
     ? `<li class="lk${c[0] === 'd' ? ' dash' : c[0] === 'g' ? ' gap' : ''}"${c[0] === 's' ? ' aria-hidden="true"' : ''}>${c[0] === 'g' ? `<i>${esc(c.slice(2))}</i>` : c[0] === 'd' ? '<i>아직 이어지지 않음</i>' : ''}</li>`
     : `<li class="nd${c[2] ? ' ' + c[2] : ''}"><b>${esc(c[0])}</b>${c[1] ? `<small>${esc(c[1])}</small>` : ''}</li>`).join('')}</ol>`;
   const storyHtml = () => `<section class="home-sec story" aria-labelledby="story-h">
       <header class="ls-head"><h2 id="story-h">이 선들은 손에서 손으로<br>이어져 왔습니다</h2>
         <p class="sub">집을 이룬 선 하나하나는 누군가 평생 그어 온 선입니다. 일곱 장인의 선이 어디서 와서, 지금 어디까지 이어져 있는지 따라가 봅니다.</p></header>
-      <div class="path" id="path"><div class="pt-line" aria-hidden="true"><i></i></div>${(D.story || []).map((s, i) => {
+      <div class="path" id="path"><div class="pt-line" aria-hidden="true"><i></i></div>${(D.story || []).slice().sort((a, b) => D.items.findIndex((h) => h.id === a.item) - D.items.findIndex((h) => h.id === b.item)).map((s, i) => {   /* 킹 v90: 첫 화면 종목 줄과 같은 순서 */
         const h = item(s.item);
         return `<article class="pt${i % 2 ? ' r' : ''}">
-          <figure class="pt-ph"><div class="pt-box"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}" loading="lazy"></div><figcaption>${credit(h)}</figcaption></figure>
+          ${((D.artisan || {}).story || {})[h.id] ? `<figure class="pt-ph has"><img src="${esc(D.artisan.story[h.id])}" alt="${esc(h.name)} 보유자 ${esc(s.who)}" loading="lazy"><figcaption>${esc(s.who)} ${esc(h.name)} 보유자 · 사진: 대구무형유산전수교육관</figcaption></figure>`
+            : `<figure class="pt-ph"><div class="pt-box"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}" loading="lazy"></div><figcaption>${credit(h)}</figcaption></figure>`}
           <div class="pt-mid" aria-hidden="true"><span class="pt-dot"></span><span class="pt-no">${String(i + 1).padStart(2, '0')}</span></div>
           <div class="pt-tx"><p class="pt-k">${esc(s.kind)}</p><h3>${esc(h.name)}<small>${esc(s.who)}</small></h3>
             <p class="pt-big">${esc(s.big)}</p>${chainHtml(s, h)}
@@ -205,14 +214,8 @@
     /* v48 처음 화면: 소개 · 일곱 종목 · 인스타 모아 보기 */
     home() {
       setTimeout(igApply, 0);   /* 화면이 그려진 뒤 인스타 계정 링크를 붙인다 */
-      /* 킹 v85 순서: 첫 화면 → 이어지는 선 → 소개 → 인스타 */
+      /* 킹 v85 순서: 첫 화면 → 이어지는 선 → 인스타 ('장인은 가까이 있고' 소개 칸은 빼기로 함, 2026-12-14) */
       return `${storyHtml()}
-      <section class="home-sec about" aria-labelledby="about-h">
-        <div><h2 id="about-h">장인은 가까이 있고,<br>만날 길이 여기 있습니다</h2></div>
-        <div class="tx">
-          <p>공명은 대구에서 무형유산을 이어 온 장인을 만나는 곳입니다. 열몇 살에 처음 연장을 잡던 날부터 오늘까지, 일곱 분이 걸어온 길을 글로 따라가 볼 수 있습니다.</p>
-          <p>그 길 끝에서는 장인을 직접 뵐 수 있습니다. 장인이 진행하는 원데이 클래스에서 한두 시간, 그 손길을 곁에서 보고 따라 만들어 봅니다.</p>
-        </div></section>
       <section class="home-sec ig" aria-labelledby="insta-h" data-insta>
         <div class="insta-hd"><div><h2 id="insta-h">인스타그램 최근 게시물</h2><p class="sub">운영 매니저가 무형유산 보유자에게 확인하고 올린 홍보물이에요. 누르면 인스타그램에서 열려요.</p></div>
           <a class="insta-go" href="${igUrl()}" target="_blank" rel="noopener">인스타그램 <b>@${esc(igUser)}</b> 보러 가기 ↗</a></div>
@@ -371,8 +374,13 @@
       <ul class="pay-list">${s.parts.map(([k, l, v]) => `<li class="pay-${k}"><i aria-hidden="true"></i><span>${l}</span><b>${won(v)}</b><small>${pct(v)}</small></li>`).join('')}</ul>
       <p class="cd-fine">기획안의 가정 비율로 계산한 금액이에요. 연합회·보유자와 정산 비율을 정하면 바뀔 수 있어요.</p></section>`;
   };
-  /* 종목 화면 '걸어온 길' (킹 v87 글, 사진은 뺌) */
+  /* 종목 화면 '걸어온 길' (킹 v90 글과 사진, data-artisan.js). 없으면 킹 v87 글만 */
   const roadHtml = (h) => {
+    const x = ((D.artisan || {}).room || {})[h.id];
+    if (x && x.path) return `<section class="room-sec road"><h3>${esc(x.who)} 보유자가 걸어온 길</h3><div class="room-path">${x.path.map((p) => typeof p !== 'string'
+        ? `<figure class="path-ph${p.w ? ' ' + esc(p.w) : ''}"><span>${p.f.map((f) => `<img src="${esc(f)}" alt="${esc(p.c)}" loading="lazy">`).join('')}</span><figcaption>${esc(p.c)}<small>사진: ${esc(p.s)}</small></figcaption></figure>`
+        : `<p${p[0] === '“' ? ' class="q"' : ''}>${esc(p)}</p>`).join('')}</div>
+      <p class="road-src">출처: ${x.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p></section>`;
     const r = (D.road || {})[h.id];
     return r ? `<section class="room-sec road"><h3>${esc(r.who)} 보유자가 걸어온 길</h3>${r.path.map((p) => `<p${p[0] === '“' ? ' class="q"' : ''}>${esc(p)}</p>`).join('')}
       <p class="road-src">출처: ${r.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p></section>` : '';
