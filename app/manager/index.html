@@ -944,7 +944,7 @@ async function loadProviders(){try{const r=await api('/api/providers');if(r.ok)P
 const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free'||p.id==='groq');
 /* 하는 일마다 AI 하나. 정보 글은 Claude, 창의적인 글·그림은 GPT (2026-12-11 김승희 결정).
    Vercel 에서는 Claude·GPT 가 돌지 않아 무료 API 를 쓴다. */
-const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분',[7]],['help','도움 봇',[8]],['gdet','굿즈 상세페이지',[9]],['cdet','클래스 신청 상세페이지',[10]]];
+const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분·대화 고치기',[7,11]],['help','도움 봇',[8]],['gdet','굿즈 상세페이지',[9]],['cdet','클래스 신청 상세페이지',[10]]];
 const ROLE_DEF={page:'claude',write:'gpt',check:'claude',plan:'claude',todo:'claude',help:'claude',gdet:'claude',cdet:'claude'};
 const HOSTED_DEF={page:'free',write:'free',check:'free',plan:'free',todo:'groq',help:'free',gdet:'free',cdet:'free'};
 const imgAi=()=>aiPref().image!=='cf'&&!HOSTED&&aiReady('gpt')?'gpt':'cf';
@@ -2353,7 +2353,7 @@ function vWiz(t){
  if(key==='run')body=sRun(t,W);
  const COL={class:['var(--k-class)','var(--k-class-s)'],goods:['var(--k-goods)','var(--k-goods-s)'],quiz:['var(--k-quiz)','var(--k-quiz-s)'],notice:['var(--k-quiz)','var(--k-quiz-s)']}[t];
  const tip={ninfo:'공지 제목·날짜·장소·내용을 적어 주세요. 날짜·장소는 AI가 바꾸지 않아요.',req:'무형유산 보유자가 전화·만남에서 하신 말씀을 적어 주세요. 비워 두고 넘어가도 돼요.',info:'이미 하고 있는 체험 정보를 채워 주세요. 별표(*) 칸은 꼭 필요해요. 급하면 ‘예시로 채우기’를 눌러요.',prd:'홍보할 굿즈를 고르거나, 팀이 만든 새 상품을 등록해요.',pick:'이번에 만들 홍보물을 골라요.',q:'한 문항씩 답해 주세요. 무형유산 보유자가 하신 말씀 그대로 적으면 돼요. 글을 쓰는 칸에서는 Enter로 다음으로 넘어가요.',run:'파란 ‘만들기 시작’을 누르면 AI가 차례로 만들어요. 끝나면 확인·게시로 가요.'}[key];
- return `<div style="--wc:${COL[0]};--ws:${COL[1]}">${head}<div class="nextbar"><b>지금 할 일</b> ${tip}</div>${who}${body}</div>`;
+ return `<div style="--wc:${COL[0]};--ws:${COL[1]}">${head}<div class="nextbar"><b>지금 할 일</b> ${tip}${t==='class'&&key!=='run'?` ${B('시연 값 미리 깔기','wdemo',{},'sm ghost')}`:''}</div>${who}${body}</div>`;
 }
 const wf=(W,p,label,o={})=>{const v=getp(W.d,p);const ty=o.type||'text';
  const inpt=ty==='area'?`<textarea data-w="${p}" placeholder="${esc(o.ph||'')}">${esc(v)}</textarea>`:`<input type="${ty}" data-w="${p}" value="${esc(v)}" placeholder="${esc(o.ph||'')}" ${o.min!=null?`min="${o.min}"`:''}>`;
@@ -3002,6 +3002,7 @@ function vPlanDoc(b){
  const miss=planMissing(b);
  return `${miss.length?`<div class="gap"><b>미입력 ${miss.length}개</b> <span class="small muted">빈칸은 지어내지 않아요. ‘기획안 고치기’에서 채우고, 기획 부분은 AI가 써요.</span><div class="mt2">${miss.map(l=>chip(l,'red')).join('')}</div></div>`:`<div class="banner">빈칸 없이 다 채웠어요.</div>`}
  <div class="row" style="margin-bottom:10px">${B('기획안 고치기','planedit',{id:b.id},'sm ok')}${B(b.ai7?'기획 부분 AI로 다시 쓰기':'기획 부분 AI로 쓰기','planai',{id:b.id},'sm ai')}${B('PDF로 저장 (인쇄)','planprint',{id:b.id},'sm')}${B('마크다운으로 복사','plancopy',{id:b.id},'sm ghost')}</div>
+ ${planChatBox(b)}
  <div class="paperwrap">${planPaper(b)}</div>
  <p class="small muted mt2">공명 팀의 ‘원데이 클래스 개설 기획안’ 양식(10개 항목)이에요. 사실은 입력값 그대로, 7번 정산(참가비 − 실비 − 공명·PG 수수료)은 코드가 계산하고, 종목별 조사 근거(진행 순서 참고·차별화 후보·확인 질문)를 따르며, AI는 한 줄 소개·기획 의도·목표·추천 대상·진행 순서·안전 제안·역할 분담·차별화·기대효과·확인 필요 항목만 써요.</p>`;
 }
@@ -3059,6 +3060,53 @@ function agent7Data(b){
   schedule:{date:o.date,startTime:o.startTime,endTime:o.endTime},place:{name:o.place,address:o.address},fee:{amount:numv(o.fee),materialsIncluded:!!o.materialsIncluded},
   materials:{providedByHost:o.host,broughtByParticipant:o.bring},recruit:{method:o.method,deadline:o.deadline,refundPolicy:o.refund},staff:o.staff,masterMessage:o.masterMessage,safetyNotes:o.safety,
   기획_방향:b.plan?{message:b.plan.message,points:b.plan.points}:undefined,...(pf.length?{지난_성과:pf}:{}),...(b.fixNote?{보유자_고칠_점:b.fixNote}:{})};
+}
+/* 기획안 대화 고치기: 말로 요청 → AI가 바꿀 칸을 제안 → ‘적용’을 눌러야 저장. 값을 읽는 방식은 ‘기획안 고치기’ 저장과 같다(readPlanForm). */
+let busyChat=false;
+const planFields=b=>{const o=opOf(b),A=b.ai7;return[...OPF.flatMap(([,fs])=>fs.map(([k,l,t])=>({field:'o_'+k,label:l.split(' · ')[0],t,how:l,now:t==='chk'?String(!!o[k]):String(fieldText(k,t,o[k]??(['list','cost','staff'].includes(t)?[]:'')))}))),
+ ...(A?AIF.map(([k,l,t])=>({field:'a_'+k,label:l.split(' · ')[0],t,how:l,now:String(fieldText(k,t,A[k]??(['list','tt','role'].includes(t)?[]:'')))})):[])]};
+function writePlanFields(b,values){
+ const fd=new FormData();planFields(b).forEach(f=>{const v=f.field in values?values[f.field]:f.now;if(f.t==='chk'){if(v==='true')fd.set(f.field,'on')}else fd.set(f.field,v)});
+ readPlanForm(null,fd,b);
+}
+async function planChatSend(b,msg){
+ msg=String(msg||'').trim().slice(0,500);if(!msg)return;
+ const ai=aiFor(11);if(ai==='none')return toast('AI가 꺼져 있어요. 왼쪽 아래 ‘AI 선택’에서 켜 주세요');
+ if(busyChat)return toast('답을 쓰는 중이에요');
+ const log=b.planChat||(b.planChat=[]),fields=planFields(b);
+ const history=log.slice(-8).map(m=>({누가:m.who==='me'?'직원':'AI',말:m.text,...(m.changes?.length?{제안:m.changes.map(c=>c.label),상태:{pending:'아직 적용 안 함',applied:'적용함',cancel:'취소함'}[m.state]}:{})}));
+ log.push({who:'me',text:msg});busyChat=b.id;save();render();chatDown();
+ try{
+  const r=await callAgent(ai,11,{칸:fields.map(f=>({field:f.field,이름:f.how,지금_값:f.now})),대화:history,요청:msg});
+  const changes=(r.changes||[]).map(c=>{const f=fields.find(x=>x.field===c.field);return f&&String(c.value).trim()!==f.now.trim()?{field:f.field,label:f.label,before:f.now,after:String(c.value).slice(0,2000)}:null}).filter(Boolean);
+  log.push({who:'ai',text:r.reply||'',ai,changes,state:changes.length?'pending':''});
+ }catch(e){log.push({who:'ai',text:e.message,changes:[],state:''})}
+ busyChat=false;save();render();chatDown();
+}
+const chatDown=()=>{const c=$('#planchat');if(c){c.scrollTop=c.scrollHeight;c.closest('.card').scrollIntoView({block:'nearest'})}};
+function planChatApply(b,i){
+ const m=b.planChat?.[i];if(!m||m.state!=='pending')return;
+ const now=Object.fromEntries(planFields(b).map(f=>[f.field,f.now]));
+ if(m.changes.some(c=>(now[c.field]??'')!==c.before))return toast('제안한 뒤에 그 칸이 바뀌었어요. 다시 요청해 주세요');
+ m.undo={op:b.op?JSON.parse(JSON.stringify(b.op)):null,ai7:b.ai7?JSON.parse(JSON.stringify(b.ai7)):null};
+ writePlanFields(b,Object.fromEntries(m.changes.map(c=>[c.field,c.after])));m.state='applied';
+ (b.planChat||[]).forEach(x=>{if(x!==m)delete x.undo});
+ b.log.push({at:today(),t:'기획안 고침 (AI와 대화 · '+m.changes.map(c=>c.label).join(', ')+')'});save();render();chatDown();toast('기획안에 적용했어요');
+}
+function planChatUndo(b,i){
+ const m=b.planChat?.[i];if(!m?.undo)return;
+ if(m.undo.op)b.op=m.undo.op;else delete b.op;if(m.undo.ai7){b.ai7=m.undo.ai7;b.ai7warn=ttWarn(opOf(b),b.ai7)}delete m.undo;m.state='cancel';
+ b.log.push({at:today(),t:'기획안 대화 고치기 되돌림'});save();render();chatDown();toast('되돌렸어요');
+}
+function planChatBox(b){
+ const log=b.planChat||[],short=x=>{const v=String(x||'').trim();return v?(v.length>160?v.slice(0,160)+'…':v):'(비어 있음)'};
+ const rows=log.map((m,i)=>m.who==='me'?`<div class="msg me" style="align-self:flex-end"><div class="bub">${esc(m.text)}</div></div>`:
+  `<div class="msg" style="align-self:flex-start;max-width:92%"><div class="bub" style="max-width:100%">${esc(m.text)}${(m.changes||[]).map(c=>`<div style="margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><b>${esc(c.label)}</b><div class="small muted" style="text-decoration:line-through">${esc(short(c.before))}</div><div class="small">${esc(short(c.after))}</div></div>`).join('')}</div>${m.state==='pending'?`<div class="row" style="margin-top:6px">${B('적용','chatok',{id:b.id,i},'sm ok')}${B('취소','chatno',{id:b.id,i},'sm ghost')}</div>`:m.state==='applied'?`<div class="row" style="margin-top:6px">${chip('적용했어요','green')}${m.undo?B('되돌리기','chatundo',{id:b.id,i},'sm ghost'):''}</div>`:m.state==='cancel'?`<div class="small muted" style="margin-top:4px">적용하지 않았어요</div>`:''}</div>`).join('');
+ return `<div class="card" style="margin-bottom:12px"><h3>AI와 대화하며 고치기</h3>
+ <p class="small muted">말로 요청하면 AI가 바꿀 내용을 먼저 보여 줘요. ‘적용’을 눌러야 기획안에 저장돼요.</p>
+ ${log.length||busyChat===b.id?`<div class="chat" id="planchat" style="max-height:360px;min-height:0;margin:10px 0" aria-live="polite">${rows}${busyChat===b.id?'<div class="msg" style="align-self:flex-start"><div class="bub">기획안을 읽고 고치는 중이에요…</div></div>':''}</div>`:''}
+ <div class="row" style="margin:8px 0">${['기획 의도를 더 쉽게 써 줘','참가비를 45,000원으로 바꿔 줘','추천 대상에 연인과 함께 오는 분을 넣어 줘'].map(q=>B(q,'chatchip',{id:b.id,q},'sm ghost')).join('')}</div>
+ <form data-form="planchat" data-id="${b.id}" class="row" style="flex-wrap:nowrap"><input name="msg" autocomplete="off" maxlength="500" placeholder="예: 시작 시간을 오후 3시로 바꿔 줘" style="flex:1;min-width:0"><button class="btn ai" ${busyChat?'disabled':''}>보내기</button></form></div>`;
 }
 let busyPlan=false;
 async function runPlanAgent(b){
@@ -3333,6 +3381,10 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
    if(W.qi<QS[t].length-1){W.qi++;render();window.scrollTo(0,0);return}}
   else{W.err=wizValidate(t,W);if(W.err){render();return}}
   W.step++;render();window.scrollTo(0,0)},
+ wdemo(){const W=ui.wiz.class,el=S.elders.find(x=>heri(x.hid).name==='조각장');if(!W||!el)return toast('조각장 무형유산 보유자가 등록돼 있지 않아요');S.elderId=el.id;const pl=CLASS_PLAN[heri(el.hid).id]||{};
+  Object.assign(W.d,{say:'은반지 만들기 체험을 젊은 사람들에게 알리고 싶다',cid:'',date:'2027-01-17'>today()?'2027-01-17':day(30),time:'14:00',place:'대구무형유산전수교육관',address:'',directions:'',duration:'2시간',cap:6,minPeople:3,price:50000,output:'은반지 1개',ready:'편한 옷',level:'입문',targetAge:'만 13세 이상',deadline:'',contact:'',steps:(pl.steps||[]).join('\n'),consent:true,
+   ans:{msg:'은판을 두드려 나만의 이니셜 은반지를 만드는 하루',who:['처음 해 보는 분','친구·연인과'],story:'조각장은 금속에 무늬를 새기는 사람이에요.',avoid:''}});
+  W.err='';save();render();toast('시연 값을 넣었어요. ‘다음’만 누르면 돼요. 보유자 말씀은 연습 문장이에요')},
  fillex(){const W=ui.wiz.class,hid=heri(elder().hid).id,pl=CLASS_PLAN[hid]||{},s=seedOf(hid)||{},st=toMin(s.startTime),en=toMin(s.endTime),dm=st!=null&&en!=null&&en>st?en-st:120;
   Object.assign(W.d,{date:s.date&&s.date>=today()?s.date:day(14),time:s.startTime||'14:00',place:s.place||'전수교육관 (예시)',address:s.address||'',directions:s.directions||'',duration:fmtDur(dm),cap:s.maxPeople||8,minPeople:s.minPeople||'',price:s.fee||40000,output:s.product||pl.out||'나무 소품',ready:(s.bring||[]).join(', ')||'편한 옷',level:s.level||pl.level||'입문',targetAge:s.targetAge||'',deadline:s.deadline||'',contact:s.contact||'',steps:(pl.steps||[]).join('\n'),consent:true});render()},
  wrun(d){wizRun(d.t)},
@@ -3390,6 +3442,8 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  igask(d){igAsk(bk(d.id))},iggo(d){closeModal();igPost(bk(d.id))},igrefresh(){IGST=null;render()},
  async igconnect(){const w=window.open('','_blank');/* 누른 순간 빈 창을 먼저 연다: 기다린 뒤 열면 막혀서 이 화면이 넘어가 버린다 */try{const j=await localApi('/api/igconnect',{});if(w){w.opener=null;w.location.href=j.url}else location.href=j.url;toast('연결 창에서 허용한 뒤, 이 화면에서 ‘연결 다시 확인’을 눌러요')}catch(e){if(w)w.close();toast(e.message)}},
  async igdisc(){if(!confirm('인스타 계정 연결을 해제할까요? 다시 연결하기 전까지는 올릴 수 없어요.'))return;try{await localApi('/api/igdisconnect',{});IGST=null;render();toast('연결을 해제했어요')}catch(e){toast(e.message)}},
+ chatchip(d){const b=bk(d.id);if(b)planChatSend(b,d.q)},chatok(d){const b=bk(d.id);if(b)planChatApply(b,+d.i)},chatundo(d){const b=bk(d.id);if(b)planChatUndo(b,+d.i)},
+ chatno(d){const m=bk(d.id)?.planChat?.[+d.i];if(m){m.state='cancel';save();render();chatDown()}},
  planedit(d){planEditModal(bk(d.id))},planai(d){runPlanAgent(bk(d.id))},plancopy(d){copy(planText(bk(d.id)))},
  planprint(d){const b=bk(d.id),w=window.open('','_blank');if(!w)return toast('새 창이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요');
   w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc('원데이 클래스 개설 기획안 - '+b.title)}</title><style>${PAPER_CSS_TXT}@page{size:A4;margin:16mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper{box-shadow:none;padding:0;max-width:none}.paper h2{break-after:avoid}.paper tr{break-inside:avoid}</style></head><body>${planPaper(b)}</body></html>`);
@@ -3464,6 +3518,7 @@ document.addEventListener('submit',e=>{
  if(f.dataset.form==='chcode'){chPw(fd);return}
  if(f.dataset.form==='addacct'){addAcct(fd);return}
  if(f.dataset.form==='addstaff'){addStaff(f,fd);return}
+ if(f.dataset.form==='planchat'){const b=bk(f.dataset.id);if(b)planChatSend(b,fd.get('msg'));return}
  if(f.dataset.form==='planedit'){const b=bk(f.dataset.id);if(!b)return;readPlanForm(f,fd,b);b.log.push({at:today(),t:'기획안 고침'});save();closeModal();render();toast('기획안을 저장했어요');return}
  if(f.dataset.form==='staffpw'){setStaffPw(fd,f.dataset.id);return}
  if(f.dataset.form==='acctpw'){setAcctPw(fd,f.dataset.id);return}
