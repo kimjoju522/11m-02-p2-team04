@@ -73,12 +73,13 @@
   <!-- 마이페이지 (v48: 오른쪽에서 열림). 내용은 shop.js 가 채운다 -->
   <dialog class="mypage" id="mypage" aria-labelledby="mp-h">
     <div class="mp-top"><h2 id="mp-h">마이페이지</h2><button class="mp-x" type="button" data-mp-close>닫기 ✕</button></div>
-    <p class="mp-lead">신청한 클래스와 주문한 굿즈를 여기서 확인하고 취소할 수 있어요.</p>
+    <p class="mp-lead">신청한 클래스와 주문한 굿즈를 여기서 확인하고 취소할 수 있어요. 찜한 클래스와 굿즈도 여기 모여요.</p>
     <p class="mp-maek" id="mp-maek"></p>
     <div class="mp-sum" role="tablist" aria-label="내 기록">
       <button type="button" role="tab" data-tab="upcoming" aria-selected="true"><b id="c-upcoming">0</b><span>신청한 클래스</span></button>
       <button type="button" role="tab" data-tab="attended" aria-selected="false"><b id="c-attended">0</b><span>들은 클래스</span></button>
       <button type="button" role="tab" data-tab="order" aria-selected="false"><b id="c-order">0</b><span>주문한 굿즈</span></button>
+      <button type="button" role="tab" data-tab="like" aria-selected="false"><b id="c-like">0</b><span>찜</span></button>
     </div>
     <div class="mp-list" id="mp-list" role="tabpanel"></div>
     <div class="mp-foot"><span><span id="mp-who"></span><br><a href="#/profile">내 정보 고치기</a> · <a href="#/ask">문의하기</a></span><button type="button" data-mp="logout">로그아웃</button></div>

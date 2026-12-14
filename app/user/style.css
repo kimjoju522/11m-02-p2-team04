@@ -760,3 +760,7 @@ body{top:0!important}
 .goog-text-highlight,font[style]{background:none!important;box-shadow:none!important}
 #gt-el{display:none}
 @media(max-width:420px){.lg-btn .lg-chev{display:none}.lg-btn{padding:7px 0}}
+/* 마이페이지 위 칸 네 개(찜 추가, 2026-12-14). 좁으면 띄어쓰기에서만 줄을 바꾼다 */
+.mp-sum{grid-template-columns:repeat(4,1fr)}
+.mp-sum button{padding:16px 4px 14px}
+.mp-sum span{word-break:keep-all}

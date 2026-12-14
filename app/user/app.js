@@ -471,7 +471,7 @@
   });
   window.addEventListener('hashchange', () => render(true));
   /* shop.js 가 화면과 동작을 더한다 */
-  window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, likes, after: [] };
+  window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, likes, likeKey, after: [] };
   /* 첫 화면 3D(design/hall85.js, 킹 v85)가 읽는 것: 일곱 종목의 이름·한자·작품 사진, 한 줄 설명. '자세히 보기'는 종목 화면으로 간다 */
   Object.assign(window.GM, {
     paySplit, payHtml,

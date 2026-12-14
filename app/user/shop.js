@@ -961,7 +961,7 @@
       <button class="btn red wide">신청하기</button>
     </form>`;
   };
-  /* ── 마이페이지 (v48 의 오른쪽 서랍) ── 신청한 클래스 · 들은 클래스 · 주문한 굿즈 */
+  /* ── 마이페이지 (v48 의 오른쪽 서랍) ── 신청한 클래스 · 들은 클래스 · 주문한 굿즈 · 찜(2026-12-14) */
   let mpTab = 'upcoming';
   const mp = () => $('#mypage');
   const md = (v) => esc(String(v).slice(5, 10).replace('-', '.'));
@@ -969,8 +969,19 @@
   const EMPTY = {
     upcoming: '아직 신청한 클래스가 없어요.<br><a href="#/classes">원데이 클래스 보러 가기</a>',
     attended: '다녀온 클래스가 여기에 쌓여요.<br>담당자가 참여 완료로 바꾸면 후기를 남길 수 있어요.',
-    order: '아직 주문한 굿즈가 없어요.<br><a href="#/goods">굿즈샵 보러 가기</a>'
+    order: '아직 주문한 굿즈가 없어요.<br><a href="#/goods">굿즈샵 보러 가기</a>',
+    like: '아직 찜한 게 없어요.<br>클래스나 굿즈 사진의 ♡ 를 누르면 여기 모여요.<br><a href="#/classes">원데이 클래스</a> · <a href="#/goods">굿즈샵</a>'
   };
+  /* 찜 한 칸: 찜한 id 가 클래스인지 굿즈인지 찾아 이름·종목·금액을 보여 준다. 내려간 상품이면 목록에서 뺀다 */
+  function likeRec(id) {
+    const c = D.classes.find((x) => x.id === id && !x.example);
+    if (c) return `<div class="rec"><span class="k">원데이 클래스 · ${esc(item(c.item).name)}</span><span class="st">${c.price != null ? won(c.price) : '금액 미정'}</span>
+      <h4>${esc(c.name)}</h4><div class="acts"><a href="#/classes/${esc(c.id)}">클래스 보기</a><button type="button" data-mp="unlike" data-id="${esc(c.id)}">찜 풀기</button></div></div>`;
+    const p = products.find((x) => x.id === id);
+    if (p) return `<div class="rec"><span class="k">굿즈 · ${esc(item(p.item_id).name)}</span><span class="st">${esc(priceText(p))}</span>
+      <h4>${esc(p.title)}</h4><div class="acts"><a href="#/goods/${esc(p.id)}">상품 보기</a><button type="button" data-mp="unlike" data-id="${esc(p.id)}">찜 풀기</button></div></div>`;
+    return '';
+  }
   function appRec(a) {
     const c = a.classes || {}, gone = a.status === 'canceled', rv = myReviews.find((r) => r.application_id === a.id);
     let acts = '';
@@ -990,13 +1001,14 @@
     const d = mp();
     if (!d) return;
     const apps = myApps || [], orders = myOrders || [];
-    const c = { upcoming: apps.filter((a) => ACTIVE_APP.includes(a.status)).length, attended: apps.filter((a) => a.status === 'attended').length, order: orders.filter((o) => !['canceled', 'refunded'].includes(o.status)).length };
+    const c = { upcoming: apps.filter((a) => ACTIVE_APP.includes(a.status)).length, attended: apps.filter((a) => a.status === 'attended').length, order: orders.filter((o) => !['canceled', 'refunded'].includes(o.status)).length, like: G.likes().map(likeRec).filter(Boolean).length };
     Object.keys(c).forEach((k) => { $('#c-' + k).textContent = c[k]; });
     d.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === mpTab)));
     const maek = myApps && myOrders ? orders.filter((o) => PAID_ORDER.includes(o.status)).reduce((t, o) => t + orderShare(o), 0) + apps.filter((a) => PAID_APP.includes(a.status)).reduce((t, a) => t + appShare(a), 0) : 0;
     const mk = $('#mp-maek');
     if (mk) mk.innerHTML = `<span>내가 이은 맥<small>지금까지 무형유산 보유자께 전한 금액</small></span><b>${won(maek)}</b>`;
     $('#mp-who').textContent = (myProfile && myProfile.nickname ? myProfile.nickname + ' · ' : '') + ((session.get() || {}).email || '');
+    if (mpTab === 'like') { const l = G.likes().map(likeRec).filter(Boolean); $('#mp-list').innerHTML = l.length ? l.join('') : `<div class="mp-empty">${EMPTY.like}</div>`; return; }
     if (!myApps || !myOrders) { $('#mp-list').innerHTML = ulimiAlley.html('신청·주문 내역을 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp'); return; }
     const list = mpTab === 'order' ? orders.map(orderRec) : apps.filter((a) => (mpTab === 'attended') === (a.status === 'attended')).map(appRec);
     $('#mp-list').innerHTML = list.length ? list.join('') : `<div class="mp-empty">${EMPTY[mpTab]}</div>`;
@@ -1034,6 +1046,7 @@
       if (!b) return;
       const id = b.dataset.id, act = b.dataset.mp;
       if (act === 'logout') { mpBox.close(); return G.actions.logout(); }
+      if (act === 'unlike') { G.store.set(G.likeKey(), G.likes().filter((x) => x !== id)); toast('찜을 풀었어요'); paintMy(); return G.render(false); }
       if (act === 'review') {
         const box = document.createElement('textarea');
         box.placeholder = '어땠나요? 한두 줄이면 충분해요';
