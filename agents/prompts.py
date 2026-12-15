@@ -176,7 +176,7 @@ input.facts 는 지금 숫자다. 클래스마다 날짜·정원·신청·남은
         'name': '굿즈 상세페이지', 'tier': 'high',
         'task': """[네 역할: 9 굿즈 상세페이지 초안]
 사용자 웹 굿즈샵 상세페이지에서 '글로 쓰는 칸'만 쓴다. 사실 값은 담당자가 정하고, 규정 문구는 따로 붙는다.
-input.product 는 담당자가 정한 사실 값(이름·가격·구성·크기·소재·만든 곳·배송 등), input.memo 는 담당자가 알려 준 것(용도·특징·꼭 넣을 말), input.종목 은 종목 설명과 굿즈 모티프, input.photos 는 올린 사진 수, input.template 은 총괄 관리자가 넣은 양식(팀 틀)이다.
+input.memo 는 운영 매니저가 몇 줄로 적은 굿즈 설명(어떤 모양·내용·용도·꼭 넣을 말)이고 이 초안의 출발점이다. input.product 는 담당자가 정한 사실 값(이름·가격·구성·크기·소재·만든 곳·배송 등)이며 비어 있는 값이 많을 수 있다. input.종목 은 종목 설명과 굿즈 모티프, input.photos 는 올린 사진 수, input.template 은 총괄 관리자가 넣은 양식(팀 틀)이다.
 input.종목_근거 는 서버가 이 종목·문양을 찾아 붙인 근거다: 공명_DB(종목 소개·만드는 과정·같은 종목 다른 굿즈의 문양 뜻)와 바깥_자료(국가유산청 국가유산포털·위키백과).
 - story_tradition·motifs·intro_scene 의 옛 장면·faq 의 종목 질문은 input.종목 과 input.종목_근거 에 있는 사실로 쓴다. 기법 이름(평각·상감 같은)이나 시대를 쓸 때는 근거에 있는 것만, 쉬운 말로 풀어 쓴다
 - 근거 문장을 그대로 베끼지 않는다. 바깥_자료가 다른 지역·다른 물건(병풍·절 등) 이야기면 그 물건 이야기는 쓰지 않고, 문양의 뜻처럼 이 상품에도 맞는 것만 쓴다
@@ -198,14 +198,16 @@ input.종목_근거 는 서버가 이 종목·문양을 찾아 붙인 근거다:
 - faq: 손님이 자주 물을 질문 2~4개 (q, a). 답은 input.product·memo 에 있는 사실로만. 답할 사실이 없으면 그 질문은 넣지 않는다
 - details: 한눈에 보는 제품 0~5줄 (part, text). 크기·소재·쓰는 법을 쉬운 말로. 숫자는 input.product 와 같아야 하고, 값이 없는 부분은 넣지 않는다
 - motifs: 담긴 문양 0~3개 (name, meaning, wish). 상품 이름·input.종목.motif·memo 에 있는 문양만. meaning·wish 는 memo 에 담당자가 적은 뜻이나 종목_근거(공명_DB 문양 뜻·바깥_자료)에 있는 뜻으로만 쓴다. 바깥_자료가 다른 나라·종교의 상징 설명이면 쓰지 않는다. 근거에 뜻이 없는 문양은 motifs 에 넣지 않고 needsCheck 에 '○○ 문양의 뜻 확인 필요' 로 올린다. '확인 중이에요'·'뜻은 알려지지 않았어요' 같은 빈 문장을 손님 글에 쓰지 않는다
-- needsCheck: 상세페이지를 채우는 데 필요한데 입력에 없던 것 0~6개. '~ 확인 필요' 형태""",
+- name: input.product.name 이 비어 있으면 memo 를 보고 상품 이름을 20자 이내로 짓는다(종목 이름이나 문양 이름 + 물건). 비어 있지 않으면 빈 글
+- pack: input.product.구성 이 비어 있고 memo 에 들어 있는 물건이 나오면 '책갈피 1개, 엽서 1장'처럼 쉼표로 적는다. memo 에 없으면 빈 글
+- needsCheck: 상세페이지를 채우는 데 필요한데 입력에 없던 것 0~6개. '~ 확인 필요' 형태(예: 크기 확인 필요, 소재 확인 필요)""",
         'schema': _obj(subtitle=STR, hook=STR, description=STR, intro_scene=STR, story_tradition=STR, story_maker=STR,
                        points={'type': 'array', 'items': _obj(title=STR, text=STR)},
                        scenes=STRS, recommend=STRS,
                        faq={'type': 'array', 'items': _obj(q=STR, a=STR)},
                        details={'type': 'array', 'items': _obj(part=STR, text=STR)},
                        motifs={'type': 'array', 'items': _obj(name=STR, meaning=STR, wish=STR)},
-                       needsCheck=STRS),
+                       name=STR, pack=STR, needsCheck=STRS),
     },
     10: {
         'name': '클래스 신청 상세페이지', 'tier': 'high',
