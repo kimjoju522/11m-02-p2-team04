@@ -40,7 +40,9 @@
      이미지가 아직 없는 종목은 예전처럼 종목 유물 사진을 쓴다. 새 종목 이미지를 넣으면 CLASS_PIC 에 '종목: 사진 수'를 더한다.
      첫 장(<종목>.webp)은 목록 카드·상세 큰 사진, 나머지(<종목>-2.webp …)는 상세의 '수업 모습' 사진 */
   const CLASS_PIC = { jogakjang: 3, somokjang: 5, changhojang: 5, dancheongjang: 4, daegojang: 6, mopiljang: 3, hahyangju: 2 };
-  const classPic = (h) => (CLASS_PIC[h.id] ? `images/class/${h.id}.webp` : '');
+  /* 매니저 웹에서 클래스마다 올린 사진(detail.photo)이 있으면 그것을, 없으면 종목 예시 사진 (2026-12-15) */
+  const ownPic = (c) => (c && c.detail && /^https:\/\//.test(c.detail.photo || '') ? c.detail.photo : '');
+  const classPic = (h, c) => ownPic(c) || (CLASS_PIC[h.id] ? `images/class/${h.id}.webp` : '');
   /* 상세의 '수업 모습' 사진: 굿즈 상세처럼 사진 한 장 → 작은 제목·제목·설명 순서로, 알맞은 글 칸 바로 뒤에 놓는다.
      img: images/class/<종목>-<img>.webp, after: intro(이 클래스는) · plan(진행 순서) · who(누가 무엇을) · give(준비물) */
   /* 설명 글은 원래 클래스 내용(진행 순서·준비물·누가 무엇을·가져간 뒤에)에 있는 말로만 쓴다. 클래스 내용이 바뀌면 여기도 맞춘다 */
@@ -143,7 +145,7 @@
     const seat = !past && c.left != null ? (c.left > 0 ? ` · <b>남은 자리 ${c.left}</b>` : ' · 자리가 찼어요') : '';
     /* 킹 v85 표기: 1.17 (일) 14:00 */
     const at = c.startsAt ? `${seoul(c.startsAt, { month: 'numeric' }).replace(/\D/g, '')}.${seoul(c.startsAt, { day: 'numeric' }).replace(/\D/g, '')} (${seoul(c.startsAt, { weekday: 'short' })}) ${seoul(c.startsAt, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}${seat}` : '날짜 미정 · 곧 열려요';
-    return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph${classPic(h) ? ' pic' : ''}"><img src="${classPic(h) || photo(h)}" alt="${classPic(h) ? esc(c.name) + ' 예시 이미지' : ''}" loading="lazy"></div>
+    return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph${classPic(h, c) ? ' pic' : ''}"><img src="${classPic(h, c) || photo(h)}" alt="${classPic(h, c) ? esc(c.name) + ' 예시 이미지' : ''}" loading="lazy"></div>
       <p class="k">원데이 · ${esc(h.name)}${tag ? ` <span class="stat${line}">${tag}</span>` : ''}</p><h3>${esc(c.name)}</h3><p class="when">${at}</p><p class="pr">${c.price != null ? `${won(c.price)}<small>1명</small>` : '금액 미정'}</p></a>${heart(c.id, esc(c.name))}</li>`;
   };
   const classGrid = (list) => {
@@ -304,7 +306,7 @@
         return `<div class="svc"><div class="dt-wrap"><article>
           ${back('#/classes', '원데이 클래스')}<p class="dt-k">${esc(h.name)} · ${esc(h.kind || '무형유산')} · 원데이 클래스${c.example ? ' · 예시' : isPast(c) ? ' · 지난 회차' : ''}</p>
           <h2>${esc(c.name)}</h2><p class="dt-lede">${esc(c.intro)}</p>
-          ${classPic(h) ? `<figure class="dt-fig cls-fig"><img src="${classPic(h)}" alt="${esc(c.name)} 예시 이미지"><figcaption>클래스 예시 이미지예요. 실제 수업 모습과 다를 수 있어요.</figcaption></figure>` : figure(h)}
+          ${classPic(h, c) ? `<figure class="dt-fig cls-fig"><img src="${classPic(h, c)}" alt="${esc(c.name)}${ownPic(c) ? '' : ' 예시 이미지'}"><figcaption>${ownPic(c) ? '이 클래스 사진이에요.' : '클래스 예시 이미지예요. 실제 수업 모습과 다를 수 있어요.'}</figcaption></figure>` : figure(h)}
           ${classMore(c, h, x, steps, give, bring)}
         </article><aside class="panel">${c.example ? '<p class="plain">날짜·금액·정원은 임시값이에요. 신청은 아직 받지 않아요.</p>' : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
           <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' + (window.GM.alertBtn ? window.GM.alertBtn(h.id) : '') : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div>
