@@ -752,6 +752,7 @@ h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
 .perfh{margin:0 0 16px}
 .pkpi{gap:16px}
 .trend{margin-top:16px}
+#view.fit,body.rhome #view.fit{padding-bottom:24px}
 @media(max-width:900px){#view,body.rhome #view{padding:16px 16px 96px}.h1row{margin-bottom:16px}.card{padding:16px}.ced{gap:16px}}
 </style>
 </head>
@@ -1722,6 +1723,9 @@ function drawTrend(){
  svg.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();show(cur+k)}else if(e.key==='Home'){e.preventDefault();show(0)}else if(e.key==='End'){e.preventDefault();show(n-1)}else if(e.key==='Escape')hide()});
 }
 addEventListener('resize',()=>{clearTimeout(TRO);TRO=setTimeout(drawTrend,150)});
+/* 내용이 짧은 화면은 스크롤이 안 생기게: 아래 여백(울림이 버튼 자리)은 내용이 화면보다 길 때만 둔다 (2026-12-15) */
+function fitView(){const v=$('#view');if(!v)return;v.classList.remove('fit');const pad=parseFloat(getComputedStyle(v).paddingBottom)||0;if(document.documentElement.scrollHeight-pad+24<=innerHeight)v.classList.add('fit')}
+addEventListener('resize',()=>{clearTimeout(fitView.t);fitView.t=setTimeout(fitView,120)});
 function render(){
  if(!HOSTED&&sess&&!accs().users.some(u=>u.id===sess.id)){endSess('계정이 없어졌어요. 다시 로그인해 주세요.');return}
  renderGate();
@@ -1733,7 +1737,7 @@ function render(){
  document.body.classList.toggle('rhome',ui.route==='home');renderSide();renderTop();
  const V={clsedit:vClsEdit,home:()=>vHome(),gpage:vGpage,carousel:vCarousel,notice:()=>vWiz('notice'),stats:()=>vHome('stats'),tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:()=>tplCard()+vApi(),monitor:vMonitor};
  $('#view').innerHTML=sbBar()+(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
- glueDots($('#view'));paintTpl();drawTrend();markMiss();
+ glueDots($('#view'));paintTpl();drawTrend();markMiss();fitView();
 }
 /* 빈 필수 칸 테두리 (2026-12-15): '빠진 정보가 있어요' 글 대신 그 칸에 빨간 테두리. 첫 칸으로 커서를 옮긴다 */
 function markMiss(){const W=ui.wiz&&ui.wiz[ui.route];if(!W||!(W.missK||[]).length)return;let first=null;
