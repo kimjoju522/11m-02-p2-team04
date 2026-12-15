@@ -839,7 +839,6 @@ body{top:0!important}
 .g-th[aria-current="true"]{border:2px solid var(--black);opacity:1}
 .g-th:hover{opacity:1}
 @media(min-width:901px){
-  .dt-wrap:has(.gd){grid-template-columns:minmax(0,1fr) clamp(320px,34vw,440px);gap:clamp(24px,2.6vw,40px);max-width:1480px;margin-left:auto;margin-right:auto}
   .gd{max-width:none}
   .gd .g-wrap.many{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
   .gd .g-wrap.many .g-thumbs{grid-column:1;grid-row:1;flex-direction:column;max-height:calc(100svh - var(--stick,150px) - 40px)}
@@ -879,3 +878,12 @@ body[data-view="home"] .back-btn{display:none}
 }
 @media(max-width:720px){.back-btn{font-size:13px;padding:6px 9px 6px 5px}}
 @media(max-width:360px){.back-btn span{display:none}.back-btn{padding:6px}}
+/* 상세 화면(클래스·굿즈) 반응형 배치 (2026-12-15): 본문이 왼쪽에 좁게 붙고 신청·구매 칸과의 사이가 비지 않게
+   - 넓은 화면: 본문 칸이 신청·구매 칸 바로 옆까지 차고, 아주 넓은 모니터에서는 둘이 함께 가운데로 (최대 1480px)
+   - 본문 안 칸(이야기·한눈에·결제 나눔 등)은 본문 폭을 다 쓴다. 위 '처음으로 / …' 줄도 같은 폭에 맞춘다 */
+@media(min-width:901px){
+  .dt-wrap{grid-template-columns:minmax(0,1fr) clamp(320px,34vw,440px);gap:clamp(24px,2.6vw,40px);max-width:1480px;margin-left:auto;margin-right:auto}
+  body:has(.dt-wrap) .crumb{max-width:calc(1480px + 2 * var(--pad));margin-left:auto;margin-right:auto;box-sizing:border-box;width:100%}
+}
+.dt-wrap article .dt-sec,.dt-wrap article .cd-glance{max-width:none}
+
