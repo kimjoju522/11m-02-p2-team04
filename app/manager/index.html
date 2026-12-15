@@ -899,6 +899,15 @@ body:has(.acct[open]) .aitip,body.navopen .aitip{display:none}
 .meid b{font-size:16px}
 .mepg .aipop.myai{max-height:none;overflow:visible}
 @media(max-width:900px){.mepg{grid-template-columns:1fr}.mepg .meai{grid-row:auto}.nav.meline{margin-top:6px;border-top:1px solid var(--line)}}
+
+/* 내 이름 줄을 카드 모양으로 (2026-12-16): 메뉴 맨 끝, 연한 바탕·테두리 */
+.nav.meline{margin:10px 0 0;min-height:64px;padding:10px 12px;background:var(--n50);border:1px solid var(--line2);border-radius:12px;box-shadow:none}
+.nav.meline:hover{background:var(--n100)}
+.nav.meline.on{background:var(--n100);border-color:var(--dk);box-shadow:none}
+.meline .mtx b{font-size:15px}
+.sidefoot{margin-top:auto}
+.sidefoot+.nav.meline{margin-top:10px}
+@media(max-width:900px){.nav.meline{margin:8px 0 4px;border-top:1px solid var(--line2)}}
 </style>
 </head>
 <body>
@@ -1584,7 +1593,7 @@ function renderSide(){
   return `<button class="nav ${ui.route===k||(k==='carousel'&&TOPICS.includes(ui.route))?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="hbface ${ui.helpOpen?'on':''}" data-act="helptoggle" aria-expanded="${!!ui.helpOpen}" aria-label="${ui.helpOpen?'울림이 닫기':'도움 봇 울림이 열기'}" title="울림이에게 물어보기"><span class="hbchar" aria-hidden="true"></span>${hbNews()&&!ui.helpOpen?'<i class="hbdot" aria-hidden="true"></i>':''}</button><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<span class="n">${tot}</span>`:''}</button></div>`+navHtml+
- `<button class="nav meline ${ui.route==='me'?'on':''}" data-act="nav" data-to="me" title="내 계정 · AI 고르기 · 비밀번호 · 나가기"><span class="mav" aria-hidden="true">${esc(String(S.user||'나').trim().slice(0,1))}</span><span class="mtx"><b>${esc(S.user||'')}</b><small>${esc(ROLEL[sess.role]||'운영 매니저')} · AI: ${esc(aiLabel())}</small></span><span class="mgo" aria-hidden="true">›</span></button><div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
+ `<div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div><button class="nav meline ${ui.route==='me'?'on':''}" data-act="nav" data-to="me" title="내 계정 · AI 고르기 · 비밀번호 · 나가기"><span class="mav" aria-hidden="true">${esc(String(S.user||'나').trim().slice(0,1))}</span><span class="mtx"><b>${esc(S.user||'')}</b><small>${esc(ROLEL[sess.role]||'운영 매니저')} · AI: ${esc(aiLabel())}</small></span><span class="mgo" aria-hidden="true">›</span></button>`;
  placeHelpPill();
 }
 /* 2026-12-16: '내 계정' 쪽 — 다른 앱의 설정·마이페이지처럼 내 정보·AI 설정·사용 기록·화면·계정 관리를 한곳에 모은다.
