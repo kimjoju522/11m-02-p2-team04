@@ -8,7 +8,7 @@
 
 **Tech Stack:** 바닐라 JS(IIFE), localStorage + Supabase `manager_items`. 시험은 node로 순수 함수 추출 시험 + 5297 포트 브라우저 확인.
 
-**Spec:** `docs/superpowers/specs/2026-12-11-manager-easy-words-next-step-design.md`
+**Spec:** `base/superpowers/specs/2026-12-11-manager-easy-words-next-step-design.md`
 
 ## Global Constraints
 - 화면에 보이는 글만 바꾼다. 코드 주석·README 개발 설명·AI 프롬프트 안 글은 그대로.

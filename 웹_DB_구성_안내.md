@@ -15,7 +15,7 @@
 | DB (Supabase) | [supabase/](supabase/README.md) | Supabase 프로젝트 `ai agent - 공명` (서울) | `supabase/migrations/` 가 실제 DB 에 적용됨 |
 | 매니저 웹 AI 지시문 | [agents/](agents/README.md) | 매니저 웹의 AI 기능이 읽음 | 매니저 웹과 함께 배포 |
 | DB 에 처음 넣을 값 원고 | [data/](data/) | (원고와 SQL) | 사람이 확인한 뒤 migrations 로 옮김 |
-| 웹 제작 문서 | [docs/](docs/README.md) | (문서) | 배포되지 않음 |
+| 웹 제작 문서 | [base/](base/README.md) | (문서) | 배포되지 않음 |
 
 ## 이어진 모습
 
@@ -41,7 +41,7 @@ flowchart LR
 | `index.html`, `app.js`, `style.css` | 화면과 동작 |
 | `data.js`, `data-king.js` | 종목·클래스·굿즈 글 (DB 를 못 읽을 때의 예비 값 포함) |
 | `shop.js` | 굿즈 주문, 로그인(카카오·네이버·구글), 내 주문 (Supabase 연결) |
-| `policy.js` | 이용약관·개인정보·환불 화면 (원문: `docs/약관_초안.md`) |
+| `policy.js` | 이용약관·개인정보·환불 화면 (원문: `base/약관_초안.md`) |
 | `ulimi-alley.js` | 울림이 로딩 화면 |
 | `past-life/` | 전생 테스트 화면과 문항·결과 데이터 |
 | `goods/` | 굿즈 상품 사진, 만든 사람(보유자) 사진 |
@@ -100,9 +100,9 @@ flowchart LR
 
 폴더마다 `README.md`(설명), `schema.sql`(더할 칸), `seed.sql`(넣을 값)이 있다.
 
-### docs — 웹 제작 문서
+### base — 웹 제작 문서
 
-웹 제작 안내, 진행 체크리스트, 약관 초안, 계획·설계 문서. 목록은 [docs/README.md](docs/README.md).
+웹 제작 안내, 진행 체크리스트, 약관 초안, 계획·설계 문서. 목록은 [base/README.md](base/README.md).
 
 ### 맨 위 파일
 
@@ -120,7 +120,7 @@ flowchart LR
 | 매니저 웹 AI 지시문 바꾸기 | `agents/prompts.py` |
 | DB 에 칸·값 더하거나 바꾸기 | `supabase/migrations/` 에 **새 파일**을 더한다 (이미 적용된 파일은 고치지 않는다) |
 | DB 에 넣을 값 원고 정리하기 | `data/` |
-| 약관 글 | `docs/약관_초안.md` → 화면은 `app/user/policy.js` |
+| 약관 글 | `base/약관_초안.md` → 화면은 `app/user/policy.js` |
 
 ## 조심할 것
 
@@ -140,3 +140,4 @@ flowchart LR
 | v2 | 2026-12-13 | 김승희 | 최신 반영: 결제 확인 함수, 보유자 사진, DB 변경 파일 2개(58개)를 목록에 더함 |
 | v3 | 2026-12-13 | HYUNHEE | 리서치 검증 반영: DB 변경 파일 6개(하향주 이야기·둥 전파 인증·대고장 5단계 출처·굿즈 사양 맞추기·만든 곳 이름 빼기·장인→보유자)를 더해 64개로 고침. 시안·디자인 폴더가 이제 main에 있다고 고침 |
 | v4 | 2026-12-15 | 김승희 | 폴더 정리에 맞춰 시안·디자인 폴더 이름을 고침 |
+| v5 | 2026-12-15 | 김승희 | 문서 폴더 이름을 `docs` 에서 `base` 로 고침 |

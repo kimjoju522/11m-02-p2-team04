@@ -258,7 +258,7 @@ chore : .gitignore에 .DS_Store 추가
 | 종류 | 폴더 | 예시 |
 | --- | --- | --- |
 | 사이트가 쓰는 코드·그림 | `app/`, `agents/`, `supabase/` | 화면, AI 지시문, DB 변경 |
-| 문서 | `docs/` | 안내, 결정 기록 |
+| 문서 | `base/` | 안내, 결정 기록 |
 | 발표 자료 | `design-files/slide-template/` | .pptx, .potx, 미리보기 이미지 |
 | 로고·이미지 | `design-files/logo/` 등 | .png, .jpg, .svg |
 | 안 쓰게 된 것 | `archive/` | 옛 시안, 사본 (지우지 않고 옮김) |
