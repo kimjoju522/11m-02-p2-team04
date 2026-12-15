@@ -851,7 +851,7 @@ h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
 .mlist .mrow .mbar i{background:var(--n300)!important}
 .mlist .mrow:first-child .mbar i{background:var(--c)!important}
 .mcols span i{background:var(--n300)}
-.mcols span i.pk{background:var(--c)}
+.mcols span i.mpk{background:var(--c)}
 /* 막대끼리 붙어 겹쳐 보이지 않게: 사이를 흰 틈으로, 바탕 줄은 중립 회색 */
 .mcols{gap:4px}
 .mbar,.wtrack{background:var(--n100)}
@@ -1797,7 +1797,7 @@ function miniCols({pts,pr,col,name,unit}){
  const {xs,bin}=bucketDays(pts,pr),tot=xs.reduce((n,x)=>n+x.v,0);
  if(!tot)return `<div class="note">이 기간에는 ${name} 기록이 없어요.</div>`;
  const mx=Math.max(...xs.map(x=>x.v)),peak=xs.findIndex(x=>x.v===mx);
- return `<div class="mcw"><div class="mcl">${name} 추이${bin>1?' · 주 단위':''}</div><div class="mcols" style="--c:${col}" role="img" aria-label="${name} 날짜별: ${xs.filter(x=>x.v).map(x=>x.f+' '+x.v+unit).join(', ')}">${xs.map((x,i)=>`<span data-tip="${x.f}|${name}|${x.v}${unit}|${col}"><i class="${i===peak?'pk':''}" style="height:${x.v?Math.max(6,x.v/mx*100):0}%">${i===peak?`<b>${x.v}</b>`:''}</i></span>`).join('')}</div><div class="mcx"><span>${xs[0].l}</span><span>${xs[xs.length-1].l}</span></div></div>`;
+ return `<div class="mcw"><div class="mcl">${name} 추이${bin>1?' · 주 단위':''}</div><div class="mcols" style="--c:${col}" role="img" aria-label="${name} 날짜별: ${xs.filter(x=>x.v).map(x=>x.f+' '+x.v+unit).join(', ')}">${xs.map((x,i)=>`<span data-tip="${x.f}|${name}|${x.v}${unit}|${col}"><i class="${i===peak?'mpk':''}" style="height:${x.v?Math.max(6,x.v/mx*100):0}%">${i===peak?`<b>${x.v}</b>`:''}</i></span>`).join('')}</div><div class="mcx"><span>${xs[0].l}</span><span>${xs[xs.length-1].l}</span></div></div>`;
 }
 /* 이름 · 막대 · 숫자 한 줄씩 (정원 대비 신청, 팔린 비율, 처리율처럼 '얼마나 찼나') */
 function meters(rows,col,empty,one){
