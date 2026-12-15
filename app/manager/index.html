@@ -870,6 +870,17 @@ h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
 /* 쪽 제목 옆 AI 선택 (2026-12-16) */
 .h1row .aihd{margin-left:auto;align-self:center;font-size:12.5px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:5px 12px;min-height:32px;color:var(--ink2);white-space:nowrap;cursor:pointer}
 .h1row .aihd:hover{background:var(--n100)}
+
+/* AI 고르기 첫 안내 (2026-12-16) */
+.acctm .acai{font-weight:700;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}
+.acctm .acai .muted{font-weight:400;font-size:11.5px}
+body:has(.acct[open]) .aitip,body.navopen .aitip{display:none}
+.aitip .an{display:none}
+@media(max-width:900px){.aitip{top:72px;right:10px;max-width:260px}.aitip .aw{display:none}.aitip .an{display:inline}.aitip::before{right:34px}}
+.aitip{position:fixed;top:58px;right:16px;z-index:30;max-width:300px;background:var(--n900);color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.aitip::before{content:"";position:absolute;top:-6px;right:40px;width:12px;height:12px;background:var(--n900);transform:rotate(45deg)}
+.aitip b{color:#fff}
+.aitip .btn{background:#fff;color:var(--n900);border:0;align-self:flex-end}
 </style>
 </head>
 <body>
@@ -1436,7 +1447,9 @@ function aiPickHtml(all){
 }
 function renderDock(){
  /* 2026-12-16: 오른쪽 아래 떠 있던 'AI 선택'이 내용·울림이를 가려서 없앴다. AI는 '내 계정 → 내가 쓸 AI 고르기'에서만 고른다 */
- const d=$('#dock');if(true){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
+ const d=$('#dock');if(true){ui.aiOpen=false;document.body.classList.remove('hasdock');
+  /* 처음 한 번 'AI는 어디서 바꾸나' 안내 (넓은 화면: 내 계정 아래, 휴대폰: 메뉴 버튼 아래) */
+  d.innerHTML=aiTipOn()?`<div class="aitip" role="note"><span class="aw">AI는 여기 <b>‘내 계정 ▾ → AI 고르기’</b>에서 바꿔요.</span><span class="an">AI는 <b>‘메뉴 → 내 계정 → AI 고르기’</b>에서 바꿔요.</span><button class="btn sm" data-act="aitipok">알겠어요</button></div>`:'';return}
  document.body.classList.add('hasdock');
  d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">${aiPickHtml()}
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}" title="AI 선택: ${esc(aiLabel())}"><span class="ail">AI 선택: ${esc(aiLabel())}</span><span aria-hidden="true">${ui.aiOpen?'▲':'▼'}</span></button>`;
@@ -1562,7 +1575,7 @@ function renderTop(){
  $('#top').innerHTML=`<b class="ptitle">${esc(ROUTE_NAME[ui.route]||'')}</b>${demo?'<span class="demochip" title="직원 계정으로 온라인 연결하면 실제 기록을 다뤄요">연습용 예시 데이터 · 눌러 봐도 손님에게 안 가요</span>':''}${WHOROUTES.includes(ui.route)||ui.route==='home'||ui.route==='api'||ui.route==='monitor'?'':`<label>담당 무형유산 보유자 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
  <span class="sp"></span>
  ${shareBadge()}
- <details class="acct"><summary class="badge" title="내 계정 · 글씨 크기 · AI 사용 기록 · 나가기">내 계정 · ${esc(S.user||'')} ▾</summary><div class="acctm"><span class="small muted">${ROLEL[sess.role]||'운영 매니저'}</span><button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><button class="btn sm ghost" data-act="myai" title="일마다 어떤 AI를 쓸지 내 계정에 맞게 골라요">내가 쓸 AI 고르기</button><button class="btn sm ghost" data-act="cost" title="AI에 글을 맡긴 횟수예요">AI 사용 기록 (${hi+li}회)</button><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?`<button class="btn sm ghost" data-act="accts">${HOSTED?'계정 관리':'운영 매니저 계정 관리'}</button>`:''}<button class="btn sm ghost" data-act="logout">나가기</button></div></details>`;
+ <details class="acct"><summary class="badge" title="내 계정 · AI 고르기 · 글씨 크기 · AI 사용 기록 · 나가기">내 계정 · ${esc(S.user||'')} ▾</summary><div class="acctm"><span class="small muted">${ROLEL[sess.role]||'운영 매니저'}</span><button class="btn sm ghost acai" data-act="myai" title="일마다 어떤 AI를 쓸지 내 계정에 맞게 골라요">AI 고르기<span class="muted">지금: ${esc(aiLabel())}</span></button><button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><button class="btn sm ghost" data-act="cost" title="AI에 글을 맡긴 횟수예요">AI 사용 기록 (${hi+li}회)</button><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?`<button class="btn sm ghost" data-act="accts">${HOSTED?'계정 관리':'운영 매니저 계정 관리'}</button>`:''}<button class="btn sm ghost" data-act="logout">나가기</button></div></details>`;
  placeHelpPill();
 }
 /* ───────── 로그인 (연합회 직원 전용: 총괄 관리자 · 운영 매니저) ─────────
@@ -3766,7 +3779,10 @@ function vInbox(){
 }
 
 /* ───────── 모달 ───────── */
-function myAiModal(){modal('내가 쓸 AI 고르기',`<p class="small muted">이 계정(<b>${esc(S.user||'')}</b>)에서 일마다 쓸 AI를 골라요. 이 컴퓨터·브라우저에 저장되고, 다른 사람의 선택은 바뀌지 않아요. 작업 화면 오른쪽 아래 ‘AI 선택’과 같은 설정이에요.</p><div class="aipop myai mt2">${aiPickHtml(true)}</div>`,'');ui.myAi=true}
+/* 2026-12-16: AI 선택을 '내 계정' 메뉴로만 옮겨서, 처음 AI 쓰는 화면에 들어오면 어디서 바꾸는지 한 번만 알려 준다 (계정마다 한 번) */
+const AITIPK=()=>'gm-aitip:'+(sess&&sess.id);
+function aiTipOn(){try{return !!sess&&AIROUTES.includes(ui.route)&&!localStorage.getItem(AITIPK())}catch(e){return false}}
+function myAiModal(){try{localStorage.setItem(AITIPK(),'1')}catch(e){}modal('내가 쓸 AI 고르기',`<p class="small muted">이 계정(<b>${esc(S.user||'')}</b>)에서 일마다 쓸 AI를 골라요. 이 컴퓨터·브라우저에 저장되고, 다른 사람의 선택은 바뀌지 않아요. 언제든 오른쪽 위 ‘내 계정 ▾ → AI 고르기’에서 다시 바꿀 수 있어요.</p><div class="aipop myai mt2">${aiPickHtml(true)}</div>`,'');ui.myAi=true}
 /* 팝업 안 칸을 고쳤으면 X·Esc 로 닫을 때 한 번 묻는다 (저장·올리기 버튼은 closeModal 을 바로 부른다) */
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#modal form'))ui.mDirty=true},true);
 function askClose(){if(ui.mDirty&&$('#modal form')&&!confirm('고친 내용을 저장하지 않고 닫을까요?'))return;closeModal()}
@@ -3927,6 +3943,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  async apicheck(d){CONNMSG[d.id]=null;toast('확인하고 있어요');try{const j=await localApi('/api/check',{id:d.id});CONNMSG[d.id]={ok:true,t:j.message}}catch(e){CONNMSG[d.id]={ok:false,t:e.message}}await Promise.all([loadConn(),loadProviders()])},
  async aiimg(d){const b=bk(d.id);if(!b||ui.imgBusy)return;ui.imgBusy=true;toast(imgAi()==='gpt'?'GPT가 그림을 그리고 있어요… 1분쯤 걸려요':'그림을 만들고 있어요');try{const j=await localApi('/api/image',{hid:b.hid,ai:imgAi()});if(!/^data:image\/jpeg;base64,/.test(j.image))throw new Error('그림을 받지 못했어요.');modal('AI 시안 그림',`<img src="${esc(j.image)}" alt="AI가 만든 시안 그림" style="width:100%;border-radius:10px"><p class="small muted mt2">AI가 만든 <b>시안</b>이에요. 실제 작품이나 현장 사진처럼 쓰지 마세요.</p>`,`<a class="btn ok" href="${esc(j.image)}" download="gongmyeong_ai_draft.jpg" style="text-decoration:none">저장</a>`)}catch(e){toast(e.message)}ui.imgBusy=false},
  aiset(d){setAiPref({...aiPref(),[d.role]:d.id,off:false});render();if(ui.myAi)myAiModal()},
+ aitipok(){try{localStorage.setItem(AITIPK(),'1')}catch(e){}render()},
  async myai(){if(!PROV.length)await loadProviders();else if(HOSTED)await loadBridge();myAiModal()},
  wreset(d){ui.wiz[d.t]=newWiz();render()},
  stage(d){const b=bk(d.id);if(b.flags.some(f=>f.type==='diff'&&!f.resolved)){toast('‘입력과 다름’을 먼저 확인해 주세요');ui.rtab='fact';render();return}b.status=d.to;b.log.push({at:today(),t:'매니저 확인 완료'});save();render()},
