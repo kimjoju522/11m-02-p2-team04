@@ -518,7 +518,7 @@ MOTIFS = {
     'h1': 'Korean dangcho scroll vine pattern carved into a wooden surface',
     'h2': 'detail of Korean traditional wooden joinery, interlocking wood without nails',
     'h3': 'Korean traditional flower lattice window, wooden hanok door',
-    'h4': 'Korean dancheong painted pattern in five cardinal colors',
+    'h4': 'close up of Korean dancheong ornament painted on a wooden ceiling beam, symmetric lotus and geometric motifs in blue, green, red, white and black',
     'h5': 'close up of a Korean traditional leather drum',
     'h6': 'Korean calligraphy brush with a bamboo handle on hanji paper',
     'h7': 'lotus flowers beside white porcelain on hanji paper',
@@ -584,7 +584,7 @@ def make_image(hid, ai=''):
         data = fetch_json('https://api.cloudflare.com/client/v4/accounts/%s/ai/run/@cf/black-forest-labs/flux-1-schnell'
                           % urllib.parse.quote(env['CF_ACCOUNT_ID'], safe=''),
                           {'Authorization': 'Bearer ' + env['CF_API_TOKEN']},
-                          {'prompt': motif + ', calm background, soft natural light, no text, no people', 'steps': 4}, 120)
+                          {'prompt': motif + ', calm plain background, soft natural light, no text, no letters, no characters, no writing, no signature, no watermark, no people', 'steps': 4}, 120)
     finally:
         GATES['image'].release()
     image = (data.get('result') or data).get('image')
