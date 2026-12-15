@@ -694,6 +694,18 @@ h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
 .f.miss>label:has(.req)::after{display:none}
 .btn.ok{background:var(--dk);border-color:var(--dk);color:#fff}.btn.ok:hover{background:var(--dk-h)}
 .gbox{border-radius:4px}.gbox h1{font-family:var(--serif)}
+/* 클래스 개설 페이지: 왼쪽 칸 · 오른쪽 사용자 웹 미리보기 */
+.ced{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:20px;align-items:start;max-width:1180px}
+.ced-ft{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.ced-ft .sp{flex:1}
+.cprev{position:sticky;top:76px;background:#fff;border:1px solid var(--line);padding:16px}
+.cp-lbl{font-size:12px;color:var(--muted);margin:0 0 8px}.cp-lbl:not(:first-child){margin-top:20px}
+.cp-card{max-width:240px}.cp-ph{aspect-ratio:5/4;background:#fafafa;box-shadow:inset 0 0 0 1px #262628;overflow:hidden;position:relative}
+.cp-ph img{position:absolute;left:14%;top:11%;width:72%;height:78%;object-fit:contain;filter:grayscale(1) contrast(1.06)}
+.cp-k{font-size:12px;color:var(--muted);margin:10px 0 2px}.cp-card h3{font-family:var(--serif);font-weight:500;font-size:16px;line-height:1.35;margin:0}
+.cp-when{font-size:13px;margin:6px 0 2px;color:var(--ink2)}.cp-pr{font-size:15px;font-weight:700;margin:0}.cp-pr small{font-weight:400;color:var(--muted);margin-left:3px;font-size:12px}
+.cp-det{border-top:1px solid #262628;padding-top:12px}.cp-det h4{font-family:var(--serif);font-weight:500;font-size:18px;margin:0 0 6px}.cp-det p{font-size:14px;line-height:1.7;margin:0 0 10px}
+.cp-det dl{display:grid;grid-template-columns:84px 1fr;gap:6px 10px;font-size:13.5px;margin:0}.cp-det dt{color:var(--muted)}.cp-det dd{margin:0;min-width:0}
+@media(max-width:900px){.ced{grid-template-columns:1fr}.cprev{position:static}}
 /* 제목 옆 ? : 설명은 누를 때만 */
 .h1row{display:flex;align-items:center;gap:8px;position:relative;margin-bottom:18px}
 .h1row h1{margin:0}
@@ -1080,7 +1092,7 @@ function aiLabel(){const ids=[2,3,4].map(aiFor);if(ids.every(i=>i==='none'))retu
    매니저가 일하다 헷갈릴 때 묻는다. 지금 화면과 '지금 해야 할 일'을 같이 보내서 그에 맞게 답한다.
    이 컴퓨터는 Claude 빠른 모델, Vercel 은 Gemini. AI가 없거나 실패하면 정해 둔 안내로 바로 답한다. */
 const HELPQ=['지금 뭐부터 해야 해?','이 화면은 뭐 하는 곳이야?','무형유산 보유자 확인은 어떻게 받아?','인스타에는 어떻게 올려?'];
-const ROUTE_NAME={...Object.fromEntries(NAV.flatMap(g=>g.items)),class:'원데이 클래스 카드뉴스',goods:'굿즈 카드뉴스',quiz:'전생 테스트 카드뉴스',notice:'기타 공지 카드뉴스'};
+const ROUTE_NAME={...Object.fromEntries(NAV.flatMap(g=>g.items)),clsedit:'클래스 개설',class:'원데이 클래스 카드뉴스',goods:'굿즈 카드뉴스',quiz:'전생 테스트 카드뉴스',notice:'기타 공지 카드뉴스'};
 const SCREEN_HELP={
  home:'홈은 한 화면에 다 보여요. 맨 위 ‘일하는 순서’ 4칸(알리기 → 확인하기 → 올리기 → 손님 응대)에 남은 일 수가 나와요.\n아래 세 칸(마케팅 캐러셀·원데이 클래스·굿즈)은 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서예요. 빨간 ‘여기부터’부터 누르면 돼요.\n처음이면 ‘울림이와 1분 둘러보기’를 눌러 보세요.',
  class:'4단계예요.\n① 요청 기록: 무형유산 보유자가 하신 말씀 적기\n② 체험 정보 넣기\n③ 질문에 답하기\n④ ‘만들기 시작’: AI가 30초 안팎에 소개 페이지와 카드뉴스를 만들어요. 다 되면 ‘확인·게시’로 가요.',
@@ -1304,7 +1316,8 @@ async function runAgent(ai,n,b,h,p){applyAgent(n,b,await callAgent(ai,n,agentDat
 /* 사실 확인(에이전트 4): 글 속 날짜·금액·인원이 입력 기록에 있는 숫자인지 실제로 대조 */
 function allText(b){const p=b.page,d=b.cdet;return [p?[p.name,p.intro,...p.points,...p.info.map(r=>r[1])].join(' '):'',b.slides.map(s=>s.h+' '+s.t).join(' '),b.post,d?[...(d.intro||[]),...(d.me||[]),...(d.help||[]),...(d.safe||[]),...(d.after||[]),...(d.diff||[]).map(x=>x.title+' '+x.text),...(d.faq||[]).map(x=>x.q+' '+x.a)].join(' '):''].join(' ')}
 function recheck(b){
- const allowed=new Set(b.facts.flatMap(f=>[...String(f[1]).matchAll(/\d+/g)].map(m=>+m[0])));
+ /* 담당자가 직접 적은 값(공지 본문·진행 순서 등)에 있는 숫자도 허용한다 (2026-12-15: 공지에 쓴 '3월 8일'을 잘못 표시하던 문제) */
+ const allowed=new Set([...b.facts.flatMap(f=>[...String(f[1]).matchAll(/\d+/g)].map(m=>+m[0])),...[...JSON.stringify(b.input||{}).matchAll(/\d+/g)].map(m=>+m[0]),...(b.kind==='class'?[...String(OP_DEF.refund).matchAll(/\d+/g)].map(m=>+m[0]):[])]);   /* 클래스는 공명 환불 규정의 숫자(예: 수업 2일 전)도 허용 */
  const found=[...new Set([...allText(b).matchAll(/(\d{1,3}(?:,\d{3})+|\d+)(원|명|자리|월|일)/g)].filter(m=>!allowed.has(parseInt(m[1].replace(/,/g,''),10))).map(m=>m[0]))];
  const old=Object.fromEntries(b.flags.filter(f=>f.type==='diff'&&!f.ai).map(f=>[f.id,f]));
  /* AI가 가끔 한자·일본 글자를 섞어 쓴다(예: 準비). 한글 글에 섞이면 표시한다 */
@@ -1688,7 +1701,7 @@ function render(){
  if(!sess)return;
  if((ui.route==='api'||ui.route==='monitor')&&!isAdmin())ui.route='home';
  document.body.classList.toggle('rhome',ui.route==='home');renderSide();renderTop();
- const V={home:()=>vHome(),gpage:vGpage,carousel:vCarousel,notice:()=>vWiz('notice'),stats:()=>vHome('stats'),tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:()=>tplCard()+vApi(),monitor:vMonitor};
+ const V={clsedit:vClsEdit,home:()=>vHome(),gpage:vGpage,carousel:vCarousel,notice:()=>vWiz('notice'),stats:()=>vHome('stats'),tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:()=>tplCard()+vApi(),monitor:vMonitor};
  $('#view').innerHTML=sbBar()+(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
  glueDots($('#view'));paintTpl();drawTrend();markMiss();
 }
@@ -2185,28 +2198,48 @@ function vClasses(){
  `<div class="card mt">${un.size?`<div class="walert" role="status"><b>▲ 사용자 웹에 안 올라간 클래스 ${un.size}개</b> 홍보는 게시했는데 신청 받는 곳에는 아직 없어요. 빨간 줄의 ‘사용자 웹에 올리기’를 눌러 주세요.</div>`:''}`+
  (cs.length?`<div class="tw"><table><tr><th>클래스</th><th>종목</th><th>날짜·시간</th><th>장소</th><th>정원</th><th>참가비</th><th>홍보</th><th>사용자 웹</th><th></th></tr>${cs.map(c=>{const b=clsPromo(c);return `<tr${un.has(c.id)?' class="unsold"':''}${clsPast(c)?' style="opacity:.6"':''}><td>${esc(c.name)}</td><td>${esc(heri(c.hid).name||'')}</td><td>${clsWhen(c)}${clsPast(c)?' '+chip('지난 회차',''):''}</td><td>${esc(c.place||'')}</td><td>${+c.cap||0}명</td><td>${(+c.price||0).toLocaleString()}원</td><td>${b?.status==='pub'?chip('홍보 게시됨','green'):b?chip('홍보 확인 중',''):'<span class="small muted">홍보 없음</span>'}</td><td>${un.has(c.id)?chip('안 올림','red')+' ':''}${clsPast(c)&&!clsOnWeb(c)?'<span class="small muted">끝난 회차</span>':clsCell(c)}</td><td><div class="row" style="flex-wrap:nowrap">${B('고치기','clsedit',{id:c.id},'sm ghost')}${B('다른 날짜로 또 열기','clscopy',{id:c.id},'sm ghost')}</div></td></tr>`}).join('')}</table></div>`:'<div class="empty">아직 연 클래스가 없어요. ‘+ 새 클래스 개설’로 첫 회차를 열어 보세요.</div>')+`</div>`;
 }
-function clsModal(c,copy){
- const isNew=!c||copy,v=c||{},b=c&&clsPromo(c),hs=S.heritage.filter(h=>mine(h.id)||h.id===v.hid);
- const intro=v.intro||b?.page?.intro||'';
- const f=(n,l,o={})=>`<div class="f"><label>${l}${o.req?' <span class="req">*</span>':''}${o.hint?` <small>${o.hint}</small>`:''}</label>${o.area?`<textarea name="${n}" maxlength="${o.max||300}" placeholder="${esc(o.ph||'')}" ${o.req?'required':''}>${esc(o.val??'')}</textarea>`:`<input name="${n}" type="${o.type||'text'}" value="${esc(o.val??'')}" placeholder="${esc(o.ph||'')}" ${o.min!=null?`min="${o.min}"`:''} ${o.req?'required':''}>`}</div>`;
- modal(copy?'다른 날짜로 또 열기':isNew?'새 클래스 개설':'클래스 고치기',`<form id="clsf" data-form="cls" data-id="${isNew?'':esc(v.id)}">
- ${copy?`<p class="small muted">‘${esc(v.name)}’의 내용을 그대로 가져왔어요. 날짜와 시간만 새로 정해 주세요.</p>`:''}
- <div class="f"><label>종목 (무형유산 보유자) <span class="req">*</span></label><select name="hid">${hs.map(h=>`<option value="${h.id}" ${h.id===(v.hid||ui.newHid||who()||'h1')?'selected':''}>${esc(h.name)} · ${esc((S.elders.find(e=>e.hid===h.id)||{}).name||'')}</option>`).join('')}</select></div>
+/* 클래스 개설·고치기 (2026-12-15: 팝업 대신 한 페이지. 왼쪽에 칸, 오른쪽에 사용자 웹에 보일 모습을 바로 보여 준다) */
+function clsModal(c,copy){ui.clsEd={id:c?c.id:'',copy:!!copy,hid:ui.newHid||''};go('clsedit')}
+const WD=['일','월','화','수','목','금','토'];
+function clsPrevHtml(v){
+ const h=heri(v.hid)||{},P=k=>`<span class="gmiss">${k}</span>`,ph=phList(v.hid,'class')[0];
+ let at='';if(v.date){const d=new Date(v.date+'T00:00');at=`${d.getMonth()+1}.${d.getDate()} (${WD[d.getDay()]})${v.time?' '+v.time:''}${+v.cap?` · <b>남은 자리 ${+v.cap}</b>`:''}`}
+ const price=v.price===''||v.price==null?'':+v.price===0?'무료':won(+v.price);
+ const rows=[['날짜',at?esc(at.replace(/<[^>]+>/g,'').split(' · ')[0]):P('날짜')],['장소',v.place?esc(v.place):P('장소')],['금액',price?'1명 '+price:P('참가비')],['정원',+v.cap?+v.cap+'명':P('정원')],['걸리는 시간',v.duration?esc(v.duration):''],['들고 가는 것',v.output?esc(v.output):'']].filter(r=>r[1]);
+ return `<div class="cp-lbl">사용자 웹 · 클래스 목록</div>
+ <div class="cp-card"><div class="cp-ph">${ph?`<img src="photos/${esc(ph)}" alt="">`:''}</div><p class="cp-k">원데이 · ${esc(h.name||'')}</p><h3>${v.name?esc(v.name):P('클래스 이름')}</h3><p class="cp-when">${at||P('날짜·시간')}</p><p class="cp-pr">${price?price+(+v.price?'<small>1명</small>':''):P('참가비')}</p></div>
+ <div class="cp-lbl">사용자 웹 · 클래스 상세</div>
+ <div class="cp-det"><h4>${v.name?esc(v.name):P('클래스 이름')}</h4><p>${v.intro?esc(v.intro):P('한 줄 소개')}</p><dl>${rows.map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl></div>`;
+}
+function vClsEdit(){
+ const E=ui.clsEd||{},c=E.id?cls(E.id):null,copy=E.copy&&!!c,isNew=!c||copy,v=c?{...c}:{hid:E.hid||who()||(mine(elder()?.hid)?elder().hid:'')||(S.heritage.find(h=>mine(h.id))||{}).id||'h1'},b=c&&clsPromo(c);
+ if(copy)v.date='';v.intro=v.intro||b?.page?.intro||'';
+ const hs=S.heritage.filter(h=>mine(h.id)||h.id===v.hid);
+ const f=(n,l,o={})=>`<div class="f"><label for="cf_${n}">${l}${o.req?' <span class="req">*</span>':''}${o.hint?` <small>${o.hint}</small>`:''}</label>${o.area?`<textarea id="cf_${n}" name="${n}" maxlength="${o.max||300}" placeholder="${esc(o.ph||'')}" ${o.req?'data-req="1"':''}>${esc(o.val??'')}</textarea>`:`<input id="cf_${n}" name="${n}" type="${o.type||'text'}" value="${esc(o.val??'')}" placeholder="${esc(o.ph||'')}" ${o.min!=null?`min="${o.min}"`:''} ${o.req?'data-req="1"':''}>`}</div>`;
+ const title=copy?'다른 날짜로 또 열기':isNew?'새 클래스 개설':'클래스 고치기';
+ return ph('클래스 개설·올리기',title,copy?`‘${esc(v.name)}’의 내용을 가져왔어요. 날짜와 시간만 새로 정하면 돼요.`:'')+
+ `<div class="ced"><form id="clsf" class="card" data-form="cls" data-id="${isNew?'':esc(v.id)}" novalidate>
+ <div class="f"><label for="cf_hid">종목 <span class="req">*</span></label><select id="cf_hid" name="hid">${hs.map(x=>`<option value="${x.id}" ${x.id===v.hid?'selected':''}>${esc(x.name)} · ${esc((S.elders.find(e=>e.hid===x.id)||{}).name||'')}</option>`).join('')}</select></div>
  ${f('name','클래스 이름',{req:1,val:v.name,ph:'예: 조각장과 보내는 하루 — 나무 소품 만들기'})}
- ${f('intro','한 줄 소개',{req:1,area:1,val:intro,ph:'예: 조각칼로 나무에 나만의 무늬를 새겨 작은 소품을 만들어요.',hint:'사용자 웹 클래스 카드에 보여요'})}
- <div class="fg">${f('date','날짜',{type:'date',req:1,val:copy?'':v.date,min:today()})}${f('time','시작 시간',{type:'time',req:1,val:v.time})}</div>
+ ${f('intro','한 줄 소개',{req:1,area:1,val:v.intro,ph:'예: 조각칼로 나무에 나만의 무늬를 새겨 작은 소품을 만들어요.'})}
+ <div class="fg">${f('date','날짜',{type:'date',req:1,val:v.date,min:today()})}${f('time','시작 시간',{type:'time',req:1,val:v.time})}</div>
  <div class="fg">${f('place','장소',{req:1,val:v.place,ph:'예: 전수교육관'})}${f('duration','걸리는 시간',{val:v.duration,ph:'예: 2시간'})}</div>
  <div class="fg">${f('cap','정원 (명)',{type:'number',req:1,min:1,val:v.cap})}${f('price','참가비 (원)',{type:'number',min:0,val:v.price,hint:'무료면 0'})}</div>
  ${f('output','가져가는 것',{val:v.output,ph:'예: 나무 소품'})}
- </form>`,`<button class="btn" form="clsf" name="go" value="save">저장만 하기</button>${SBS?`<button class="btn pri" form="clsf" name="go" value="up">저장하고 사용자 웹에 올리기</button>`:''}`);
+ <div class="ced-ft">${B('취소','nav',{to:'classes'},'ghost').replace('<button ','<button type="button" ')}<span class="sp"></span><button class="btn" name="go" value="save">저장만 하기</button>${SBS?`<button class="btn pri" name="go" value="up">저장하고 사용자 웹에 올리기</button>`:''}</div>
+ </form><aside class="cprev" id="cprev" aria-label="사용자 웹 미리보기" aria-live="polite">${clsPrevHtml(v)}</aside></div>`;
 }
+/* 칸을 고치면 오른쪽 미리보기를 바로 바꾼다 */
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('#clsf');if(!f)return;const v=Object.fromEntries(new FormData(f));$('#cprev').innerHTML=clsPrevHtml(v)});
+document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('#clsf');if(!f)return;const v=Object.fromEntries(new FormData(f));$('#cprev').innerHTML=clsPrevHtml(v)});
 async function saveCls(fd,id,up){
  const g=k=>String(fd.get(k)||'').trim(),name=g('name'),intro=g('intro'),date=g('date');
- if(!name||!intro||!date)return toast('별표(*) 칸을 채워 주세요');
+ const form=$('#clsf'),empty=form?[...form.querySelectorAll('[data-req]')].filter(x=>!String(x.value).trim()):[];
+ if(empty.length){form.querySelectorAll('.f.miss').forEach(x=>x.classList.remove('miss'));empty.forEach(x=>x.closest('.f').classList.add('miss'));empty[0].focus();return}
  let c=id?cls(id):null;const val={hid:g('hid'),name,intro,date,time:g('time'),place:g('place'),duration:g('duration'),cap:Number(g('cap'))||0,price:Math.max(0,Number(g('price'))||0),output:g('output')};
  if(c){Object.assign(c,val);logAct('change',`클래스 ‘${name}’ 고침`,'class:'+c.id)}
  else{c={id:uid('c'),...val,ready:'',published:false};S.classes.push(c);logAct('change',`클래스 ‘${name}’ 개설 (${date})`,'class:'+c.id)}
- save();closeModal();
+ save();closeModal();ui.route='classes';ui.clsEd=null;window.scrollTo(0,0);
  if(up)await clsUp(c);else{render();toast(clsOnWeb(c)?'저장했어요 · 사용자 웹에도 고친 내용을 올리려면 ‘다시 올리기’를 눌러 주세요':'저장했어요 · 사용자 웹에는 아직 안 올렸어요')}
 }
 async function clsUp(c){
