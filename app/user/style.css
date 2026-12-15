@@ -864,3 +864,18 @@ body{top:0!important}
 .gd-c p br{display:none}
 .gd-c p .sn+.sn{margin-top:.15em}
 .gd p{word-break:keep-all;overflow-wrap:normal}
+/* 맨 위 줄 왼쪽 '뒤로' 버튼: 처음 화면에서는 숨김. 넓은 화면은 메뉴 앞, 메뉴가 아래로 내려간 폭은 로고 왼쪽 빈칸에 */
+.back-btn{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:clamp(14px,.95vw,16px);font-weight:500;color:var(--ink);background:var(--white);border:1px solid var(--ink);padding:6px 12px 6px 8px;cursor:pointer;white-space:nowrap}
+.back-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.back-btn:hover,.back-btn:focus-visible{background:var(--ink);color:var(--white);outline:none}
+body[data-view="home"] .back-btn{display:none}
+@media(min-width:1101px){
+  .topbar .back-btn{position:absolute;left:var(--pad);top:50%;transform:translateY(-50%)}
+  body:not([data-view="home"]) .topbar .left{margin-left:96px}
+}
+@media(max-width:1100px){
+  .topbar{grid-template-areas:"back logo right" "menu menu menu"}
+  .topbar .back-btn{grid-area:back;justify-self:start}
+}
+@media(max-width:720px){.back-btn{font-size:13px;padding:6px 9px 6px 5px}}
+@media(max-width:360px){.back-btn span{display:none}.back-btn{padding:6px}}

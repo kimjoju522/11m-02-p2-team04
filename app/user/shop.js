@@ -1338,3 +1338,24 @@
   if (/^#\/(goods|items)/.test(location.hash)) G.render(false);   /* app.js 가 먼저 그린 시안 화면을 바로 '불러오는 중'으로 */
   start();
 })();
+
+/* 맨 위 줄 왼쪽 '뒤로' 버튼 (2026-12-15): 공명 안에서 옮겨 다닌 적이 있으면 바로 전 화면으로,
+   처음 들어온 화면이면(인스타 링크 등으로 바로 들어옴) 공명 밖으로 나가지 않고 위 단계(상세 → 목록, 목록 → 처음 화면)로 */
+(() => {
+  const btn = document.getElementById('back-btn');
+  if (!btn) return;
+  let depth = Number(sessionStorage.getItem('gm_depth')) || 0, going = false;
+  addEventListener('hashchange', () => {
+    depth = going ? Math.max(0, depth - 1) : depth + 1;
+    going = false;
+    sessionStorage.setItem('gm_depth', String(depth));
+  });
+  const up = () => {
+    const parts = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean);
+    return parts.length > 1 ? '#/' + parts[0] : '#/';
+  };
+  btn.addEventListener('click', () => {
+    if (depth > 0 && history.length > 1) { going = true; history.back(); } else location.hash = up();
+  });
+})();
+
