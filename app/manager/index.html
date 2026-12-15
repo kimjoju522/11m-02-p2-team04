@@ -1986,7 +1986,7 @@ const appMine=a=>mine(DBHID[a.classes?.item_id]||'');
 function vOnlineApps(){
  if(!SB||!SBS)return vOnlineOrders();
  const list=(ONLINE.apps||[]).filter(appMine),edit=ONLINE.role==='admin'||ONLINE.role==='manager',n=appsNew().filter(appMine).length;
- const row=a=>`<tr><td style="min-width:130px">${edit?`<select data-change="appst" data-id="${esc(a.id)}" data-v="${esc(a.updated_at||'')}">${Object.entries(AST).map(([k,l])=>`<option value="${k}" ${k===a.status?'selected':''}>${l}</option>`).join('')}</select>`:chip(AST[a.status]||a.status,'')}</td><td style="min-width:180px">${esc(a.classes?.title||'')}</td><td>${esc(a.name)}</td><td style="white-space:nowrap">${esc(a.phone)}</td><td>${a.people}명</td><td style="min-width:160px;white-space:pre-wrap">${esc(a.message||'')}</td><td style="white-space:nowrap">${dayOf(a.created_at)}</td><td>${B('문자 문구','appmsg',{id:a.id},'sm')}</td></tr>`;
+ const row=a=>`<tr><td style="min-width:130px">${edit?`<select data-change="appst" data-id="${esc(a.id)}" data-v="${esc(a.updated_at||'')}">${Object.entries(AST).map(([k,l])=>`<option value="${k}" ${k===a.status?'selected':''}>${l}</option>`).join('')}</select>`:chip(AST[a.status]||a.status,'')}</td><td style="min-width:180px">${esc(a.classes?.title||'')}</td><td>${esc(a.name)}</td><td style="white-space:nowrap">${esc(a.phone)}</td><td>${a.people}명</td><td style="min-width:160px;white-space:pre-wrap">${esc(a.message||'')}</td><td style="white-space:nowrap">${dayOf(a.created_at)}</td><td>${B('문자 문구','appmsg',{id:a.id},'sm')} ${B('수료서','cert',{k:'o',id:a.id},'sm')}</td></tr>`;
  return `<div class="card"><h3>온라인 클래스 신청 (사용자 웹) <span class="row">${chip(n+'건 새 신청',n?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err||ONLINE.appErr?`<div class="err">${esc(ONLINE.err||ONLINE.appErr)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>클래스</th><th>신청자</th><th>연락처</th><th>인원</th><th>남긴 말</th><th>받은 날</th><th></th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">아직 들어온 신청이 없어요. 30초마다 새로 확인해요.</div>`}<p class="small muted mt2">연락했으면 ‘연락함’, 자리를 잡았으면 ‘확정’으로 바꿔요. 상태는 신청한 사람의 ‘내 주문·신청’에도 보여요.</p></div>`;
 }
 
@@ -3481,6 +3481,44 @@ async function elderRedo(b,parts,memo){
  S.tasks.push({id:uid('t'),text:`${e.name||'무형유산 보유자'} 선생님께 고친 내용 다시 여쭙기 — ${b.title}`,due:day(2),done:false,ref:KIND[b.kind],bid:b.id,hid:b.hid,time:''});
  save();render();toast('고친 초안이 나왔어요. 매니저 확인 뒤 보유자께 다시 여쭤요');
 }
+/* 수료서 (2026-12-15): 신청 줄의 ‘수료서’ → 이름·클래스·날짜·보유자를 확인하고 A4 가로로 인쇄하거나 PDF로 저장 */
+function certHtml(c){
+ const e=x=>esc(x||''),logo=new URL('photos/gongmyeong-logo.png',location.href).href;
+ return `<!doctype html><meta charset="utf-8"><title>수료서 · ${e(c.name)}</title><style>
+@page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:0;background:#fff;color:#3a332c;font-family:'Noto Serif KR','Nanum Myeongjo','Apple SD Gothic Neo',serif;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:297mm;height:210mm;padding:11mm;background:#faf6ee}.o{height:100%;border:1.6mm solid #5a4a3a;padding:2mm}.i{height:100%;border:.4mm solid #5a4a3a;display:flex;flex-direction:column;align-items:center;padding:9mm 20mm 9mm;text-align:center}
+.logo{height:26mm}.ttl{font-size:15mm;letter-spacing:6mm;margin:5mm 0 0 6mm;font-weight:700}.sub{font-size:3.6mm;letter-spacing:1.4mm;color:#8a7a68;margin-top:2mm}
+.nm{margin-top:11mm;font-size:10mm;font-weight:700;border-bottom:.4mm solid #5a4a3a;padding:0 12mm 1.5mm}.nm small{font-size:5.5mm;font-weight:400;margin-left:2mm}
+.tx{margin-top:9mm;font-size:5mm;line-height:1.95}.tx b{font-weight:700}
+.dt{margin-top:7mm;font-size:4.2mm;color:#6b5d4e}
+.ft{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:flex-end;font-size:4.2mm}.ft .is{text-align:right}.ft .gm{font-size:6mm;font-weight:700;letter-spacing:1mm}
+.seal{display:inline-block;margin-left:4mm;width:17mm;height:17mm;border:.7mm solid #a33a2e;color:#a33a2e;border-radius:2mm;font-size:5.6mm;line-height:1.1;font-weight:700;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;text-align:center}
+</style><div class="pg"><div class="o"><div class="i">
+<img class="logo" src="${logo}" alt="공명 로고"><div class="ttl">수료서</div><div class="sub">CERTIFICATE OF COMPLETION</div>
+<div class="nm">${e(c.name)}<small>님</small></div>
+<div class="tx">위 사람은 ${c.holder?`<b>${e(c.holder)}</b>와 함께하는 `:''}<b>‘${e(c.title)}’</b><br>원데이 클래스를 수료하였기에 이 증서를 드립니다.</div>
+${c.date?`<div class="dt">클래스 일자 ${e(c.date)}</div>`:''}
+<div class="ft"><div>${e(c.issued)}</div><div class="is"><span class="gm">공명</span><span class="seal"><span>共<br>鳴</span></span></div></div>
+</div></div></div>`;
+}
+function certData(d){
+ let name='',title='',hid='',date='',c;
+ if(d.k==='o'){const a=(ONLINE.apps||[]).find(x=>x.id===d.id);if(!a)return null;name=a.name;title=a.classes?.title||'';hid=DBHID[a.classes?.item_id]||'';c=S.classes.find(x=>'gm-'+x.id===a.class_id)||S.classes.find(x=>x.name===title)}
+ else{const a=S.applications.find(x=>x.id===d.id);if(!a)return null;name=a.name;c=cls(a.classId);title=(c||{}).name||''}
+ if(c){hid=hid||c.hid;date=c.date||''}
+ const e=(S.elders.find(x=>x.hid===hid)||{}).name||'',person=e.replace(/\s*선생님$/,'');
+ return {name,title,date,holder:hid?`${heri(hid).name||''} 보유자${person?' '+person:''}`:''};
+}
+function certModal(d){
+ const c=certData(d);if(!c)return;const t=new Date(),today=t.getFullYear()+'년 '+(t.getMonth()+1)+'월 '+t.getDate()+'일';
+ const f=(id,l,v)=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}"></div>`;
+ modal('수료서 만들기',`<p class="small muted">칸을 확인하고 ‘인쇄·PDF 저장’을 눌러요. 새 창에서 인쇄 대화상자의 ‘PDF로 저장’을 고르면 파일이 돼요.</p>${f('cn','참가자 이름',c.name)}${f('ct','클래스 이름',c.title)}${f('ch','무형유산 보유자',c.holder)}${f('cd','클래스 일자 (예: 2026년 12월 20일)',c.date?(c.date.replace(/^(\d+)-(\d+)-(\d+)$/,(m,y,mo,da)=>`${y}년 ${+mo}월 ${+da}일`)):'')}${f('ci','발급일',today)}`,B('인쇄·PDF 저장','certprint',{},'pri'));
+}
+function certPrint(){
+ const v=id=>($('#'+id).value||'').trim(),name=v('cn');if(!name)return toast('참가자 이름을 적어 주세요');
+ const w=window.open('','_blank');if(!w)return toast('새 창이 막혔어요. 팝업을 허용해 주세요');
+ w.document.write(certHtml({name,title:v('ct'),holder:v('ch'),date:v('cd'),issued:v('ci')}));w.document.close();setTimeout(()=>w.print(),600);
+}
 function elderPrint(b){
  const e=S.elders.find(x=>x.id===b.elderId)||{},lines=elderPaperLines(b)||[],need=[...new Set(elderNeeds(b))];
  const w=window.open('','_blank');if(!w)return toast('새 창이 막혔어요. 팝업을 허용해 주세요');
@@ -3509,7 +3547,7 @@ function vInbox(){
  const nb=(t,x)=>NX[x.status]?B(NX[x.status][1],'istep',{t,id:x.id,to:NX[x.status][0]},'ok sm'):`<span class="chip ${x.status==='cancel'?'':'green'}">${x.status==='cancel'?'취소됨':'끝났어요'}</span>`;
  const sel=(t,id,v,M)=>`<select data-t="${t}" data-id="${id}" data-f="status">${Object.entries(M).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('')}</select>`;
  let body='';
- if(ui.itab==='apps')body=vOnlineApps()+`<h3 class="mt">이 컴퓨터의 예시 신청</h3>`+(apps.length?`<div class="tw"><table><tr><th>상태</th><th>클래스</th><th>신청자</th><th>연락처</th><th>인원</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${apps.map(a=>`<tr><td style="min-width:140px">${sel('applications',a.id,a.status,L)}</td><td>${esc(cls(a.classId)?.name||'')}</td><td>${esc(a.name)}</td><td>${esc(a.phone)}</td><td>${a.people}명</td><td>${a.at}</td><td>${nb('applications',a)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'a',id:a.id},'sm')}${B('① 보유자께 보낼 글','brief',{k:'a',id:a.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">예시 신청이 없어요.</div></div>');
+ if(ui.itab==='apps')body=vOnlineApps()+`<h3 class="mt">이 컴퓨터의 예시 신청</h3>`+(apps.length?`<div class="tw"><table><tr><th>상태</th><th>클래스</th><th>신청자</th><th>연락처</th><th>인원</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${apps.map(a=>`<tr><td style="min-width:140px">${sel('applications',a.id,a.status,L)}</td><td>${esc(cls(a.classId)?.name||'')}</td><td>${esc(a.name)}</td><td>${esc(a.phone)}</td><td>${a.people}명</td><td>${a.at}</td><td>${nb('applications',a)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'a',id:a.id},'sm')+' '+B('수료서','cert',{k:'a',id:a.id},'sm')}${B('① 보유자께 보낼 글','brief',{k:'a',id:a.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">예시 신청이 없어요.</div></div>');
  else if(ui.itab==='asks')body=vAsks();
  else body=(SB&&!SBS?'':vOnlineOrders())+`<h3 class="mt">이 컴퓨터의 예시 주문</h3>`+(ords.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>주문자</th><th>연락처</th><th>수량</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${ords.map(o=>`<tr><td style="min-width:140px">${sel('orders',o.id,o.status,O)}</td><td>${esc(prd(o.productId)?.name||'')}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${o.qty}개</td><td>${o.at}</td><td>${nb('orders',o)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'o',id:o.id},'sm')}${B('① 보유자께 보낼 글','brief',{k:'o',id:o.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">굿즈 주문이 아직 없어요.</div></div>');
  return ph('손님 응대','신청·주문·문의 답하기','새로 들어온 신청·주문·문의에 답해요. 사용자 웹에서 들어온 것들이에요. 상담 없이 신청·주문이 이뤄지고, 여기서 답하고, 들어온 신청 소식을 무형유산 보유자께 알려 드려요.')+
@@ -3735,6 +3773,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
   const txt=d.k==='a'?(()=>{const c=cls(a.classId)||{};return `${a.name}님, 안녕하세요. 공명입니다.\n‘${c.name}’ 신청이 접수됐어요.\n일정 ${mdk(c.date)} ${c.time} / 장소 ${c.place} / ${a.people}명\n자세한 안내는 선생님께 확인한 뒤 이틀 안에 다시 연락드릴게요.`})():(()=>{const p=prd(a.productId)||{};return `${a.name}님, 안녕하세요. 공명입니다.\n‘${p.name}’ ${a.qty}개 주문이 접수됐어요.\n결제·배송 안내는 확인한 뒤 이틀 안에 다시 연락드릴게요.`})();
   tmp.t=txt;modal('답장 초안 (시안 문구)',`<div class="pre">${esc(txt)}</div><p class="small muted mt2">고쳐서 보내세요. 이 시안은 문자를 직접 보내지 않아요.</p>`,B('복사','copyt',{},'pri'))},
  /* 온라인 신청자에게 보낼 문자 문구. 상태에 맞춰 고르고, 직원이 복사해서 직접 보낸다 */
+ cert(d){certModal(d)},certprint(){certPrint()},
  appmsg(d){
   const a=(ONLINE.apps||[]).find(x=>x.id===d.id);if(!a)return;
   const t=a.classes?.title||'클래스',hi=`${a.name}님, 안녕하세요. 공명입니다.\n`;
