@@ -859,3 +859,8 @@ body{top:0!important}
   .gd-c>*{max-width:800px}
   .gd-pic{max-width:800px}
 }
+/* 굿즈 상세 글(가운데 칸): 문장마다 한 줄, 긴 문장은 줄 길이를 고르게 나누고 단어 중간에서는 끊지 않는다 */
+.gd-c p .sn{display:block;text-wrap:balance}
+.gd-c p br{display:none}
+.gd-c p .sn+.sn{margin-top:.15em}
+.gd p{word-break:keep-all;overflow-wrap:normal}

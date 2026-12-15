@@ -77,7 +77,10 @@
   /* 상세페이지: DB 칸(Minji 설계, data/goods/README.md 2장 순서)을 그대로 그린다. 빈 칸은 건너뛴다 */
   const rowsOf = (v) => (Array.isArray(v) ? v : []).filter((r) => r && typeof r === 'object');
   const sec = (title, body) => (body ? `<section class="gd-sec">${title ? `<h3 class="gd-t">${tx(title)}</h3>` : ''}${body}</section>` : '');
-  const para = (v) => (v ? `<p>${tx(v)}</p>` : '');
+  /* 글 문단: 빈 줄로 나뉜 덩어리는 문단(<p>)으로, 문장은 <span class="sn">으로 감싼다.
+     가운데 정렬 칸(.gd-c)에서는 문장마다 한 줄씩 끊어 읽기 쉽게(style.css), 다른 곳은 그대로 이어서 보인다 */
+  const sents = (line) => line.split(/(?<=[.!?…]["'”’」』)\]]*)\s+/).filter(Boolean).map((t) => `<span class="sn">${esc(t)}</span>`).join(' ');
+  const para = (v) => (v ? String(v).split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean).map((b) => `<p>${b.split('\n').map(sents).join('<br>')}</p>`).join('') : '');
   const table = (pairs) => {
     const rows = pairs.filter(([, v]) => v != null && v !== '');
     return rows.length ? `<table class="gd-table"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${tx(k)}</th><td>${tx(v)}</td></tr>`).join('')}</tbody></table>` : '';
@@ -372,7 +375,7 @@
       block('포인트', '이 물건만의 이야기', points + (swatch ? `<ul class="gd-swatch">${swatch}</ul>` : '')), pic(),
       block('문양', '담긴 무늬와 뜻', motifs, 'cream'),
       block('만든 사람', '만든 사람', (maker.src ? `<figure class="gd-img"><img src="${esc(maker.src)}" alt="${esc(maker.alt)}" loading="lazy">${maker.cap ? `<figcaption class="gd-cap">${tx(maker.cap)}</figcaption>` : ''}</figure>` : '') + para(p.story_maker)),
-      block('과정', '만드는 과정', steps(rowsOf(p.process_steps), '단계', '설명')),
+      /* 2026-12-15 사용자 요청: 굿즈 상세에서는 '만드는 과정' 칸을 뺀다 */
       block('사용 장면', '이럴 때 곁에', cards(rowsOf(p.use_scenes), '장면'), 'cream'), pic(),
       block('추천', '이런 분께 권해요', cards(rowsOf(p.recommend_for), '내용')),
       block('상자', '상자를 열면', box ? `<ol class="gd-steps gd-box">${box}</ol>` : '', 'cream'),
