@@ -197,8 +197,8 @@
     website: 'https://gongmyeong-web.vercel.app/past-life', picture: 'design/logo.png' };
   /* 인스타에서 바로 못 받을 때 보여 줄 게시물(최신이 앞). 새 글은 키가 살아 있으면 자동으로 보인다 */
   const IG_SAVED = [
-    { link: '', image: 'images/insta/saved-1-eomtaejo.webp', type: 'carousel', caption: '소목장 보유자 엄태조' },
-    { link: '', image: 'images/insta/saved-2-kimyongun.webp', type: 'carousel', caption: '조각장 보유자 김용운' },
+    { link: '', image: 'images/insta/saved-1-somokjang.webp', type: 'carousel', caption: '소목장 보유자 엄태조' },
+    { link: '', image: 'images/insta/saved-2-jogakjang.webp', type: 'carousel', caption: '조각장 보유자 김용운' },
     { link: '', image: 'images/insta/saved-3-pastlife.webp', type: 'carousel', caption: '전생의 나는 어떤 장인이었을까?' }
   ];
   let igProfile = IG_PROFILE;
