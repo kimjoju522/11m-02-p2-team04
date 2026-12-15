@@ -973,3 +973,5 @@ html:has(body:not([data-view="home"])){scrollbar-gutter:stable both-edges}
   .room-gal figcaption{margin-top:8px;font-size:11px;line-height:1.45;max-width:none}
   .room-gal figcaption b{font-size:12.5px}
 }
+/* 2026-12-15 메뉴 1번이 '무형유산 보유자'로 길어져서: 휴대폰 메뉴 칸을 글 길이만큼 나누고 양옆 여백을 둔다 */
+@media (max-width:720px){.topbar .menu a{flex:1 1 auto;padding-left:6px;padding-right:6px}}
