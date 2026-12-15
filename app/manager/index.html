@@ -908,6 +908,23 @@ body:has(.acct[open]) .aitip,body.navopen .aitip{display:none}
 .sidefoot{margin-top:auto}
 .sidefoot+.nav.meline{margin-top:10px}
 @media(max-width:900px){.nav.meline{margin:8px 0 4px;border-top:1px solid var(--line2)}}
+
+/* 내 계정 쪽 여백·정렬 맞춤 (2026-12-16): 왼쪽·오른쪽 두 줄로 쌓아 카드 사이 빈칸을 없애고, 카드 안 간격을 한 규칙으로 */
+.mepg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;max-width:1040px}
+.mepg .meai{grid-row:auto}
+.mecol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.mecard{padding:20px;margin:0}
+.mecard h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 14px;font-size:15.5px}
+.mecard h3 .small{font-weight:400}
+.mecard .medesc{margin:-6px 0 14px;font-size:13px;line-height:1.55}
+.mecard .mebtns{margin-top:14px;gap:8px}
+.mecard .tw{margin:0}
+.mecard td.nw,.mecard th.nw{white-space:nowrap}
+.mecard .aioff{margin:0}
+.mepg .meai .aipop.myai h4{margin:0 0 6px}
+.mepg .meai .aipop.myai .seg{margin:0 0 14px}
+.mepg .meai .aipop.myai>:last-child{margin-bottom:0}
+@media(max-width:900px){.mepg{display:flex;flex-direction:column}.mecol{display:contents}.meinfo{order:1}.meai{order:2}.mecol>.mecard:not(.meinfo):not(.meai){order:3}}
 </style>
 </head>
 <body>
@@ -1602,14 +1619,16 @@ function vMe(){
  const hi=S.costLog.reduce((n,c)=>n+c.high,0),li=S.costLog.reduce((n,c)=>n+c.light,0),big=document.documentElement.classList.contains('big');
  const recent=S.costLog.slice(-5).reverse();
  return ph('내 정보·설정','내 계정','내 정보와 AI 설정을 여기서 바꿔요. 이 컴퓨터·브라우저에 저장되고, 다른 사람의 설정은 바뀌지 않아요.')+
- `<div class="mepg">
- <section class="card mecard"><h3>내 정보</h3><div class="meid"><span class="mav big" aria-hidden="true">${esc(String(S.user||'나').trim().slice(0,1))}</span><div><b>${esc(S.user||'')}</b><div class="small muted">${esc(ROLEL[sess.role]||'운영 매니저')}${HOSTED?' · 직원 계정':''}</div></div></div>
-  <div class="row mt2">${B('비밀번호 바꾸기','chcode',{},'sm')}${B('나가기','logout',{},'sm ghost')}</div></section>
- <section class="card mecard meai"><h3>AI 설정 <span class="small muted">지금: ${esc(aiLabel())}</span></h3><p class="small muted">하는 일마다 어떤 AI가 글을 쓸지 골라요. 바꾸면 바로 저장돼요.</p><div class="aipop myai mt2">${aiPickHtml(true)}</div></section>
- <section class="card mecard"><h3>AI 사용 기록 <span class="small muted">${hi+li}회</span></h3>${recent.length?`<div class="tw"><table><tr><th>날짜</th><th>요청</th><th>AI</th></tr>${recent.map(c=>`<tr><td>${c.at}</td><td>${esc(c.title)}</td><td class="muted">${esc(c.via||'예시 문구')}</td></tr>`).join('')}</table></div>${S.costLog.length>5?`<div class="mt2">${B('전체 기록 보기','cost',{},'sm ghost')}</div>`:''}`:'<div class="empty">아직 AI에 맡긴 일이 없어요.</div>'}</section>
+ `<div class="mepg"><div class="mecol">
+ <section class="card mecard meinfo"><h3>내 정보</h3><div class="meid"><span class="mav big" aria-hidden="true">${esc(String(S.user||'나').trim().slice(0,1))}</span><div><b>${esc(S.user||'')}</b><div class="small muted">${esc(ROLEL[sess.role]||'운영 매니저')}${HOSTED?' · 직원 계정':''}</div></div></div>
+  <div class="row mebtns">${B('비밀번호 바꾸기','chcode',{},'sm')}${B('나가기','logout',{},'sm ghost')}</div></section>
+
+ <section class="card mecard"><h3>AI 사용 기록 <span class="small muted">${hi+li}회</span></h3>${recent.length?`<div class="tw"><table><tr><th class="nw">날짜</th><th>요청</th><th>AI</th></tr>${recent.map(c=>`<tr><td class="nw">${c.at}</td><td>${esc(c.title)}</td><td class="muted">${esc(c.via||'예시 문구')}</td></tr>`).join('')}</table></div>${S.costLog.length>5?`<div class="mebtns">${B('전체 기록 보기','cost',{},'sm ghost')}</div>`:''}`:'<div class="empty">아직 AI에 맡긴 일이 없어요.</div>'}</section>
  <section class="card mecard"><h3>화면</h3><label class="aioff"><input type="checkbox" data-act="fontbig" ${big?'checked':''}> 글씨 크게 보기</label></section>
- ${isAdmin()?`<section class="card mecard"><h3>계정 관리 <span class="small muted">총괄 관리자만</span></h3><p class="small muted">운영 매니저 계정을 만들고, 비밀번호를 새로 정해 줘요.</p><div class="mt2">${B(HOSTED?'계정 관리 열기':'운영 매니저 계정 관리','accts',{},'sm')}</div></section>`:''}
- </div>`;
+ ${isAdmin()?`<section class="card mecard"><h3>계정 관리 <span class="small muted">총괄 관리자만</span></h3><p class="small muted medesc">운영 매니저 계정을 만들고, 비밀번호를 새로 정해 줘요.</p><div>${B(HOSTED?'계정 관리 열기':'운영 매니저 계정 관리','accts',{},'sm')}</div></section>`:''}
+ </div><div class="mecol">
+ <section class="card mecard meai"><h3>AI 설정 <span class="small muted">지금: ${esc(aiLabel())}</span></h3><p class="small muted medesc">하는 일마다 어떤 AI가 글을 쓸지 골라요. 바꾸면 바로 저장돼요.</p><div class="aipop myai">${aiPickHtml(true)}</div></section>
+ </div></div>`;
 }
 function renderTop(){
  const hi=S.costLog.reduce((n,c)=>n+c.high,0),li=S.costLog.reduce((n,c)=>n+c.light,0);
