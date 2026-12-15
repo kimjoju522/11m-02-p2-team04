@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>공명 · 운영 매니저 웹</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f6f1e9;--card:#fffdf9;--ink:#231d18;--ink2:#3a322b;--muted:#7a6f64;--line:#e2d8ca;--red:#b8332a;--red-s:#f6e1dd;--gold:#c9962e;--gold-s:#fbf1d8;--green:#3e8e63;--green-s:#e1f0e7;--blue:#3b6fb6;--blue-s:#e1eaf7;--vio:#7a5aa6;--vio-s:#ece6f5;--gray-s:#efe8df;--r:12px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -649,6 +651,64 @@ body.hbdock .hbtopw{display:none}
 /* 직원 계정 연결 전: 화면 맨 위 한 줄 알림 */
 .sbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue,#3b6fb6);border-radius:10px;padding:8px 10px 8px 14px;margin-bottom:14px;font-size:13.5px}
 .sbbar>span{flex:1 1 260px;min-width:0}.sbbar .btn{flex:none}
+/* ───── 사용자 웹 톤 (2026-12-15 피드백: 사용자 웹과 톤앤매너 맞추기 · 글은 최소한 · 빈 칸은 테두리로) ─────
+   사용자 웹처럼 흰 바탕·검정 글·얇은 1px 선·거의 각진 모서리·그림자 없음. 큰 제목만 명조(Noto Serif KR).
+   색은 급한 것(빨강)에만 쓰고, 나머지 표시는 검정·회색. 종류 칩은 글자 이름이 있으니 테두리만. */
+:root{--dk:#2e2e30;--dk-h:#48484b;--paper:#f7f7f7;--card:#fff;--ink:#262628;--ink2:#333;--muted:#6b6b6b;--line:#e3e3e3;--gray-s:#f2f2f2;
+ --accent:var(--dk);--accent-h:var(--dk-h);--accent-s:#f0f0f0;--mark:var(--dk);--kick:#6b6b6b;--r:4px;
+ --k-class:#5b5b60;--k-goods:#5b5b60;--k-quiz:#5b5b60;
+ --serif:"Noto Serif KR","Nanum Myeongjo",serif;
+ --k-class-s:#ececee;--k-class-t:#333;--k-goods-s:#ececee;--k-goods-t:#333;--k-quiz-s:#ececee;--k-quiz-t:#333;--green:#5b5b60;--green-s:#ececee;--green-t:#3a3a3d;--vio-s:#fff;--vio:#333;--blue-s:#f2f2f2;--gold-s:#f5f5f2}
+body{background:var(--paper)}
+h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
+.side{border-right:1px solid var(--line);box-shadow:none}
+.top{background:#fff}
+.card,.ckcard,.nextcard,.qcard,.sbbar{border-radius:var(--r);box-shadow:none}
+.btn{border-radius:4px;border-width:1px}
+.btn.dark,.btn.pri,.btn.ai{background:var(--dk);border-color:var(--dk);color:#fff}.btn.dark:hover,.btn.pri:hover,.btn.ai:hover{background:var(--dk-h)}
+.f input,.f select,.f textarea{border-radius:4px;border-width:1px;border-color:#d6d6d6}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--dk);outline:none;box-shadow:0 0 0 1px var(--dk)}
+.chip{border-radius:3px;font-weight:700}
+.chip.k-class,.chip.k-goods,.chip.k-quiz,.chip.vio,.chip.blue{background:#fff;border:1px solid #cfcfcf;color:#333;padding:0 7px}
+.banner,.carwarn,.gap,.infob,.memo{border-radius:4px;border:1px solid var(--line);background:#fafafa}
+.promo{border-radius:4px;background:var(--dk)}.promo button{background:#fff;color:var(--dk);border-radius:4px}
+.nav{border-radius:4px}.nav.on,.nav.on:hover{background:var(--dk);color:#fff}.nav.on .ic{color:#fff}.nav.on .dot{background:#fff}
+.nav .n{background:var(--red)}
+.ng{margin-top:16px;color:#8a8a8a;font-weight:600}
+.opts label{border-radius:4px}.opts label:has(input:checked){border-color:var(--dk);background:#fff;box-shadow:inset 0 0 0 1px var(--dk)}
+.tabs button,.seg,.seg button{border-radius:4px}.tabs button.on,.seg button.on{background:var(--dk);color:#fff}
+.ckbar,.ckbar i{border-radius:0}.ckbar i{background:var(--dk)}
+.err{border-radius:4px;border-width:1px}
+/* 홈: 노랑·분홍 칸 대신 흰 칸 + 얇은 선. 급한 것만 빨간 숫자 */
+.dfs,.dfs.warn,.dfs.hot,.dt,.dt.y,.dt.r{background:#fff;border:1px solid var(--line);border-radius:4px}
+.dfs.hot,.dt.r{border-color:var(--dk)}
+.dfs .dfn,.dfs.warn .dfn{background:#f2f2f2;color:#333}.dfs.hot .dfn{background:var(--red);color:#fff}
+.dt.y .dd{background:#9a9a9a}.dt.ok{background:#fff}.dt.ok .dd{background:#cfcfcf}
+.btn.k{background:var(--dk)!important;border-color:var(--dk)!important;color:#fff}
+.demochip{background:#fff;color:var(--muted);border-color:var(--line);border-radius:3px}
+.mw{background:#f2f2f2!important;color:#333!important}
+/* 내 차례 칸: 파랑 대신 검정 테두리 */
+.dsteps span{border-radius:3px;background:#f5f5f5}.dsteps span.on{background:#fff;outline:1.5px solid var(--dk);color:var(--dk)}
+.f.miss>label:has(.req)::after{display:none}
+.btn.ok{background:var(--dk);border-color:var(--dk);color:#fff}.btn.ok:hover{background:var(--dk-h)}
+.gbox{border-radius:4px}.gbox h1{font-family:var(--serif)}
+/* 제목 옆 ? : 설명은 누를 때만 */
+.h1row{display:flex;align-items:center;gap:8px;position:relative;margin-bottom:18px}
+.h1row h1{margin:0}
+.subq{position:relative}
+.subq summary{list-style:none;display:grid;place-items:center;width:26px;height:26px;border:1px solid #bdbdbd;border-radius:50%;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;background:#fff}
+.subq summary::-webkit-details-marker{display:none}
+.subq[open] summary,.subq summary:hover{border-color:var(--dk);color:var(--dk)}
+.subq .sub{position:absolute;left:0;top:34px;z-index:12;width:min(440px,78vw);margin:0;padding:12px 14px;background:#fff;border:1px solid var(--dk);font-size:14px;color:var(--ink2);line-height:1.6}
+/* 빈 필수 칸: 글 대신 테두리 + 이름 옆 작은 점 */
+.f.miss input,.f.miss textarea,.f.miss select,input.miss,textarea.miss,select.miss{border:1.5px solid var(--red)!important;background:#fff}
+.opts.miss{outline:1.5px solid var(--red);outline-offset:4px;border-radius:4px}
+.f.miss>label::after,.mdot{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:3px}
+.gmiss{display:inline-block;font-size:12px;font-weight:600;color:var(--red-t,#a8404d);background:#fff;border:1px dashed var(--red);border-radius:3px;padding:0 6px;min-width:28px}
+/* 그래프: 종류마다 다른 색 대신 한 톤(회색)의 밝기 차이. 급한 것만 붉은색 */
+.dsteps span.on,.nav.on{box-shadow:none}
+/* ? 설명: 휴대폰에서 화면 밖으로 나가지 않게 제목 줄 기준으로 펼친다 */
+.subq{position:static}.subq .sub{left:0;right:auto;width:min(440px,100%)}
 </style>
 </head>
 <body>
@@ -810,12 +870,12 @@ function fixOldTasks(s){
 /* 메뉴: 하는 일 순서대로 (만들기 → 올리기 전 확인 → 손님 응대), 이름은 화면의 버튼 말과 같게 */
 const NAV=[
  {g:'',s:'',items:[['home','홈']]},
- {g:'원데이 클래스',s:'사용자 웹 클래스',items:[['classes','클래스 개설·올리기']]},
- {g:'굿즈',s:'사용자 웹 굿즈샵',items:[['gpage','상세페이지 만들기'],['shop','판매·재고 관리']]},
- {g:'마케팅 캐러셀',s:'인스타 카드뉴스 · AI 초안',items:[['carousel','주제 고르기·만들기'],['review','확인·게시물 올리기']]},
- {g:'손님 응대',s:'답장이 필요해요',items:[['inbox','신청·주문·문의 답하기']]},
- {g:'일정·성과',s:'필요할 때',items:[['tasks','일정·할 일'],['stats','성과·통계']]},
- {g:'설정',s:'총괄 관리자',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
+ /* 2026-12-15: 하는 일 기준 4묶음 (만들기 · 확인·올리기 · 답하기 · 성과) */
+ {g:'만들기',s:'',items:[['classes','클래스 개설·올리기'],['gpage','상세페이지 만들기'],['carousel','카드뉴스 만들기']]},
+ {g:'확인·올리기',s:'',items:[['review','확인·게시물 올리기'],['shop','판매·재고 관리']]},
+ {g:'답하기',s:'',items:[['inbox','신청·주문·문의 답하기']]},
+ {g:'성과',s:'',items:[['tasks','일정·할 일'],['stats','성과·통계']]},
+ {g:'설정',s:'',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
 ];
 const WHO=['처음 해 보는 분','친구·연인과','혼자 조용히','사진 남기고 싶은 분'];
 const QS={
@@ -1296,7 +1356,7 @@ function hbNews(){try{return newCount()+onlineNew().length+appsNew().length+asks
 function renderSide(){
  /* 좁은 화면(900px 이하)에서는 메뉴를 접어 두고 '메뉴' 버튼으로 연다 (2026-12-11: 반응형) */
  let tot=0;
- const navHtml=NAV.filter(g=>g.g!=='설정'||isAdmin()).map(g=>(g.g?`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`:'')+g.items.map(([k,l])=>{
+ const navHtml=NAV.filter(g=>g.g!=='설정'||isAdmin()).map(g=>(g.g?`<div class="ng"><span>${g.g}</span>${g.s?`<i>${g.s}</i>`:''}</div>`:'')+g.items.map(([k,l])=>{
   const n=k==='shop'?unsoldGoods().length:k==='classes'?unlistedClasses().length:k==='tasks'?openTasks().filter(x=>x.due<=today()).length:k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
   return `<button class="nav ${ui.route===k||(k==='carousel'&&TOPICS.includes(ui.route))?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
@@ -1538,7 +1598,7 @@ function vMonitor(){
  <p class="small muted mt2">같이 쓰는 자료(온라인 주문·상품·문의)에서 겹침을 확인해요. 클래스·할 일·홍보물은 컴퓨터마다 따로 저장돼서 다른 컴퓨터끼리는 부딪히지 않아요.</p></div>`;
 }
 const KICK={'보기·관리':'홈','만들기':'마케팅 캐러셀','확인·처리':'확인·응대','올리기 전 확인':'사용자 웹에 올리기','사용자 웹에 올리기':'사용자 웹에 올리기','손님 응대':'손님 응대','설정':'관리자 전용'};
-const ph=(k,t,s)=>`<div class="kick">${(k=>KICK[k]||k)(String(k).replace(/\s*·\s*AI (사용|없음)$/,''))}</div><h1>${t}</h1><p class="sub">${s||''}</p>`;
+const ph=(k,t,s)=>`<div class="kick">${(k=>KICK[k]||k)(String(k).replace(/\s*·\s*AI (사용|없음)$/,''))}</div><div class="h1row"><h1>${t}</h1>${s?`<details class="subq"><summary aria-label="이 화면 설명">?</summary><p class="sub">${s}</p></details>`:''}</div>`;
 let TREND=null,TRO=0;
 /* 기간 추이 카드 (홈·테스트 통계가 함께 씀). pts=[[날짜, 수]], pr=month|week|all, tabs=[[키, 이름, 단위, 색]] */
 const kday=v=>{v=String(v||'');if(v.length>10&&v.includes('T')){const x=new Date(v);if(!isNaN(x))return iso(x)}return v.slice(0,10)};
@@ -1628,8 +1688,14 @@ function render(){
  document.body.classList.toggle('rhome',ui.route==='home');renderSide();renderTop();
  const V={home:()=>vHome(),gpage:vGpage,carousel:vCarousel,notice:()=>vWiz('notice'),stats:()=>vHome('stats'),tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:()=>tplCard()+vApi(),monitor:vMonitor};
  $('#view').innerHTML=sbBar()+(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
- glueDots($('#view'));paintTpl();drawTrend();
+ glueDots($('#view'));paintTpl();drawTrend();markMiss();
 }
+/* 빈 필수 칸 테두리 (2026-12-15): '빠진 정보가 있어요' 글 대신 그 칸에 빨간 테두리. 첫 칸으로 커서를 옮긴다 */
+function markMiss(){const W=ui.wiz&&ui.wiz[ui.route];if(!W||!(W.missK||[]).length)return;let first=null;
+ W.missK.forEach(k=>document.querySelectorAll(`#view [data-w="${k}"],#view [data-wm="${k}"]`).forEach(el=>{const box=el.type==='checkbox'||el.type==='radio'?(el.closest('.opts')||el):el;box.classList.add('miss');(el.closest('.f')||box).classList.add('miss');first=first||el}));
+ if(first&&W.missFocus){W.missFocus=false;first.scrollIntoView({block:'center'});first.focus({preventScroll:true})}}
+/* 채우기 시작하면 그 칸 테두리를 지운다 */
+document.addEventListener('input',e=>{const el=e.target;if(!el.closest||!el.closest('.miss'))return;const W=ui.wiz&&ui.wiz[ui.route],k=el.dataset.w||el.dataset.wm;if(W&&k&&W.missK)W.missK=W.missK.filter(x=>x!==k);el.classList.remove('miss');el.closest('.f')?.classList.remove('miss');el.closest('.opts')?.classList.remove('miss')},true);
 /* 가운뎃점·괄호·따옴표 옆에서 줄이 바뀌어 '판매(사진', '열기’를'처럼 한 덩어리가 둘로 쪼개지지 않게 보이지 않는 이음표(U+2060)를 넣는다 */
 function glueDots(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const t=n.nodeValue;if(!/[·()‘’“”]/.test(t))continue;const p=n.parentElement;if(p&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))continue;n.nodeValue=t.replace(/(\S)(?=[·(‘“])/g,'$1\u2060').replace(/([·)’”])(?=\S)/g,'$1\u2060')}}
 const go=r=>{ui.route=r;ui.navOpen=false;if(ui.tour!=null&&r!=='home'){ui.tour=null;tourShow()}render();window.scrollTo(0,0);if(r==='monitor')loadAudit()};
@@ -2043,7 +2109,7 @@ function gnewSave(fd){
 }
 const gBtn=(l,a,d,c)=>B(l,a,d,c).replace('<button ','<button type="button" ');
 function gPreview(p,d){
- const a=d.ai||{},h=heri(p.hid),alc=HIDDB[p.hid]==='hahyangju',M=t=>`<span class="gmiss">미입력 · ${t}</span>`,ul=arr=>(arr||[]).filter(Boolean).length?`<ul>${arr.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+ const a=d.ai||{},h=heri(p.hid),alc=HIDDB[p.hid]==='hahyangju',M=t=>`<span class="gmiss">${t}</span>`,ul=arr=>(arr||[]).filter(Boolean).length?`<ul>${arr.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
  const sec=(t,body)=>body?`<section><h4>${t}</h4>${body}</section>`:'';
  const ship=[d.ship_fee===''?'':+d.ship_fee===0?'무료 배송':'배송비 '+won(+d.ship_fee),d.lead_days===''?'':(d.ship_type==='주문 제작'?'주문 제작 · 주문 후 약 ':'결제 후 ')+d.lead_days+'일 안에 출고'].filter(Boolean).join(' · ');
  const spec=[['크기',d.size,1],['무게',d.weight_g?'약 '+d.weight_g+'g':'',0],['소재',d.materials,1],['구성',d.pack,1],['만든 곳',d.maker,0],['제조국',d.origin,0]].filter(r=>r[1]||r[2]);
@@ -2072,8 +2138,8 @@ function vGpage(){
  ui.gpid=p.id;const d=gdet(p),miss=gMiss(d,p),a=d.ai,alc=HIDDB[p.hid]==='hahyangju',on=!!(SB&&SBS),live=d.stage==='live'&&onSale(p);
  const done=[!miss.length,!!a,!!a&&d.stage!=='draft'||live,live],curI=done.findIndex(x=>!x);
  const steps=`<div class="steps gsteps">${['사진·값 넣기','AI 초안','확인·고치기','굿즈샵에 올리기'].map((s,i)=>`<div class="${i===curI?'on':done[i]?'ok':''}"><i>${done[i]?'✓':i+1}</i>${s}</div>`).join('')}</div>`;
- const fi=(k,l,o={})=>`<div class="f"><label for="g_${k}">${l}${o.hint?` <small>${o.hint}</small>`:''}${miss.includes(l)?' <span class="gmiss">미입력</span>':''}</label>${o.area?`<textarea id="g_${k}" name="${k}" rows="${o.rows||3}" placeholder="${esc(o.ph||'')}">${esc(d[k])}</textarea>`:o.sel?`<select id="g_${k}" name="${k}">${o.sel.map(([v,t])=>`<option value="${v}" ${d[k]===v?'selected':''}>${t}</option>`).join('')}</select>`:`<input id="g_${k}" name="${k}" ${o.num?'type="number" min="0" inputmode="numeric"':''} value="${esc(d[k])}" placeholder="${esc(o.ph||'')}" ${o.dis?'disabled':''}>`}</div>`;
- const photos=`<div class="card"><h3>1. 사진 <span class="tag t-me">담당자</span> <small class="muted">첫 사진이 대표 사진 · 8장까지</small>${miss.includes('사진')?' <span class="gmiss">미입력</span>':''}</h3>${d.photos.length?`<div class="gph">${d.photos.map((u,i)=>`<figure><img src="${esc(u)}" alt="상품 사진 ${i+1}"><figcaption>${i?gBtn('대표로','gphfirst',{i},'sm ghost'):'<span class="chip green">대표</span>'}${gBtn('빼기','gphdel',{i},'sm ghost')}</figcaption></figure>`).join('')}</div>`:''}
+ const fi=(k,l,o={})=>`<div class="f${miss.includes(l)?' miss':''}"><label for="g_${k}">${l}${o.hint?` <small>${o.hint}</small>`:''}</label>${o.area?`<textarea id="g_${k}" name="${k}" rows="${o.rows||3}" placeholder="${esc(o.ph||'')}">${esc(d[k])}</textarea>`:o.sel?`<select id="g_${k}" name="${k}">${o.sel.map(([v,t])=>`<option value="${v}" ${d[k]===v?'selected':''}>${t}</option>`).join('')}</select>`:`<input id="g_${k}" name="${k}" ${o.num?'type="number" min="0" inputmode="numeric"':''} value="${esc(d[k])}" placeholder="${esc(o.ph||'')}" ${o.dis?'disabled':''}>`}</div>`;
+ const photos=`<div class="card"><h3>1. 사진 <span class="tag t-me">담당자</span> <small class="muted">첫 사진이 대표 사진 · 8장까지</small>${miss.includes('사진')?' <span class="mdot" role="img" aria-label="비어 있음"></span>':''}</h3>${d.photos.length?`<div class="gph">${d.photos.map((u,i)=>`<figure><img src="${esc(u)}" alt="상품 사진 ${i+1}"><figcaption>${i?gBtn('대표로','gphfirst',{i},'sm ghost'):'<span class="chip green">대표</span>'}${gBtn('빼기','gphdel',{i},'sm ghost')}</figcaption></figure>`).join('')}</div>`:''}
   <input type="file" multiple accept="image/jpeg,image/png,image/webp" data-change="gphoto" aria-label="상품 사진 고르기" ${on?'':'disabled'}>${on?'':'<p class="small muted">사진은 직원 계정으로 온라인 연결한 뒤에 올릴 수 있어요.</p>'}</div>`;
  const staff=`<div class="card"><h3>2. 담당자가 정하는 것 <span class="tag t-me">담당자</span></h3><p class="small muted">사실 값이라 AI가 쓰지 않아요. 비워 두면 AI도 지어내지 않고 ‘미입력’으로 남아요.</p>
   <div class="fg">${fi('title','상품 이름',{ph:'예: 새김 명함케이스'})}${fi('ptype','상품 종류',{sel:[['','해당 없음'],['금속','금속'],['조명','조명'],['전자','전자'],['잡화','잡화'],['술','술']]})}</div>
@@ -2093,7 +2159,7 @@ function vGpage(){
   ${ta('faq','자주 묻는 질문',(a.faq||[]).map(x=>x.q+' | '+x.a).join('\n'),{rows:3,hint:'질문 | 답'})}${ta('motifs','담긴 무늬와 뜻',(a.motifs||[]).map(x=>[x.name,x.meaning,x.wish].filter(Boolean).join(' | ')).join('\n'),{rows:2,hint:'문양 | 뜻 | 바람'})}${ta('details','한눈에 보는 제품',(a.details||[]).map(x=>x.part+' | '+x.text).join('\n'),{rows:3,hint:'부분 | 설명 · 숫자는 담당자 칸과 같아야 해요'})}
   <p class="small muted">${d.aiBy?esc(AINAME[d.aiBy]||'')+'로 썼어요 · ':''}고친 글은 ‘저장’이나 ‘굿즈샵에 올리기’를 누르면 남아요.</p>`:`<div class="empty">아직 초안이 없어요. 위 칸을 채우고 아래 ‘AI 초안 쓰기’를 눌러요.${miss.length?`<br><span class="small">비어 있는 칸(${miss.map(esc).join(', ')})은 AI가 지어내지 않고 비워 둬요.</span>`:''}</div>`}</div>`;
  const pols=`<div class="card"><h3>4. 자동으로 붙는 규정 <span class="tag t-auto">자동</span></h3><p class="small muted">공명이 원문으로 확인한 문구예요. 이 상품에 맞는 것만 고르면 상세페이지에 그대로 붙어요.</p>${GPOL.map(id=>{const x=pol(id);return `<label class="gpol"><input type="checkbox" name="pol_${id}" ${d.pols.includes(id)?'checked':''}><span><b>${esc(x[0])}</b>${esc(x[1])}</span></label>`}).join('')}</div>`;
- const bar=`<div class="gbar">${miss.length?`<span class="gmiss">담당자 칸 미입력 ${miss.length}개</span>`:'<span class="small" style="color:var(--green);font-weight:700">✓ 담당자 칸을 다 채웠어요</span>'}<span class="sp"></span><button class="btn ghost" name="go" value="save">저장</button><button class="btn ai" name="go" value="ai" ${ui.gBusy?'disabled':''}>${ui.gBusy?'AI가 쓰는 중…':a?'AI로 다시 쓰기':'AI 초안 쓰기'}</button><button class="btn pri" name="go" value="up" ${a&&!ui.gBusy?'':'disabled'} title="${a?'':'AI 초안을 먼저 써요'}">${live?'고친 내용 다시 올리기':'굿즈샵에 올리기'}</button></div>`;
+ const bar=`<div class="gbar">${miss.length?`<span class="gmiss">빈 칸 ${miss.length}</span>`:'<span class="small" style="color:var(--green);font-weight:700" aria-label="다 채움">✓</span>'}<span class="sp"></span><button class="btn ghost" name="go" value="save">저장</button><button class="btn ai" name="go" value="ai" ${ui.gBusy?'disabled':''}>${ui.gBusy?'AI가 쓰는 중…':a?'AI로 다시 쓰기':'AI 초안 쓰기'}</button><button class="btn pri" name="go" value="up" ${a&&!ui.gBusy?'':'disabled'} title="${a?'':'AI 초안을 먼저 써요'}">${live?'고친 내용 다시 올리기':'굿즈샵에 올리기'}</button></div>`;
  const state=live?chip('굿즈샵에 판매 중','green'):onSale(p)?chip('굿즈샵에 다른 내용으로 올라가 있음',''):chip('굿즈샵에 아직 없음','red');
  return `<div class="gpage">${head}${tpl}<div class="gtop">${pick}${state}${on?'':`<span class="small muted">온라인 연결 전이라 이 컴퓨터에만 저장돼요 · ${B('온라인 연결하러 가기','nav',{to:'shop'},'sm ghost')}</span>`}</div>${steps}
  <div class="gwrap"><form class="gform" data-form="gdet" data-id="${esc(p.id)}" novalidate>${photos}${staff}${aiSec}${pols}${bar}</form><aside class="gside">${gPreview(p,d)}</aside></div></div>`;
@@ -2178,10 +2244,10 @@ function vDash(x){
  let first=null;for(const c of ['r','y'])for(const k of ['class','goods','quiz']){if(first)break;const it=T[k].find(v=>v.c===c);if(it)first=it}
  const nTodo=Object.values(T).flat().filter(v=>v.c!=='ok').length+askN+todo.length;
  const trow=v=>v.info?`<div class="dt ${v.c} info"><span class="dd" aria-hidden="true"></span><span class="dtt">${v.t}</span>${v===first?'<span class="dfirst">여기부터</span>':''}<span class="dgo">위 ‘2 확인하기’에서</span></div>`:`<button class="dt ${v.c}" data-act="${v.a}" ${da(v.d)}><span class="dd" aria-hidden="true"></span><span class="dtt">${v.t}</span>${v===first?'<span class="dfirst">여기부터</span>':''}<span class="dgo">${v.go} →</span></button>`;
- const todoBox=k=>`<div><div class="dlbl"><span>지금 할 일 ${T[k].filter(v=>v.c!=='ok').length}개</span><span class="q">누르면 바로 그 화면으로</span></div><div class="dtodo">${T[k].length?T[k].map(trow).join(''):'<div class="dt ok none"><span class="dd" aria-hidden="true"></span><span class="dtt">지금 할 일은 없어요 ✓</span></div>'}</div></div>`;
+ const todoBox=k=>`<div><div class="dlbl"><span>지금 할 일 ${T[k].filter(v=>v.c!=='ok').length}개</span></div><div class="dtodo">${T[k].length?T[k].map(trow).join(''):'<div class="dt ok none"><span class="dd" aria-hidden="true"></span><span class="dtt">지금 할 일은 없어요 ✓</span></div>'}</div></div>`;
  const SN={draft:'초안',mgr:'매니저 확인',elder:'보유자 확인',pub:'게시'};
  const steps=k=>{const bs=mineC.filter(b=>b.kind===k),me=new Set(bs.filter(b=>nextOf(b).who==='me').map(b=>b.status));
-  return `<div><div class="dlbl"><span>${KS[k]} 홍보가 어디까지 왔나</span>${me.size?'<span class="q">파란 칸이 내 차례</span>':''}</div><button class="dsteps" data-act="nav" data-to="review" aria-label="${KS[k]} 홍보 단계 보기">${STAGES.map(([st])=>`<span class="${me.has(st)?'on':''}"><b>${bs.filter(b=>b.status===st).length}</b>${SN[st]}</span>`).join('')}</button></div>`};
+  return `<div><div class="dlbl"><span>${KS[k]} 홍보가 어디까지 왔나</span></div><button class="dsteps" data-act="nav" data-to="review" aria-label="${KS[k]} 홍보 단계 보기">${STAGES.map(([st])=>`<span class="${me.has(st)?'on':''}"><b>${bs.filter(b=>b.status===st).length}</b>${SN[st]}</span>`).join('')}</button></div>`};
  const pr2={month:'이번 달',week:'지난 7일',all:'전체'}[pr];
  const perfWrap=(k,inner)=>`<div><div class="dlbl"><span>성과 · ${k==='quiz'&&live?'전체 기간':pr2}</span>${!live&&!oWait&&!oErr?'<span class="q">예시 숫자</span>':''}</div>${oWait?'<div class="note">실제 기록을 불러오는 중이에요…</div>':oErr?`<div class="note">실제 기록을 못 불러왔어요 ${B('다시 불러오기','sbload',{},'sm ghost')}</div>`:inner}</div>`;
  const bar=p=>`<div class="dbar" role="img" aria-label="${p}%"><i style="width:${p}%"></i></div>`;
@@ -2215,7 +2281,7 @@ function vDash(x){
  ${whoBar()}
  ${flow}
  <div class="d3">${card('class')}${card('goods')}${card('quiz')}</div>
- <div class="dsec"><h2>업무 현황 한눈에</h2><span class="note">그래프에 마우스를 올리면 정확한 숫자가, 누르면 그 화면이 열려요.</span></div>
+ <div class="dsec"><h2>업무 현황 한눈에</h2></div>
  ${x.glance}
  ${recsHtml().replace('성과를 보고 고르기','다음 홍보 추천')}
  <div class="detc"><b>세 기능 밖의 일</b><button class="lk" data-act="asks">답변 기다리는 문의 <b>${askN}건</b></button><button class="lk" data-act="nav" data-to="tasks">오늘 할 일 <b>${todo.length}개</b>${late?` <span class="hot">(밀린 일 ${late}개)</span>`:''}${todo[0]?` · “${esc(todo[0].text.slice(0,24))}”`:''}</button><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>
@@ -2340,7 +2406,7 @@ function vHome(only){
  if(only==='stats')return ph('일정·성과','성과·통계','사용자 웹에 들어온 신청·주문·테스트 결과예요. 아래 ‘다음 홍보’는 이 숫자로 고른 추천이에요.')+recsHtml().replace('성과를 보고 고르기','다음 홍보로 이어 가기')+alertCard()+perfHead+kpis+det+trend;
  /* ── 업무 현황: 지금 처리할 숫자 · 처리율 원형 · 홍보 단계 · 종목별 남은 일
     전통색: 쪽빛(할 일·처리율) · 황토(신청·주문) · 쪽빛 단계(홍보) / 상태는 다홍·치자·녹 + 기호·글자 */
- const JJ='#2f5597',HT='#b8743a',SR=['#9cb2da','#6e8ec6','#4a6fae','#2a4a80'];
+ const JJ='#4a4a4f',HT='#b5495a',SR=['#d3d3d6','#a6a6ab','#77777d','#48484d'];   /* 2026-12-15: 한 톤 밝기 차례 */
  const WS={bad:['#b23a2e','#fbe9e6','●','급해요'],warn:['#a8720c','#fbf1dc','▲','살펴봐요'],ok:['#3f7d58','#e6f1ea','✓','괜찮아요']};
  const onA=(ONLINE.apps||[]).filter(a=>appMine(a)&&a.status!=='canceled'),onO=(ONLINE.orders||[]).filter(o=>onlineMine(o)&&!['canceled','refunded'].includes(o.status));
  const newAll=nn+appsNew().filter(appMine).length,askAll=ONLINE.asks||[],askN=asksOpen().length;
@@ -2545,10 +2611,10 @@ function nav2(W,next,first){return `<div class="nav2">${first&&W.step===0?'<span
 
 function fillFromClass(W,c){Object.assign(W.d,{cid:c.id,date:c.date||'',time:c.time||'',place:c.place||'',duration:c.duration||'',cap:c.cap??'',price:c.price??'',output:c.output||'',ready:c.ready||'',level:c.level||'',steps:Array.isArray(c.steps)?c.steps.join('\n'):(c.steps||'')})}
 function wizValidate(t,W){
- const key=WIZ[t].steps[W.step][0],d=W.d;
- if(key==='info'){const L={date:'날짜',time:'시간',place:'장소',duration:'걸리는 시간',cap:'정원',price:'가격',output:'결과물'};const m=Object.keys(L).filter(k=>String(d[k]).trim()==='').map(k=>L[k]);if(!d.consent)m.push('공개 동의');return m.length?`빠진 정보가 있어요: <b>${m.join(', ')}</b>`:(+d.minPeople&&+d.cap&&+d.minPeople>+d.cap?'최소 인원이 정원보다 많아요':'')}
- if(key==='prd'){if(!d.pid)return '굿즈를 고르거나 새 상품을 등록해 주세요.';if(d.pid==='new'){const m=[],n=d.np;if(!n.name.trim())m.push('상품명');if(!n.comp.trim())m.push('구성');if(n.price==='')m.push('가격');if(n.stock==='')m.push('재고');if(!n.motif.trim())m.push('모티프');return m.length?`빠진 정보가 있어요: <b>${m.join(', ')}</b>`:''}return ''}
- if(key==='ninfo'){const L={ntitle:'공지 제목',ndate:'날짜·시간',nplace:'장소',nbody:'알릴 내용'};const m=Object.keys(L).filter(k=>!String(d[k]||'').trim()).map(k=>L[k]);return m.length?'빠진 정보가 있어요: '+m.join(', '):''}
+ const key=WIZ[t].steps[W.step][0],d=W.d;W.missK=[];
+ if(key==='info'){const L={date:'날짜',time:'시간',place:'장소',duration:'걸리는 시간',cap:'정원',price:'가격',output:'결과물'};W.missK=Object.keys(L).filter(k=>String(d[k]).trim()==='');if(!d.consent)W.missK.push('consent');return W.missK.length?'':(+d.minPeople&&+d.cap&&+d.minPeople>+d.cap?'최소 인원이 정원보다 많아요':'')}
+ if(key==='prd'){if(!d.pid){W.missK=['pid'];return ''}if(d.pid==='new'){const n=d.np;W.missK=[['name',!n.name.trim()],['comp',!n.comp.trim()],['price',n.price===''],['stock',n.stock===''],['motif',!n.motif.trim()]].filter(x=>x[1]).map(x=>'np.'+x[0])}return ''}
+ if(key==='ninfo'){W.missK=['ntitle','ndate','nplace','nbody'].filter(k=>!String(d[k]||'').trim());return ''}
  if(key==='pick'){if(!d.kinds.intro&&!d.kinds.types)return '만들 홍보물을 하나 이상 골라 주세요.';if(d.kinds.types&&!d.types.length)return '공유 카드를 만들 결과 유형을 하나 이상 골라 주세요.';return ''}
  return '';
 }
@@ -3270,7 +3336,7 @@ function vClsDet(b){
  const facts=[['날짜',f.날짜&&`${f.날짜} ${f.시작}${f.끝?'~'+f.끝:''}`],['장소',f.장소],['정원',f.정원&&`${f.최소_인원?f.최소_인원+'~':''}${f.정원}명`],['참가비',f.참가비!=null&&won(f.참가비)+(f.재료비_포함?' · 재료비 포함':'')],['준비물',[...f.주최_준비물.map(x=>'드림 '+x),...f.참가자_준비물.map(x=>'가져올 것 '+x)].join(', ')],['환불',f.환불]];
  const sec=(t,body)=>body?`<section><h4>${t}</h4>${body}</section>`:'',ul=a=>(a||[]).length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
  const prev=`<div class="gprev"><div class="gpv-hd">사용자 웹 · 원데이 클래스 신청 상세 미리 보기</div><div class="gpv-b"><p class="small muted">${esc(f.종목)} · 원데이 클래스</p><h3>${esc(f.클래스명)}</h3><p>${esc(f.소개)}</p>
-  <table class="gpv-t">${facts.map(([k,v])=>`<tr><th>${k}</th><td>${v?esc(v):'<span class="gmiss">미입력</span>'}</td></tr>`).join('')}</table>
+  <table class="gpv-t">${facts.map(([k,v])=>`<tr><th>${k}</th><td>${v?esc(v):'<span class="gmiss" aria-label="비어 있음">&nbsp;</span>'}</td></tr>`).join('')}</table>
   ${d?sec('이 클래스는',(d.intro||[]).map(x=>`<p>${esc(x)}</p>`).join('')):''}${sec('진행 순서',tt.length?`<ol>${tt.map(r=>`<li><b>${esc(r.start)}~${esc(r.end)} ${esc(r.stage)}</b> ${esc(r.content)}</li>`).join('')}</ol>`:'')}
   ${d?sec('누가 무엇을 하나요',(d.me||[]).length||(d.help||[]).length?`<p><b>내가 직접 하는 것</b></p>${ul(d.me)}<p><b>보유자가 맡는 것</b></p>${ul(d.help)}`:'')+sec('이 클래스가 다른 점',(d.diff||[]).map(x=>`<p><b>${esc(x.title)}</b> ${esc(x.text)}</p>`).join(''))+sec('안전하게 하려면',ul(d.safe))+sec('가져간 뒤에',ul(d.after))+sec('자주 묻는 것',(d.faq||[]).map(x=>`<p><b>Q. ${esc(x.q)}</b><br>${esc(x.a)}</p>`).join('')):'<p class="small muted mt2">‘AI로 상세페이지 쓰기’를 누르면 이 클래스는·누가 무엇을 하나요·다른 점·안전·자주 묻는 것이 채워져요.</p>'}
   <button class="btn pri cta" disabled>신청하기</button></div></div>`;
@@ -3486,12 +3552,12 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  openb(d){if(!mine((bk(d.id)||{}).hid))S.who='all';ui.sel=d.id;ui.rtab='prev';go('review')},
  wprev(){const t=ui.route,W=ui.wiz[t],k=WIZ[t].steps[W.step][0];W.err='';if(k==='q'&&W.qi>0)W.qi--;else if(W.step>0)W.step--;render()},
  wnext(){
-  const t=ui.route,W=ui.wiz[t],k=WIZ[t].steps[W.step][0];W.err='';
+  const t=ui.route,W=ui.wiz[t],k=WIZ[t].steps[W.step][0];W.err='';W.missK=[];
   if(k==='q'){const q=QS[t][W.qi],v=W.d.ans[q.k];const empty=q.t==='multi'?!(v&&v.length):!String(v??'').trim();
-   if(empty&&!q.opt){W.err='이 문항에 답해 주세요.';render();return}
+   if(empty&&!q.opt){W.missK=['ans.'+q.k];W.missFocus=true;render();return}
    if(W.qi<QS[t].length-1){W.qi++;render();window.scrollTo(0,0);return}}
-  else{W.err=wizValidate(t,W);if(W.err){render();return}}
-  W.step++;render();window.scrollTo(0,0)},
+  else{W.err=wizValidate(t,W);if(W.err||W.missK.length){W.missFocus=true;render();return}}
+  W.missK=[];W.step++;render();window.scrollTo(0,0)},
  wdemo(){const W=ui.wiz.class,el=S.elders.find(x=>heri(x.hid).name==='조각장');if(!W||!el)return toast('조각장 무형유산 보유자가 등록돼 있지 않아요');S.elderId=el.id;const pl=CLASS_PLAN[heri(el.hid).id]||{};
   Object.assign(W.d,{say:'은반지 만들기 체험을 젊은 사람들에게 알리고 싶다',cid:'',date:'2027-01-17'>today()?'2027-01-17':day(30),time:'14:00',place:'대구무형유산전수교육관',address:'',directions:'',duration:'2시간',cap:6,minPeople:3,price:50000,output:'은반지 1개',ready:'편한 옷',level:'입문',targetAge:'만 13세 이상',deadline:'',contact:'',steps:(pl.steps||[]).join('\n'),consent:true,
    ans:{msg:'은판을 두드려 나만의 이니셜 은반지를 만드는 하루',who:['처음 해 보는 분','친구·연인과'],story:'조각장은 금속에 무늬를 새기는 사람이에요.',avoid:''}});
