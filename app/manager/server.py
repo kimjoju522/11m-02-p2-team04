@@ -835,7 +835,33 @@ def call_agent(provider, agent, data, token=None):
         gate.release()
 
 
+# 2026-12-16: Vercel 매니저 웹(이 주소만)이 총괄 관리자 로그인으로 내 맥의 Claude·GPT 구독을 쓰게 한다.
+BRIDGE_ORIGIN = 'https://gongmyeong-manager.vercel.app'
+BRIDGE_PATHS = ('/api/bridge', '/api/agent', '/api/image')
+
+
 class Handler(BaseHTTPRequestHandler):
+    cors = False
+
+    def bridge_ok(self, path):
+        return (not HOSTED and self.local_host() and path in BRIDGE_PATHS
+                and self.headers.get('Origin') == BRIDGE_ORIGIN)
+
+    def do_OPTIONS(self):
+        self.cors = False
+        if not self.bridge_ok(self.path.partition('?')[0]):
+            return self.reply(403, {'error': '허용되지 않은 요청이에요.'})
+        self.send_response(204)
+        self.send_header('Access-Control-Allow-Origin', BRIDGE_ORIGIN)
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Gongmyeong, Authorization')
+        self.send_header('Access-Control-Max-Age', '600')
+        self.send_header('Vary', 'Origin')
+        if self.headers.get('Access-Control-Request-Private-Network'):
+            self.send_header('Access-Control-Allow-Private-Network', 'true')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
     server_version = 'gongmyeong'
 
     def log_message(self, fmt, *args):
@@ -849,6 +875,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
+        if self.cors:
+            self.send_header('Access-Control-Allow-Origin', BRIDGE_ORIGIN)
+            self.send_header('Vary', 'Origin')
         self.end_headers()
         if self.command != 'HEAD':
             self.wfile.write(body)
@@ -868,9 +897,15 @@ class Handler(BaseHTTPRequestHandler):
         return '/api/' + name[0] if name else path
 
     def do_GET(self):
+        self.cors = False
         if not HOSTED and not self.local_host():
             return self.reply(403, {'error': '이 컴퓨터에서만 열 수 있어요.'})
         path = self.route()
+        if self.bridge_ok(path) and path == '/api/bridge':
+            self.cors = True
+            if staff_role(self.headers.get('Authorization')) != 'admin':
+                return self.reply(401, {'error': '총괄 관리자만 쓸 수 있어요.'})
+            return self.reply(200, {'providers': [p for p in providers() if p.get('id') in ('claude', 'gpt')]})
         if not HOSTED and path in ('/', '/index.html'):   # 이 파일 말고는 내주지 않는다 (.env, 소스)
             return self.reply(200, (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
         if not HOSTED and path in ('/favicon.ico', '/favicon.png', '/apple-touch-icon.png'):   # 탭·홈 화면 아이콘 (안경 쓴 호랑이)
@@ -906,8 +941,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # 다른 웹사이트가 내 구독을 쓰지 못하게, 이 화면이 보낸 요청만 받는다.
+        self.cors = False
         origin = self.headers.get('Origin')
         scheme = 'https://' if HOSTED else 'http://'
+        if self.bridge_ok(self.route()):
+            self.cors = True
+            if (self.headers.get('X-Gongmyeong') != '1'
+                    or not (self.headers.get('Content-Type') or '').startswith('application/json')):
+                return self.reply(403, {'error': '허용되지 않은 요청이에요.'})
+            if staff_role(self.headers.get('Authorization')) != 'admin':
+                return self.reply(401, {'error': '총괄 관리자만 내 유료 AI 를 쓸 수 있어요.'})
+            origin = None              # 확인을 마쳤으니 아래 같은 주소 검사는 건너뛴다
         if (not (HOSTED or self.local_host()) or self.headers.get('X-Gongmyeong') != '1'
                 or not (self.headers.get('Content-Type') or '').startswith('application/json')
                 or (origin and origin != scheme + (self.headers.get('Host') or ''))):
