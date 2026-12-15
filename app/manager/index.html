@@ -2307,7 +2307,7 @@ const clsSig=c=>JSON.stringify([c.name,c.intro,c.date,c.time,c.place,c.cap,c.pri
 const clsChecked=c=>!!c.chk&&c.chk.sig===clsSig(c);
 const unlistedClasses=()=>S.classes.filter(c=>mine(c.hid)&&!clsPast(c)&&clsPromo(c)?.status==='pub'&&!clsOnWeb(c));
 const clsWhen=c=>c.date?`${+c.date.slice(5,7)}월 ${+c.date.slice(8,10)}일${c.time?' '+esc(c.time):''}`:'<span class="small muted">날짜 미정</span>';
-const clsCell=c=>!SB?'<span class="small muted">연결 전</span>':!SBS?'<span class="small muted">위에서 온라인 연결</span>':clsOnWeb(c)?chip('사용자 웹에 보이는 중','green')+' '+B('다시 올리기','clsup',{id:c.id},'sm ghost')+' '+B('내리기','clsdown',{id:c.id},'sm ghost'):clsChecked(c)?chip('검토 끝','green')+' '+B('사용자 웹에 올리기','clsup',{id:c.id},'sm'):chip('검토 전','')+' '+B('검토하고 올리기','clsup',{id:c.id},'sm');
+const clsCell=c=>clsOnWeb(c)?chip('사용자 웹에 보이는 중','green')+' '+B('다시 올리기','clsup',{id:c.id},'sm ghost')+' '+B('내리기','clsdown',{id:c.id},'sm ghost'):!clsChecked(c)?chip('검토 전','')+' '+B('검토하고 올리기','clsup',{id:c.id},'sm'):!SB?chip('검토 끝','green')+' <span class="small muted">연결 전</span>':!SBS?chip('검토 끝','green')+' <span class="small muted">위에서 온라인 연결</span>':chip('검토 끝','green')+' '+B('사용자 웹에 올리기','clsup',{id:c.id},'sm');
 function vClasses(){
  const cs=S.classes.filter(c=>mine(c.hid)).sort((a,b)=>(clsPast(a)-clsPast(b))||String(a.date||'9').localeCompare(String(b.date||'9'))),un=new Set(unlistedClasses().map(c=>c.id));
  return ph('사용자 웹에 올리기','클래스 개설·올리기','원데이 클래스 회차(날짜·시간·정원·참가비)를 열고, 사용자 웹에 올려 신청을 받아요. 홍보(카드뉴스)는 ‘확인·게시물 올리기’에서, 회차 열기와 올리기는 여기에서 해요.')+
@@ -2352,7 +2352,7 @@ function vClsEdit(){
 function vClsReview(){
  const c=ui.clsRv?cls(ui.clsRv):null;if(!c){ui.route='classes';return vClasses()}
  const b=clsPromo(c),h=heri(c.hid)||{},intro=c.intro||b?.page?.intro||'',hasPh=!!(c.photo||c.photoData);
- const rows=[['클래스 이름',c.name],['종목',h.name],['한 줄 소개',intro],['날짜·시간',c.date?c.date+(c.time?' '+c.time:''):''],['장소',c.place],['정원',+c.cap?c.cap+'명':''],['참가비',c.price===''||c.price==null?'':+c.price?won(c.price):'무료'],['걸리는 시간',c.duration],['가져가는 것',c.output],['사진',hasPh?'올려 둠':'']];
+ const rows=[['클래스 이름',c.name],['종목',h.name],['한 줄 소개',intro],['날짜·시간',c.date?c.date+(c.time?' '+c.time:''):''],['장소',c.place],['정원',+c.cap?c.cap+'명':''],['참가비',c.price===''||c.price==null?'':+c.price?won(c.price):'무료'],['걸리는 시간',c.duration],['가져가는 것',c.output],['사진',hasPh?'직접 올린 사진':'종목 기본 사진']];
  const need=new Set(['클래스 이름','한 줄 소개','날짜·시간','장소','정원','참가비']),miss=rows.filter(r=>need.has(r[0])&&!r[1]).length,ex=rows.filter(r=>/예시/.test(r[1]||'')).length;
  const tr=([k,v])=>`<tr><th>${k}</th><td>${v?esc(v)+(/예시/.test(v)?' '+chip('예시 값','red'):''):`<span class="gmiss">${need.has(k)?'비어 있어요':'없음'}</span>`}</td></tr>`;
  return ph('클래스 개설·올리기','올리기 전 검토','에이전트와 내가 채운 내용을 마지막으로 확인해요. 승인해야 사용자 웹에 올라가고, 내용을 고치면 다시 검토해요.')+
