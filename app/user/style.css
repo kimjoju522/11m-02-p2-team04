@@ -1002,3 +1002,5 @@ html:lang(zh-CN) body *,html:lang(ja) body *{word-break:normal!important;line-br
 @media (max-width:720px){html:not(:lang(ko)) .topbar .menu a{white-space:normal;min-width:0;text-align:center;line-height:1.2;padding-top:6px;padding-bottom:6px;font-size:12.5px}}
 /* 일본어·중국어는 띄어쓰기가 없어 단어 중간에서 끊긴다: 한 줄로 두고 글을 조금 줄인다 */
 @media (max-width:720px){html:lang(ja) .topbar .menu a,html:lang(zh-CN) .topbar .menu a{white-space:nowrap;font-size:11px;letter-spacing:-.03em;padding-left:4px;padding-right:4px}}
+/* a.cta는 grid라서 → 가 글 아래 줄로 떨어졌다(휴대폰 아래 '신청하기' 바): 글과 → 를 한 줄에 둔다 */
+a.cta{grid-auto-flow:column;justify-content:center}
