@@ -798,6 +798,54 @@ V['90'] = dict(V['54'])
 V['90']['js'] = 'hero-v90.js'
 V['90']['css'] = V['54']['css'].replace('hx-54', 'hx-90')
 
+V['91'] = dict(V['54'])
+V['91']['js'] = 'hero-v91.js'
+V['91']['css'] = V['54']['css'].replace('hx-54', 'hx-91')
+
+V['92'] = dict(V['54'])
+V['92']['js'] = 'hero-v92.js'
+V['92']['css'] = V['54']['css'].replace('hx-54', 'hx-92')
+
+V['93'] = dict(V['54'])
+V['93']['js'] = 'hero-v93.js'
+V['93']['css'] = V['54']['css'].replace('hx-54', 'hx-93')
+
+V['94'] = dict(V['54'])
+V['94']['js'] = 'hero-v94.js'
+V['94']['css'] = V['54']['css'].replace('hx-54', 'hx-94')
+
+V['95'] = dict(V['54'])
+V['95']['js'] = 'hero-v95.js'
+V['95']['css'] = V['54']['css'].replace('hx-54', 'hx-95')
+
+V['96'] = dict(V['54'])
+V['96']['js'] = 'hero-v96.js'
+V['96']['css'] = V['54']['css'].replace('hx-54', 'hx-96')
+
+V['97'] = dict(V['54'])
+V['97']['js'] = 'hero-v97.js'
+V['97']['css'] = V['54']['css'].replace('hx-54', 'hx-97')
+
+V['98'] = dict(V['54'])
+V['98']['js'] = 'hero-v98.js'
+V['98']['css'] = V['54']['css'].replace('hx-54', 'hx-98')
+
+V['99'] = dict(V['54'])
+V['99']['js'] = 'hero-v99.js'
+V['99']['css'] = V['54']['css'].replace('hx-54', 'hx-99')
+
+V['101'] = dict(V['54'])
+V['101']['js'] = 'hero-v101.js'
+V['101']['css'] = V['54']['css'].replace('hx-54', 'hx-101')
+
+V['102'] = dict(V['54'])
+V['102']['js'] = 'hero-v102.js'
+V['102']['css'] = V['54']['css'].replace('hx-54', 'hx-102')
+
+V['103'] = dict(V['54'])
+V['103']['js'] = 'hero-v103.js'
+V['103']['css'] = V['54']['css'].replace('hx-54', 'hx-103')
+
 V['100'] = dict(V['35'])
 V['100']['js'] = 'hero-v100.js'
 V['100']['css'] = V['35']['css'].replace('hx-35', 'hx-100') + """
