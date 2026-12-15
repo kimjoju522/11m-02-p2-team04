@@ -186,7 +186,6 @@ input.종목_근거 는 서버가 이 종목·문양을 찾아 붙인 근거다:
 - story_tradition: 종목과 문양이 가진 전통의 의미 2~4문장. 용어 설명보다 장면이 떠오르게. input.종목·input.종목_근거 에 있는 내용만
 - story_maker: 만든 사람의 이야기 1~2문장, 장면 하나로 시작. input.product.maker 와 memo 에 없으면 빈 글
 - points: 셀링 포인트 3개 (title 10자 안팎으로 길이와 모양을 맞춤, text 1~2문장)
-- process: 만들어지기까지 0~5단계 (step, text). memo 에 만드는 과정이 없으면 빈 목록
 - scenes: 사용 장면 2~4개 (한 줄씩)
 - recommend: 이런 분께, 이런 날에 3개. scenes 와 겹치지 않게
 - faq: 손님이 자주 물을 질문 2~4개 (q, a). 답은 input.product·memo 에 있는 사실로만. 답할 사실이 없으면 그 질문은 넣지 않는다
@@ -195,7 +194,6 @@ input.종목_근거 는 서버가 이 종목·문양을 찾아 붙인 근거다:
 - needsCheck: 상세페이지를 채우는 데 필요한데 입력에 없던 것 0~6개. '~ 확인 필요' 형태""",
         'schema': _obj(subtitle=STR, hook=STR, description=STR, intro_scene=STR, story_tradition=STR, story_maker=STR,
                        points={'type': 'array', 'items': _obj(title=STR, text=STR)},
-                       process={'type': 'array', 'items': _obj(step=STR, text=STR)},
                        scenes=STRS, recommend=STRS,
                        faq={'type': 'array', 'items': _obj(q=STR, a=STR)},
                        details={'type': 'array', 'items': _obj(part=STR, text=STR)},
