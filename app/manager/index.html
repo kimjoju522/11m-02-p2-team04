@@ -757,6 +757,38 @@ h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
 .trend{margin-top:16px}
 #view.fit,body.rhome #view.fit{padding-bottom:24px}
 @media(max-width:900px){#view,body.rhome #view{padding:16px 16px 96px}.h1row{margin-bottom:16px}.card{padding:16px}.ced{gap:16px}}
+/* 일정·할 일 달력 (2026-12-16) */
+.calwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:16px;align-items:start}
+.cal{padding:16px 20px 20px}
+.calh{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.calh h2{margin:0 4px;font-size:20px}
+.calh .sp{flex:1}
+.calkey{display:flex;gap:12px;font-size:13px;color:var(--muted)}
+.calkey b,.cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.calkey .c b,.cdot.c,.cdots .c{background:#b5822e}.calkey .t b,.cdots .t{background:#2a6aa0}.calkey .l b,.cdots .l{background:var(--red)}.cdots .d{background:#c9ccd3}
+.cgrid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cw{font-size:12px;color:var(--muted);text-align:center;padding:4px 0}
+.cw.sun,.cd.sun .cn{color:var(--red)}
+.cd{min-height:88px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px;text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.cd.empty{border:0;background:none;cursor:default}
+.cd:hover{border-color:#b9b4ad}
+.cd.on{border:2px solid var(--ink);padding:5px}
+.cd .cn{font-size:13px;font-weight:600}
+.cd.today .cn{background:var(--ink);color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;padding:0 6px}
+.ce{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ev{font-style:normal;font-size:11px;line-height:1.35;padding:1px 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.c{background:#f6ecd9;color:#7a5418}.ev.t{background:#e3edf6;color:#1f4f7a}.ev.l{background:var(--red-s);color:var(--red)}.ev.d{background:#f0f0f2;color:#8a8a93;text-decoration:line-through}
+.more{font-style:normal;font-size:11px;color:var(--muted)}
+.cdots{display:none;gap:3px}.cdots b{width:6px;height:6px;border-radius:50%}
+.calday h3{margin:0 0 8px}
+.calsec{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 4px}
+.calsec.late{color:var(--red)}
+.calday .li.done b{text-decoration:line-through;color:var(--muted)}
+.caladd{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.caladd input[name=text]{flex:1 1 160px;min-width:0}
+.caladd input[name=time]{width:120px}
+@media(max-width:1100px){.calwrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.cal{padding:12px}.cd{min-height:52px;padding:4px;align-items:center}.cd.on{padding:3px}.ce{display:none}.cdots{display:flex}.cd.today .cn{align-self:center}.calkey{width:100%}}
 </style>
 </head>
 <body>
@@ -2425,6 +2457,32 @@ function tourShow(){
 }
 
 /* ───────── 홈 ───────── */
+/* ───────── 일정·할 일: 달력 + 그날 할 일 (2026-12-16) ─────────
+   달력에는 클래스 날짜(황토)와 할 일 마감일(쪽빛)만 찍는다. 날짜를 누르면 오른쪽에 그날 일이 나온다. */
+function vCal(memo){
+ const t=today(),sel=ui.calD||t,ym=ui.calM||sel.slice(0,7),[Y,M]=ym.split('-').map(Number);
+ const tk=S.tasks.filter(x=>mine(taskHid(x))),cl=S.classes.filter(c=>c.date&&mine(c.hid));
+ const evs=d=>[...cl.filter(c=>c.date===d).map(c=>({k:'c',t:c.name})),...tk.filter(x=>x.due===d).map(x=>({k:x.done?'d':x.due<t?'l':'t',t:x.text}))];
+ const start=new Date(Y,M-1,1,12).getDay(),days=new Date(Y,M,0,12).getDate(),cells=[];
+ for(let i=0;i<start;i++)cells.push('<div class="cd empty" aria-hidden="true"></div>');
+ for(let n=1;n<=days;n++){const d=`${Y}-${String(M).padStart(2,'0')}-${String(n).padStart(2,'0')}`,e=evs(d),w=(start+n-1)%7;
+  cells.push(`<button type="button" class="cd${d===t?' today':''}${d===sel?' on':''}${w===0?' sun':''}" data-act="cald" data-d="${d}" aria-pressed="${d===sel}" aria-label="${M}월 ${n}일, ${e.length?e.length+'개 일정':'일정 없음'}"><span class="cn">${n}</span><span class="ce">${e.slice(0,2).map(x=>`<i class="ev ${x.k}">${esc(x.t)}</i>`).join('')}${e.length>2?`<i class="more">+${e.length-2}</i>`:''}</span><span class="cdots" aria-hidden="true">${e.slice(0,4).map(x=>`<b class="${x.k}"></b>`).join('')}</span></button>`)}
+ const pm=M===1?`${Y-1}-12`:`${Y}-${String(M-1).padStart(2,'0')}`,nm=M===12?`${Y+1}-01`:`${Y}-${String(M+1).padStart(2,'0')}`;
+ const cal=`<div class="card cal"><div class="calh"><button type="button" class="btn sm ghost" data-act="calm" data-m="${pm}" aria-label="지난달">‹</button><h2>${Y}년 ${M}월</h2><button type="button" class="btn sm ghost" data-act="calm" data-m="${nm}" aria-label="다음 달">›</button>${ym!==t.slice(0,7)||sel!==t?`<button type="button" class="btn sm ghost" data-act="cald" data-d="${t}">오늘</button>`:''}<span class="sp"></span><span class="calkey"><span class="c"><b></b>클래스</span><span class="t"><b></b>할 일</span><span class="l"><b></b>밀린 일</span></span></div>
+ <div class="cgrid7">${['일','월','화','수','목','금','토'].map((x,i)=>`<div class="cw${i===0?' sun':''}">${x}</div>`).join('')}${cells.join('')}</div></div>`;
+ const row=x=>`<div class="li${x.done?' done':''}"><input type="checkbox" data-change="task" data-id="${x.id}" ${x.done?'checked':''} aria-label="끝냈어요"><div class="tt"><b>${esc(x.text)}</b><span class="small muted">${[x.time?esc(x.time):'',x.due<t&&!x.done?'밀림 · '+mdk(x.due):'',x.ref?esc(x.ref):''].filter(Boolean).join(' · ')}</span></div>${x.bid&&bk(x.bid)?B('열기','openb',{id:x.bid},'sm ok'):''}</div>`;
+ const late=sel===t?tk.filter(x=>!x.done&&x.due<t).sort((a,b)=>a.due.localeCompare(b.due)):[];
+ const dayT=tk.filter(x=>x.due===sel).sort((a,b)=>a.done-b.done||(a.time||'99').localeCompare(b.time||'99'));
+ const dayC=cl.filter(c=>c.date===sel);
+ const [,sm,sd]=sel.split('-').map(Number),wd='일월화수목금토'[new Date(sel+'T12:00').getDay()];
+ const side=`<div class="card calday"><h3>${sm}월 ${sd}일 (${wd})${sel===t?' <span class="small muted" style="font-weight:500">오늘</span>':''}</h3>
+ ${late.length?`<div class="calsec late">밀린 일 ${late.length}개</div>${late.map(row).join('')}`:''}
+ ${dayC.length?`<div class="calsec">클래스</div>${dayC.map(c=>`<div class="li"><span class="cdot c" aria-hidden="true"></span><div class="tt"><b>${esc(c.name)}</b><span class="small muted">${c.time?esc(c.time)+' · ':''}신청 ${booked(c.id)}/${+c.cap||0}명</span></div>${B('보기','nav',{to:'classes'},'sm ghost')}</div>`).join('')}`:''}
+ ${dayT.length?`<div class="calsec">할 일</div>${dayT.map(row).join('')}`:''}
+ ${!late.length&&!dayC.length&&!dayT.length?'<div class="empty">이날은 잡힌 일정이 없어요.</div>':''}
+ <form class="caladd" data-form="tadd"><input name="text" maxlength="120" placeholder="이날 할 일 더하기" aria-label="${sm}월 ${sd}일 할 일"><input name="time" type="time" aria-label="시간 (없어도 돼요)"><button class="btn sm">더하기</button></form></div>`;
+ return `<div class="dhead"><div><h1>일정·할 일</h1><p class="sub">날짜를 누르면 그날 할 일이 보여요.</p></div></div><div class="calwrap">${cal}<div class="col">${side}${memo}</div></div>`;
+}
 function vHome(only){
  const t=today(),e=(who()&&S.elders.find(x=>x.hid===who()))||elder(),h=heri(e.hid);
  const open=openTasks(),todo=open.filter(x=>x.due<=t),late=todo.filter(x=>x.due<t).length;
@@ -2545,7 +2603,7 @@ function vHome(only){
  const hr=S.heritage.filter(x=>mine(x.id)).map(x=>({id:x.id,name:x.name,t:nTasks(x.id),n:nNews(x.id)+hOn(x.id)})).sort((a,b)=>(b.t+b.n)-(a.t+a.n)),hMax=Math.max(1,...hr.map(r=>r.t+r.n));
  const bars=`<div class="card wbars"><h3>종목별 남은 일</h3><div class="wkey"><span style="--c:${JJ}"><i></i>할 일</span><span style="--c:${HT}"><i></i>새 신청·주문</span></div>${hr.some(r=>r.t+r.n)?hr.map(r=>`<div class="wrow" aria-label="${esc(r.name)}: 할 일 ${r.t}개, 새 신청·주문 ${r.n}건"><span class="wn">${esc(r.name)}</span><span class="wtrack">${r.t?`<i style="width:${r.t/hMax*100}%;background:${JJ}" data-tip="${esc(r.name)}|할 일|${r.t}개|${JJ}"></i>`:''}${r.n?`<i style="width:${r.n/hMax*100}%;background:${HT}" data-tip="${esc(r.name)}|새 신청·주문|${r.n}건|${HT}"></i>`:''}</span><span class="wv">${r.t+r.n?`${r.t} · ${r.n}`:'없음'}</span></div>`).join(''):'<div class="empty">모든 종목에 남은 일이 없어요.</div>'}<table class="srt"><caption>종목별 남은 일</caption><tr><th>종목</th><th>할 일</th><th>새 신청·주문</th></tr>${hr.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.t}</td><td>${r.n}</td></tr>`).join('')}</table></div>`;
  const work=`<section class="work" aria-label="업무 현황"><div class="workh"><h2>업무 현황</h2><span class="small muted">지금 처리할 일을 숫자와 그래프로 모았어요. 누르면 그 화면으로 가요.</span><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>${tiles}${unsold.length?`<div class="walert" role="status"><b>▲ 판매 안 올린 굿즈 ${unsold.length}개</b><span>${unsold.slice(0,3).map(p=>esc(p.name)).join(', ')}${unsold.length>3?' 외':''} · 홍보는 게시했는데 굿즈샵에 없어서 손님이 살 수 없어요.</span>${B('굿즈 판매 올리기','nav',{to:'shop'},'sm ok')}</div>`:''}${unlisted.length?`<div class="walert" role="status"><b>▲ 사용자 웹에 안 올라간 클래스 ${unlisted.length}개</b><span>${unlisted.slice(0,3).map(c=>esc(c.name)).join(', ')}${unlisted.length>3?' 외':''} · 홍보는 게시했는데 신청 받는 곳에 없어요.</span>${B('클래스 개설·올리기','nav',{to:'classes'},'sm ok')}</div>`:''}<div class="wgrid">${rings}${stages}${bars}</div></section>`;
- if(only)return `<div class="dhead"><div><h1>일정·할 일</h1><p class="sub">${mdk(t)} · 오늘 할 일, 다가오는 일정, 진행 중인 홍보를 모았어요. 홈에는 주요 기능 세 가지만 보여요.</p></div></div>`+`<div class="dash"><div class="col">${summary}${nextCard}<div class="sech"><span class="si">${ico('chart')}</span>홍보 현황</div>${projects}${tasks}</div><div class="col rail">${prof}${promo}${upcoming}${donut}${people}${memo}</div></div>`;
+ if(only)return vCal(memo);
  /* 홈 그래프 재료 */
  const clsM=cRows.filter(r=>r.cap).map(r=>({name:short(r.name),pct:pc(r.n,r.cap),fig:`${r.n}/${r.cap}명`,tip:r.n>=r.cap?'마감':`정원의 ${pc(r.n,r.cap)}% 신청`,warn:r.n<r.cap/2?'신청 적음':'',act:'apps'})).sort((a,b)=>a.pct-b.pct).slice(0,4);
  const prods=(live?(ONLINE.products||[]).filter(p=>p.status==='published'&&mine(DBHID[p.item_id]||'')).map(p=>({name:p.title,stock:+p.stock||0,sold:(ONLINE.orders||[]).filter(o=>o.products?.title===p.title&&!['canceled','refunded'].includes(o.status)&&inR(o.created_at)).reduce((n,o)=>n+(+o.qty||1),0)}))
@@ -3734,6 +3792,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  wback(d){ui.wiz[d.t].run=null;render()},
  aitoggle(){ui.aiOpen=!ui.aiOpen;renderDock()},
  htab(d){ui.htab=d.k;render()},
+ cald(d){ui.calD=d.d;ui.calM=d.d.slice(0,7);render()},calm(d){ui.calM=d.m;render()},
  sumfold(){ui.sumFold=!ui.sumFold;render()},
  prange(d){ui.prange=d.k;render()},ttab(d){ui.ttab=d.k;render()},workfold(){ui.workOpen=!ui.workOpen;render()},workopen(){go('tasks')},quizstat(){ui.qtab='stat';go('quiz')},
  memosave(){S.memo=($('#memo')?.value||'').slice(0,2000);ui.memoDraft=undefined;save();toast('메모를 저장했어요');render()},
@@ -3861,6 +3920,7 @@ document.addEventListener('input',e=>{if(e.target.name==='msg'&&e.target.closest
 document.addEventListener('submit',e=>{
  const f=e.target;if(!f.dataset.form)return;e.preventDefault();const fd=new FormData(f);
  if(f.dataset.form==='help'){helpAsk(fd.get('msg'));return}
+ if(f.dataset.form==='tadd'){const tx=String(fd.get('text')||'').trim();if(!tx){f.text.focus();return}S.tasks.push({id:uid('t'),text:tx.slice(0,120),due:ui.calD||today(),done:false,ref:'',hid:who()||'',time:String(fd.get('time')||'')});save();toast('할 일을 더했어요');render();return}
  if(f.dataset.form==='chcode'){chPw(fd);return}
  if(f.dataset.form==='addacct'){addAcct(fd);return}
  if(f.dataset.form==='addstaff'){addStaff(f,fd);return}
