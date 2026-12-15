@@ -873,6 +873,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.route()
         if not HOSTED and path in ('/', '/index.html'):   # 이 파일 말고는 내주지 않는다 (.env, 소스)
             return self.reply(200, (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
+        if not HOSTED and path in ('/favicon.ico', '/favicon.png', '/apple-touch-icon.png'):   # 탭·홈 화면 아이콘 (안경 쓴 호랑이)
+            return self.reply(200, (HERE / path[1:]).read_bytes(), 'image/x-icon' if path.endswith('.ico') else 'image/png')
         if not HOSTED and path == '/photos/ulimi-run.webp':   # 로딩 화면에서 달려오는 울림이
             return self.reply(200, (HERE / 'photos' / 'ulimi-run.webp').read_bytes(), 'image/webp')
         if not HOSTED and path.startswith('/photos/'):   # 캐러셀 사진: photos/goods·photos/class 의 jpg 만 내준다
