@@ -171,6 +171,7 @@ body.hasdock .side{padding-bottom:78px}
 .aipill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;max-width:min(300px,calc(100vw - 112px))}.aipill .ail{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .aipop{width:320px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 34px rgba(0,0,0,.22)}
 .aipop h4{font-size:13.5px;margin:0 0 6px}
+.aipop.myai{width:auto;max-height:none;box-shadow:none;border:0;padding:0;background:transparent}
 .aipop p{font-size:12.5px;color:var(--muted);line-height:1.6;margin:10px 0 0}
 .seg{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px}
 .seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 6px;font:700 13px/1.2 inherit;color:var(--ink);cursor:pointer}
@@ -615,8 +616,9 @@ tr.unsold td{background:#fdf0ee}
 .helppop .msg.me .bub{border-color:transparent}
 .helppop .quick .btn.ghost,.helppop .hbrate .btn.ghost{background:#fff}
 /* 넓은 화면: 울림이를 열면 오른쪽에 붙은 패널이 되고, 작업 화면은 그만큼 왼쪽으로 좁아져 가려지지 않는다 */
-:root{--hbw:380px}
-@media(min-width:901px) and (max-width:1180px){:root{--hbw:340px}}
+:root{--hbw:420px}
+@media(min-width:901px) and (max-width:1180px){:root{--hbw:370px}}
+@media(min-width:901px){body.hbdock .helppop .bub{font-size:15.5px;line-height:1.6}body.hbdock .helppop .hbav{width:52px;height:52px}}
 @media(min-width:901px){
  body.hbdock .app{padding-right:var(--hbw)}
  body.hbdock #helpbot{left:auto;right:0;top:0;bottom:0;width:var(--hbw);align-items:stretch;gap:0}
@@ -632,16 +634,16 @@ tr.unsold td{background:#fdf0ee}
    할 일이 있으면 빨간 점, 가만히 있으면 위로 도움 말풍선이 뜬다. 휴대폰은 맨 위 얼굴 버튼을 쓴다 */
 .hbtopw{position:fixed;right:24px;bottom:24px;z-index:22;display:flex}
 body.hbdock .hbtopw{display:none}
-.hbtop{position:relative;display:grid;place-items:center;width:72px;height:72px;padding:0;border:3px solid #fff;border-radius:50%;background:#efe6da;box-shadow:0 0 0 2px #bfae97,0 12px 28px rgba(20,24,32,.28);cursor:pointer;transition:transform .2s}
-.hbtop .hbchar{width:64px;height:64px;border-radius:50%;background:var(--hb-a) center 85%/88% auto no-repeat}
+.hbtop{position:relative;display:grid;place-items:center;width:84px;height:84px;padding:0;border:3px solid #fff;border-radius:50%;background:#efe6da;box-shadow:0 0 0 2px #bfae97,0 12px 28px rgba(20,24,32,.28);cursor:pointer;transition:transform .2s}
+.hbtop .hbchar{width:76px;height:76px;border-radius:50%;background:var(--hb-a) center 85%/88% auto no-repeat}
 .hbtop:hover{transform:translateY(-3px)}.hbtop:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .hbtop b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.hbtop .hbdot{top:3px;right:3px;left:auto;width:14px;height:14px}
+.hbtop .hbdot{top:4px;right:4px;left:auto;width:16px;height:16px}
 @media (prefers-reduced-motion:reduce){.hbtop .hbchar{background-image:var(--hb-s)}.hbtop{transition:none}}
 .hbtopw .hbtip{left:auto;right:0;bottom:calc(100% + 12px);top:auto;transform-origin:85% 100%}
 .hbtopw .hbtip::after{left:auto;right:28px}
 #view{padding-bottom:110px}
-@media(min-width:901px){#dock{right:112px;bottom:40px}body.hbdock #dock{right:calc(var(--hbw) + 12px);bottom:12px}body.hasdock .nav2{max-width:min(760px,calc(100% - 400px));min-width:300px}body.hbdock.hasdock .nav2{max-width:760px;padding-bottom:68px}}
+@media(min-width:901px){#dock{right:124px;bottom:46px}body.hbdock #dock{right:calc(var(--hbw) + 12px);bottom:12px}body.hasdock .nav2{max-width:min(760px,calc(100% - 400px));min-width:300px}body.hbdock.hasdock .nav2{max-width:760px;padding-bottom:68px}}
 @media(max-width:900px){.hbtopw{display:none}}
 /* 직원 계정 연결 전: 화면 맨 위 한 줄 알림 */
 .sbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue,#3b6fb6);border-radius:10px;padding:8px 10px 8px 14px;margin-bottom:14px;font-size:13.5px}
@@ -1163,15 +1165,17 @@ setInterval(()=>{
  ui.hbTip=hbTipPick();hbTipShow(true);
  clearTimeout(ui.hbTipT);ui.hbTipT=setTimeout(()=>{hbTipShow(false);ui.hbTipHid=Date.now()},HB_SHOW);
 },1000);
+function aiPickHtml(all){
+ const pref=aiPref(),off=!!pref.off,choices=aiChoices(),SHORT={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq'};
+ const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['free','groq','claude','gpt'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
+ return `${ROLES.filter(r=>all||r[0]!=='help').map(r=>`<h4>${r[0]==='help'?'울림이 (도움 봇)':r[1]}</h4>${seg(r[0])}`).join('')}<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','GPT',!HOSTED&&aiReady('gpt')],['cf','Cloudflare',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>
+ ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare===true?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기 (느려요)</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> AI 안 쓰고 예시 문구로 만들기</label>
+ ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API(Gemini·Groq)만 써요. Claude·GPT 는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}`;
+}
 function renderDock(){
  const d=$('#dock');if(!sess||!AIROUTES.includes(ui.route)){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
  document.body.classList.add('hasdock');
- const pref=aiPref(),off=!!pref.off,choices=aiChoices(),SHORT={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq'};
- const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['free','groq','claude','gpt'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
- d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">
- ${ROLES.filter(r=>r[0]!=='help').map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','GPT',!HOSTED&&aiReady('gpt')],['cf','Cloudflare',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>
- ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare===true?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기 (느려요)</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> AI 안 쓰고 예시 문구로 만들기</label>
- ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API(Gemini·Groq)만 써요. Claude·GPT 는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
+ d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">${aiPickHtml()}
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}" title="AI 선택: ${esc(aiLabel())}"><span class="ail">AI 선택: ${esc(aiLabel())}</span><span aria-hidden="true">${ui.aiOpen?'▲':'▼'}</span></button>`;
 }
 async function callAgent(ai,n,data){
@@ -1280,7 +1284,7 @@ function renderTop(){
  $('#top').innerHTML=`<b class="ptitle">${esc(ROUTE_NAME[ui.route]||'')}</b>${demo?'<span class="demochip" title="직원 계정으로 온라인 연결하면 실제 기록을 다뤄요">연습용 예시 데이터 · 눌러 봐도 손님에게 안 가요</span>':''}${WHOROUTES.includes(ui.route)||ui.route==='home'||ui.route==='api'||ui.route==='monitor'?'':`<label>담당 무형유산 보유자 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
  <span class="sp"></span>
  ${shareBadge()}
- <details class="acct"><summary class="badge" title="내 계정 · 글씨 크기 · AI 사용 기록 · 나가기">내 계정 · ${esc(S.user||'')} ▾</summary><div class="acctm"><span class="small muted">${ROLEL[sess.role]||'운영 매니저'}</span><button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><button class="btn sm ghost" data-act="cost" title="AI에 글을 맡긴 횟수예요">AI 사용 기록 (${hi+li}회)</button><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?`<button class="btn sm ghost" data-act="accts">${HOSTED?'계정 관리':'운영 매니저 계정 관리'}</button>`:''}<button class="btn sm ghost" data-act="logout">나가기</button></div></details>`;
+ <details class="acct"><summary class="badge" title="내 계정 · 글씨 크기 · AI 사용 기록 · 나가기">내 계정 · ${esc(S.user||'')} ▾</summary><div class="acctm"><span class="small muted">${ROLEL[sess.role]||'운영 매니저'}</span><button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><button class="btn sm ghost" data-act="myai" title="일마다 어떤 AI를 쓸지 내 계정에 맞게 골라요">내가 쓸 AI 고르기</button><button class="btn sm ghost" data-act="cost" title="AI에 글을 맡긴 횟수예요">AI 사용 기록 (${hi+li}회)</button><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?`<button class="btn sm ghost" data-act="accts">${HOSTED?'계정 관리':'운영 매니저 계정 관리'}</button>`:''}<button class="btn sm ghost" data-act="logout">나가기</button></div></details>`;
  placeHelpPill();
 }
 /* ───────── 로그인 (연합회 직원 전용: 총괄 관리자 · 운영 매니저) ─────────
@@ -3299,8 +3303,9 @@ function vInbox(){
 }
 
 /* ───────── 모달 ───────── */
-function modal(title,html,foot){const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${html}<div class="mfoot">${foot||''}${B('닫기','close',{},'ghost')}</div></div>`;m.classList.add('on')}
-const closeModal=()=>{$('#modal').classList.remove('on');$('#modal').innerHTML=''};
+function myAiModal(){modal('내가 쓸 AI 고르기',`<p class="small muted">이 계정(<b>${esc(S.user||'')}</b>)에서 일마다 쓸 AI를 골라요. 이 컴퓨터·브라우저에 저장되고, 다른 사람의 선택은 바뀌지 않아요. 작업 화면 오른쪽 아래 ‘AI 선택’과 같은 설정이에요.</p><div class="aipop myai mt2">${aiPickHtml(true)}</div>`,'');ui.myAi=true}
+function modal(title,html,foot){ui.myAi=false;const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${html}<div class="mfoot">${foot||''}${B('닫기','close',{},'ghost')}</div></div>`;m.classList.add('on')}
+const closeModal=()=>{ui.myAi=false;$('#modal').classList.remove('on');$('#modal').innerHTML=''};
 function editModal(b){
  const p=b.page;
  modal('직접 고치기',`<form id="editf" data-form="edit" data-id="${b.id}">
@@ -3453,7 +3458,8 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  async sharenow(){if(!shareOn())return toast('온라인 로그인 뒤에 팀과 함께 저장해요');SHARE_ST.ok=null;await syncShared(false);if(SHARE_ST.ok)toast('팀과 맞췄어요')},
  async apicheck(d){CONNMSG[d.id]=null;toast('확인하고 있어요');try{const j=await localApi('/api/check',{id:d.id});CONNMSG[d.id]={ok:true,t:j.message}}catch(e){CONNMSG[d.id]={ok:false,t:e.message}}await Promise.all([loadConn(),loadProviders()])},
  async aiimg(d){const b=bk(d.id);if(!b||ui.imgBusy)return;ui.imgBusy=true;toast(imgAi()==='gpt'?'GPT가 그림을 그리고 있어요… 1분쯤 걸려요':'그림을 만들고 있어요');try{const j=await localApi('/api/image',{hid:b.hid,ai:imgAi()});if(!/^data:image\/jpeg;base64,/.test(j.image))throw new Error('그림을 받지 못했어요.');modal('AI 시안 그림',`<img src="${esc(j.image)}" alt="AI가 만든 시안 그림" style="width:100%;border-radius:10px"><p class="small muted mt2">AI가 만든 <b>시안</b>이에요. 실제 작품이나 현장 사진처럼 쓰지 마세요.</p>`,`<a class="btn ok" href="${esc(j.image)}" download="gongmyeong_ai_draft.jpg" style="text-decoration:none">저장</a>`)}catch(e){toast(e.message)}ui.imgBusy=false},
- aiset(d){setAiPref({...aiPref(),[d.role]:d.id,off:false});render()},
+ aiset(d){setAiPref({...aiPref(),[d.role]:d.id,off:false});render();if(ui.myAi)myAiModal()},
+ async myai(){if(!PROV.length)await loadProviders();myAiModal()},
  wreset(d){ui.wiz[d.t]=newWiz();render()},
  stage(d){const b=bk(d.id);if(b.flags.some(f=>f.type==='diff'&&!f.resolved)){toast('‘입력과 다름’을 먼저 확인해 주세요');ui.rtab='fact';render();return}b.status=d.to;b.log.push({at:today(),t:'매니저 확인 완료'});save();render()},
  editb(d){editModal(bk(d.id))},
@@ -3551,8 +3557,8 @@ document.addEventListener('change',e=>{
  if(D.change==='appst'){patchOrder(D.id,{status:el.value},D.v,'applications');return}
  if(D.change==='ocourier'){patchOrder(D.id,{courier:el.value.trim()||null},D.v);return}
  if(D.change==='otrack'){patchOrder(D.id,{tracking_no:el.value.trim()||null},D.v);return}
- if(D.change==='aicompare'){setAiPref({...aiPref(),compare:el.checked});render();return}
- if(D.change==='aioff'){setAiPref({...aiPref(),off:el.checked});render();return}
+ if(D.change==='aicompare'){setAiPref({...aiPref(),compare:el.checked});render();if(ui.myAi)myAiModal();return}
+ if(D.change==='aioff'){setAiPref({...aiPref(),off:el.checked});render();if(ui.myAi)myAiModal();return}
  if(D.change==='elder'){S.elderId=el.value;save();render();return}
  if(D.change==='wcls'){const W=ui.wiz.class,c=cls(el.value);if(!W)return;if(c)fillFromClass(W,c);else W.d.cid='';render();return}
  if(D.change==='gpid'){const f=$('form[data-form=gdet]'),cp=f&&prd(f.dataset.id);if(cp){gdetRead(f,cp);save()}ui.gpid=el.value;render();return}
