@@ -768,7 +768,7 @@ body{top:0!important}
 .mp-sum span{word-break:keep-all}
 /* ── 킹 v90 에서 가져옴 (2026-12-14): 홈 보유자 사진, 종목 화면 사진 세 점, '걸어온 길' 사진 ── */
 .pt-ph.has{width:100%;max-width:640px}
-.pt-ph.has img{display:block;width:100%;aspect-ratio:669/400;object-fit:cover;filter:grayscale(1) contrast(1.06);box-shadow:0 0 0 1px #000}
+.pt-ph.has img{display:block;width:100%;aspect-ratio:669/400;object-fit:cover;box-shadow:0 0 0 1px #000} /* 2026-12-15 보유자 사진은 원래 색으로 (장인 소개·종목 화면과 맞춤) */
 .pt-ph.has figcaption{margin-top:10px;font-size:12.5px;line-height:1.5;color:rgba(0,0,0,.55)}
 .room-gal{position:relative;overflow:hidden;background:var(--night,#000);color:var(--white);padding:clamp(56px,8svh,96px) var(--pad) clamp(36px,5svh,60px);display:flex;justify-content:center;align-items:flex-end;gap:clamp(28px,4.5vw,84px)}
 .room-gal::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 30%,rgba(255,255,255,.13),transparent 72%);pointer-events:none}
