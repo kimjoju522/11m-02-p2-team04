@@ -844,6 +844,13 @@ h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
 .dt.r .dd{background:var(--n900)}
 .btn.k,.dfa .btn.k{background:#fff!important;border-color:var(--line2)!important;color:var(--ink)}
 .btn.k:hover{background:var(--n100)!important}
+/* 그래프 한 톤 (2026-12-16): 차콜 한 색. 막대 목록은 맨 위(가장 볼 것)만 진하게, 날짜 막대는 가장 높은 날만 진하게. 카드 머리의 연한 바탕색은 기능 표지라 그대로 */
+:root{--k-class:var(--n800);--k-goods:var(--n800);--k-quiz:var(--n800)}
+.mlist .mrow .mbar i{background:var(--n300)}
+.mlist .mrow .mbar i{background:var(--n300)!important}
+.mlist .mrow:first-child .mbar i{background:var(--n900)!important}
+.mcols span i{background:var(--n300)}
+.mcols span i.pk{background:var(--n900)}
 </style>
 </head>
 <body>
@@ -1783,7 +1790,7 @@ function miniCols({pts,pr,col,name,unit}){
  const {xs,bin}=bucketDays(pts,pr),tot=xs.reduce((n,x)=>n+x.v,0);
  if(!tot)return `<div class="note">이 기간에는 ${name} 기록이 없어요.</div>`;
  const mx=Math.max(...xs.map(x=>x.v)),peak=xs.findIndex(x=>x.v===mx);
- return `<div class="mcw"><div class="mcl">${name} 추이${bin>1?' · 주 단위':''}</div><div class="mcols" style="--c:${col}" role="img" aria-label="${name} 날짜별: ${xs.filter(x=>x.v).map(x=>x.f+' '+x.v+unit).join(', ')}">${xs.map((x,i)=>`<span data-tip="${x.f}|${name}|${x.v}${unit}|${col}"><i style="height:${x.v?Math.max(6,x.v/mx*100):0}%">${i===peak?`<b>${x.v}</b>`:''}</i></span>`).join('')}</div><div class="mcx"><span>${xs[0].l}</span><span>${xs[xs.length-1].l}</span></div></div>`;
+ return `<div class="mcw"><div class="mcl">${name} 추이${bin>1?' · 주 단위':''}</div><div class="mcols" style="--c:${col}" role="img" aria-label="${name} 날짜별: ${xs.filter(x=>x.v).map(x=>x.f+' '+x.v+unit).join(', ')}">${xs.map((x,i)=>`<span data-tip="${x.f}|${name}|${x.v}${unit}|${col}"><i class="${i===peak?'pk':''}" style="height:${x.v?Math.max(6,x.v/mx*100):0}%">${i===peak?`<b>${x.v}</b>`:''}</i></span>`).join('')}</div><div class="mcx"><span>${xs[0].l}</span><span>${xs[xs.length-1].l}</span></div></div>`;
 }
 /* 이름 · 막대 · 숫자 한 줄씩 (정원 대비 신청, 팔린 비율, 처리율처럼 '얼마나 찼나') */
 function meters(rows,col,empty,one){
@@ -2663,7 +2670,8 @@ function vHome(only){
  if(only==='stats')return ph('성과','성과·통계','사용자 웹에 들어온 신청·주문·테스트 참여 숫자예요.')+perfHead.replace('<h2 style="margin:0">성과</h2>','')+kpis+trend;
  /* ── 업무 현황: 지금 처리할 숫자 · 처리율 원형 · 홍보 단계 · 종목별 남은 일
     전통색: 쪽빛(할 일·처리율) · 황토(신청·주문) · 쪽빛 단계(홍보) / 상태는 다홍·치자·녹 + 기호·글자 */
- const JJ='#2a6aa0',HT='#b5822e',SR=['#c6d8e8','#8db1d0','#4f85b5','#2a5f8f'];   /* 2026-12-15: 쪽빛 한 색의 밝기 차례 (초안→게시), 강조는 황토 */
+ /* 2026-12-16: 그래프는 차콜 한 톤. 두 줄(할 일·새 신청)은 진하기로 나눈다 */
+ const JJ='#333335',HT='#9a9a9a',SR=['#e3e3e3','#cfcfcf','#9a9a9a','#4a4a4c'];   /* 2026-12-15: 쪽빛 한 색의 밝기 차례 (초안→게시), 강조는 황토 */
  const WS={bad:['#b23a2e','#fbe9e6','●','급해요'],warn:['#a8720c','#fbf1dc','▲','살펴봐요'],ok:['#3f7d58','#e6f1ea','✓','괜찮아요']};
  const onA=(ONLINE.apps||[]).filter(a=>appMine(a)&&a.status!=='canceled'),onO=(ONLINE.orders||[]).filter(o=>onlineMine(o)&&!['canceled','refunded'].includes(o.status));
  const newAll=nn+appsNew().filter(appMine).length,askAll=ONLINE.asks||[],askN=asksOpen().length;
