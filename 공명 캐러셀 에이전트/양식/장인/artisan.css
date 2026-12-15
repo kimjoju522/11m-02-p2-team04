@@ -139,3 +139,18 @@
 .now.has-photo .display.small { font-size: 50px; }
 
 /* ── 7 맺음: 굿즈 양식의 맺음(.close)을 그대로 쓴다 ── */
+
+/* ── 마스코트 버전: 장인 사진 대신 공명 마스코트(흰 바탕 그림)를 세운다 ── */
+.tint { background: #F3EFE7; }
+.tint img { mix-blend-mode: multiply; }                                  /* 그림의 흰 바탕을 지운다 */
+.jcover.with-mascot .portrait { left: 470px; right: 20px; top: 580px; bottom: var(--ground); }
+.jcover.with-mascot .portrait img { mix-blend-mode: multiply; }
+.jcover.with-mascot .who { width: 900px; }
+.jcover.with-mascot .who .craft-name { width: 420px; }
+.jcover.with-mascot .headline { top: 610px; width: 374px; }
+.num.has-photo .scene.tint .pic { height: 520px; }
+.num.has-photo .scene.tint img { object-position: center; }
+.say.with-mascot .portrait { position: absolute; right: 30px; bottom: calc(1350px - var(--line-y) + 1px); width: 500px; height: 500px; }
+.say.with-mascot .portrait img { width: 100%; height: 100%; object-fit: contain; object-position: right bottom; mix-blend-mode: multiply; }
+.say.with-mascot .text { top: 370px; }
+.say.with-mascot .who-line { width: 440px; }

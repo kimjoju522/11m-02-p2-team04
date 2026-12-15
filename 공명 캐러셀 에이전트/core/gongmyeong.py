@@ -323,12 +323,44 @@ def build_class(d: dict) -> tuple[list[tuple[str, str]], list[str]]:
     return out, b.warn
 
 
+# 장인 이야기에 마스코트를 쓸 때, 2장(일하는 손)과 4장(만드는 것)에 크게 보여 줄 부분: (왼쪽, 위, 오른쪽, 아래) 비율
+MASCOT_CROPS = {
+    "jogakjang": {"hands": (.06, .44, .94, .864), "craft": (.24, .60, .72, .86)},
+    "somokjang": {"hands": (.04, .46, .96, .903), "craft": (.50, .70, 1.0, 1.0)},
+    "mopiljang": {"hands": (.06, .42, .98, .863), "craft": (.42, .49, .98, .79)},
+}
+
+
+def mascot_crop_uri(type_id: str, part: str) -> str:
+    """마스코트 그림에서 손·만드는 것 부분만 잘라 data URI 로. part 가 "full" 이면 둘레의 흰 여백만 잘라 낸 전체 그림."""
+    import base64, io
+    from PIL import Image
+    im = Image.open(FORM_DIR / "전생" / "마스코트" / f"{type_id}.webp").convert("RGB")
+    if part == "full":      # 발·작업대 바닥이 줄 위에 딱 서도록. 옅은 그림자는 여백으로 본다
+        x0, y0, x1, y1 = im.convert("L").point(lambda v: 255 if v < 215 else 0).getbbox()
+        l, t, r, b = x0 / im.width - .02, y0 / im.height - .07, x1 / im.width + .02, y1 / im.height
+        l, t, r = max(l, 0), max(t, 0), min(r, 1)
+    else:
+        l, t, r, b = MASCOT_CROPS[type_id][part]
+    im = im.crop((int(l * im.width), int(t * im.height), int(r * im.width), int(b * im.height)))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=93)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 def build_artisan(d: dict) -> tuple[list[tuple[str, str]], list[str]]:
     """장인 이야기 7장: 표지 → 숫자 하나 → 걸어온 길 → 작품 → 장인의 말 → 지금 → 맺음
     숫자·장인의 말이 비어 있으면 그 장을 뺀다(사실을 지어내지 않으려고)."""
     b = Builder(d)
     cover, num, path, works, say, now, close = (
         b.sec(k) for k in ("cover", "number", "path", "works", "say", "now", "close"))
+    # mascot: 장인 사진 대신 공명 마스코트를 쓴다. 이때는 밖에서 가져온 사진을 한 장도 쓰지 않는다(사용 허락 문제)
+    mascot = str(d.get("mascot") or "").strip()
+    if mascot:
+        mascot = next((k for k, v in PL_TYPES.items() if mascot in (k, v[0])), "")
+        if mascot not in MASCOT_CROPS:
+            raise ValueError(f"마스코트 버전은 아직 {', '.join(PL_TYPES[k][0] for k in MASCOT_CROPS)}만 됩니다: {d.get('mascot')}")
+        d = {**d, "photos": {}, "photo_credit": "", "photo_credits": {}}
     credit = str(d.get("photo_credit") or "").strip()
     credits = d.get("photo_credits") if isinstance(d.get("photo_credits"), dict) else {}
     def credit_of(slot: str) -> str:
@@ -340,7 +372,7 @@ def build_artisan(d: dict) -> tuple[list[tuple[str, str]], list[str]]:
     craft_line = esc(d["craft"]) + (f'<span>{esc(d["craft_hanja"])}</span>' if d.get("craft_hanja") else "")
 
     p = b.photo(d["photos"].get("cover"), "표지")
-    if not p:
+    if not p and not mascot:
         b.warn.append("표지: 장인 사진이 없어 글만으로 만들었습니다. 표지에는 장인 사진을 넣는 것을 권합니다.")
     # 표지에 작품 한 점을 작게 둔다(작품 1). 4장 작품에는 나머지 작품 사진이 들어간다 — 같은 사진을 두 번 쓰지 않는다
     caps = list(works.get("captions") or [])
@@ -351,15 +383,17 @@ def build_artisan(d: dict) -> tuple[list[tuple[str, str]], list[str]]:
     # 장인 사진이 옆에서 잘렸으면(어깨·팔·물건이 테두리에 닿음) 그쪽을 슬라이드 끝에 붙인다.
     # 왼쪽이 잘린 사진은 사람을 왼쪽에, 글을 오른쪽에 둔다. cover.portrait_side 로 직접 정할 수도 있다
     side = str(cover.get("portrait_side") or "").strip() or (cut_side(p) if p else "")
+    side = "" if mascot else side
     layout = {"left": " side-left", "right": " bleed-right"}.get(side, "")
     out = [("표지", b.slide(
-        "jcover" + ("" if p else " no-photo") + layout,
+        "jcover" + (" with-mascot" if mascot else "" if p else " no-photo") + layout,
+        (f'<div class="portrait"><img src="{mascot_crop_uri(mascot, "full")}" alt=""></div>' if mascot else "") +
         (f'<div class="portrait"><img src="{trimmed_uri(p, pad=0 if side else 0.01)}" alt=""></div>' if p else "")
         + f'<div class="who"><p class="status">{esc(d.get("status"))}</p><h1 class="display">{esc(d["title"])}</h1>'
           f'{name_hj}<p class="craft-name">{craft_line}</p></div>'
         + piece_html
         + f'<div class="headline"><p class="display">{esc(cover.get("headline"))}</p></div>'
-        + (credit_html if p else "")))]
+        + ('<p class="credit">그림: 공명 마스코트</p>' if mascot else credit_html if p else "")))]
 
     extra = d["photos"].get("works_more") or []
     extra = [extra] if isinstance(extra, str) else list(extra)
@@ -375,8 +409,10 @@ def build_artisan(d: dict) -> tuple[list[tuple[str, str]], list[str]]:
         pp = None if process_to_works else b.photo(d["photos"].get("process"), "2장 일하는 장면")
         scene = (f'<figure class="scene"><div class="pic"><img src="{render._data_uri(pp)}" alt=""></div>'
                  f'{fig_cap(num.get("photo_caption"))}</figure>' + credit_of("process")) if pp else b.hanja_v()
+        if mascot:
+            scene = f'<figure class="scene tint"><div class="pic"><img src="{mascot_crop_uri(mascot, "hands")}" alt=""></div></figure>'
         out.append(("숫자 하나", b.slide(
-            "num" + (" long" if len(str(num.get("value")).strip()) > 5 else "") + (" has-photo" if pp else ""),
+            "num" + (" long" if len(str(num.get("value")).strip()) > 5 else "") + (" has-photo" if pp or mascot else ""),
             scene + f'<div class="figure"><b>{esc(num.get("value"))}</b><span>{esc(num.get("caption"))}</span></div>'
             f'<p class="body">{esc(num.get("body"))}</p>')))
     else:
@@ -396,6 +432,9 @@ def build_artisan(d: dict) -> tuple[list[tuple[str, str]], list[str]]:
         f'<p class="body">{esc(path.get("body"))}</p>')))
 
     figs = []
+    if mascot:
+        figs.append(f'<figure><div class="pic tint"><img src="{mascot_crop_uri(mascot, "craft")}" alt="" class="fill"></div>'
+                    f'{fig_cap(works.get("mascot_caption"))}</figure>')
     works_credit = credit_html
     if process_to_works:
         wq = b.photo(d["photos"].get("process"), "4장 일하는 장면")
@@ -422,7 +461,8 @@ def build_artisan(d: dict) -> tuple[list[tuple[str, str]], list[str]]:
         shot = (f'<figure class="shot"><div class="pic"><img src="{render._data_uri(sp)}" alt=""></div>'
                 f'{fig_cap(say.get("photo_caption"))}</figure>' + credit_of("say")) if sp else ""
         out.append(("장인의 말", b.slide(
-            "say" + (" has-photo" if sp else ""), shot + '<p class="mark-q" aria-hidden="true">“</p>'
+            "say" + (" has-photo" if sp else " with-mascot" if mascot else ""), shot
+            + (f'<div class="portrait"><img src="{mascot_crop_uri(mascot, "full")}" alt=""></div>' if mascot else "") + '<p class="mark-q" aria-hidden="true">“</p>'
             f'<div class="text"><p class="display">{esc(say.get("quote"))}</p><cite>{esc(say.get("cite"))}</cite></div>'
             f'<p class="who-line">{esc(d["title"])} · {esc(d["craft"])} 보유자</p>')))
     else:

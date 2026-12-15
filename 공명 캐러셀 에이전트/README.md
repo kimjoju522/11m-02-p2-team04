@@ -119,6 +119,14 @@ python agent.py render 양식/굿즈/예시.json
   outputs/                      실행 결과 (git 제외)
 ```
 
+### 장인 이야기는 마스코트 버전으로 올린다
+
+인스타그램에 올릴 때는 장인 사진 대신 공명 마스코트를 쓴다(사진 사용 허락 문제).
+`data.json` 에 `"mascot": "조각장"` 처럼 종목을 적고 `python agent.py render <data.json>` 을 돌리면 된다.
+- 이때 `photos` 에 사진이 적혀 있어도 한 장도 쓰지 않는다. 1·2·4·5장에 마스코트 그림이 들어간다.
+- 4장 그림 설명은 `works.mascot_caption` 에 적는다.
+- 지금은 조각장·소목장·모필장만 된다. 다른 종목은 `core/gongmyeong.py` 의 `MASCOT_CROPS` 에 자를 자리를 넣으면 된다.
+
 ## 전생테스트 홍보 양식에 대해
 
 - 카드를 보고 전생테스트(https://gongmyeong-web.vercel.app/past-life/)로 넘어오게 하는 양식이에요. 그래서 공명의 흑백 양식과 달리 **테스트 화면과 같은 색·글꼴**(크림 바탕, 주홍, 색동 띠, 나눔스퀘어라운드)을 써요. 아래의 줄과 共鳴 표시는 같아요.
