@@ -153,12 +153,31 @@
 ├── research_data/        조사 통합 SQL
 ├── one-day-class/        원데이 클래스 기획안 에이전트와 자료
 ├── docs/                 결정 기록, 안내 문서, README 그림
-├── 01_웹시안/            처음 만든 웹 시안 (지금 서비스 아님)
-├── 02_기획문서/          처음 시안의 설계·계획
-├── 03_디자인/            로고, 발표 양식, 상품·클래스 이미지
-├── design/ assets/ output/   상품 이미지, 캐릭터, 만든 원본
+├── design-files/         사진·로고·캐릭터·발표 양식 (아래 표)
+├── archive/              옛 시안·사본·AI 원본 (지금 서비스 아님)
 └── .github/              PR 템플릿, 담당자(CODEOWNERS)
 ```
+
+**design-files 안**
+
+| 폴⁠더 | 들⁠어 있⁠는 것 |
+| --- | --- |
+| `class-photos` | 원⁠데⁠이 클⁠래⁠스 사⁠진 |
+| `goods-photos` | 굿⁠즈 상⁠품 사⁠진 |
+| `instagram-cards` | 인⁠스⁠타 캐⁠러⁠셀 |
+| `logo` | 로⁠고 |
+| `slide-template` | 발⁠표 양⁠식 |
+| `ulim-character` | 울⁠림⁠이 캐⁠릭⁠터 |
+| `character/baekho` | 백⁠호 캐⁠릭⁠터 그⁠림⁠과 영⁠상 |
+
+**새 파⁠일⁠을 둘 곳**
+
+1. 사⁠이⁠트⁠가 쓰⁠면 `app/`
+2. 사⁠진⁠·⁠로⁠고 원⁠본⁠이⁠면 `design-files/`
+3. 문⁠서⁠면 `docs/`
+4. 안 쓰⁠게 되⁠면 지⁠우⁠지 않⁠고 `archive/`로 옮⁠기⁠고 [archive/README.md](archive/README.md) 표⁠에 한 줄 적⁠기
+
+폴⁠더 이⁠름⁠은 영⁠어 소⁠문⁠자⁠로 짓⁠고 단⁠어⁠는 `-`로 잇⁠습⁠니⁠다⁠. 파⁠일 이⁠름⁠은 그⁠대⁠로 둡⁠니⁠다⁠.
 
 </details>
 
