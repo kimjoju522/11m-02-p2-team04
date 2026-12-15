@@ -1903,6 +1903,7 @@ const TPL_DEF={goods:'굿즈 상세페이지 기본 양식 (팀 틀 v1)\n칸 순
  class:'원데이 클래스 신청 상세페이지 기본 양식 (PM 추천 틀)\n화면 순서: 사진 → 한 줄 소개 → 일정·장소·정원·참가비 → 이 클래스는 → 진행 순서 → 누가 무엇을 하나요 → 다른 점 → 준비물 → 안전 → 가져간 뒤에 → 신청과 환불 → 자주 묻는 것 → 신청 버튼\n말투: 해요체, 과장 금지, 기획안에 없는 사실을 지어내지 않음'};
 let TPL={goods:{body:'',at:''},class:{body:'',at:''},loaded:false},POL=null;
 const tplBody=k=>TPL[k]?.body||(S.tpl||{})[k]||TPL_DEF[k];
+const tplReady=async()=>{if(!TPL.loaded){loadTpl();for(let i=0;i<50&&!TPL.loaded;i++)await sleep(100)}};
 async function loadTpl(){if(TPL.loading)return;TPL.loading=true;const loc=S.tpl||{};
  try{if(SB&&SBS){const r=await sb('/rest/v1/page_templates?select=kind,body,updated_at');const g=k=>{const x=(r||[]).find(y=>y.kind===k);return{body:x?.body||'',at:x?.updated_at||''}};TPL={goods:g('goods'),class:g('class'),loaded:true,online:true}}
   else TPL={goods:{body:loc.goods||'',at:''},class:{body:loc.class||'',at:''},loaded:true}}
@@ -1946,6 +1947,7 @@ const gdetSample=(d,h)=>({description:`${h.name}의 ${h.motif||'무늬'}를 담�
  points:[{title:'무형유산의 무늬',text:`${h.name}의 ${h.motif||'무늬'}를 옮겼어요.`},{title:'매일 쓰는 물건',text:'일상에서 자주 손이 가는 모양이에요.'}],scenes:['책상 위에 두고 볼 때','소중한 사람에게 선물할 때'],recommend:['무형유산을 가까이 두고 싶은 분','의미 있는 선물을 찾는 분'],
  faq:d.lead_days!==''?[{q:'언제 받을 수 있나요?',a:`${d.ship_type==='주문 제작'?'주문을 받고 만들어서 ':''}약 ${d.lead_days}일 안에 보내 드려요.`}]:[],motifs:[],needsCheck:['AI 없이 만든 예시 문구예요. AI를 켜고 다시 쓰거나 직접 고쳐 주세요']});
 async function gdetAi(p){
+ await tplReady();
  const d=gdet(p),h=heri(p.hid),ai=aiFor(9),N=x=>x===''?null:+x;
  const data={종목:{name:h.name,설명:h.easy,motif:h.motif||''},product:{name:d.title,price:N(d.price),list_price:N(d.list_price),options:d.options,구성:d.pack,size:d.size,weight_g:N(d.weight_g),materials:d.materials,care:d.care,maker:d.maker,origin_country:d.origin,ship_fee:N(d.ship_fee),ship_type:d.ship_type,lead_days:N(d.lead_days),product_type:d.ptype},memo:d.memo,photos:d.photos.length,template:tplBody('goods')};
  ui.gBusy=true;render();
@@ -1988,9 +1990,9 @@ async function gdetUp(p){
   logAct('change',`굿즈 ‘${d.title}’ 상세페이지를 굿즈샵에 올림`,'product:'+row.id);save();await loadOnline();toast('굿즈샵에 올렸어요 · 사용자 웹 상세페이지에 바로 보여요');
  }catch(e){logAct('error',`굿즈 ‘${d.title}’ 올리기 실패: `+e.message,'product:'+row.id);save();render();toast('올리기 실패: '+e.message)}
 }
-function tplModal(k='goods'){
+async function tplModal(k='goods'){
+ await tplReady();if(!TPL.loaded)return toast('양식을 아직 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요');
  const ro=!isAdmin(),nm=k==='class'?'원데이 클래스 신청 상세페이지':'굿즈 상세페이지',cur=TPL[k]?.body||(S.tpl||{})[k]||'';
- if(!TPL.loaded)loadTpl();
  modal(nm+' 양식',`<form id="tplf" data-form="tpl"><input type="hidden" name="kind" value="${k}"><p class="small muted">이 양식대로 AI가 ‘AI 작성’ 칸의 말투·길이·순서를 맞춰요. ${k==='class'?'날짜·장소·정원·참가비·시간표·준비물·환불은':'가격·배송·환불 같은 사실 칸은'} 양식에 있어도 AI가 쓰지 않아요.${ro?' 양식은 총괄 관리자만 고쳐요.':''}${cur?'':' 지금은 비어 있어서 기본 양식으로 써요.'}</p><div class="f"><label for="tplb">양식</label><textarea id="tplb" name="body" rows="16" maxlength="20000" ${ro?'readonly':''} placeholder="${esc(TPL_DEF[k])}">${esc(cur)}</textarea></div></form>`,ro?'':'<button class="btn pri" form="tplf">양식 저장</button>');
 }
 const tplCard=()=>`<div class="card"><h3>상세페이지 양식 <span class="tag t-auto">설정</span></h3><p class="small muted">AI가 상세페이지를 쓸 때 따르는 틀이에요. 사실 값(가격·날짜 등)은 양식과 상관없이 담당자가 넣은 값 그대로 써요.</p><div class="row">${B('굿즈 상세페이지 양식','tplm',{k:'goods'},'sm')}${B('클래스 신청 상세페이지 양식','tplm',{k:'class'},'sm')}</div></div>`;
@@ -2548,7 +2550,7 @@ async function wizRun(t,forced){
   if(ai[n]==='none'){await sleep(300);return null}
   if(n===3&&many.length>1){best=await writeBest(many,b,h,p,ai[3],chk?ai[4]:ai[3]);return best.o}
   if(n===7)return callAgent(ai[7],7,agent7Data(b));
-  if(n===10)return callAgent(ai[10],10,cdetData(b));
+  if(n===10){await tplReady();return callAgent(ai[10],10,cdetData(b))}
   return callAgent(ai[n],n,agentData(n,b,h,p));
  };
  const lane=async n=>{
@@ -3192,6 +3194,7 @@ async function runCdet(b){
  if(busyCdet)return toast('상세페이지를 쓰는 중이에요');
  const ai=aiFor(10),h=heri(b.hid)||{};busyCdet=true;ui.cdBusy=true;render();
  try{
+  if(ai!=='none')await tplReady();
   const o=ai==='none'?cdetSample(b):await callAgent(ai,10,cdetData(b));
   b.cdet={...o,by:ai,at:today()};recheck(b);b.log.push({at:today(),t:'신청 상세페이지 '+(ai==='none'?'예시 문구로 채움':'작성 (AI · '+AINAME[ai]+')')});
   if(ai!=='none')S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title+' · 신청 상세페이지',kind:'class',at:today(),via:AINAME[ai],high:1,light:0});
