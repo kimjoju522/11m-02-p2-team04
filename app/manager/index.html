@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>공명 · 운영 매니저 웹</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f6f1e9;--card:#fffdf9;--ink:#231d18;--ink2:#3a322b;--muted:#7a6f64;--line:#e2d8ca;--red:#b8332a;--red-s:#f6e1dd;--gold:#c9962e;--gold-s:#fbf1d8;--green:#3e8e63;--green-s:#e1f0e7;--blue:#3b6fb6;--blue-s:#e1eaf7;--vio:#7a5aa6;--vio-s:#ece6f5;--gray-s:#efe8df;--r:12px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -171,6 +173,8 @@ body.hasdock .side{padding-bottom:78px}
 .aipill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;max-width:min(300px,calc(100vw - 112px))}.aipill .ail{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .aipop{width:320px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 34px rgba(0,0,0,.22)}
 .aipop h4{font-size:13.5px;margin:0 0 6px}
+.aipop.myai{width:auto;max-height:none;box-shadow:none;border:0;padding:0;background:transparent}
+.seg button{white-space:nowrap}@media(max-width:420px){.seg button{font-size:12px;padding:9px 2px}}
 .aipop p{font-size:12.5px;color:var(--muted);line-height:1.6;margin:10px 0 0}
 .seg{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px}
 .seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 6px;font:700 13px/1.2 inherit;color:var(--ink);cursor:pointer}
@@ -247,7 +251,7 @@ body.rhome #view{max-width:none;padding:12px 20px 12px}
 .mrow[data-act]{cursor:pointer}.mrow[data-act]:hover{background:#f6f3ee}
 .mn{min-width:0;font-weight:600}
 .mw{font-style:normal;font-size:10.5px;font-weight:800;color:#8a5d08;background:#fbf1dc;border-radius:4px;padding:0 4px;margin-right:2px}
-.mt{height:10px;background:#efebe5;border-radius:4px;overflow:hidden}.mt i{display:block;height:100%;background:var(--c);border-radius:0 4px 4px 0}
+.mbar{height:10px;background:#efebe5;border-radius:4px;overflow:hidden}.mbar i{display:block;height:100%;background:var(--c);border-radius:0 4px 4px 0}
 .mf{font-weight:700;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .segb{display:flex;gap:2px;height:28px}.segb span{display:grid;place-items:center;border-radius:4px;font-size:12.5px;font-weight:800;min-width:4px}
 .seglg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2);margin-top:8px}.seglg span{display:flex;align-items:center;gap:5px}.seglg i{width:10px;height:10px;border-radius:3px}
@@ -607,6 +611,150 @@ button.ckr:hover>span:last-child{text-decoration:underline}
 .walert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:#fbf1dc;border:1px solid #e6c98a;color:#5c4207;font-size:13.5px;word-break:keep-all}.walert b{color:#a8720c}.walert span{flex:1;min-width:200px}
 tr.unsold td{background:#fdf0ee}
 </style>
+<style>
+/* 울림이 대화창: 흰 카드·회색 바탕과 헷갈리지 않게 따뜻한 연회색 바탕, 흰 말풍선, 테두리로 구분한다 */
+.helppop{background:#f4f0ea;border-color:#d8d0c5}
+.helphd{padding-bottom:10px;border-bottom:1px solid #e2dacf}
+.helppop .bub{background:#fff;border:1px solid #e4ddd3}
+.helppop .msg.me .bub{border-color:transparent}
+.helppop .quick .btn.ghost,.helppop .hbrate .btn.ghost{background:#fff}
+/* 넓은 화면: 울림이를 열면 오른쪽에 붙은 패널이 되고, 작업 화면은 그만큼 왼쪽으로 좁아져 가려지지 않는다 */
+:root{--hbw:420px}
+@media(min-width:901px) and (max-width:1180px){:root{--hbw:370px}}
+@media(min-width:901px){body.hbdock .helppop .bub{font-size:15.5px;line-height:1.6}body.hbdock .helppop .hbav{width:52px;height:52px}}
+@media(min-width:901px){
+ body.hbdock .app{padding-right:var(--hbw)}
+ body.hbdock #helpbot{left:auto;right:0;top:0;bottom:0;width:var(--hbw);align-items:stretch;gap:0}
+ body.hbdock .helppop{width:auto;max-width:none;max-height:none;height:100%;border-radius:0;border:0;border-left:1px solid #d8d0c5;box-shadow:-10px 0 28px rgba(20,24,32,.10);padding:16px 16px 18px}
+ body.hbdock .helppop .chat{max-height:none;min-height:0;flex:1 1 auto}
+ body.hbdock .dflow{grid-template-columns:repeat(2,minmax(0,1fr))}body.hbdock .dtour{grid-column:1/-1;justify-content:flex-end}body.hbdock .dfs::after{display:none}
+}
+@media(min-width:901px) and (max-width:1599px){body.hbdock .tw>table{min-width:820px}body.hbdock .d3,body.hbdock .dglance{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 홈 단계 칸: 좁은 폭에서 '알리기'가 한 글자씩 끊기지 않게, 단계 이름은 한 줄로 두고 건수 표시는 아래 줄로 내린다 */
+.dfx b{white-space:nowrap}
+@media(max-width:600px){.dfs{flex-wrap:wrap;row-gap:4px}.dfx{flex:1 1 56px}}
+/* 울림이 dot: 운영 매니저만의 비서봇. 넓은 화면에서는 어느 화면이든 오른쪽 아래에 떠 있고, 누르면 오른쪽에 패널이 열린다.
+   할 일이 있으면 빨간 점, 가만히 있으면 위로 도움 말풍선이 뜬다. 휴대폰은 맨 위 얼굴 버튼을 쓴다 */
+.hbtopw{position:fixed;right:24px;bottom:24px;z-index:22;display:flex}
+body.hbdock .hbtopw{display:none}
+.hbtop{position:relative;display:grid;place-items:center;width:84px;height:84px;padding:0;border:3px solid #fff;border-radius:50%;background:#efe6da;box-shadow:0 0 0 2px #bfae97,0 12px 28px rgba(20,24,32,.28);cursor:pointer;transition:transform .2s}
+.hbtop .hbchar{width:76px;height:76px;border-radius:50%;background:var(--hb-a) center 85%/88% auto no-repeat}
+.hbtop:hover{transform:translateY(-3px)}.hbtop:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.hbtop b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hbtop .hbdot{top:4px;right:4px;left:auto;width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){.hbtop .hbchar{background-image:var(--hb-s)}.hbtop{transition:none}}
+.hbtopw .hbtip{left:auto;right:0;bottom:calc(100% + 12px);top:auto;transform-origin:85% 100%}
+.hbtopw .hbtip::after{left:auto;right:28px}
+#view{padding-bottom:110px}
+@media(min-width:901px){#dock{right:124px;bottom:46px}body.hbdock #dock{right:calc(var(--hbw) + 12px);bottom:12px}body.hasdock .nav2{max-width:min(760px,calc(100% - 400px));min-width:300px}body.hbdock.hasdock .nav2{max-width:760px;padding-bottom:68px}}
+@media(max-width:900px){.hbtopw{display:none}}
+/* 직원 계정 연결 전: 화면 맨 위 한 줄 알림 */
+.sbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue,#3b6fb6);border-radius:10px;padding:8px 10px 8px 14px;margin-bottom:14px;font-size:13.5px}
+.sbbar>span{flex:1 1 260px;min-width:0}.sbbar .btn{flex:none}
+/* ───── 사용자 웹 톤 (2026-12-15 피드백: 사용자 웹과 톤앤매너 맞추기 · 글은 최소한 · 빈 칸은 테두리로) ─────
+   사용자 웹처럼 흰 바탕·검정 글·얇은 1px 선·거의 각진 모서리·그림자 없음. 큰 제목만 명조(Noto Serif KR).
+   색은 급한 것(빨강)에만 쓰고, 나머지 표시는 검정·회색. 종류 칩은 글자 이름이 있으니 테두리만. */
+:root{--dk:#2e2e30;--dk-h:#48484b;--paper:#f7f7f7;--card:#fff;--ink:#262628;--ink2:#333;--muted:#6b6b6b;--line:#e3e3e3;--gray-s:#f2f2f2;
+ --accent:var(--dk);--accent-h:var(--dk-h);--accent-s:#f0f0f0;--mark:var(--dk);--kick:#6b6b6b;--r:4px;
+ /* 그래프 색 (2026-12-15): 사용자 웹의 한지·나무·먹 톤에 맞춘 차분한 전통색. 클래스=쪽빛 · 굿즈=황토 · 테스트=자주.
+    dataviz 검사(밝기 띠·채도·색약 구분·대비) 모두 통과. 그래프 옆에 늘 이름이 붙어 색만으로 구분하지 않는다 */
+ --k-class:#2a6aa0;--k-goods:#b5822e;--k-quiz:#a3505f;
+ --serif:"Noto Serif KR","Nanum Myeongjo",serif;
+ --k-class-s:#e3ecf4;--k-class-t:#333;--k-goods-s:#f4ead9;--k-goods-t:#333;--k-quiz-s:#f3e3e7;--k-quiz-t:#333;--vio-s:#fff;--vio:#333;--blue-s:#f2f2f2;--gold-s:#f5f5f2}
+body{background:var(--paper)}
+h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
+.side{border-right:1px solid var(--line);box-shadow:none}
+.top{background:#fff}
+.card,.ckcard,.nextcard,.qcard,.sbbar{border-radius:var(--r);box-shadow:none}
+.btn{border-radius:4px;border-width:1px}
+.btn.dark,.btn.pri,.btn.ai{background:var(--dk);border-color:var(--dk);color:#fff}.btn.dark:hover,.btn.pri:hover,.btn.ai:hover{background:var(--dk-h)}
+.f input,.f select,.f textarea{border-radius:4px;border-width:1px;border-color:#d6d6d6}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--dk);outline:none;box-shadow:0 0 0 1px var(--dk)}
+.chip{border-radius:3px;font-weight:700}
+.chip.k-class,.chip.k-goods,.chip.k-quiz,.chip.vio,.chip.blue{background:#fff;border:1px solid #cfcfcf;color:#333;padding:0 7px}
+.banner,.carwarn,.gap,.infob,.memo{border-radius:4px;border:1px solid var(--line);background:#fafafa}
+.promo{border-radius:4px;background:var(--dk)}.promo button{background:#fff;color:var(--dk);border-radius:4px}
+.nav{border-radius:4px}.nav.on,.nav.on:hover{background:var(--dk);color:#fff}.nav.on .ic{color:#fff}.nav.on .dot{background:#fff}
+.nav .n{background:var(--red)}
+.ng{margin-top:16px;color:#8a8a8a;font-weight:600}
+.opts label{border-radius:4px}.opts label:has(input:checked){border-color:var(--dk);background:#fff;box-shadow:inset 0 0 0 1px var(--dk)}
+.tabs button,.seg,.seg button{border-radius:4px}.tabs button.on,.seg button.on{background:var(--dk);color:#fff}
+.ckbar,.ckbar i{border-radius:0}.ckbar i{background:var(--dk)}
+.err{border-radius:4px;border-width:1px}
+/* 홈: 노랑·분홍 칸 대신 흰 칸 + 얇은 선. 급한 것만 빨간 숫자 */
+.dfs,.dfs.warn,.dfs.hot,.dt,.dt.y,.dt.r{background:#fff;border:1px solid var(--line);border-radius:4px}
+.dfs.hot,.dt.r{border-color:var(--dk)}
+.dfs .dfn,.dfs.warn .dfn{background:#f2f2f2;color:#333}.dfs.hot .dfn{background:var(--red);color:#fff}
+.dt.y .dd{background:#9a9a9a}.dt.ok{background:#fff}.dt.ok .dd{background:#cfcfcf}
+.btn.k{background:var(--dk)!important;border-color:var(--dk)!important;color:#fff}
+.demochip{background:#fff;color:var(--muted);border-color:var(--line);border-radius:3px}
+.mw{background:#f2f2f2!important;color:#333!important}
+/* 내 차례 칸: 파랑 대신 검정 테두리 */
+.dsteps span{border-radius:3px;background:#f5f5f5}.dsteps span.on{background:#fff;outline:1.5px solid var(--dk);color:var(--dk)}
+.f.miss>label:has(.req)::after{display:none}
+.btn.ok{background:var(--dk);border-color:var(--dk);color:#fff}.btn.ok:hover{background:var(--dk-h)}
+.gbox{border-radius:4px}.gbox h1{font-family:var(--serif)}
+/* 클래스 개설 페이지: 왼쪽 칸 · 오른쪽 사용자 웹 미리보기 */
+.ced{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px);gap:20px;align-items:start}   /* 폭 제한 없음: 오른쪽 끝을 위 안내 띠와 맞춤 */
+.ced-ft{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.ced-ft .sp{flex:1}
+.cprev{position:sticky;top:76px;background:#fff;border:1px solid var(--line);padding:16px 20px 20px}
+.cp-lbl{font-size:12px;color:var(--muted);margin:0 0 8px}.cp-lbl:not(:first-child){margin-top:20px}
+.cp-card{max-width:none}   /* 사진이 미리보기 칸 폭에 꽉 차게 */.cp-ph{aspect-ratio:5/4;background:#fafafa;box-shadow:inset 0 0 0 1px #262628;overflow:hidden;position:relative}
+.cp-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}   /* 사용자 웹 클래스 카드와 같은 컬러 사진 (images/class/종목.webp) */
+.cp-k{font-size:12px;color:var(--muted);margin:10px 0 2px}.cp-card h3{font-family:var(--serif);font-weight:500;font-size:16px;line-height:1.35;margin:0}
+.cp-when{font-size:13px;margin:6px 0 2px;color:var(--ink2)}.cp-pr{font-size:15px;font-weight:700;margin:0}.cp-pr small{font-weight:400;color:var(--muted);margin-left:3px;font-size:12px}
+.cp-det{border-top:1px solid #262628;padding-top:12px}.cp-det h4{font-family:var(--serif);font-weight:500;font-size:18px;margin:0 0 6px}.cp-det p{font-size:14px;line-height:1.7;margin:0 0 10px}
+.cp-det dl{display:grid;grid-template-columns:84px 1fr;gap:6px 10px;font-size:13.5px;margin:0}.cp-det dt{color:var(--muted)}.cp-det dd{margin:0;min-width:0}
+@media(max-width:900px){.ced{grid-template-columns:1fr}.cprev{position:static}}
+/* 팝업 닫기: 오른쪽 위 X (2026-12-15) */
+.mbox{position:relative;border-radius:6px}.mbox h2{padding-right:44px}
+.mx{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;border-radius:4px;cursor:pointer;color:var(--ink2)}
+.mx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mx:hover{background:var(--gray-s);color:var(--ink)}
+.mx.hbx{position:static;margin-left:auto;flex:none}
+/* 제목 옆 ? : 설명은 누를 때만 */
+.h1row{display:flex;align-items:center;gap:8px;position:relative;margin-bottom:18px}
+.h1row h1{margin:0}
+.subq{position:relative}
+.subq summary{list-style:none;display:grid;place-items:center;width:26px;height:26px;border:1px solid #bdbdbd;border-radius:50%;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;background:#fff}
+.subq summary::-webkit-details-marker{display:none}
+.subq[open] summary,.subq summary:hover{border-color:var(--dk);color:var(--dk)}
+.subq .sub{position:absolute;left:0;top:34px;z-index:12;width:min(440px,78vw);margin:0;padding:12px 14px;background:#fff;border:1px solid var(--dk);font-size:14px;color:var(--ink2);line-height:1.6}
+/* 빈 필수 칸: 글 대신 테두리 + 이름 옆 작은 점 */
+.f.miss input,.f.miss textarea,.f.miss select,input.miss,textarea.miss,select.miss{border:1.5px solid var(--red)!important;background:#fff}
+.opts.miss{outline:1.5px solid var(--red);outline-offset:4px;border-radius:4px}
+.f.miss>label::after,.mdot{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:3px}
+.gmiss{display:inline-block;font-size:12px;font-weight:600;color:var(--red-t,#a8404d);background:#fff;border:1px dashed var(--red);border-radius:3px;padding:0 6px;min-width:28px}
+/* 그래프: 종류마다 다른 색 대신 한 톤(회색)의 밝기 차이. 급한 것만 붉은색 */
+.dsteps span.on,.nav.on{box-shadow:none}
+/* ? 설명: 휴대폰에서 화면 밖으로 나가지 않게 제목 줄 기준으로 펼친다 */
+.subq{position:static}.subq .sub{left:0;right:auto;width:min(440px,100%)}
+/* ── 정렬·여백 정리 (2026-12-15): 모든 여백을 8px 단위(4·8·12·16·24·32)로, 모든 화면의 왼쪽 줄을 하나로 ── */
+#view,body.rhome #view{padding:24px 32px 112px}
+.sbbar,.whobar,.banner,.tabs{margin-bottom:16px}
+.mt{margin-top:16px}
+.h1row{margin-bottom:24px}
+.card{padding:20px}
+.banner{padding:12px 16px}
+.sbbar{padding:8px 8px 8px 16px}
+.row{gap:8px}
+.dash3{gap:16px}
+.d3,.dglance{gap:16px}
+.dflow{gap:8px;padding:8px}
+.dsec{margin-top:8px}
+.ced{gap:24px}
+.cp-ph .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.cp-pick{position:absolute;right:8px;bottom:8px;display:flex;gap:8px;z-index:1}
+.cp-pick .btn{background:#fff;color:var(--ink);border:1px solid var(--line);min-height:36px}
+.cp-pick .btn:hover{background:var(--paper)}
+.cp-ph:focus-within .cp-pick label{outline:2px solid var(--dk);outline-offset:2px}
+.topics{gap:16px;margin-top:16px}
+.perfh{margin:0 0 16px}
+.pkpi{gap:16px}
+.trend{margin-top:16px}
+#view.fit,body.rhome #view.fit{padding-bottom:24px}
+@media(max-width:900px){#view,body.rhome #view{padding:16px 16px 96px}.h1row{margin-bottom:16px}.card{padding:16px}.ced{gap:16px}}
+</style>
 </head>
 <body>
 <div class="gate" id="gate"></div>
@@ -617,6 +765,7 @@ tr.unsold td{background:#fdf0ee}
 <div class="modal" id="modal"></div>
 <div id="dock"></div>
 <div id="helpbot"></div>
+<div id="hbtopslot" class="hbtopw"></div>
 <div id="newver" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -766,12 +915,12 @@ function fixOldTasks(s){
 /* 메뉴: 하는 일 순서대로 (만들기 → 올리기 전 확인 → 손님 응대), 이름은 화면의 버튼 말과 같게 */
 const NAV=[
  {g:'',s:'',items:[['home','홈']]},
- {g:'원데이 클래스',s:'사용자 웹 클래스',items:[['classes','클래스 개설·올리기']]},
- {g:'굿즈',s:'사용자 웹 굿즈샵',items:[['gpage','상세페이지 만들기'],['shop','판매·재고 관리']]},
- {g:'마케팅 캐러셀',s:'인스타 카드뉴스 · AI 초안',items:[['carousel','주제 고르기·만들기'],['review','확인·게시물 올리기']]},
- {g:'손님 응대',s:'답장이 필요해요',items:[['inbox','신청·주문·문의 답하기']]},
- {g:'일정·성과',s:'필요할 때',items:[['tasks','일정·할 일'],['stats','성과·통계']]},
- {g:'설정',s:'총괄 관리자',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
+ /* 2026-12-15: 하는 일 기준 4묶음 (만들기 · 확인·올리기 · 답하기 · 성과) */
+ {g:'만들기',s:'',items:[['classes','클래스 개설·올리기'],['gpage','상세페이지 만들기'],['carousel','카드뉴스 만들기']]},
+ {g:'확인·올리기',s:'',items:[['review','확인·게시물 올리기'],['shop','판매·재고 관리']]},
+ {g:'답하기',s:'',items:[['inbox','신청·주문·문의 답하기']]},
+ {g:'성과',s:'',items:[['tasks','일정·할 일'],['stats','성과·통계']]},
+ {g:'설정',s:'',items:[['monitor','활동 기록 보기'],['api','AI·인스타 연결']]}
 ];
 const WHO=['처음 해 보는 분','친구·연인과','혼자 조용히','사진 남기고 싶은 분'];
 const QS={
@@ -818,7 +967,7 @@ const nth=(a,i)=>a.length?a[i%a.length]:'';
 const isTpl=b=>!!b?.slides?.[0]?.lay;
 /* 전생 테스트(사용자 웹 past-life/) 주소와 DB 내용. 예시 데이터(seed)가 처음 열 때 쓰므로 seed 보다 위에 둔다 */
 const HIDDB={h1:'jogakjang',h2:'somokjang',h3:'changhojang',h4:'dancheongjang',h5:'daegojang',h6:'mopiljang',h7:'hahyangju'};
-const USERWEB='https://gongmyeong-user.vercel.app/',PASTLIFE=USERWEB+'past-life/';
+const USERWEB='https://gongmyeong-web.vercel.app/',PASTLIFE=USERWEB+'past-life/';
 let QDATA={at:0,busy:false,types:null,qs:null,err:''};
 const qType=h=>(QDATA.types||[]).find(t=>t.id===HIDDB[h.id]);
 /* 종목 한 줄 설명. 사용자 웹 data.js 의 one 과 똑같이 둔다 (한쪽만 고치지 않기) */
@@ -861,32 +1010,33 @@ function seed(){
 
 /* ───────── 에이전트 (AI 연결 전 시안 문구 생성기) ───────── */
 function genClass(inp,h,pv=0,sv=0){
- const out=inp.output;
+ const out=inp.output,one=/\d/.test(out)?out:out+' 하나';   /* '은반지 1개 하나' 처럼 겹치지 않게 */
  const name=pick([`${jo(h.name,'과','와')} 보내는 하루 — ${out} 만들기`,`손끝으로 만나는 ${h.name} — ${out} 체험`,`${h.name} 원데이 클래스 · 내 손으로 만드는 ${out}`],pv);
  const introOf=v=>pick([
-  `${jo(h.name,'은','는')} ${h.easy}이에요. ${inp.duration} 동안 그 손길을 가까이서 만나고, ${out} 하나를 직접 만들어 가져가요.`,
-  `${clean(inp.msg)}. ${inp.duration} 안에 ${out} 하나가 내 손에 남아요.`,
-  `처음이어도 괜찮아요. ${h.name} 선생님과 함께 ${inp.duration}, 결과물은 ${out} 하나예요.`],v);
+  `${jo(h.name,'은','는')} ${h.easy}이에요. ${inp.duration} 동안 그 손길을 가까이서 만나고, ${one}, 직접 만들어 가져가요.`,
+  `${clean(inp.msg)}. ${inp.duration} 안에 ${jo(one,'이','가')} 내 손에 남아요.`,
+  `처음이어도 괜찮아요. ${h.name} 선생님과 함께 ${inp.duration}, 결과물은 ${one}예요.`],v);
  const intro=introOf(pv);
- const pts=[pick(['처음이어도 괜찮아요. 선생님이 곁에서 알려 드려요','손이 서툴러도 괜찮아요. 천천히 함께 만들어요'],pv),`소요 시간 ${inp.duration}`,`결과물 ${out} — 집에 가져갈 수 있어요`];
+ /* 입력에 없는 수업 방식(곁에서 알려 준다 등)은 쓰지 않는다. '입문'이라고 넣었을 때만 처음이어도 된다고 말한다 */
+ const pts=[...(inp.level==='입문'?['처음 해 보는 분을 위한 입문 수업이에요']:[]),`소요 시간 ${inp.duration}`,`결과물 ${out} — 집에 가져갈 수 있어요`];
  if((inp.who||[]).includes('친구·연인과'))pts.push('친구·연인과 함께 오기 좋아요');
  if((inp.who||[]).includes('혼자 조용히'))pts.push('혼자 와서 조용히 집중하기 좋아요');
  if(inp.ready)pts.push('준비물 '+inp.ready);
  const info=[['일정',`${mdk(inp.date)} ${inp.time}`],['장소',inp.place],['정원',`${inp.cap}명`],['가격',won(inp.price)],['소요 시간',inp.duration]];
  const page={name,intro,points:pts,info};
- const ampm=String(inp.time||'14:00')<'12'?'오전':'오후',ph=phList(h.id,'class'),steps=String(inp.steps||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4),one=/\d/.test(out)?out:out+' 하나';
+ const ampm=(t=>t<'12'?'오전':t>='18'?'저녁':'오후')(String(inp.time||'14:00').padStart(5,'0')),ph=phList(h.id,'class'),steps=String(inp.steps||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4);
  const slides=[
   {lay:'cover',h:pick([`${CLASS_COVER[h.id]||'손으로 만나는'} ${ampm}`,`${out}, 내 손으로`],sv),t:`${h.name} 원데이 클래스 · ${out}`,ph:[nth(ph,0)]},
   {lay:'hook',h:'주말에 뭘 할지\n고민될 때.\n\n손에 남는 취미가\n필요할 때.',t:`${h.name}의 공방에 당신 자리를 비워 두었습니다.`},
   {lay:'story',h:'한 사람의 손에서,\n다음 사람의\n손으로.',t:`${jo(h.name,'은','는')} ${h.easy}입니다. 그 법은 책에 다 적을 수 없어, 손에서 손으로 건너왔습니다.`,badge:'무형유산 보유자 이름·소개 확인 필요'},
   {lay:'steps',h:name.length<=14?name:out,t:clean(inp.msg)+'.',list:steps.length?steps:['진행 순서는 무형유산 보유자와 정한 뒤 채워요']},
-  {lay:'table',h:`${inp.duration},\n${one}.`,t:'',rows:[['소요 시간',inp.duration],['난이도',inp.level||'확인 필요'],['정원',`${inp.cap}명`],['준비물',inp.ready||'없음'],['결과물',out]]},
+  {lay:'table',h:`${inp.duration},\n${one}.`,t:'',rows:[['소요 시간',inp.duration],['난이도',inp.level||'확인 필요'],['정원',`${inp.cap}명`],...(inp.ready?[['준비물',inp.ready]]:[]),['결과물',out]]},
   {lay:'photos',h:`공방의 ${jo(ampm,'은','는')}\n이렇게 흘러갑니다.`,t:'',ph:[nth(ph,1),nth(ph,2)]},
   {lay:'line',h:'그 줄 끝에,\n한 칸을 더.',h2:'수업을 마치면\n공명자가 됩니다.',t:`울림을 이어 갈 사람이라는 뜻입니다. ${h.name} 순번이 적힌 증서를 드립니다.`},
-  {lay:'cta',h:'줄 끝에 당신 자리를\n비워 두었습니다.',t:'함께해 주세요.',rows:[['일시',`${mdk(inp.date)} ${inp.time}`],['위치·주차',inp.place],['참가비',won(inp.price)],['예약','프로필 링크에서 신청']]}];
+  {lay:'cta',h:'줄 끝에 당신 자리를\n비워 두었습니다.',t:'함께해 주세요.',rows:[['일시',`${mdk(inp.date)} ${inp.time}`],['장소',inp.place],['참가비',won(inp.price)],['예약','프로필 링크에서 신청']]}];
  const post=`${name}\n\n${intro}\n\n일정 ${mdk(inp.date)} ${inp.time}\n장소 ${inp.place}\n정원 ${inp.cap}명\n가격 ${won(inp.price)}\n\n신청은 프로필 링크의 ‘원데이 클래스’에서 받습니다.`;
  const tags=['#공명','#대구무형유산','#'+h.name,'#원데이클래스',h.id==='h7'?'#전통주':'#전통공예'];   /* 인스타는 5개까지 */
- const facts=[['일정',inp.date+' '+inp.time],['장소',inp.place],['정원',String(inp.cap)],['가격',String(inp.price)],['소요 시간',inp.duration],['준비물',inp.ready||'']].filter(f=>f[1]);
+ const facts=[['일정',inp.date+' '+inp.time],['장소',inp.place],['정원',String(inp.cap)],['최소 인원',inp.minPeople?String(inp.minPeople):''],['가격',String(inp.price)],['소요 시간',inp.duration],['결과물(집에 가져감)',out],['강사',`${h.name} ${ELDER_NAME[h.id]||''} 무형유산 보유자 (보유자가 직접 가르침)`],['난이도',inp.level||''],['준비물',inp.ready||'']].filter(f=>f[1]);
  const flags=[{id:'story',type:'elder',text:`3번째 장의 ${h.name} 소개 글과 무형유산 보유자 이름·소개는 무형유산 보유자 확인이 필요해요`,resolved:false}];
  if(h.id==='h7')flags.push({id:'age',type:'elder',text:'하향주는 술이라 연령 제한·시음 안내 문구를 확인해야 해요 (세부지침안에서 정함)',resolved:false});
  flags.push({id:'her',type:'note',text:`종목 설명(“${h.easy}”)은 사용자 웹과 같은 문장이에요. 무형유산 보유자 말씀과 다르면 알려 주세요`,resolved:false});
@@ -914,7 +1064,8 @@ function genGoods(inp,h,p,pv=0,sv=0){
 function genQuiz(inp,H,pv=0,sv=0){
  const sel=H.filter(h=>(inp.types||[]).includes(h.id)),qn=(QDATA.qs||[]).length||6,link=inp.link||PASTLIFE;
  const slides=[
-  {h:'나는 전생에 무엇이었을까?',t:pick([`${clean(inp.msg)}\n질문 ${qn}개 · 결과는 대구 손 유산 7가지`,`질문 ${qn}개면 끝나요\n전생에 내가 이어 온 대구 손 유산 찾기`],sv)},
+  /* 담당자가 '가장 먼저 보여 주고 싶은 한 문장'을 적었으면 첫 장 큰 글로 쓴다 */
+  {h:String(inp.msg||'').trim()||'나는 전생에 무엇이었을까?',t:pick([`질문 ${qn}개 · 결과는 대구 손 유산 7가지`,`질문 ${qn}개면 끝나요\n전생에 내가 이어 온 대구 손 유산 찾기`],sv)},
   {h:'이런 테스트예요',t:'질문에 답하면\n전생에 내가 이어 온 손 유산이 나와요\n결과는 친구에게 공유할 수 있어요'},
   ...(sel.length?[]:[{h:'결과는 이 7가지',t:H.map(h=>h.name).join(' · ')}])];
  /* 인스타 여러 장 게시물은 10장까지: 표지·소개·마지막 '지금 해 보기' 3장을 빼고 결과 유형은 7장까지 */
@@ -930,7 +1081,7 @@ function genQuiz(inp,H,pv=0,sv=0){
    AI 는 이야기 글만 쓰고, 일정·장소·가격·무형유산 보유자 말씀은 코드가 입력값 그대로 붙인다. */
 const AIKEY='gm_manager_ai_v2';   /* v2: 하는 일마다 AI를 새로 정해서 예전 선택은 쓰지 않는다 */
 let PROV=[],busyRegen=false;
-const AINAME={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq',none:'예시 문구'};
+const AINAME={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq',mine:'내 유료 AI',duo:'무료 AI 함께',none:'예시 문구'};
 /* Vercel 에 올린 화면(HOSTED)은 Supabase 직원 로그인 토큰을 함께 보낸다 */
 const HOSTED=!['localhost','127.0.0.1'].includes(location.hostname);
 async function api(url,opt={},retry=true){
@@ -940,13 +1091,26 @@ async function api(url,opt={},retry=true){
  return r;
 }
 async function loadProviders(){try{const r=await api('/api/providers');if(r.ok)PROV=(await r.json()).providers}catch(e){PROV=[]}render()}
-const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free'||p.id==='groq');
+/* AI 묶음 (2026-12-15 김승희 결정): 내 컴퓨터에서는 Claude·GPT 를 따로 고르지 않고 '내 유료 AI' 하나로 합친다.
+   일마다 맞는 쪽을 쓰고(정보 글·확인은 Claude, 창의 글·그림은 GPT), 카드뉴스 글과 사실 확인은 둘이 동시에 해서 더 좋은 결과를 쓴다.
+   Vercel 은 '무료 AI 함께'(Gemini + Groq)를 같은 방식으로 쓴다. 서버에는 언제나 실제 AI 하나의 이름으로 부른다. */
+const provReady=id=>PROV.some(p=>p.id===id&&p.ready)&&(isAdmin()||id==='free'||id==='groq');
+const PAIR={mine:['claude','gpt'],duo:['free','groq']};
+const aiChoices=()=>{const out=[];
+ if(!HOSTED&&isAdmin()&&PROV.some(p=>p.id==='claude'||p.id==='gpt'))out.push({id:'mine',label:'내 유료 AI (Claude + GPT)',ready:provReady('claude')||provReady('gpt')});
+ if(PROV.some(p=>p.id==='free'||p.id==='groq'))out.push({id:'duo',label:'무료 AI 함께 (Gemini + Groq)',ready:provReady('free')||provReady('groq')});
+ return out.concat(PROV.filter(p=>p.id==='free'||p.id==='groq'))};
+/* 묶음 이름을 그 일에 맞는 실제 AI 로 바꾼다. 한쪽이 꺼져 있으면 다른 쪽을 쓴다 */
+function realAi(id,n){const pr=PAIR[id];if(!pr)return id;
+ const first=id==='mine'?(n===3?'gpt':'claude'):((n===8||n===11)?'groq':'free'),other=pr.find(x=>x!==first);
+ return provReady(first)?first:provReady(other)?other:first}
+const bothReady=id=>!!PAIR[id]&&PAIR[id].every(provReady);
 /* 하는 일마다 AI 하나. 정보 글은 Claude, 창의적인 글·그림은 GPT (2026-12-11 김승희 결정).
    Vercel 에서는 Claude·GPT 가 돌지 않아 무료 API 를 쓴다. */
-const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분',[7]],['help','도움 봇',[8]],['gdet','굿즈 상세페이지',[9]],['cdet','클래스 신청 상세페이지',[10]]];
-const ROLE_DEF={page:'claude',write:'gpt',check:'claude',plan:'claude',todo:'claude',help:'claude',gdet:'claude',cdet:'claude'};
-const HOSTED_DEF={page:'free',write:'free',check:'free',plan:'free',todo:'groq',help:'free',gdet:'free',cdet:'free'};
-const imgAi=()=>aiPref().image!=='cf'&&!HOSTED&&aiReady('gpt')?'gpt':'cf';
+const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분·대화 고치기',[7,11]],['help','도움 봇',[8]],['gdet','굿즈 상세페이지',[9]],['cdet','클래스 신청 상세페이지',[10]]];
+const ROLE_DEF={page:'mine',write:'mine',check:'mine',plan:'mine',todo:'mine',help:'mine',gdet:'mine',cdet:'mine'};
+const HOSTED_DEF={page:'duo',write:'duo',check:'duo',plan:'duo',todo:'duo',help:'duo',gdet:'duo',cdet:'duo'};
+const imgAi=()=>aiPref().image!=='cf'&&!HOSTED&&provReady('gpt')?'gpt':'cf';
 const AIROUTES=['class','goods','quiz','notice','review','gpage'];
 const aiPref=()=>{try{const v=JSON.parse(localStorage.getItem(AIKEY+':'+(sess&&sess.id)));return v&&typeof v==='object'?v:{}}catch(e){return{}}};
 const setAiPref=v=>{try{localStorage.setItem(AIKEY+':'+sess.id,JSON.stringify(v))}catch(e){}};
@@ -954,12 +1118,12 @@ const aiReady=id=>aiChoices().some(p=>p.id===id&&p.ready);
 function aiPick(role,pref=aiPref()){if(aiReady(pref[role]))return pref[role];const d=(HOSTED?HOSTED_DEF:ROLE_DEF)[role];if(aiReady(d))return d;const p=aiChoices().find(x=>x.ready);return p?p.id:'none'}
 function aiFor(n){const pref=aiPref();return pref.off?'none':aiPick(ROLES.find(r=>r[2].includes(n))[0],pref)}
 const aiNames=ids=>[...new Set(ids)].map(i=>AINAME[i]).join(' + ');
-function aiLabel(){const ids=[2,3,4].map(aiFor);if(ids.every(i=>i==='none'))return 'AI 안 씀 (예시 문구)';const mine=ids.some(i=>i==='claude'||i==='gpt');return aiNames(ids)+(mine?' (내 계정)':'')}
+function aiLabel(){const ids=[2,3,4].map(aiFor);if(ids.every(i=>i==='none'))return 'AI 안 씀 (예시 문구)';const mine=ids.some(i=>i==='claude'||i==='gpt'||i==='mine');return aiNames(ids)+(mine?' (내 계정)':'')}
 /* ── 도움 봇 (오른쪽 아래) ──
    매니저가 일하다 헷갈릴 때 묻는다. 지금 화면과 '지금 해야 할 일'을 같이 보내서 그에 맞게 답한다.
    이 컴퓨터는 Claude 빠른 모델, Vercel 은 Gemini. AI가 없거나 실패하면 정해 둔 안내로 바로 답한다. */
 const HELPQ=['지금 뭐부터 해야 해?','이 화면은 뭐 하는 곳이야?','무형유산 보유자 확인은 어떻게 받아?','인스타에는 어떻게 올려?'];
-const ROUTE_NAME={...Object.fromEntries(NAV.flatMap(g=>g.items)),class:'원데이 클래스 카드뉴스',goods:'굿즈 카드뉴스',quiz:'전생 테스트 카드뉴스',notice:'기타 공지 카드뉴스'};
+const ROUTE_NAME={...Object.fromEntries(NAV.flatMap(g=>g.items)),clsedit:'클래스 개설',class:'원데이 클래스 카드뉴스',goods:'굿즈 카드뉴스',quiz:'전생 테스트 카드뉴스',notice:'기타 공지 카드뉴스'};
 const SCREEN_HELP={
  home:'홈은 한 화면에 다 보여요. 맨 위 ‘일하는 순서’ 4칸(알리기 → 확인하기 → 올리기 → 손님 응대)에 남은 일 수가 나와요.\n아래 세 칸(마케팅 캐러셀·원데이 클래스·굿즈)은 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서예요. 빨간 ‘여기부터’부터 누르면 돼요.\n처음이면 ‘울림이와 1분 둘러보기’를 눌러 보세요.',
  class:'4단계예요.\n① 요청 기록: 무형유산 보유자가 하신 말씀 적기\n② 체험 정보 넣기\n③ 질문에 답하기\n④ ‘만들기 시작’: AI가 30초 안팎에 소개 페이지와 카드뉴스를 만들어요. 다 되면 ‘확인·게시’로 가요.',
@@ -979,14 +1143,23 @@ const SCREEN_HELP={
 const canGo=r=>!!ROUTE_NAME[r]&&!((r==='api'||r==='monitor')&&!isAdmin());
 function helpNext(){
  const t=today(),out=[],seen=new Set();   /* 할 일과 홍보물이 같은 것이면 한 번만 */
+ /* 손님이 기다리는 일(홈의 빨간 '여기부터')이 가장 먼저 */
+ try{const na=S.applications.filter(a=>a.status==='new'&&mine(appHid(a))).length+appsNew().filter(appMine).length,no=S.orders.filter(o=>o.status==='new'&&mine(ordHid(o))).length+onlineNew().filter(onlineMine).length,nq=asksOpen().length;
+  if(na)out.push(`손님이 기다림: 새 클래스 신청 ${na}건에 답장하기 (‘신청·주문·문의 답하기’)`);if(no)out.push(`손님이 기다림: 새 굿즈 주문 ${no}건 확인하기 (‘신청·주문·문의 답하기’)`);if(nq)out.push(`손님이 기다림: 답 안 한 문의 ${nq}건 (‘신청·주문·문의 답하기’)`)}catch(e){}
  openTasks().filter(x=>x.due<=t).forEach(x=>{if(x.bid)seen.add(x.bid);out.push((x.due<t?'밀린 일: ':'오늘: ')+x.text)});
  S.contents.filter(b=>mine(b.hid)&&b.status!=='pub'&&!seen.has(b.id)).forEach(b=>{const n=nextOf(b);if(n.who==='me')out.push(`‘${b.title}’ 홍보물: ${n.step}`)});
  return out.slice(0,6);
 }
+/* 울림이가 '은반지'·'둥' 같은 이름을 종목과 이어 알아듣게: 지금 있는 클래스·굿즈 이름을 종목별로 */
+function helpKnown(){const o={};const add=(hid,k,v)=>{const n=heri(hid)?.name;if(!n||!v)return;(o[n]=o[n]||{클래스:[],굿즈:[]})[k].includes(v)||o[n][k].push(String(v).slice(0,40))};
+ S.classes.forEach(c=>{add(c.hid,'클래스',c.name);if(c.output)add(c.hid,'클래스',c.output)});S.products.forEach(p=>add(p.hid,'굿즈',p.name));
+ (ONLINE.products||[]).forEach(p=>add(DBHID[p.item_id],'굿즈',p.title));Object.entries(CLASS_SEED).forEach(([n,s])=>{const hid=Object.keys(HIDDB).find(k=>heri(k)?.name===n);if(hid&&s.product)add(hid,'클래스',s.product)});
+ return o}
 function helpLocal(q){
  const has=r=>r.test(q);
  if(has(/뭐부터|먼저|할 ?일|오늘|급한|밀린|뭐 해야|뭘 해야/)){const n=helpNext();return {answer:n.length?'지금 할 일이에요. 위에서부터 하나씩 하면 돼요.\n'+n.slice(0,4).map((x,i)=>`${i+1}. ${x}`).join('\n'):'지금 급한 일은 없어요.\n‘홈’에서 새 신청·주문이 있는지만 봐 주세요.',go:'home'}}
  if(has(/이 ?화면|여기|뭐 하는 ?곳|뭐하는 ?곳/))return {answer:`지금은 ‘${ROUTE_NAME[ui.route]||'홈'}’ 화면이에요.\n${SCREEN_HELP[ui.route]||SCREEN_HELP.home}`,go:''};
+ if(has(/환불|취소|반품|교환/))return {answer:`규정부터 확인해요.\n· 클래스: ${OP_DEF.refund}\n· 굿즈: ${(POL_FB.refund_goods||[])[1]||''}\n‘신청·주문·문의 답하기’에서 그 신청·주문의 상태를 ‘취소’나 ‘환불’로 바꾸고, ‘문자 문구’로 손님께 안내해요. 결제한 돈을 돌려주는 일은 총괄 관리자에게 알려 주세요.`,go:'inbox'};
  if(has(/AI|에이아이|느려|느림|오래 걸/i))return {answer:'왼쪽 아래 ‘AI 선택’에서 하는 일마다 쓸 AI를 골라요.\n홍보물 하나는 보통 30초 안팎 걸려요. 시안 그림은 1분쯤 걸려요.',go:''};
 const R=[[/개설|회차|클래스.{0,8}(열|올리|날짜|정원|일정)|(열|올리).{0,8}클래스/,'classes'],[/판매|굿즈샵|재고/,'shop'],[/공명인|보유자|확인 ?받|문자|여쭤|승인|게시|인스타|올리/,'review'],[/클래스|원데이|체험/,'class'],[/굿즈|상품/,'goods'],[/전생|MBTI|테스트|통계/i,'quiz'],[/신청|주문|문의|답장/,'inbox'],[/연결|모니터링|기록/,'api']];
  const hit=R.find(([r])=>has(r));
@@ -1031,9 +1204,12 @@ async function helpAsk(q){
  q=String(q||'').trim().slice(0,300);if(!q||ui.helpBusy)return;
  ui.help=ui.help||[];ui.helpThread=ui.helpThread||newThread();const mq={role:'me',text:q};ui.help.push(mq);helpSave(mq);ui.helpBusy=true;ui.helpDraft='';renderHelp();
  const ai=aiPick('help');let ans=null,via='기본 안내';
- if(ai!=='none'){
+ /* 바로 해 줄 수 있는 요청: 글씨 크기는 울림이가 직접 바꾼다 */
+ if(/글씨|글자/.test(q)&&/(크게|키워|키우|크게)|(작게|줄여|원래|돌려)/.test(q)){const want=/(작게|줄여|원래|돌려)/.test(q)?false:true,cur=document.documentElement.classList.contains('big');
+  if(cur!==want)ACT.fontbig();ans={answer:want?(cur?'이미 글씨를 크게 해 두었어요.':'글씨를 크게 바꿨어요.')+'\n다시 작게 하려면 ‘글씨 작게 해 줘’라고 하거나, 위쪽 ‘내 계정 ▾’에서 바꿔요.':(cur?'글씨를 원래 크기로 바꿨어요.':'지금 글씨가 원래 크기예요.'),go:''};via='울림이가 바로 했어요'}
+ if(!ans&&ai!=='none'){
   const t0=performance.now();
-  try{const o=await callAgent(ai,8,{question:q,screen:ROUTE_NAME[ui.route]||'',role:isAdmin()?'총괄 관리자':'운영 매니저',next:helpNext(),
+  try{const o=await callAgent(ai,8,{question:q,screen:ROUTE_NAME[ui.route]||'',role:isAdmin()?'총괄 관리자':'운영 매니저',next:helpNext(),known:helpKnown(),rules:{클래스_환불:OP_DEF.refund||'',굿즈_교환환불:(POL_FB.refund_goods||[])[1]||''},
     history:ui.help.slice(-7,-1).map(m=>(m.role==='me'?'매니저: ':'봇: ')+m.text.slice(0,200)),today:today()});
    if(o&&o.answer&&o.answer.trim()){ans={answer:o.answer.trim(),go:o.go};via=AINAME[ai]+' · '+Math.max(1,Math.round((performance.now()-t0)/1000))+'초'}}
   catch(e){via='AI가 답하지 못해서 기본 안내로 답했어요'}
@@ -1049,7 +1225,7 @@ async function helpAsk(q){
 let hbPillHtml='';
 function placeHelpPill(html){
  if(html!==undefined)hbPillHtml=html;
- const slot=$('#hbslot');if(!slot)return;
+ const slot=$('#hbtopslot');if(!slot)return;
  slot.innerHTML=sess&&innerWidth>900?hbPillHtml:'';
  /* 울림이가 '○○ 화면으로 가기'를 알려 줬으면, 대화창이 열려 있는 동안 왼쪽 메뉴의 그 칸을 파랗게 표시한다 */
  const last=(ui.help||[]).filter(m=>m.role!=='me').pop();
@@ -1058,15 +1234,15 @@ function placeHelpPill(html){
 }
 addEventListener('resize',()=>{clearTimeout(placeHelpPill.t);placeHelpPill.t=setTimeout(()=>placeHelpPill(),150)});
 function renderHelp(){
- const d=$('#helpbot');if(!d)return;if(!sess){ui.helpOpen=false;d.innerHTML='';return}
- const open=!!ui.helpOpen,list=ui.help||[];
+ const d=$('#helpbot');if(!d)return;if(!sess){ui.helpOpen=false;d.innerHTML='';document.body.classList.remove('hbdock');return}
+ const open=!!ui.helpOpen,list=ui.help||[];document.body.classList.toggle('hbdock',open);
  d.innerHTML=(open?`<div class="hbdim" data-act="helptoggle" aria-hidden="true"></div><div class="helppop" role="dialog" aria-label="도움 봇 울림이">
- <div class="helphd"><span class="hbav" aria-hidden="true"></span><span class="hbtx"><b>울림이</b><small>공명 도움 봇이에요 · 헷갈리면 편하게 물어보세요</small></span>${B('닫기','helptoggle',{},'sm ghost')}</div>
+ <div class="helphd"><span class="hbav" aria-hidden="true"></span><span class="hbtx"><b>울림이</b><small>공명 도움 봇이에요 · 헷갈리면 편하게 물어보세요</small></span><button type="button" class="mx hbx" data-act="helptoggle" aria-label="울림이 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="chat" aria-live="polite">${list.length?list.map(m=>{const inner=`<div class="bub">${esc(m.text)}</div>${m.go?B(esc(ROUTE_NAME[m.go])+' 화면으로 가기','helpgo',{to:m.go},'sm ok'):''}${m.via?`<span class="small muted">${esc(m.via)}</span>`:''}${m.role==='bot'&&m.id?`<span class="hbrate" role="group" aria-label="이 답이 도움이 됐나요">${B('👍 도움 됐어요','helprate',{id:m.id,v:'1'},'sm ghost'+(m.helpful===true?' on':''))}${B('👎 아쉬워요','helprate',{id:m.id,v:'0'},'sm ghost'+(m.helpful===false?' on':''))}</span>`:''}`;return m.role==='me'?`<div class="msg me">${inner}</div>`:`<div class="msg ${m.role} hb"><span class="hbav sm" aria-hidden="true"></span><div>${inner}</div></div>`}).join(''):'<div class="msg bot hb"><span class="hbav sm" aria-hidden="true"></span><div><div class="bub">안녕하세요! 저는 공명 도움 봇 울림이에요.\n이 웹을 쓰다가 모르는 게 있으면 물어보세요. 지금 보는 화면과 할 일을 보고 답해요.</div></div></div>'}${ui.helpBusy?'<div class="msg bot hb"><span class="hbav sm" aria-hidden="true"></span><div><div class="bub">답을 찾는 중이에요…</div></div></div>':''}</div>
  <div class="row quick">${HELPQ.map(q=>B(q,'helpq',{q},'sm ghost')).join('')}${list.length?B('대화 지우기','helpclear',{},'sm ghost'):''}</div>
  <form data-form="help" class="botform"><textarea name="msg" rows="2" placeholder="궁금한 것을 적어 주세요" title="Enter로 보내고, Shift+Enter로 줄을 바꿔요" aria-label="울림이에게 물어보기">${esc(ui.helpDraft||'')}</textarea><button class="btn ai" ${ui.helpBusy?'disabled':''}>묻기</button></form>
  </div>`:'');
- placeHelpPill(`<div class="hbwrap">${open?'':`<button class="hbtip ${ui.hbTipOn&&ui.hbTip?'on':''}" data-act="hbtip" aria-hidden="${!(ui.hbTipOn&&ui.hbTip)}" tabindex="${ui.hbTipOn&&ui.hbTip?0:-1}">${esc(ui.hbTip?.t||'')}<small>눌러서 물어보기</small></button>`}<button class="helppill" data-act="helptoggle" aria-expanded="${open}" aria-label="${open?'울림이 닫기':'도움 봇 울림이 열기'}" title="${open?'울림이 닫기':'울림이에게 물어보기'}"><span class="hbchar" aria-hidden="true"></span></button>${open?'<span class="hbtalk">대화 중</span>':''}</div>`);
+ placeHelpPill(`${open?'':`<button class="hbtip ${ui.hbTipOn&&ui.hbTip?'on':''}" data-act="hbtip" aria-hidden="${!(ui.hbTipOn&&ui.hbTip)}" tabindex="${ui.hbTipOn&&ui.hbTip?0:-1}">${esc(ui.hbTip?.t||'')}<small>눌러서 물어보기</small></button>`}<button class="hbtop ${open?'on':''}" data-act="helptoggle" aria-expanded="${open}" aria-label="${open?'울림이 닫기':'도움 봇 울림이 열기'}" title="${open?'울림이 닫기':'헷갈리면 울림이에게 물어보세요'}"><span class="hbchar" aria-hidden="true"></span><b>${open?'울림이 닫기':'울림이에게 묻기'}</b>${!open&&hbNews()?'<i class="hbdot" aria-hidden="true"></i>':''}</button>`);
  const c=d.querySelector('.chat');if(c)c.scrollTop=c.scrollHeight;
 }
 /* 울림이 말풍선: 마우스·키보드·스크롤·터치가 5초 넘게 없으면 도와줄 수 있는 일을 무작위로 7초 동안 말한다.
@@ -1109,22 +1285,35 @@ setInterval(()=>{
  ui.hbTip=hbTipPick();hbTipShow(true);
  clearTimeout(ui.hbTipT);ui.hbTipT=setTimeout(()=>{hbTipShow(false);ui.hbTipHid=Date.now()},HB_SHOW);
 },1000);
+function aiPickHtml(all){
+ const pref=aiPref(),off=!!pref.off,choices=aiChoices(),SHORT={mine:'내 유료 AI',duo:'무료 함께',free:'Gemini',groq:'Groq'};
+ const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['mine','duo','free','groq'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
+ return `${ROLES.filter(r=>all||r[0]!=='help').map(r=>`<h4>${r[0]==='help'?'울림이 (도움 봇)':r[1]}</h4>${seg(r[0])}`).join('')}<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','내 유료 AI (GPT)',!HOSTED&&provReady('gpt')],['cf','Cloudflare (무료)',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>
+ ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare===true?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기 (느려요)</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> AI 안 쓰고 예시 문구로 만들기</label>
+ ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API만 써요. <b>무료 AI 함께</b>를 고르면 Gemini·Groq가 일을 나눠 맡고, 카드뉴스 글과 사실 확인은 둘이 동시에 해서 더 좋은 쪽을 써요. 내 유료 AI(Claude·GPT)는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p><b>내 유료 AI</b>는 이 컴퓨터에 로그인한 내 Claude·GPT 구독을 함께 써요. 정보 글·확인은 Claude, 창의 글·그림은 GPT가 맡고, 카드뉴스 글과 사실 확인은 둘이 동시에 해서 더 좋은 쪽을 써요. <b>무료 AI 함께</b>는 Gemini·Groq를 같은 방식으로 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>내 유료 AI(Claude·GPT)는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}`;
+}
 function renderDock(){
  const d=$('#dock');if(!sess||!AIROUTES.includes(ui.route)){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
  document.body.classList.add('hasdock');
- const pref=aiPref(),off=!!pref.off,choices=aiChoices(),SHORT={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq'};
- const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['free','groq','claude','gpt'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
- d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">
- ${ROLES.filter(r=>r[0]!=='help').map(r=>`<h4>${r[1]}</h4>${seg(r[0])}`).join('')}<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','GPT',!HOSTED&&aiReady('gpt')],['cf','Cloudflare',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>
- ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare===true?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기 (느려요)</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> AI 안 쓰고 예시 문구로 만들기</label>
- ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API(Gemini·Groq)만 써요. Claude·GPT 는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}
+ d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">${aiPickHtml()}
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}" title="AI 선택: ${esc(aiLabel())}"><span class="ail">AI 선택: ${esc(aiLabel())}</span><span aria-hidden="true">${ui.aiOpen?'▲':'▼'}</span></button>`;
 }
 async function callAgent(ai,n,data){
+ /* 사실 확인은 묶음의 두 AI 가 동시에 보고 찾은 표시를 합친다 (하나가 실패하면 다른 하나로) */
+ if(n===4&&bothReady(ai)){const rs=await Promise.allSettled(PAIR[ai].map(x=>callAgent(x,4,data))),ok=rs.filter(x=>x.status==='fulfilled').map(x=>x.value);
+  if(!ok.length)throw rs[0].reason;const seen=new Set(),flags=[];
+  ok.forEach(o=>(o.flags||[]).forEach(f=>{const k=JSON.stringify(f).replace(/\s+/g,'');if(!seen.has(k)){seen.add(k);flags.push(f)}}));return{...ok[0],flags}}
+ /* 무료 AI 함께: 맡은 AI 가 12초 안에 답하지 않거나 실패하면 다른 AI 도 바로 불러 먼저 온 좋은 답을 쓴다 (Gemini 가 가끔 45초씩 멈춤) */
+ if(ai==='duo'&&n!==4&&bothReady(ai)){const a1=realAi(ai,n),a2=PAIR.duo.find(x=>x!==a1);
+  return new Promise((ok,no)=>{let pending=0,done=false,second=false,last=null,t;
+   const go=x=>{pending++;callAgent(x,n,data).then(v=>{if(!done){done=true;clearTimeout(t);ok(v)}},e=>{last=e;pending--;if(!second)start2();else if(!pending&&!done)no(last)})};
+   const start2=()=>{if(second||done)return;second=true;go(a2)};
+   t=setTimeout(start2,12000);go(a1)})}
+ ai=realAi(ai,n);
  let r;try{r=await api('/api/agent',{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1',...(!HOSTED&&SBS?{'X-Ref-Token':'Bearer '+SBS.access}:{})},body:JSON.stringify({provider:ai,agent:n,data})})}catch(e){throw new Error('서버에 연결하지 못했어요.'+(HOSTED?' 인터넷을 확인해 주세요.':' server.py 가 켜져 있는지 확인해 주세요.'))}
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.result)throw new Error(j.error||'AI 호출에 실패했어요.');return j.result
 }
-const FIXED_NOTES=['신청은 사용자 웹 01 원데이 클래스(프로필 링크)에서 받고, 신청하면 이틀 안에 연락한다','굿즈는 사용자 웹 02 굿즈샵(프로필 링크)에서 주문한다','input.story 는 담당 무형유산 보유자가 직접 한 말이고, 무형유산 보유자를 선생님이라고 부른다'];
+const FIXED_NOTES=['팀 카드뉴스 양식의 고정 문장(사실 주장이 아닌 표현): “주말에 뭘 할지 고민될 때”, “○○의 공방에 당신 자리를 비워 두었습니다”(공방은 무형유산 보유자가 일하는 자리를 부르는 말로, 장소 입력과 달라도 된다), “한 사람의 손에서, 다음 사람의 손으로”, “공방의 오전/오후/저녁은 이렇게 흘러갑니다”, “그 줄 끝에, 한 칸을 더”, “수업을 마치면 공명자가 됩니다”, “○○ 순번이 적힌 증서를 드립니다”, 굿즈 카드의 ‘공명자 증서: ○○ 순번이 적힌 증서 1장’(굿즈를 사도 증서를 준다는 공명의 약속), “줄 끝에 당신 자리를 비워 두었습니다. 함께해 주세요”, “보유자가 마지막 한 번을 남겨 두었습니다”, “기술은 보유자가 잇고, 울림은 당신이 잇습니다”, “사라지기 전에, 알려지게”. 공명자·증서는 공명이 정한 약속이라 따로 메모가 붙는다','신청은 사용자 웹 01 원데이 클래스(프로필 링크)에서 받고, 신청하면 이틀 안에 연락한다','굿즈는 사용자 웹 02 굿즈샵(프로필 링크)에서 주문한다','input.story 는 담당 무형유산 보유자가 직접 한 말이고, 무형유산 보유자를 선생님이라고 부른다'];
 /* 팀 캐러셀 양식(king · 공명 캐러셀 에이전트)에서 AI가 쓰는 자리: [h=큰 글 | t=작은 글, 길이·형식] */
 const SLOT={class:{0:['h','표지 한마디. 공방의 시간을 떠올리게 · 10자 안팎 · 클래스 이름을 되풀이하지 않음'],1:['h','보는 사람의 마음 두 마디. "~할 때." 꼴 2개 · 각 2줄, 줄당 9자 안 · 두 마디 사이는 빈 줄(\\n\\n)'],2:['t','이 종목이 무엇을 만드는 일인지, 누구의 손에 있는지 · 2~3문장, 75자 안'],3:['t','수업에서 만드는 것 한 문장 · 30자 안'],5:['h','현장 사진 아래 한 문장 · 2줄, 줄당 11자 안']},
  goods:{1:['t','이 기법이 왜 손에서 손으로만 건너오는지. 종목에 맞게 · 2~3문장, 70자 안'],2:['h','물건의 무늬·짜임·재료를 한 문장으로 · 2줄, 줄당 13자 안'],3:['t','무형유산 보유자가 남겨 둔 마지막 손길이 무엇인지 · 2문장, 50자 안 · 입력에 없으면 "당신이 마칠 수 있도록." 한 문장만']}};
@@ -1149,7 +1338,7 @@ function applyAgent(n,b,o){
   const body=o.body.trim();
   if(body){
    if(b.kind==='notice')b.post=b.input.title+'\n\n'+body+'\n\n'+noticeTail(b.input);
-   else if(b.kind==='quiz')b.post=body+'\n\n'+(b.input.link||'[참여 링크 입력 필요]');
+   else if(b.kind==='quiz')b.post=body+'\n\n'+(b.input.link||PASTLIFE);   /* 링크를 비우면 사용자 웹 전생 테스트 주소 (질문지 안내와 같게) */
    else{const mark=b.kind==='class'?'\n\n일정 ':'\n\n구성 ',at=b.post.lastIndexOf(mark);b.post=b.title.replace(/ · 굿즈 홍보$/,'')+'\n\n'+body+(at<0?'':b.post.slice(at))}}
   const tags=o.tags.map(t=>t.replace(/\s+/g,'')).filter(t=>t.startsWith('#'));if(tags.length)b.tags=[...new Set(['#공명',...tags])].slice(0,5);return}
  b.flags=b.flags.filter(f=>!f.ai).concat(o.flags.map((f,k)=>({id:'ai:'+Date.now().toString(36)+k,type:f.type,text:f.text,resolved:false,ai:true})));
@@ -1158,7 +1347,8 @@ async function runAgent(ai,n,b,h,p){applyAgent(n,b,await callAgent(ai,n,agentDat
 /* 사실 확인(에이전트 4): 글 속 날짜·금액·인원이 입력 기록에 있는 숫자인지 실제로 대조 */
 function allText(b){const p=b.page,d=b.cdet;return [p?[p.name,p.intro,...p.points,...p.info.map(r=>r[1])].join(' '):'',b.slides.map(s=>s.h+' '+s.t).join(' '),b.post,d?[...(d.intro||[]),...(d.me||[]),...(d.help||[]),...(d.safe||[]),...(d.after||[]),...(d.diff||[]).map(x=>x.title+' '+x.text),...(d.faq||[]).map(x=>x.q+' '+x.a)].join(' '):''].join(' ')}
 function recheck(b){
- const allowed=new Set(b.facts.flatMap(f=>[...String(f[1]).matchAll(/\d+/g)].map(m=>+m[0])));
+ /* 담당자가 직접 적은 값(공지 본문·진행 순서 등)에 있는 숫자도 허용한다 (2026-12-15: 공지에 쓴 '3월 8일'을 잘못 표시하던 문제) */
+ const allowed=new Set([...b.facts.flatMap(f=>[...String(f[1]).matchAll(/\d+/g)].map(m=>+m[0])),...[...JSON.stringify(b.input||{}).matchAll(/\d+/g)].map(m=>+m[0]),...(b.kind==='class'?[...String(OP_DEF.refund).matchAll(/\d+/g)].map(m=>+m[0]):[])]);   /* 클래스는 공명 환불 규정의 숫자(예: 수업 2일 전)도 허용 */
  const found=[...new Set([...allText(b).matchAll(/(\d{1,3}(?:,\d{3})+|\d+)(원|명|자리|월|일)/g)].filter(m=>!allowed.has(parseInt(m[1].replace(/,/g,''),10))).map(m=>m[0]))];
  const old=Object.fromEntries(b.flags.filter(f=>f.type==='diff'&&!f.ai).map(f=>[f.id,f]));
  /* AI가 가끔 한자·일본 글자를 섞어 쓴다(예: 準비). 한글 글에 섞이면 표시한다 */
@@ -1172,9 +1362,10 @@ function recheck(b){
 /* 예전 8문항 테스트로 만든 홍보물. 새 전생 테스트(6문항)로 바꾸면서 지운다.
    load() 가 이 함수를 쓰므로 반드시 let S=load() 보다 먼저 둔다 (뒤에 두면 저장한 내용을 못 읽고 예시 데이터로 돌아간다) */
 const oldQuiz=b=>!!b&&b.kind==='quiz'&&/8문항|무형문화유산이 된다면/.test((b.post||'')+JSON.stringify(b.slides||''));
-let S=load();
-/* 팀 결정 D-14·민주 D6에 맞춘 문양. 예전 기본값 그대로일 때만 바꾸고, 매니저가 고친 값은 둔다 */
+/* 팀 결정 D-14·민주 D6에 맞춘 문양. 예전 기본값 그대로일 때만 바꾸고, 매니저가 고친 값은 둔다.
+   load() 가 쓰므로 let S=load() 보다 먼저 둔다 (뒤에 두면 const 가 아직 없어 load 가 실패하고, 새로고침할 때마다 예시 데이터로 돌아간다) */
 const MOTIF_FIX={'조각장':['당초 무늬','수복문'],'소목장':['짜 맞춤 이음','나뭇결 무늬'],'대고장':['북통과 가죽','북통 단청']};
+let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){delete s.chat;s.contents=(s.contents||[]).filter(b=>!oldQuiz(b));fixOldTasks(s);(s.heritage||[]).forEach(h=>{if(HEASY[h.name])h.easy=HEASY[h.name];const f=MOTIF_FIX[h.name];if(f&&h.motif===f[0])h.motif=f[1]});(s.products||[]).forEach(x=>{if(x.motif==='당초 무늬'&&x.hid==='h1'){x.motif='수복문';x.name=String(x.name).replace('당초 무늬','수복문')}});return s}}catch(e){}return seed()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}audit();try{shareSoon()}catch(e){}}
 const tmp={};
@@ -1211,12 +1402,12 @@ function hbNews(){try{return newCount()+onlineNew().length+appsNew().length+asks
 function renderSide(){
  /* 좁은 화면(900px 이하)에서는 메뉴를 접어 두고 '메뉴' 버튼으로 연다 (2026-12-11: 반응형) */
  let tot=0;
- const navHtml=NAV.filter(g=>g.g!=='설정'||isAdmin()).map(g=>(g.g?`<div class="ng"><span>${g.g}</span><i>${g.s}</i></div>`:'')+g.items.map(([k,l])=>{
+ const navHtml=NAV.filter(g=>g.g!=='설정'||isAdmin()).map(g=>(g.g?`<div class="ng"><span>${g.g}</span>${g.s?`<i>${g.s}</i>`:''}</div>`:'')+g.items.map(([k,l])=>{
   const n=k==='shop'?unsoldGoods().length:k==='classes'?unlistedClasses().length:k==='tasks'?openTasks().filter(x=>x.due<=today()).length:k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
   return `<button class="nav ${ui.route===k||(k==='carousel'&&TOPICS.includes(ui.route))?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="hbface ${ui.helpOpen?'on':''}" data-act="helptoggle" aria-expanded="${!!ui.helpOpen}" aria-label="${ui.helpOpen?'울림이 닫기':'도움 봇 울림이 열기'}" title="울림이에게 물어보기"><span class="hbchar" aria-hidden="true"></span>${hbNews()&&!ui.helpOpen?'<i class="hbdot" aria-hidden="true"></i>':''}</button><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<span class="n">${tot}</span>`:''}</button></div>`+navHtml+
- `<div id="hbslot" class="hbslot"></div><div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
+ `<div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
  placeHelpPill();
 }
 function renderTop(){
@@ -1225,7 +1416,8 @@ function renderTop(){
  $('#top').innerHTML=`<b class="ptitle">${esc(ROUTE_NAME[ui.route]||'')}</b>${demo?'<span class="demochip" title="직원 계정으로 온라인 연결하면 실제 기록을 다뤄요">연습용 예시 데이터 · 눌러 봐도 손님에게 안 가요</span>':''}${WHOROUTES.includes(ui.route)||ui.route==='home'||ui.route==='api'||ui.route==='monitor'?'':`<label>담당 무형유산 보유자 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
  <span class="sp"></span>
  ${shareBadge()}
- <details class="acct"><summary class="badge" title="내 계정 · 글씨 크기 · AI 사용 기록 · 나가기">내 계정 · ${esc(S.user||'')} ▾</summary><div class="acctm"><span class="small muted">${ROLEL[sess.role]||'운영 매니저'}</span><button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><button class="btn sm ghost" data-act="cost" title="AI에 글을 맡긴 횟수예요">AI 사용 기록 (${hi+li}회)</button><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?`<button class="btn sm ghost" data-act="accts">${HOSTED?'계정 관리':'운영 매니저 계정 관리'}</button>`:''}<button class="btn sm ghost" data-act="logout">나가기</button></div></details>`;
+ <details class="acct"><summary class="badge" title="내 계정 · 글씨 크기 · AI 사용 기록 · 나가기">내 계정 · ${esc(S.user||'')} ▾</summary><div class="acctm"><span class="small muted">${ROLEL[sess.role]||'운영 매니저'}</span><button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><button class="btn sm ghost" data-act="myai" title="일마다 어떤 AI를 쓸지 내 계정에 맞게 골라요">내가 쓸 AI 고르기</button><button class="btn sm ghost" data-act="cost" title="AI에 글을 맡긴 횟수예요">AI 사용 기록 (${hi+li}회)</button><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?`<button class="btn sm ghost" data-act="accts">${HOSTED?'계정 관리':'운영 매니저 계정 관리'}</button>`:''}<button class="btn sm ghost" data-act="logout">나가기</button></div></details>`;
+ placeHelpPill();
 }
 /* ───────── 로그인 (연합회 직원 전용: 총괄 관리자 · 운영 매니저) ─────────
    사람마다 아이디·비밀번호 계정을 쓴다. 내부 값 admin=총괄 관리자, staff=운영 매니저. 비밀번호는 PBKDF2 해시로만 이 브라우저에 저장한다.
@@ -1452,7 +1644,7 @@ function vMonitor(){
  <p class="small muted mt2">같이 쓰는 자료(온라인 주문·상품·문의)에서 겹침을 확인해요. 클래스·할 일·홍보물은 컴퓨터마다 따로 저장돼서 다른 컴퓨터끼리는 부딪히지 않아요.</p></div>`;
 }
 const KICK={'보기·관리':'홈','만들기':'마케팅 캐러셀','확인·처리':'확인·응대','올리기 전 확인':'사용자 웹에 올리기','사용자 웹에 올리기':'사용자 웹에 올리기','손님 응대':'손님 응대','설정':'관리자 전용'};
-const ph=(k,t,s)=>`<div class="kick">${(k=>KICK[k]||k)(String(k).replace(/\s*·\s*AI (사용|없음)$/,''))}</div><h1>${t}</h1><p class="sub">${s||''}</p>`;
+const ph=(k,t,s)=>`<div class="kick">${(k=>KICK[k]||k)(String(k).replace(/\s*·\s*AI (사용|없음)$/,''))}</div><div class="h1row"><h1>${t}</h1>${s?`<details class="subq"><summary aria-label="이 화면 설명">?</summary><p class="sub">${s}</p></details>`:''}</div>`;
 let TREND=null,TRO=0;
 /* 기간 추이 카드 (홈·테스트 통계가 함께 씀). pts=[[날짜, 수]], pr=month|week|all, tabs=[[키, 이름, 단위, 색]] */
 const kday=v=>{v=String(v||'');if(v.length>10&&v.includes('T')){const x=new Date(v);if(!isNaN(x))return iso(x)}return v.slice(0,10)};
@@ -1480,7 +1672,7 @@ function miniCols({pts,pr,col,name,unit}){
 /* 이름 · 막대 · 숫자 한 줄씩 (정원 대비 신청, 팔린 비율, 처리율처럼 '얼마나 찼나') */
 function meters(rows,col,empty,one){
  if(!rows.length)return `<div class="note">${empty}</div>`;
- return `<div class="mlist${one?' one':''}">${rows.map(r=>`<div class="mrow" ${r.act?`role="button" tabindex="0" data-act="${r.act}" ${da(r.d||{})}`:''} data-tip="${esc(r.name)}|${esc(r.tip||'')}|${esc(r.fig)}|${col}"><span class="mn">${r.warn?`<i class="mw">▲ ${esc(r.warn)}</i> `:''}${esc(r.name)}</span><span class="mt" style="--c:${col}"><i style="width:${Math.max(r.pct?3:0,Math.min(100,r.pct))}%"></i></span><span class="mf">${esc(r.fig)}</span></div>`).join('')}</div>`;
+ return `<div class="mlist${one?' one':''}">${rows.map(r=>`<div class="mrow" ${r.act?`role="button" tabindex="0" data-act="${r.act}" ${da(r.d||{})}`:''} data-tip="${esc(r.name)}|${esc(r.tip||'')}|${esc(r.fig)}|${col}"><span class="mn">${r.warn?`<i class="mw">▲ ${esc(r.warn)}</i> `:''}${esc(r.name)}</span><span class="mbar" style="--c:${col}"><i style="width:${Math.max(r.pct?3:0,Math.min(100,r.pct))}%"></i></span><span class="mf">${esc(r.fig)}</span></div>`).join('')}</div>`;
 }
 /* 한 덩어리를 나눈 막대 (홍보가 단계별로 몇 개인가). 칸이 넓으면 숫자를 칸 안에, 좁으면 아래 이름 옆에 */
 function segBar(parts,label,empty){
@@ -1531,6 +1723,9 @@ function drawTrend(){
  svg.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();show(cur+k)}else if(e.key==='Home'){e.preventDefault();show(0)}else if(e.key==='End'){e.preventDefault();show(n-1)}else if(e.key==='Escape')hide()});
 }
 addEventListener('resize',()=>{clearTimeout(TRO);TRO=setTimeout(drawTrend,150)});
+/* 내용이 짧은 화면은 스크롤이 안 생기게: 아래 여백(울림이 버튼 자리)은 내용이 화면보다 길 때만 둔다 (2026-12-15) */
+function fitView(){const v=$('#view');if(!v)return;v.classList.remove('fit');const pad=parseFloat(getComputedStyle(v).paddingBottom)||0;if(document.documentElement.scrollHeight-pad+24<=innerHeight)v.classList.add('fit')}
+addEventListener('resize',()=>{clearTimeout(fitView.t);fitView.t=setTimeout(fitView,120)});
 function render(){
  if(!HOSTED&&sess&&!accs().users.some(u=>u.id===sess.id)){endSess('계정이 없어졌어요. 다시 로그인해 주세요.');return}
  renderGate();
@@ -1540,10 +1735,16 @@ function render(){
  if(!sess)return;
  if((ui.route==='api'||ui.route==='monitor')&&!isAdmin())ui.route='home';
  document.body.classList.toggle('rhome',ui.route==='home');renderSide();renderTop();
- const V={home:()=>vHome(),gpage:vGpage,carousel:vCarousel,notice:()=>vWiz('notice'),stats:()=>vHome('stats'),tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:()=>tplCard()+vApi(),monitor:vMonitor};
- $('#view').innerHTML=(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
- glueDots($('#view'));paintTpl();drawTrend();
+ const V={clsedit:vClsEdit,home:()=>vHome(),gpage:vGpage,carousel:vCarousel,notice:()=>vWiz('notice'),stats:()=>vHome('stats'),tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:()=>tplCard()+vApi(),monitor:vMonitor};
+ $('#view').innerHTML=sbBar()+(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
+ glueDots($('#view'));paintTpl();drawTrend();markMiss();fitView();
 }
+/* 빈 필수 칸 테두리 (2026-12-15): '빠진 정보가 있어요' 글 대신 그 칸에 빨간 테두리. 첫 칸으로 커서를 옮긴다 */
+function markMiss(){const W=ui.wiz&&ui.wiz[ui.route];if(!W||!(W.missK||[]).length)return;let first=null;
+ W.missK.forEach(k=>document.querySelectorAll(`#view [data-w="${k}"],#view [data-wm="${k}"]`).forEach(el=>{const box=el.type==='checkbox'||el.type==='radio'?(el.closest('.opts')||el):el;box.classList.add('miss');(el.closest('.f')||box).classList.add('miss');first=first||el}));
+ if(first&&W.missFocus){W.missFocus=false;first.scrollIntoView({block:'center'});first.focus({preventScroll:true})}}
+/* 채우기 시작하면 그 칸 테두리를 지운다 */
+document.addEventListener('input',e=>{const el=e.target;if(!el.closest||!el.closest('.miss'))return;const W=ui.wiz&&ui.wiz[ui.route],k=el.dataset.w||el.dataset.wm;if(W&&k&&W.missK)W.missK=W.missK.filter(x=>x!==k);el.classList.remove('miss');el.closest('.f')?.classList.remove('miss');el.closest('.opts')?.classList.remove('miss')},true);
 /* 가운뎃점·괄호·따옴표 옆에서 줄이 바뀌어 '판매(사진', '열기’를'처럼 한 덩어리가 둘로 쪼개지지 않게 보이지 않는 이음표(U+2060)를 넣는다 */
 function glueDots(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const t=n.nodeValue;if(!/[·()‘’“”]/.test(t))continue;const p=n.parentElement;if(p&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))continue;n.nodeValue=t.replace(/(\S)(?=[·(‘“])/g,'$1\u2060').replace(/([·)’”])(?=\S)/g,'$1\u2060')}}
 const go=r=>{ui.route=r;ui.navOpen=false;if(ui.tour!=null&&r!=='home'){ui.tour=null;tourShow()}render();window.scrollTo(0,0);if(r==='monitor')loadAudit()};
@@ -1663,9 +1864,18 @@ function optCell(o){
  if(o.engrave_text)h+=`<div class="engr">새길 이름 <b>${esc(o.engrave_text)}</b></div><div class="small ${o.option_agreed?'muted':''}">${o.option_agreed?'각인 환불 안내에 동의했어요':'<b style="color:var(--red,#b3261e)">각인 환불 안내 동의 기록이 없어요</b>'}</div>`;
  return h;
 }
+/* 직원 계정(Supabase)과 연결 전이면 화면 맨 위에 한 줄로 알리고, 버튼을 누르면 연결 창이 뜬다 */
+function sbBar(){
+ if(!(sess&&SB&&!SBS))return '';
+ return `<div class="sbbar" role="status"><span><b>직원 계정 연결 전</b> · 지금은 연습용 예시예요. 연결하면 사용자 웹의 실제 신청·주문·문의를 다뤄요.</span>${B('직원 계정 연결하기','sbconnect',{},'sm ok')}</div>`;
+}
+function sbConnect(){
+ modal('직원 계정 연결',`<p class="small muted">Supabase 에 직원으로 등록된 이메일 계정으로 한 번 로그인해요. 비밀번호는 저장하지 않아요.</p><form data-form="sblogin" id="sbf" class="mt2"><div class="f"><label for="sbm">이메일</label><input id="sbm" name="email" type="email" autocomplete="username" required></div><div class="f"><label for="sbp">비밀번호</label><input id="sbp" name="pw" type="password" autocomplete="current-password" required></div></form>`,'<button class="btn ok" type="submit" form="sbf">연결하기</button>');
+ setTimeout(()=>$('#sbm')?.focus(),0);
+}
 function vOnlineOrders(){
  if(!SB)return `<div class="card"><h3>온라인 주문 ${chip('연결 전','')}</h3><p class="small">사용자 웹의 주문·문의를 보려면 ${HOSTED?'서버 환경변수':'<code>app/manager/.env</code>'}에 <code>SUPABASE_URL</code>·<code>SUPABASE_ANON_KEY</code>를 넣어 주세요.</p>${isAdmin()?`<div class="mt2">${B('AI·인스타 연결 보기','nav',{to:'api'},'sm ghost')}</div>`:''}</div>`;
- if(!SBS)return `<div class="card" style="max-width:460px"><h3>온라인 연결 (주문·문의)</h3><p class="small muted">Supabase 에 직원으로 등록된 이메일 계정으로 한 번 로그인해요. 비밀번호는 저장하지 않아요.</p><form data-form="sblogin" class="mt2"><div class="f"><label for="sbm">이메일</label><input id="sbm" name="email" type="email" autocomplete="username" required></div><div class="f"><label for="sbp">비밀번호</label><input id="sbp" name="pw" type="password" autocomplete="current-password" required></div><button class="btn ok">연결하기</button></form></div>`;
+ if(!SBS)return `<div class="card"><div class="empty">직원 계정을 연결하면 사용자 웹에서 들어온 실제 신청·주문·문의가 여기에 보여요.<div class="mt2">${B('직원 계정 연결하기','sbconnect',{},'ok')}</div></div></div>`;
  const list=ONLINE.orders.filter(onlineMine),edit=ONLINE.role==='admin'||ONLINE.role==='manager';
  const row=o=>`<tr><td style="min-width:130px">${edit&&o.status!=='canceled'?`<select data-change="ostat" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}">${Object.entries(OST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select>`:chip(OST[o.status]||o.status,'')}</td><td style="min-width:160px">${esc(o.products?.title||'')}${optCell(o)}</td><td>${o.qty}개<br><b>${won(o.amount)}</b></td><td>${esc(o.receiver)}<br><span class="small">${esc(o.phone)}</span></td><td style="min-width:200px">(${esc(o.zipcode)}) ${esc(o.address)}${o.memo?`<br><span class="small muted">메모: ${esc(o.memo)}</span>`:''}</td><td style="min-width:150px">${edit?`<input data-change="ocourier" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.courier||'')}" placeholder="택배사" aria-label="택배사"><input data-change="otrack" data-id="${esc(o.id)}" data-v="${esc(o.updated_at||'')}" value="${esc(o.tracking_no||'')}" placeholder="송장 번호" aria-label="송장 번호" class="mt2">`:esc((o.courier||'')+' '+(o.tracking_no||''))}</td><td class="small">${esc(String(o.created_at).slice(0,10))}</td></tr>`;
  return `<div class="card"><h3>온라인 주문 (사용자 웹) <span class="row">${chip(onlineNew().filter(onlineMine).length+'건 새 주문',onlineNew().length?'red':'green')}${B('새로고침','sbload',{},'sm ghost')}${HOSTED?'':B('연결 끊기','sbout',{},'sm ghost')}</span></h3>${ONLINE.err?`<div class="err">${esc(ONLINE.err)}</div>`:''}${list.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>수량·금액</th><th>받는 분</th><th>주소</th><th>배송</th><th>받은 날</th></tr>${list.map(row).join('')}</table></div>`:`<div class="empty">${ONLINE.loaded?('아직 들어온 주문이 없어요. 30초마다 새로 확인해요.'):'불러오는 중이에요…'}</div>`}<p class="small muted mt2">결제는 아직 연결 전이라 '새 주문'은 주문 접수 상태예요. 입금을 확인하면 '결제 확인'으로 바꿔 주세요.</p></div>`;
@@ -1675,8 +1885,8 @@ function shopModal(p){
  const id='gm-'+p.id,cur=ONLINE.products.find(x=>x.id===id),alc=HIDDB[p.hid]==='hahyangju';
  modal('사용자 웹 굿즈샵에 올리기',`<form id="shf" data-form="shop" data-id="${esc(p.id)}" data-v="${esc(cur?.updated_at||'')}"><div class="f"><label>상품 이름</label><input name="title" maxlength="60" value="${esc(cur?.title||p.name.replace(/\s*\(시안\)\s*$/,''))}" required></div><div class="f"><label>설명</label><textarea name="desc" maxlength="2000">${esc(cur?.description||(p.motif?jo(p.motif,'을','를')+' 담은 굿즈예요. ':'')+(p.comp?'구성: '+p.comp:''))}</textarea></div><div class="f"><label>가격 (원) <small>${alc?'술은 성인 인증한 손님만 주문해요':'비우면 가격 미정(주문 불가)'}</small></label><input name="price" type="number" min="1" value="${cur?.price||p.price||''}"></div><div class="f"><label>사진 <small>${cur?.images?.length?'새로 고르면 바뀌어요':'없어도 돼요'}</small></label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="aioff"><input type="checkbox" name="sample" ${(cur?cur.is_sample:/시안/.test(p.name))?'checked':''}> 시안이에요 (주문 버튼을 막아요)</label></form>`,`<button class="btn pri" form="shf">사용자 웹에 올리기</button>`);
 }
-async function shrink(file){
- const img=await createImageBitmap(file),k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+async function shrink(file,max=1200){
+ const img=await createImageBitmap(file),k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('사진을 읽지 못했어요')),'image/jpeg',.85));
 }
@@ -1793,7 +2003,40 @@ const shopTable=()=>{const ps=S.products.filter(p=>mine(p.hid)),un=new Set(unsol
 function vShop(){
  return ph('사용자 웹에 올리기','판매·재고 관리','굿즈를 사용자 웹 굿즈샵에 판매로 올리거나 고치고 내려요. 홍보(카드뉴스)는 ‘확인·게시물 올리기’에서, 판매(사진·가격·재고)는 여기에서 해요.')+
  `<div class="banner">굿즈 하나를 알리려면 <b>① 홍보 게시</b>와 <b>② 판매 올리기</b> 둘 다 해야 손님이 보고 바로 살 수 있어요. 홍보에 ‘게시 승인’을 누르면 판매 올리기 창이 같이 떠요.</div>`+
- (!SB||!SBS?vOnlineOrders():'')+`<div class="card mt">${shopTable()}</div>`}
+ (!SB?vOnlineOrders():'')+(SB&&SBS?teamCard():'')+`<div class="card mt"><h3>매니저 웹에서 만든 굿즈</h3>${shopTable()}</div>`}
+/* 팀이 DB에 직접 넣어 둔 굿즈(둥·새김·연 …): 매니저 웹 밖에서 만든 상품이라 내용은 그대로 두고, 여기서는 판매로 올리고 내리기만 한다.
+   사용자 웹 굿즈샵은 status='published' 인 상품을 모두 보여 주므로 올리면 바로 나타난다. */
+const teamProds=()=>(ONLINE.products||[]).filter(x=>!String(x.id).startsWith('gm-')&&mine(DBHID[x.item_id]||''));
+const TPST={published:['판매 중','green'],draft:['판매 전','red'],closed:['내림','']};
+const teamImg=x=>{const s=String((x.images||[])[0]||'');return !s?'':/^https?:/.test(s)?s:USERWEB+s.replace(/^\/+/,'')};
+const teamNeed=x=>[!x.title&&'상품 이름',!(x.images||[]).length&&'사진',x.price==null&&x.item_id!=='hahyangju'&&'가격',x.stock!=null&&+x.stock<=0&&'재고(0개)'].filter(Boolean);
+function teamCard(){
+ const ps=teamProds().sort((a,b)=>(a.status==='draft'?0:a.status==='closed'?1:2)-(b.status==='draft'?0:b.status==='closed'?1:2));
+ const edit=ONLINE.role==='admin'||ONLINE.role==='manager';
+ const row=x=>{const st=TPST[x.status]||[x.status,''],img=teamImg(x),need=teamNeed(x);
+  const act=!edit?'<span class="small muted">고칠 권한 없음</span>':x.status==='published'?(!x.is_sample&&x.item_id!=='hahyangju'?B('견본으로 돌리기','teamask',{id:x.id,to:'sample'},'sm ghost')+' ':'')+`<a class="btn sm ghost" style="text-decoration:none;color:inherit" href="${esc(USERWEB+'#/goods/'+encodeURIComponent(x.id))}" target="_blank" rel="noopener">사용자 웹에서 보기</a> ${B('굿즈샵에서 내리기','teamask',{id:x.id,to:'closed'},'sm ghost')}`:B(x.status==='closed'?'다시 올리기':'굿즈샵에 올리기','teamask',{id:x.id,to:'published'},'sm ok');
+  return `<tr${x.status==='draft'?' class="unsold"':''}><td style="width:64px">${img?`<img src="${esc(img)}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:8px;background:#eee">`:'<span class="small muted">사진 없음</span>'}</td><td><b>${esc(x.title||x.id)}</b>${x.is_sample?' '+chip('견본',''):''}${need.length?`<div class="small" style="color:var(--red)">비어 있음: ${esc(need.join(', '))}</div>`:''}</td><td style="white-space:nowrap">${chip(st[0],st[1])}${x.status==='published'?'<br>'+(x.is_sample?chip('견본 · 주문 안 받음',''):chip('주문 받는 중','red')):''}</td><td style="min-width:132px">${act}</td><td>${esc(heri(DBHID[x.item_id])?.name||x.item_id||'')}</td><td>${x.price!=null?(+x.price).toLocaleString()+'원':'—'}</td><td>${x.stock!=null?(+x.stock)+'개':'—'}</td></tr>`};
+ const nd=ps.filter(x=>x.status==='draft').length;
+ return `<div class="card mt"><h3>팀이 DB에 넣어 둔 굿즈 ${nd?chip('판매 전 '+nd+'개','red'):''}</h3><p class="small muted">상세페이지 글·사진·사양은 팀이 이미 넣어 두었어요. 여기서는 굿즈샵에 <b>올리기</b>(손님에게 보이게)와 <b>내리기</b>만 해요.</p>${ps.length?`<div class="tw"><table><tr><th>사진</th><th>상품명</th><th>상태</th><th>굿즈샵</th><th>종목</th><th>가격</th><th>재고</th></tr>${ps.map(row).join('')}</table></div>`:'<div class="empty">팀이 넣어 둔 굿즈가 없어요.</div>'}</div>`}
+function teamAsk(d){
+ const x=teamProds().find(y=>y.id===d.id);if(!x)return toast('상품을 찾지 못했어요. 새로고침해 주세요');
+ if(d.to==='sample')return modal('견본으로 돌릴까요?',`<p><b>${esc(x.title||x.id)}</b>를 다시 견본으로 바꿔요. 굿즈샵에는 그대로 보이지만 ‘예정가’로 나오고, 손님은 주문서 미리보기까지만 볼 수 있어요. 이미 들어온 주문은 그대로 남아요.</p>`,B('견본으로 돌리기','teamset',{id:x.id,to:'sample',v:x.updated_at||''},'ok'));
+ const up=d.to==='published',need=teamNeed(x),img=teamImg(x),canSell=up&&x.is_sample&&x.item_id!=='hahyangju'&&x.price!=null;
+ modal(up?'굿즈샵에 올릴까요?':'굿즈샵에서 내릴까요?',`<div class="row" style="gap:12px;align-items:flex-start">${img?`<img src="${esc(img)}" alt="" style="width:88px;height:88px;object-fit:cover;border-radius:10px">`:''}<div><b>${esc(x.title||x.id)}</b><div class="small muted">${esc(heri(DBHID[x.item_id])?.name||'')} · ${x.price!=null?(+x.price).toLocaleString()+'원':'가격 없음'} · 사진 ${(x.images||[]).length}장${x.stock!=null?' · 재고 '+(+x.stock)+'개':''}</div></div></div>`+
+  (up?`<p class="mt2">올리면 사용자 웹 굿즈샵 목록과 상세페이지에 바로 보여요.</p>${canSell?`<label class="mt2" style="display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer"><input type="checkbox" id="teamsell" style="margin-top:3px"><span><b>견본 표시 끄고 실제 주문 받기</b><br><span class="small muted">끄지 않으면 ‘예정가’로 보이고 손님은 주문서 미리보기까지만 봐요. 끄면 손님이 실제로 주문할 수 있어요. 시연이 끝나면 표의 ‘견본으로 돌리기’를 눌러 주세요.</span></span></label>`:x.is_sample?'<p class="small muted">견본 상품이라 손님은 주문서 미리보기까지만 볼 수 있어요.</p>':''}${need.length?`<div class="err mt2">비어 있는 칸이 있어요: ${esc(need.join(', '))}. 그래도 올릴 수는 있지만, 손님 화면이 비어 보일 수 있어요.</div>`:''}`:'<p class="mt2">내리면 사용자 웹 굿즈샵에서 바로 사라져요. 이미 들어온 주문은 그대로 남아요.</p>'),
+  B(up?'올리기':'내리기','teamset',{id:x.id,to:d.to,v:x.updated_at||''},up?'ok':''))}
+async function teamSet(d){
+ const x=teamProds().find(y=>y.id===d.id),up=d.to==='published';if(!x)return;
+ try{
+  const toSample=d.to==='sample',sell=up&&!!$('#teamsell')?.checked;
+  const body=toSample?{is_sample:true}:{status:d.to};if(up&&!x.published_at)body.published_at=new Date().toISOString();if(sell)body.is_sample=false;
+  const q='/rest/v1/products?id=eq.'+encodeURIComponent(x.id)+(d.v?'&updated_at=eq.'+encodeURIComponent(d.v):'');
+  const r=await sb(q,{method:'PATCH',body,headers:{Prefer:'return=representation'}});
+  closeModal();
+  if(!r?.length){logAct('conflict',`굿즈 ‘${x.title}’ 을 ${toSample?'견본으로 돌리는':up?'올리는':'내리는'} 사이에 다른 사람이 먼저 바꿈`,'product:'+x.id);await loadOnline();return toast('다른 사람이 먼저 바꿨어요. 새 상태를 확인하고 다시 해 주세요')}
+  logAct('change',toSample?`굿즈 ‘${x.title}’ 을 견본으로 돌림 (주문 안 받음)`:`굿즈 ‘${x.title}’ 을 굿즈샵${up?'에 올림':'에서 내림'}${sell?' · 견본 끄고 실제 주문 받기':''}`,'product:'+x.id);save();await loadOnline();toast(toSample?'견본으로 돌렸어요. 이제 주문을 받지 않아요':up?(sell?'굿즈샵에 올렸어요. 이제 손님이 실제로 주문할 수 있어요':'굿즈샵에 올렸어요. 사용자 웹에서 바로 보여요'):'굿즈샵에서 내렸어요');
+ }catch(e){logAct('error',`굿즈 ‘${x.title}’ ${d.to==='sample'?'견본으로 돌리기':up?'올리기':'내리기'} 실패: `+e.message,'product:'+x.id);toast(e.message)}
+}
 const shopCell=p=>{const cur=ONLINE.products.find(x=>x.id==='gm-'+p.id);return !SB?'<span class="small muted">연결 전</span>':!SBS?'<span class="small muted">위에서 온라인 연결</span>':cur&&cur.status==='published'?chip('온라인 게시 중','green')+' '+B('고치기','shopm',{id:p.id},'sm ghost')+' '+B('온라인 내리기','shopoff',{id:p.id},'sm ghost'):B('온라인에 올리기','shopm',{id:p.id},'sm')};
 
 /* ───────── 굿즈 상세페이지 만들기·올리기 (굿즈 > 상세페이지 만들기·올리기) ─────────
@@ -1801,10 +2044,11 @@ const shopCell=p=>{const cur=ONLINE.products.find(x=>x.id==='gm-'+p.id);return !
    ② AI(9번): 총괄 관리자가 넣은 양식(page_templates)에 맞춰 '글로 쓰는 칸'만 쓴다. 사실 값은 쓰지 않고, 빈칸은 지어내지 않는다
    ③ 담당자: 고치고, 붙일 규정(policies)을 고른다  ④ 굿즈샵에 올린다 → 사용자 웹 상세페이지(shop.js goodsDetail)가 이 칸을 그대로 그린다 */
 /* 양식 두 가지: goods(팀 틀 v1) · class(PM 추천 틀). DB page_templates 가 기준이고, 온라인 연결 전에는 이 컴퓨터에 둔 것 → 기본 양식 순서로 쓴다 */
-const TPL_DEF={goods:'굿즈 상세페이지 기본 양식 (팀 틀 v1)\n칸 순서: 부제 → 한 줄 → 짧은 소개 → 공감(오늘→옛 장면→오늘) → 전통의 의미 → 문양(문양·뜻·바람) → 셀링 포인트 3개(제목 10자 안팎) → 만든 사람의 이야기(장면 하나로 시작) → 만들어지기까지 → 사용 장면 → 이런 분께 3개 → 자주 묻는 질문 → 한눈에 보는 제품\n말투: 본문은 감성 문장, 한눈에 보는 제품·질문은 사실 정보. 공장 상품이면 손으로 만든 듯한 표현 금지. 만든 사람 칸에 보유자 이름을 붙이지 않음',
+const TPL_DEF={goods:'굿즈 상세페이지 기본 양식 (팀 틀 v1)\n칸 순서: 부제 → 한 줄 → 짧은 소개 → 공감(오늘→옛 장면→오늘) → 전통의 의미 → 문양(문양·뜻·바람) → 셀링 포인트 3개(제목 10자 안팎) → 만든 사람의 이야기(장면 하나로 시작) → 사용 장면 → 이런 분께 3개 → 자주 묻는 질문 → 한눈에 보는 제품\n말투: 본문은 감성 문장, 한눈에 보는 제품·질문은 사실 정보. 공장 상품이면 손으로 만든 듯한 표현 금지. 만든 사람 칸에 보유자 이름을 붙이지 않음',
  class:'원데이 클래스 신청 상세페이지 기본 양식 (PM 추천 틀)\n화면 순서: 사진 → 한 줄 소개 → 일정·장소·정원·참가비 → 이 클래스는 → 진행 순서 → 누가 무엇을 하나요 → 다른 점 → 준비물 → 안전 → 가져간 뒤에 → 신청과 환불 → 자주 묻는 것 → 신청 버튼\n말투: 해요체, 과장 금지, 기획안에 없는 사실을 지어내지 않음'};
 let TPL={goods:{body:'',at:''},class:{body:'',at:''},loaded:false},POL=null;
 const tplBody=k=>TPL[k]?.body||(S.tpl||{})[k]||TPL_DEF[k];
+const tplReady=async()=>{if(!TPL.loaded){loadTpl();for(let i=0;i<50&&!TPL.loaded;i++)await sleep(100)}};
 async function loadTpl(){if(TPL.loading)return;TPL.loading=true;const loc=S.tpl||{};
  try{if(SB&&SBS){const r=await sb('/rest/v1/page_templates?select=kind,body,updated_at');const g=k=>{const x=(r||[]).find(y=>y.kind===k);return{body:x?.body||'',at:x?.updated_at||''}};TPL={goods:g('goods'),class:g('class'),loaded:true,online:true}}
   else TPL={goods:{body:loc.goods||'',at:''},class:{body:loc.class||'',at:''},loaded:true}}
@@ -1848,6 +2092,7 @@ const gdetSample=(d,h)=>({description:`${h.name}의 ${h.motif||'무늬'}를 담�
  points:[{title:'무형유산의 무늬',text:`${h.name}의 ${h.motif||'무늬'}를 옮겼어요.`},{title:'매일 쓰는 물건',text:'일상에서 자주 손이 가는 모양이에요.'}],scenes:['책상 위에 두고 볼 때','소중한 사람에게 선물할 때'],recommend:['무형유산을 가까이 두고 싶은 분','의미 있는 선물을 찾는 분'],
  faq:d.lead_days!==''?[{q:'언제 받을 수 있나요?',a:`${d.ship_type==='주문 제작'?'주문을 받고 만들어서 ':''}약 ${d.lead_days}일 안에 보내 드려요.`}]:[],motifs:[],needsCheck:['AI 없이 만든 예시 문구예요. AI를 켜고 다시 쓰거나 직접 고쳐 주세요']});
 async function gdetAi(p){
+ await tplReady();
  const d=gdet(p),h=heri(p.hid),ai=aiFor(9),N=x=>x===''?null:+x;
  const data={종목:{name:h.name,설명:h.easy,motif:h.motif||''},product:{name:d.title,price:N(d.price),list_price:N(d.list_price),options:d.options,구성:d.pack,size:d.size,weight_g:N(d.weight_g),materials:d.materials,care:d.care,maker:d.maker,origin_country:d.origin,ship_fee:N(d.ship_fee),ship_type:d.ship_type,lead_days:N(d.lead_days),product_type:d.ptype},memo:d.memo,photos:d.photos.length,template:tplBody('goods')};
  ui.gBusy=true;render();
@@ -1878,7 +2123,7 @@ async function gdetUp(p){
   ship_fee:zero(d.ship_fee),ship_type:d.ship_type||null,lead_days:zero(d.lead_days),size:d.size||null,weight_g:pos(d.weight_g),materials:d.materials||null,package_items:d.pack?d.pack.split(/\s*[,·]\s*/).filter(Boolean):[],care:d.care||null,maker:d.maker||null,origin_country:d.origin||null,product_type:d.ptype||null,
   subtitle:a.subtitle||null,hook:a.hook||null,intro_scene:a.intro_scene||null,story_tradition:a.story_tradition||null,story_maker:a.story_maker||null,
   selling_points:gRows((a.points||[]).filter(x=>x.title||x.text),x=>({'제목':x.title,'설명':x.text})),use_scenes:gRows((a.scenes||[]).filter(Boolean),x=>({'장면':x})),recommend_for:gRows((a.recommend||[]).filter(Boolean),x=>({'내용':x})),
-  faq:gRows((a.faq||[]).filter(x=>x.q&&x.a),x=>({'질문':x.q,'답':x.a})),motifs:gRows((a.motifs||[]).filter(x=>x.name),x=>({'문양':x.name,'뜻':x.meaning,...(x.wish?{'바람':x.wish}:{})})),process_steps:gRows((a.process||[]).filter(x=>x.step),x=>({'단계':x.step,'설명':x.text})),product_details:gRows((a.details||[]).filter(x=>x.part),x=>({'부분':x.part,'설명':x.text})),
+  faq:gRows((a.faq||[]).filter(x=>x.q&&x.a),x=>({'질문':x.q,'답':x.a})),motifs:gRows((a.motifs||[]).filter(x=>x.name),x=>({'문양':x.name,'뜻':x.meaning,...(x.wish?{'바람':x.wish}:{})})),product_details:gRows((a.details||[]).filter(x=>x.part),x=>({'부분':x.part,'설명':x.text})),
   notice:d.pols.filter(id=>id!=='refund_goods').map(id=>pol(id)?.[1]).filter(Boolean),warranty:d.pols.includes('refund_goods')?pol('refund_goods')[1]:null,
   images:d.photos,is_sample:!!d.sample,status:'published',published_at:new Date().toISOString()};
  try{
@@ -1890,9 +2135,9 @@ async function gdetUp(p){
   logAct('change',`굿즈 ‘${d.title}’ 상세페이지를 굿즈샵에 올림`,'product:'+row.id);save();await loadOnline();toast('굿즈샵에 올렸어요 · 사용자 웹 상세페이지에 바로 보여요');
  }catch(e){logAct('error',`굿즈 ‘${d.title}’ 올리기 실패: `+e.message,'product:'+row.id);save();render();toast('올리기 실패: '+e.message)}
 }
-function tplModal(k='goods'){
+async function tplModal(k='goods'){
+ await tplReady();if(!TPL.loaded)return toast('양식을 아직 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요');
  const ro=!isAdmin(),nm=k==='class'?'원데이 클래스 신청 상세페이지':'굿즈 상세페이지',cur=TPL[k]?.body||(S.tpl||{})[k]||'';
- if(!TPL.loaded)loadTpl();
  modal(nm+' 양식',`<form id="tplf" data-form="tpl"><input type="hidden" name="kind" value="${k}"><p class="small muted">이 양식대로 AI가 ‘AI 작성’ 칸의 말투·길이·순서를 맞춰요. ${k==='class'?'날짜·장소·정원·참가비·시간표·준비물·환불은':'가격·배송·환불 같은 사실 칸은'} 양식에 있어도 AI가 쓰지 않아요.${ro?' 양식은 총괄 관리자만 고쳐요.':''}${cur?'':' 지금은 비어 있어서 기본 양식으로 써요.'}</p><div class="f"><label for="tplb">양식</label><textarea id="tplb" name="body" rows="16" maxlength="20000" ${ro?'readonly':''} placeholder="${esc(TPL_DEF[k])}">${esc(cur)}</textarea></div></form>`,ro?'':'<button class="btn pri" form="tplf">양식 저장</button>');
 }
 const tplCard=()=>`<div class="card"><h3>상세페이지 양식 <span class="tag t-auto">설정</span></h3><p class="small muted">AI가 상세페이지를 쓸 때 따르는 틀이에요. 사실 값(가격·날짜 등)은 양식과 상관없이 담당자가 넣은 값 그대로 써요.</p><div class="row">${B('굿즈 상세페이지 양식','tplm',{k:'goods'},'sm')}${B('클래스 신청 상세페이지 양식','tplm',{k:'class'},'sm')}</div></div>`;
@@ -1913,7 +2158,7 @@ function gnewSave(fd){
 }
 const gBtn=(l,a,d,c)=>B(l,a,d,c).replace('<button ','<button type="button" ');
 function gPreview(p,d){
- const a=d.ai||{},h=heri(p.hid),alc=HIDDB[p.hid]==='hahyangju',M=t=>`<span class="gmiss">미입력 · ${t}</span>`,ul=arr=>(arr||[]).filter(Boolean).length?`<ul>${arr.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+ const a=d.ai||{},h=heri(p.hid),alc=HIDDB[p.hid]==='hahyangju',M=t=>`<span class="gmiss">${t}</span>`,ul=arr=>(arr||[]).filter(Boolean).length?`<ul>${arr.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
  const sec=(t,body)=>body?`<section><h4>${t}</h4>${body}</section>`:'';
  const ship=[d.ship_fee===''?'':+d.ship_fee===0?'무료 배송':'배송비 '+won(+d.ship_fee),d.lead_days===''?'':(d.ship_type==='주문 제작'?'주문 제작 · 주문 후 약 ':'결제 후 ')+d.lead_days+'일 안에 출고'].filter(Boolean).join(' · ');
  const spec=[['크기',d.size,1],['무게',d.weight_g?'약 '+d.weight_g+'g':'',0],['소재',d.materials,1],['구성',d.pack,1],['만든 곳',d.maker,0],['제조국',d.origin,0]].filter(r=>r[1]||r[2]);
@@ -1924,7 +2169,7 @@ function gPreview(p,d){
  ${a.hook?`<p class="gpv-hook">${esc(a.hook)}</p>`:''}${a.description?`<p>${esc(a.description)}</p>`:''}
  ${sec('공감',a.intro_scene?`<p>${esc(a.intro_scene)}</p>`:'')}${sec('전통의 의미',a.story_tradition?`<p>${esc(a.story_tradition)}</p>`:'')}
  ${sec('셀링 포인트',(a.points||[]).map((x,i)=>`<p><b>POINT ${String(i+1).padStart(2,'0')} · ${esc(x.title)}</b><br>${esc(x.text)}</p>`).join(''))}
- ${sec('담긴 무늬와 뜻',(a.motifs||[]).filter(x=>x.name).map(x=>`<p><b>${esc(x.name)}</b> ${esc(x.meaning)}${x.wish?`<br><span class="muted">바람 · ${esc(x.wish)}</span>`:''}</p>`).join(''))}${sec('만들어지기까지',(a.process||[]).filter(x=>x.step).map((x,i)=>`<p><b>${i+1}. ${esc(x.step)}</b> ${esc(x.text)}</p>`).join(''))}${sec('만든 사람',a.story_maker?`<p>${esc(a.story_maker)}</p>`:'')}
+ ${sec('담긴 무늬와 뜻',(a.motifs||[]).filter(x=>x.name).map(x=>`<p><b>${esc(x.name)}</b> ${esc(x.meaning)}${x.wish?`<br><span class="muted">바람 · ${esc(x.wish)}</span>`:''}</p>`).join(''))}${sec('만든 사람',a.story_maker?`<p>${esc(a.story_maker)}</p>`:'')}
  ${sec('이럴 때 곁에',ul(a.scenes))}${sec('이런 분께 권해요',ul(a.recommend))}
  ${sec('고를 수 있는 구성',ul(String(d.options||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [n,e,...r]=x.split('|').map(s=>s.trim());return n+(+e?' · +'+won(+e):'')+(r.join(' ')?' · '+r.join(' '):'')})))}
  ${sec('한눈에 보는 제품',(a.details||[]).filter(x=>x.part).map(x=>`<p><b>${esc(x.part)}</b> ${esc(x.text)}</p>`).join(''))}<section><h4>제품 정보</h4><table class="gpv-t">${spec.map(([k,v])=>`<tr><th>${k}</th><td>${v?esc(v):M(k)}</td></tr>`).join('')}</table></section>
@@ -1942,8 +2187,8 @@ function vGpage(){
  ui.gpid=p.id;const d=gdet(p),miss=gMiss(d,p),a=d.ai,alc=HIDDB[p.hid]==='hahyangju',on=!!(SB&&SBS),live=d.stage==='live'&&onSale(p);
  const done=[!miss.length,!!a,!!a&&d.stage!=='draft'||live,live],curI=done.findIndex(x=>!x);
  const steps=`<div class="steps gsteps">${['사진·값 넣기','AI 초안','확인·고치기','굿즈샵에 올리기'].map((s,i)=>`<div class="${i===curI?'on':done[i]?'ok':''}"><i>${done[i]?'✓':i+1}</i>${s}</div>`).join('')}</div>`;
- const fi=(k,l,o={})=>`<div class="f"><label for="g_${k}">${l}${o.hint?` <small>${o.hint}</small>`:''}${miss.includes(l)?' <span class="gmiss">미입력</span>':''}</label>${o.area?`<textarea id="g_${k}" name="${k}" rows="${o.rows||3}" placeholder="${esc(o.ph||'')}">${esc(d[k])}</textarea>`:o.sel?`<select id="g_${k}" name="${k}">${o.sel.map(([v,t])=>`<option value="${v}" ${d[k]===v?'selected':''}>${t}</option>`).join('')}</select>`:`<input id="g_${k}" name="${k}" ${o.num?'type="number" min="0" inputmode="numeric"':''} value="${esc(d[k])}" placeholder="${esc(o.ph||'')}" ${o.dis?'disabled':''}>`}</div>`;
- const photos=`<div class="card"><h3>1. 사진 <span class="tag t-me">담당자</span> <small class="muted">첫 사진이 대표 사진 · 8장까지</small>${miss.includes('사진')?' <span class="gmiss">미입력</span>':''}</h3>${d.photos.length?`<div class="gph">${d.photos.map((u,i)=>`<figure><img src="${esc(u)}" alt="상품 사진 ${i+1}"><figcaption>${i?gBtn('대표로','gphfirst',{i},'sm ghost'):'<span class="chip green">대표</span>'}${gBtn('빼기','gphdel',{i},'sm ghost')}</figcaption></figure>`).join('')}</div>`:''}
+ const fi=(k,l,o={})=>`<div class="f${miss.includes(l)?' miss':''}"><label for="g_${k}">${l}${o.hint?` <small>${o.hint}</small>`:''}</label>${o.area?`<textarea id="g_${k}" name="${k}" rows="${o.rows||3}" placeholder="${esc(o.ph||'')}">${esc(d[k])}</textarea>`:o.sel?`<select id="g_${k}" name="${k}">${o.sel.map(([v,t])=>`<option value="${v}" ${d[k]===v?'selected':''}>${t}</option>`).join('')}</select>`:`<input id="g_${k}" name="${k}" ${o.num?'type="number" min="0" inputmode="numeric"':''} value="${esc(d[k])}" placeholder="${esc(o.ph||'')}" ${o.dis?'disabled':''}>`}</div>`;
+ const photos=`<div class="card"><h3>1. 사진 <span class="tag t-me">담당자</span> <small class="muted">첫 사진이 대표 사진 · 8장까지</small>${miss.includes('사진')?' <span class="mdot" role="img" aria-label="비어 있음"></span>':''}</h3>${d.photos.length?`<div class="gph">${d.photos.map((u,i)=>`<figure><img src="${esc(u)}" alt="상품 사진 ${i+1}"><figcaption>${i?gBtn('대표로','gphfirst',{i},'sm ghost'):'<span class="chip green">대표</span>'}${gBtn('빼기','gphdel',{i},'sm ghost')}</figcaption></figure>`).join('')}</div>`:''}
   <input type="file" multiple accept="image/jpeg,image/png,image/webp" data-change="gphoto" aria-label="상품 사진 고르기" ${on?'':'disabled'}>${on?'':'<p class="small muted">사진은 직원 계정으로 온라인 연결한 뒤에 올릴 수 있어요.</p>'}</div>`;
  const staff=`<div class="card"><h3>2. 담당자가 정하는 것 <span class="tag t-me">담당자</span></h3><p class="small muted">사실 값이라 AI가 쓰지 않아요. 비워 두면 AI도 지어내지 않고 ‘미입력’으로 남아요.</p>
   <div class="fg">${fi('title','상품 이름',{ph:'예: 새김 명함케이스'})}${fi('ptype','상품 종류',{sel:[['','해당 없음'],['금속','금속'],['조명','조명'],['전자','전자'],['잡화','잡화'],['술','술']]})}</div>
@@ -1953,17 +2198,17 @@ function vGpage(){
   <div class="fg">${fi('ship_fee','배송비',{num:1,hint:'원 · 무료면 0'})}${fi('ship_type','배송 방식',{sel:[['','고르기'],['재고','재고 상품'],['주문 제작','주문 제작']]})}${fi('lead_days','출고까지 걸리는 날',{num:1,hint:'일'})}</div>
   <div class="fg">${fi('maker','만든 곳',{ph:'예: ○○공방'})}${fi('origin','제조국',{ph:'대한민국'})}</div>
   ${fi('care','관리법',{area:1,rows:2})}
-  ${fi('memo','AI에게 알려 줄 것',{area:1,rows:3,hint:'용도·특징·꼭 넣을 말 · 손님에게 그대로 보이지 않아요',ph:'예: 2030 직장인 선물용, 명함 15장이 들어가요, 대나무 무늬는 곧은 마음을 뜻해요'})}
+  ${fi('memo','AI에게 알려 줄 것',{area:1,rows:3,hint:'용도·특징·문양 뜻·꼭 넣을 말 · 손님에게 그대로 보이지 않아요',ph:'예: 2030 직장인 선물용, 명함 15장이 들어가요, 대나무 무늬는 곧은 마음을 뜻해요'})}
   <label class="aioff"><input type="checkbox" name="sample" ${d.sample?'checked':''}> 시안이에요 (굿즈샵에서 주문 버튼을 막아요)</label></div>`;
  const ta=(k,l,v,o={})=>`<div class="f"><label for="ga_${k}">${l} <span class="tag t-ai">AI 작성</span>${o.hint?` <small>${o.hint}</small>`:''}</label><textarea id="ga_${k}" name="ai_${k}" rows="${o.rows||2}">${esc(v||'')}</textarea></div>`;
  const aiSec=`<div class="card"><h3>3. AI가 쓰는 것 <span class="tag t-ai">AI</span></h3>${a?`${a.needsCheck?.length?`<div class="walert" role="status"><b>▲ 확인 필요 ${a.needsCheck.length}개</b><span>${a.needsCheck.map(esc).join(' · ')}</span></div>`:''}
   <div class="fg">${ta('subtitle','부제',a.subtitle)}${ta('hook','한 줄',a.hook)}</div>${ta('description','짧은 소개',a.description,{rows:2,hint:'굿즈 목록·검색에 보여요'})}${ta('intro_scene','공감 글',a.intro_scene,{rows:3})}${ta('story_tradition','전통의 의미',a.story_tradition,{rows:3})}${ta('story_maker','만든 사람',a.story_maker,{hint:'입력에 없으면 비워 둬요'})}
-  ${ta('points','셀링 포인트',(a.points||[]).map(x=>x.title+' | '+x.text).join('\n'),{rows:4,hint:'3개 · 한 줄에 하나 · 제목 | 설명'})}${ta('process','만들어지기까지',(a.process||[]).map(x=>x.step+' | '+x.text).join('\n'),{rows:3,hint:'선택 · 단계 | 설명'})}
+  ${ta('points','셀링 포인트',(a.points||[]).map(x=>x.title+' | '+x.text).join('\n'),{rows:4,hint:'3개 · 한 줄에 하나 · 제목 | 설명'})}
   <div class="fg">${ta('scenes','이럴 때 곁에',(a.scenes||[]).join('\n'),{rows:3,hint:'한 줄에 하나'})}${ta('recommend','이런 분께 권해요',(a.recommend||[]).join('\n'),{rows:3,hint:'한 줄에 하나'})}</div>
   ${ta('faq','자주 묻는 질문',(a.faq||[]).map(x=>x.q+' | '+x.a).join('\n'),{rows:3,hint:'질문 | 답'})}${ta('motifs','담긴 무늬와 뜻',(a.motifs||[]).map(x=>[x.name,x.meaning,x.wish].filter(Boolean).join(' | ')).join('\n'),{rows:2,hint:'문양 | 뜻 | 바람'})}${ta('details','한눈에 보는 제품',(a.details||[]).map(x=>x.part+' | '+x.text).join('\n'),{rows:3,hint:'부분 | 설명 · 숫자는 담당자 칸과 같아야 해요'})}
   <p class="small muted">${d.aiBy?esc(AINAME[d.aiBy]||'')+'로 썼어요 · ':''}고친 글은 ‘저장’이나 ‘굿즈샵에 올리기’를 누르면 남아요.</p>`:`<div class="empty">아직 초안이 없어요. 위 칸을 채우고 아래 ‘AI 초안 쓰기’를 눌러요.${miss.length?`<br><span class="small">비어 있는 칸(${miss.map(esc).join(', ')})은 AI가 지어내지 않고 비워 둬요.</span>`:''}</div>`}</div>`;
  const pols=`<div class="card"><h3>4. 자동으로 붙는 규정 <span class="tag t-auto">자동</span></h3><p class="small muted">공명이 원문으로 확인한 문구예요. 이 상품에 맞는 것만 고르면 상세페이지에 그대로 붙어요.</p>${GPOL.map(id=>{const x=pol(id);return `<label class="gpol"><input type="checkbox" name="pol_${id}" ${d.pols.includes(id)?'checked':''}><span><b>${esc(x[0])}</b>${esc(x[1])}</span></label>`}).join('')}</div>`;
- const bar=`<div class="gbar">${miss.length?`<span class="gmiss">담당자 칸 미입력 ${miss.length}개</span>`:'<span class="small" style="color:var(--green);font-weight:700">✓ 담당자 칸을 다 채웠어요</span>'}<span class="sp"></span><button class="btn ghost" name="go" value="save">저장</button><button class="btn ai" name="go" value="ai" ${ui.gBusy?'disabled':''}>${ui.gBusy?'AI가 쓰는 중…':a?'AI로 다시 쓰기':'AI 초안 쓰기'}</button><button class="btn pri" name="go" value="up" ${a&&!ui.gBusy?'':'disabled'} title="${a?'':'AI 초안을 먼저 써요'}">${live?'고친 내용 다시 올리기':'굿즈샵에 올리기'}</button></div>`;
+ const bar=`<div class="gbar">${miss.length?`<span class="gmiss">빈 칸 ${miss.length}</span>`:'<span class="small" style="color:var(--green);font-weight:700" aria-label="다 채움">✓</span>'}<span class="sp"></span><button class="btn ghost" name="go" value="save">저장</button><button class="btn ai" name="go" value="ai" ${ui.gBusy?'disabled':''}>${ui.gBusy?'AI가 쓰는 중…':a?'AI로 다시 쓰기':'AI 초안 쓰기'}</button><button class="btn pri" name="go" value="up" ${a&&!ui.gBusy?'':'disabled'} title="${a?'':'AI 초안을 먼저 써요'}">${live?'고친 내용 다시 올리기':'굿즈샵에 올리기'}</button></div>`;
  const state=live?chip('굿즈샵에 판매 중','green'):onSale(p)?chip('굿즈샵에 다른 내용으로 올라가 있음',''):chip('굿즈샵에 아직 없음','red');
  return `<div class="gpage">${head}${tpl}<div class="gtop">${pick}${state}${on?'':`<span class="small muted">온라인 연결 전이라 이 컴퓨터에만 저장돼요 · ${B('온라인 연결하러 가기','nav',{to:'shop'},'sm ghost')}</span>`}</div>${steps}
  <div class="gwrap"><form class="gform" data-form="gdet" data-id="${esc(p.id)}" novalidate>${photos}${staff}${aiSec}${pols}${bar}</form><aside class="gside">${gPreview(p,d)}</aside></div></div>`;
@@ -1983,32 +2228,55 @@ function vClasses(){
  return ph('사용자 웹에 올리기','클래스 개설·올리기','원데이 클래스 회차(날짜·시간·정원·참가비)를 열고, 사용자 웹에 올려 신청을 받아요. 홍보(카드뉴스)는 ‘확인·게시물 올리기’에서, 회차 열기와 올리기는 여기에서 해요.')+
  `<div class="banner"><b>새 클래스</b>는 ‘+ 새 클래스 개설’로 바로 열 수 있어요. 같은 클래스를 <b>다른 날에 또 하면</b> 줄 끝의 ‘다른 날짜로 또 열기’를 눌러요. 홍보를 ‘게시 승인’하면 그 클래스도 사용자 웹에 같이 올라가요.</div>`+
  `<div class="row mt">${B('+ 새 클래스 개설','clsnew',{},'pri')}</div>`+
- (!SB||!SBS?vOnlineOrders():'')+
+ (!SB?vOnlineOrders():'')+
  `<div class="card mt">${un.size?`<div class="walert" role="status"><b>▲ 사용자 웹에 안 올라간 클래스 ${un.size}개</b> 홍보는 게시했는데 신청 받는 곳에는 아직 없어요. 빨간 줄의 ‘사용자 웹에 올리기’를 눌러 주세요.</div>`:''}`+
  (cs.length?`<div class="tw"><table><tr><th>클래스</th><th>종목</th><th>날짜·시간</th><th>장소</th><th>정원</th><th>참가비</th><th>홍보</th><th>사용자 웹</th><th></th></tr>${cs.map(c=>{const b=clsPromo(c);return `<tr${un.has(c.id)?' class="unsold"':''}${clsPast(c)?' style="opacity:.6"':''}><td>${esc(c.name)}</td><td>${esc(heri(c.hid).name||'')}</td><td>${clsWhen(c)}${clsPast(c)?' '+chip('지난 회차',''):''}</td><td>${esc(c.place||'')}</td><td>${+c.cap||0}명</td><td>${(+c.price||0).toLocaleString()}원</td><td>${b?.status==='pub'?chip('홍보 게시됨','green'):b?chip('홍보 확인 중',''):'<span class="small muted">홍보 없음</span>'}</td><td>${un.has(c.id)?chip('안 올림','red')+' ':''}${clsPast(c)&&!clsOnWeb(c)?'<span class="small muted">끝난 회차</span>':clsCell(c)}</td><td><div class="row" style="flex-wrap:nowrap">${B('고치기','clsedit',{id:c.id},'sm ghost')}${B('다른 날짜로 또 열기','clscopy',{id:c.id},'sm ghost')}</div></td></tr>`}).join('')}</table></div>`:'<div class="empty">아직 연 클래스가 없어요. ‘+ 새 클래스 개설’로 첫 회차를 열어 보세요.</div>')+`</div>`;
 }
-function clsModal(c,copy){
- const isNew=!c||copy,v=c||{},b=c&&clsPromo(c),hs=S.heritage.filter(h=>mine(h.id)||h.id===v.hid);
- const intro=v.intro||b?.page?.intro||'';
- const f=(n,l,o={})=>`<div class="f"><label>${l}${o.req?' <span class="req">*</span>':''}${o.hint?` <small>${o.hint}</small>`:''}</label>${o.area?`<textarea name="${n}" maxlength="${o.max||300}" placeholder="${esc(o.ph||'')}" ${o.req?'required':''}>${esc(o.val??'')}</textarea>`:`<input name="${n}" type="${o.type||'text'}" value="${esc(o.val??'')}" placeholder="${esc(o.ph||'')}" ${o.min!=null?`min="${o.min}"`:''} ${o.req?'required':''}>`}</div>`;
- modal(copy?'다른 날짜로 또 열기':isNew?'새 클래스 개설':'클래스 고치기',`<form id="clsf" data-form="cls" data-id="${isNew?'':esc(v.id)}">
- ${copy?`<p class="small muted">‘${esc(v.name)}’의 내용을 그대로 가져왔어요. 날짜와 시간만 새로 정해 주세요.</p>`:''}
- <div class="f"><label>종목 (무형유산 보유자) <span class="req">*</span></label><select name="hid">${hs.map(h=>`<option value="${h.id}" ${h.id===(v.hid||ui.newHid||who()||'h1')?'selected':''}>${esc(h.name)} · ${esc((S.elders.find(e=>e.hid===h.id)||{}).name||'')}</option>`).join('')}</select></div>
+/* 클래스 개설·고치기 (2026-12-15: 팝업 대신 한 페이지. 왼쪽에 칸, 오른쪽에 사용자 웹에 보일 모습을 바로 보여 준다) */
+function clsModal(c,copy){ui.clsPh=c?(c.photo||c.photoData||''):'';ui.clsEd={id:c?c.id:'',copy:!!copy,hid:ui.newHid||''};go('clsedit')}
+const WD=['일','월','화','수','목','금','토'];
+function clsPrevHtml(v){
+ const h=heri(v.hid)||{},P=k=>`<span class="gmiss">${k}</span>`,ph=phList(v.hid,'class')[0];
+ let at='';if(v.date){const d=new Date(v.date+'T00:00');at=`${d.getMonth()+1}.${d.getDate()} (${WD[d.getDay()]})${v.time?' '+v.time:''}${+v.cap?` · <b>남은 자리 ${+v.cap}</b>`:''}`}
+ const price=v.price===''||v.price==null?'':+v.price===0?'무료':won(+v.price);
+ const rows=[['날짜',at?esc(at.replace(/<[^>]+>/g,'').split(' · ')[0]):P('날짜')],['장소',v.place?esc(v.place):P('장소')],['금액',price?'1명 '+price:P('참가비')],['정원',+v.cap?+v.cap+'명':P('정원')],['걸리는 시간',v.duration?esc(v.duration):''],['들고 가는 것',v.output?esc(v.output):'']].filter(r=>r[1]);
+ return `<div class="cp-lbl">사용자 웹 · 클래스 목록</div>
+ <div class="cp-card"><div class="cp-ph">${ui.clsPh?`<img src="${esc(ui.clsPh)}" alt="">`:HIDDB[v.hid]?`<img src="${USERWEB}images/class/${HIDDB[v.hid]}.webp" alt="" onerror="this.onerror=null;${ph?`this.src='photos/${esc(ph)}'`:`this.remove()`}">`:ph?`<img src="photos/${esc(ph)}" alt="">`:''}<input id="cf_photo" class="vh" type="file" accept="image/*" data-clsph="1" aria-label="클래스 사진 고르기"><div class="cp-pick"><label for="cf_photo" class="btn sm">${ui.clsPh?'사진 바꾸기':'사진 올리기'}</label>${ui.clsPh?`<button type="button" class="btn sm ghost" data-act="clsphx">빼기</button>`:''}</div></div><p class="cp-k">원데이 · ${esc(h.name||'')}</p><h3>${v.name?esc(v.name):P('클래스 이름')}</h3><p class="cp-when">${at||P('날짜·시간')}</p><p class="cp-pr">${price?price+(+v.price?'<small>1명</small>':''):P('참가비')}</p></div>
+ <div class="cp-lbl">사용자 웹 · 클래스 상세</div>
+ <div class="cp-det"><h4>${v.name?esc(v.name):P('클래스 이름')}</h4><p>${v.intro?esc(v.intro):P('한 줄 소개')}</p><dl>${rows.map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl></div>`;
+}
+function vClsEdit(){
+ const E=ui.clsEd||{},c=E.id?cls(E.id):null,copy=E.copy&&!!c,isNew=!c||copy,v=c?{...c}:{hid:E.hid||who()||(mine(elder()?.hid)?elder().hid:'')||(S.heritage.find(h=>mine(h.id))||{}).id||'h1'},b=c&&clsPromo(c);
+ if(copy)v.date='';v.intro=v.intro||b?.page?.intro||'';
+ const hs=S.heritage.filter(h=>mine(h.id)||h.id===v.hid);
+ const f=(n,l,o={})=>`<div class="f"><label for="cf_${n}">${l}${o.req?' <span class="req">*</span>':''}${o.hint?` <small>${o.hint}</small>`:''}</label>${o.area?`<textarea id="cf_${n}" name="${n}" maxlength="${o.max||300}" placeholder="${esc(o.ph||'')}" ${o.req?'data-req="1"':''}>${esc(o.val??'')}</textarea>`:`<input id="cf_${n}" name="${n}" type="${o.type||'text'}" value="${esc(o.val??'')}" placeholder="${esc(o.ph||'')}" ${o.min!=null?`min="${o.min}"`:''} ${o.req?'data-req="1"':''}>`}</div>`;
+ const title=copy?'다른 날짜로 또 열기':isNew?'새 클래스 개설':'클래스 고치기';
+ return ph('클래스 개설·올리기',title,copy?`‘${esc(v.name)}’의 내용을 가져왔어요. 날짜와 시간만 새로 정하면 돼요.`:'')+
+ `<div class="ced"><form id="clsf" class="card" data-form="cls" data-id="${isNew?'':esc(v.id)}" novalidate>
+ <div class="f"><label for="cf_hid">종목 <span class="req">*</span></label><select id="cf_hid" name="hid">${hs.map(x=>`<option value="${x.id}" ${x.id===v.hid?'selected':''}>${esc(x.name)} · ${esc((S.elders.find(e=>e.hid===x.id)||{}).name||'')}</option>`).join('')}</select></div>
  ${f('name','클래스 이름',{req:1,val:v.name,ph:'예: 조각장과 보내는 하루 — 나무 소품 만들기'})}
- ${f('intro','한 줄 소개',{req:1,area:1,val:intro,ph:'예: 조각칼로 나무에 나만의 무늬를 새겨 작은 소품을 만들어요.',hint:'사용자 웹 클래스 카드에 보여요'})}
- <div class="fg">${f('date','날짜',{type:'date',req:1,val:copy?'':v.date,min:today()})}${f('time','시작 시간',{type:'time',req:1,val:v.time})}</div>
+ ${f('intro','한 줄 소개',{req:1,area:1,val:v.intro,ph:'예: 조각칼로 나무에 나만의 무늬를 새겨 작은 소품을 만들어요.'})}
+ <div class="fg">${f('date','날짜',{type:'date',req:1,val:v.date,min:today()})}${f('time','시작 시간',{type:'time',req:1,val:v.time})}</div>
  <div class="fg">${f('place','장소',{req:1,val:v.place,ph:'예: 전수교육관'})}${f('duration','걸리는 시간',{val:v.duration,ph:'예: 2시간'})}</div>
  <div class="fg">${f('cap','정원 (명)',{type:'number',req:1,min:1,val:v.cap})}${f('price','참가비 (원)',{type:'number',min:0,val:v.price,hint:'무료면 0'})}</div>
  ${f('output','가져가는 것',{val:v.output,ph:'예: 나무 소품'})}
- </form>`,`<button class="btn" form="clsf" name="go" value="save">저장만 하기</button>${SBS?`<button class="btn pri" form="clsf" name="go" value="up">저장하고 사용자 웹에 올리기</button>`:''}`);
+ <div class="ced-ft">${B('취소','nav',{to:'classes'},'ghost').replace('<button ','<button type="button" ')}<span class="sp"></span><button class="btn" name="go" value="save">저장만 하기</button>${SBS?`<button class="btn pri" name="go" value="up">저장하고 사용자 웹에 올리기</button>`:''}</div>
+ </form><aside class="cprev" id="cprev" aria-label="사용자 웹 미리보기" aria-live="polite">${clsPrevHtml(v)}</aside></div>`;
 }
+/* 클래스 사진: 고르면 1000px 로 줄여 임시로 두고, '사용자 웹에 올리기' 때 저장소에 올린다 */
+function clsRefresh(){const f=$('#clsf');if(!f)return;const keep=Object.fromEntries(new FormData(f));const c=ui.clsEd&&ui.clsEd.id?cls(ui.clsEd.id):null;render();const g=$('#clsf');if(!g)return;Object.entries(keep).forEach(([k,x])=>{const el=g.elements[k];if(el&&el.type!=='file')el.value=x});$('#cprev').innerHTML=clsPrevHtml(keep)}
+document.addEventListener('change',async e=>{if(!e.target.matches||!e.target.matches('[data-clsph]'))return;const file=e.target.files[0];if(!file)return;if(!/^image\//.test(file.type))return toast('사진 파일만 올릴 수 있어요');try{const b=await shrink(file,1000);ui.clsPh=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});clsRefresh()}catch(x){toast(x.message)}});
+/* 칸을 고치면 오른쪽 미리보기를 바로 바꾼다 */
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('#clsf');if(!f)return;const v=Object.fromEntries(new FormData(f));$('#cprev').innerHTML=clsPrevHtml(v)});
+document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('#clsf');if(!f)return;const v=Object.fromEntries(new FormData(f));$('#cprev').innerHTML=clsPrevHtml(v)});
 async function saveCls(fd,id,up){
  const g=k=>String(fd.get(k)||'').trim(),name=g('name'),intro=g('intro'),date=g('date');
- if(!name||!intro||!date)return toast('별표(*) 칸을 채워 주세요');
- let c=id?cls(id):null;const val={hid:g('hid'),name,intro,date,time:g('time'),place:g('place'),duration:g('duration'),cap:Number(g('cap'))||0,price:Math.max(0,Number(g('price'))||0),output:g('output')};
+ const form=$('#clsf'),empty=form?[...form.querySelectorAll('[data-req]')].filter(x=>!String(x.value).trim()):[];
+ if(empty.length){form.querySelectorAll('.f.miss').forEach(x=>x.classList.remove('miss'));empty.forEach(x=>x.closest('.f').classList.add('miss'));empty[0].focus();return}
+ let c=id?cls(id):null;const ph=ui.clsPh||'',val={photo:/^https?:/.test(ph)?ph:'',photoData:/^data:/.test(ph)?ph:'',hid:g('hid'),name,intro,date,time:g('time'),place:g('place'),duration:g('duration'),cap:Number(g('cap'))||0,price:Math.max(0,Number(g('price'))||0),output:g('output')};
  if(c){Object.assign(c,val);logAct('change',`클래스 ‘${name}’ 고침`,'class:'+c.id)}
  else{c={id:uid('c'),...val,ready:'',published:false};S.classes.push(c);logAct('change',`클래스 ‘${name}’ 개설 (${date})`,'class:'+c.id)}
- save();closeModal();
+ save();closeModal();ui.route='classes';ui.clsEd=null;window.scrollTo(0,0);
  if(up)await clsUp(c);else{render();toast(clsOnWeb(c)?'저장했어요 · 사용자 웹에도 고친 내용을 올리려면 ‘다시 올리기’를 눌러 주세요':'저장했어요 · 사용자 웹에는 아직 안 올렸어요')}
 }
 async function clsUp(c){
@@ -2017,6 +2285,8 @@ async function clsUp(c){
  const row=pub?{...classRow(c,b),activity:c.intro||b.page.intro}:{id:'gm-'+c.id,item_id:HIDDB[c.hid],title:c.name,activity:c.intro||`${heri(c.hid).name} 무형유산 보유자와 함께 ${c.output?jo(c.output,'을','를'):'작품을'} 만들어 보는 체험이에요.`,takeaway:c.output||null,note:null,starts_at:c.date?`${c.date}T${c.time||'00:00'}:00+09:00`:null,duration_min:durMin(c.duration),place:c.place||null,price:c.price>=0?c.price:null,capacity:c.cap>0?c.cap:null,status:'published',published_at:new Date().toISOString()};
  try{
   toast('올리는 중이에요');
+  if(c.photoData){const blob=await (await fetch(c.photoData)).blob(),name='classes/'+c.id+'-'+Date.now()+'.jpg';await sb('/storage/v1/object/media/'+name,{method:'POST',raw:blob,headers:{'Content-Type':'image/jpeg'}});c.photo=SB.url+'/storage/v1/object/public/media/'+name;c.photoData='';save()}
+  if(c.photo)row.detail={...(row.detail&&typeof row.detail==='object'?row.detail:{}),photo:c.photo};
   await sb('/rest/v1/classes?on_conflict=id',{method:'POST',body:row,headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
   c.published=true;c.live=true;logAct('change',`클래스 ‘${c.name}’ 사용자 웹에 올림`,'class:'+c.id);save();await loadOnline();toast('사용자 웹에 올렸어요 · 이제 신청을 받을 수 있어요');
  }catch(e){logAct('error',`클래스 ‘${c.name}’ 올리기 실패: `+e.message,'class:'+c.id);save();render();toast('올리기 실패: '+e.message)}
@@ -2048,10 +2318,10 @@ function vDash(x){
  let first=null;for(const c of ['r','y'])for(const k of ['class','goods','quiz']){if(first)break;const it=T[k].find(v=>v.c===c);if(it)first=it}
  const nTodo=Object.values(T).flat().filter(v=>v.c!=='ok').length+askN+todo.length;
  const trow=v=>v.info?`<div class="dt ${v.c} info"><span class="dd" aria-hidden="true"></span><span class="dtt">${v.t}</span>${v===first?'<span class="dfirst">여기부터</span>':''}<span class="dgo">위 ‘2 확인하기’에서</span></div>`:`<button class="dt ${v.c}" data-act="${v.a}" ${da(v.d)}><span class="dd" aria-hidden="true"></span><span class="dtt">${v.t}</span>${v===first?'<span class="dfirst">여기부터</span>':''}<span class="dgo">${v.go} →</span></button>`;
- const todoBox=k=>`<div><div class="dlbl"><span>지금 할 일 ${T[k].filter(v=>v.c!=='ok').length}개</span><span class="q">누르면 바로 그 화면으로</span></div><div class="dtodo">${T[k].length?T[k].map(trow).join(''):'<div class="dt ok none"><span class="dd" aria-hidden="true"></span><span class="dtt">지금 할 일은 없어요 ✓</span></div>'}</div></div>`;
+ const todoBox=k=>`<div><div class="dlbl"><span>지금 할 일 ${T[k].filter(v=>v.c!=='ok').length}개</span></div><div class="dtodo">${T[k].length?T[k].map(trow).join(''):'<div class="dt ok none"><span class="dd" aria-hidden="true"></span><span class="dtt">지금 할 일은 없어요 ✓</span></div>'}</div></div>`;
  const SN={draft:'초안',mgr:'매니저 확인',elder:'보유자 확인',pub:'게시'};
  const steps=k=>{const bs=mineC.filter(b=>b.kind===k),me=new Set(bs.filter(b=>nextOf(b).who==='me').map(b=>b.status));
-  return `<div><div class="dlbl"><span>${KS[k]} 홍보가 어디까지 왔나</span>${me.size?'<span class="q">파란 칸이 내 차례</span>':''}</div><button class="dsteps" data-act="nav" data-to="review" aria-label="${KS[k]} 홍보 단계 보기">${STAGES.map(([st])=>`<span class="${me.has(st)?'on':''}"><b>${bs.filter(b=>b.status===st).length}</b>${SN[st]}</span>`).join('')}</button></div>`};
+  return `<div><div class="dlbl"><span>${KS[k]} 홍보가 어디까지 왔나</span></div><button class="dsteps" data-act="nav" data-to="review" aria-label="${KS[k]} 홍보 단계 보기">${STAGES.map(([st])=>`<span class="${me.has(st)?'on':''}"><b>${bs.filter(b=>b.status===st).length}</b>${SN[st]}</span>`).join('')}</button></div>`};
  const pr2={month:'이번 달',week:'지난 7일',all:'전체'}[pr];
  const perfWrap=(k,inner)=>`<div><div class="dlbl"><span>성과 · ${k==='quiz'&&live?'전체 기간':pr2}</span>${!live&&!oWait&&!oErr?'<span class="q">예시 숫자</span>':''}</div>${oWait?'<div class="note">실제 기록을 불러오는 중이에요…</div>':oErr?`<div class="note">실제 기록을 못 불러왔어요 ${B('다시 불러오기','sbload',{},'sm ghost')}</div>`:inner}</div>`;
  const bar=p=>`<div class="dbar" role="img" aria-label="${p}%"><i style="width:${p}%"></i></div>`;
@@ -2085,7 +2355,7 @@ function vDash(x){
  ${whoBar()}
  ${flow}
  <div class="d3">${card('class')}${card('goods')}${card('quiz')}</div>
- <div class="dsec"><h2>업무 현황 한눈에</h2><span class="note">그래프에 마우스를 올리면 정확한 숫자가, 누르면 그 화면이 열려요.</span></div>
+ <div class="dsec"><h2>업무 현황 한눈에</h2></div>
  ${x.glance}
  ${recsHtml().replace('성과를 보고 고르기','다음 홍보 추천')}
  <div class="detc"><b>세 기능 밖의 일</b><button class="lk" data-act="asks">답변 기다리는 문의 <b>${askN}건</b></button><button class="lk" data-act="nav" data-to="tasks">오늘 할 일 <b>${todo.length}개</b>${late?` <span class="hot">(밀린 일 ${late}개)</span>`:''}${todo[0]?` · “${esc(todo[0].text.slice(0,24))}”`:''}</button><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>
@@ -2097,7 +2367,7 @@ const TOUR=[
  ['.dfirst','가장 급한 일에는 빨간 ‘여기부터’가 붙어요. 첫날에는 여기부터 누르면 돼요.'],
  ['.d3','홈은 주요 기능 세 칸이에요 (마케팅 캐러셀 · 원데이 클래스 · 굿즈). 세 칸 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서라 한 칸만 익히면 돼요.'],
  ['#side','왼쪽 메뉴도 같은 순서예요. 마케팅 캐러셀 → 원데이 클래스 → 굿즈 → 손님 응대 → 일정·성과.'],
- ['#hbslot .helppill, .hbface','헷갈리면 언제든 저(울림이)를 눌러 물어보세요. 어디로 가면 되는지 메뉴에 파랗게 표시해 드려요.']];
+ ['.hbtop, .hbface','헷갈리면 언제든 저(울림이)를 눌러 물어보세요. 어디로 가면 되는지 메뉴에 파랗게 표시해 드려요.']];
 function tourShow(){
  document.querySelectorAll('.tourhl').forEach(e=>e.classList.remove('tourhl'));$('#tourbox')?.remove();
  if(ui.tour==null)return;
@@ -2205,12 +2475,13 @@ function vHome(only){
  const trend=mkTrend({tabs:TT,tk,pr,act:'ttab',pts:tk==='class'?pApps.map(a=>[a.d,a.n]):tk==='goods'?pOrd.map(o=>[o.d,1]):qRows.filter(r=>inR(r.created_at)).map(r=>[r.created_at,1])});
  /* 온라인 연결이 있는데 아직 못 받았거나 실패했으면 예시 숫자를 보여 주지 않는다 (진짜 숫자로 착각하지 않게) */
  const oWait=!!SBS&&(SB===undefined||(!!SB&&!ONLINE.loaded)),oErr=!!(SB&&SBS&&ONLINE.loaded&&ONLINE.err)?ONLINE.err:'';
- const perfHead=`<div class="perfh"><div><h2 style="margin:0">성과</h2><div class="note">${live?'사용자 웹에 들어온 실제 기록이에요.':oWait?'사용자 웹의 실제 기록을 불러오는 중이에요…':oErr?'실제 기록을 불러오지 못했어요.':'예시 숫자예요. 직원 계정으로 온라인 연결하면 실제 기록이 보여요.'}</div></div><div class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</div></div>`;
+ const perfHead=`<div class="perfh"><div><h2 style="margin:0">성과</h2><div class="note">${live?'':oWait?'불러오는 중…':oErr?'불러오지 못했어요':'예시 숫자'}</div></div><div class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</div></div>`;
 
- if(only==='stats')return ph('일정·성과','성과·통계','사용자 웹에 들어온 신청·주문·테스트 결과예요. 아래 ‘다음 홍보’는 이 숫자로 고른 추천이에요.')+recsHtml().replace('성과를 보고 고르기','다음 홍보로 이어 가기')+alertCard()+perfHead+kpis+det+trend;
+ /* 2026-12-15: 성과 화면은 KPI(클래스 신청·굿즈 주문·테스트 참여)와 그 추이만. 추천·알림·상세 목록은 홈과 각 화면에 있다 */
+ if(only==='stats')return ph('성과','성과·통계','사용자 웹에 들어온 신청·주문·테스트 참여 숫자예요.')+perfHead.replace('<h2 style="margin:0">성과</h2>','')+kpis+trend;
  /* ── 업무 현황: 지금 처리할 숫자 · 처리율 원형 · 홍보 단계 · 종목별 남은 일
     전통색: 쪽빛(할 일·처리율) · 황토(신청·주문) · 쪽빛 단계(홍보) / 상태는 다홍·치자·녹 + 기호·글자 */
- const JJ='#2f5597',HT='#b8743a',SR=['#9cb2da','#6e8ec6','#4a6fae','#2a4a80'];
+ const JJ='#2a6aa0',HT='#b5822e',SR=['#c6d8e8','#8db1d0','#4f85b5','#2a5f8f'];   /* 2026-12-15: 쪽빛 한 색의 밝기 차례 (초안→게시), 강조는 황토 */
  const WS={bad:['#b23a2e','#fbe9e6','●','급해요'],warn:['#a8720c','#fbf1dc','▲','살펴봐요'],ok:['#3f7d58','#e6f1ea','✓','괜찮아요']};
  const onA=(ONLINE.apps||[]).filter(a=>appMine(a)&&a.status!=='canceled'),onO=(ONLINE.orders||[]).filter(o=>onlineMine(o)&&!['canceled','refunded'].includes(o.status));
  const newAll=nn+appsNew().filter(appMine).length,askAll=ONLINE.asks||[],askN=asksOpen().length;
@@ -2306,7 +2577,7 @@ function vWiz(t){
  if(key==='run')body=sRun(t,W);
  const COL={class:['var(--k-class)','var(--k-class-s)'],goods:['var(--k-goods)','var(--k-goods-s)'],quiz:['var(--k-quiz)','var(--k-quiz-s)'],notice:['var(--k-quiz)','var(--k-quiz-s)']}[t];
  const tip={ninfo:'공지 제목·날짜·장소·내용을 적어 주세요. 날짜·장소는 AI가 바꾸지 않아요.',req:'무형유산 보유자가 전화·만남에서 하신 말씀을 적어 주세요. 비워 두고 넘어가도 돼요.',info:'이미 하고 있는 체험 정보를 채워 주세요. 별표(*) 칸은 꼭 필요해요. 급하면 ‘예시로 채우기’를 눌러요.',prd:'홍보할 굿즈를 고르거나, 팀이 만든 새 상품을 등록해요.',pick:'이번에 만들 홍보물을 골라요.',q:'한 문항씩 답해 주세요. 무형유산 보유자가 하신 말씀 그대로 적으면 돼요. 글을 쓰는 칸에서는 Enter로 다음으로 넘어가요.',run:'파란 ‘만들기 시작’을 누르면 AI가 차례로 만들어요. 끝나면 확인·게시로 가요.'}[key];
- return `<div style="--wc:${COL[0]};--ws:${COL[1]}">${head}<div class="nextbar"><b>지금 할 일</b> ${tip}</div>${who}${body}</div>`;
+ return `<div style="--wc:${COL[0]};--ws:${COL[1]}">${head}<div class="nextbar"><b>지금 할 일</b> ${tip}${t==='class'&&key!=='run'?` ${B('시연 값 미리 깔기','wdemo',{},'sm ghost')}`:''}</div>${who}${body}</div>`;
 }
 const wf=(W,p,label,o={})=>{const v=getp(W.d,p);const ty=o.type||'text';
  const inpt=ty==='area'?`<textarea data-w="${p}" placeholder="${esc(o.ph||'')}">${esc(v)}</textarea>`:`<input type="${ty}" data-w="${p}" value="${esc(v)}" placeholder="${esc(o.ph||'')}" ${o.min!=null?`min="${o.min}"`:''}>`;
@@ -2407,7 +2678,7 @@ function sRun(t,W){
  if(R?.done){const b=bk(R.bid);after=`<div class="card mt" style="max-width:900px;border-color:var(--green)"><h3>${chip('끝났어요','green')} ${esc(b.title)}</h3>${pickedLine(b)}${R.failed?.length?`<p class="small muted">답을 받지 못한 AI: ${R.failed.join(', ')}</p>`:''}<p class="small">초안이 만들어졌어요. 사실 확인에서 <b>${b.flags.filter(f=>f.type!=='note').length}개</b>를 표시했어요. 확인·게시에서 미리 보고, 고치고, ${noEl(t)?'게시 승인해요':'무형유산 보유자 확인을 받아 게시해요'}.</p><div class="row mt2">${B('확인·게시에서 열기','openb',{id:b.id},'ok big')}${B('하나 더 만들기','wreset',{t},'ghost')}</div></div>`}
  return `<div class="card" style="max-width:900px"><h3>AI가 하는 순서 · ${agNames(STAGE[t])} (+ 는 동시에)</h3><div class="ag">${chips}</div>
  <p class="small muted mt2">${(()=>{const ids=seq.map(n=>R?R.ai[n]:aiFor(n));return ids.every(i=>i==='none')?'AI 없이, 입력한 값으로 예시 문구를 만들어요.':`<b>${aiNames(ids)}</b>로 만들어요. ${t==='class'?'기획안·신청 상세페이지까지 써서 1~2분 걸려요.':'보통 30초 안팎 걸려요.'}${(()=>{const m=R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[];return m.length>1?` 인스타 글은 <b>${m.map(i=>AINAME[i]).join('·')}</b>가 동시에 쓰고 가장 좋은 안을 골라요.`:''})()} 일정·장소·가격·무형유산 보유자 말씀은 입력한 그대로 붙여요.`})()} 날짜·금액·인원은 글과 입력값을 한 번 더 대조해요.</p>
- ${[...seq.map(n=>R?R.ai[n]:aiFor(n)),...(R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[])].includes('free')?'<p class="small">무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요. 질문 답에 이름·연락처를 적지 마세요 (전화번호·이메일은 자동으로 가려요).</p>':''}
+ ${[...seq.map(n=>R?R.ai[n]:aiFor(n)),...(R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[])].some(i=>i==='free'||i==='groq'||i==='duo')?'<p class="small">무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요. 질문 답에 이름·연락처를 적지 마세요 (전화번호·이메일은 자동으로 가려요).</p>':''}
  ${R&&R.err?`<div class="err mt">${esc(R.err)}</div><div class="row mt2">${B('다시 시도','wrun',{t},'ai big')}${B('AI 없이 예시 문구로 만들기','wrunnone',{t},'ghost')}${B('이전으로','wback',{t},'ghost')}</div>`:''}
  ${R?'':`<div class="mt">${B('만들기 시작','wrun',{t},'ai big')}</div>`}${R&&!R.done&&!R.err?'<div class="mt">'+ulimiAlley.html('AI가 만드는 중이에요','이 화면을 닫지 말고 잠시만 기다려 주세요',UA_IMG)+'</div>':''}</div>${after}${R?'':`<div class="nav2">${B('이전','wprev',{},'ghost')}<span></span></div>`}`;
 }
@@ -2415,42 +2686,61 @@ function nav2(W,next,first){return `<div class="nav2">${first&&W.step===0?'<span
 
 function fillFromClass(W,c){Object.assign(W.d,{cid:c.id,date:c.date||'',time:c.time||'',place:c.place||'',duration:c.duration||'',cap:c.cap??'',price:c.price??'',output:c.output||'',ready:c.ready||'',level:c.level||'',steps:Array.isArray(c.steps)?c.steps.join('\n'):(c.steps||'')})}
 function wizValidate(t,W){
- const key=WIZ[t].steps[W.step][0],d=W.d;
- if(key==='info'){const L={date:'날짜',time:'시간',place:'장소',duration:'걸리는 시간',cap:'정원',price:'가격',output:'결과물'};const m=Object.keys(L).filter(k=>String(d[k]).trim()==='').map(k=>L[k]);if(!d.consent)m.push('공개 동의');return m.length?`빠진 정보가 있어요: <b>${m.join(', ')}</b>`:(+d.minPeople&&+d.cap&&+d.minPeople>+d.cap?'최소 인원이 정원보다 많아요':'')}
- if(key==='prd'){if(!d.pid)return '굿즈를 고르거나 새 상품을 등록해 주세요.';if(d.pid==='new'){const m=[],n=d.np;if(!n.name.trim())m.push('상품명');if(!n.comp.trim())m.push('구성');if(n.price==='')m.push('가격');if(n.stock==='')m.push('재고');if(!n.motif.trim())m.push('모티프');return m.length?`빠진 정보가 있어요: <b>${m.join(', ')}</b>`:''}return ''}
- if(key==='ninfo'){const L={ntitle:'공지 제목',ndate:'날짜·시간',nplace:'장소',nbody:'알릴 내용'};const m=Object.keys(L).filter(k=>!String(d[k]||'').trim()).map(k=>L[k]);return m.length?'빠진 정보가 있어요: '+m.join(', '):''}
+ const key=WIZ[t].steps[W.step][0],d=W.d;W.missK=[];
+ if(key==='info'){const L={date:'날짜',time:'시간',place:'장소',duration:'걸리는 시간',cap:'정원',price:'가격',output:'결과물'};W.missK=Object.keys(L).filter(k=>String(d[k]).trim()==='');if(!d.consent)W.missK.push('consent');return W.missK.length?'':(+d.minPeople&&+d.cap&&+d.minPeople>+d.cap?'최소 인원이 정원보다 많아요':'')}
+ if(key==='prd'){if(!d.pid){W.missK=['pid'];return ''}if(d.pid==='new'){const n=d.np;W.missK=[['name',!n.name.trim()],['comp',!n.comp.trim()],['price',n.price===''],['stock',n.stock===''],['motif',!n.motif.trim()]].filter(x=>x[1]).map(x=>'np.'+x[0])}return ''}
+ if(key==='ninfo'){W.missK=['ntitle','ndate','nplace','nbody'].filter(k=>!String(d[k]||'').trim());return ''}
  if(key==='pick'){if(!d.kinds.intro&&!d.kinds.types)return '만들 홍보물을 하나 이상 골라 주세요.';if(d.kinds.types&&!d.types.length)return '공유 카드를 만들 결과 유형을 하나 이상 골라 주세요.';return ''}
  return '';
 }
 /* 서로 기다릴 필요가 없는 에이전트는 같은 묶음에서 동시에 부른다 */
 const STAGE={class:[[7],[2,3,10],[4]],goods:[[3],[4]],quiz:[[3],[4]],notice:[[3],[4]]};
 const compareOn=()=>aiPref().compare===true;   /* 가장 느린 AI를 기다리게 돼서 기본은 끈다 */
-const readyAis=()=>aiChoices().filter(p=>p.ready).map(p=>p.id);
+const readyAis=()=>['claude','gpt','free','groq'].filter(provReady);
 /* 여러 AI 를 동시에 부른다. 첫 답이 온 뒤에는 grace 만 더 기다린다 */
 function gather(jobs,grace=45000){return new Promise(resolve=>{const out=[];let done=0,timer=null,closed=false;const finish=()=>{if(!closed){closed=true;clearTimeout(timer);resolve(out)}};
  jobs.forEach(j=>j.p.then(o=>{if(!closed){out.push({ai:j.ai,o});if(!timer)timer=setTimeout(finish,grace)}},e=>{if(!closed)out.push({ai:j.ai,err:e.message})}).then(()=>{if(++done===jobs.length)finish()}))})}
 /* 인스타 글은 여러 AI 가 동시에 쓰고, 심사(에이전트 6)가 하나를 고른다 */
+/* 카드뉴스 양식 칸 검사: AI 가 쓸 칸을 비웠거나, 양식 문장을 그대로 베꼈거나, 형식을 안 지켰으면 문제로 본다
+   (2026-12-15 시험: 무료 AI 가 1·2번 장 큰 글에 작은 글을 복사하고 6번 장을 비워 둔 일이 있었다) */
+function cardIssues(b,o){const out=[],N=s=>String(s||'').replace(/\s+/g,''),T=SLOT[b.kind];if(!T||!isTpl(b)||!o||!Array.isArray(o.slides))return out;
+ Object.entries(T).forEach(([k,s])=>{const i=+k,x=o.slides.find(y=>+y.i===i),cur=b.slides[i];if(!cur)return;const v=N(x&&x.t),other=N(cur[s[0]==='h'?'t':'h']);
+  if(!v)out.push(`${i+1}번 장 ${s[0]==='h'?'큰 글':'작은 글'}을 쓰지 않았어요 (${s[1]})`);
+  else if(v===N(cur[s[0]])||(other&&v===other))out.push(`${i+1}번 장 ${s[0]==='h'?'큰 글':'작은 글'}이 양식 문장을 그대로 베꼈어요. 새로 써 주세요 (${s[1]})`);
+  else if(b.kind==='class'&&i===1&&(String(x.t).match(/때\./g)||[]).length!==2)out.push(`2번 장 큰 글은 "~할 때." 두 마디여야 해요 (${s[1]})`);
+  else if(/[!！~]|[\u{1F300}-\u{1FAFF}]/u.test(x.t))out.push(`${i+1}번 장에 느낌표·물결·이모지를 쓰지 않아요`)});
+ return out}
+/* 문제가 있으면 한 번 더 쓰게 한다 (묶음이면 다른 AI 에게). 더 나아졌을 때만 바꾼다 */
+async function fixCards(ai,b,h,p,o){const iss=cardIssues(b,o);if(!iss.length)return o;
+ const pr=PAIR[ai]||(Object.entries(PAIR).find(([,v])=>v.includes(ai))||[])[1],alt=pr&&pr.find(x=>x!==ai&&provReady(x))||ai;
+ try{const o2=await callAgent(alt,3,{...agentData(3,b,h,p),다시_쓸_칸:iss});if(cardIssues(b,o2).length<iss.length)return o2}catch(e){}
+ return o}
 async function writeBest(ais,b,h,p,prefer,judge){
  const data=agentData(3,b,h,p),all=await gather(ais.map(ai=>({ai,p:callAgent(ai,3,data)}))),ok=all.filter(x=>x.o);
  if(!ok.length)throw new Error(all.map(x=>AINAME[x.ai]+': '+x.err).join(' / ')||'AI 호출에 실패했어요.');
  let pick=Math.max(0,ok.findIndex(x=>x.ai===prefer)),why='';
  if(ok.length>1){try{const j=await callAgent(judge,6,{kind:KIND[b.kind],input:b.input,facts:b.facts,candidates:ok.map((x,i)=>({i,slides:x.o.slides,body:x.o.body,tags:x.o.tags}))});if(ok[j.best]){pick=j.best;why=j.reason}}catch(e){why='심사에 실패해 '+AINAME[ok[pick].ai]+' 안을 썼어요'}}
+ const iss=ok.map(x=>cardIssues(b,x.o).length),min=Math.min(...iss);if(iss[pick]>min){pick=iss.indexOf(min);why=(why?why+' · ':'')+'양식 칸을 더 잘 지킨 '+AINAME[ok[pick].ai]+' 안으로 바꿨어요'}
  return{o:ok[pick].o,alts:ok.map(x=>({ai:x.ai,o:x.o})),pick,why,failed:all.filter(x=>x.err).map(x=>AINAME[x.ai])}
 }
 async function wizRun(t,forced){
  const W=ui.wiz[t],seq=SEQ[t],ai=Object.fromEntries(seq.map(n=>[n,forced||aiFor(n)]));if(W.run&&!W.run.done&&!W.run.err)return;
- const many=!forced&&compareOn()&&ai[3]!=='none'?readyAis():[];
+ /* 카드뉴스 글: '여러 AI 비교'를 켰으면 준비된 AI 모두, 아니면 고른 묶음의 두 AI 가 동시에 쓰고 심사가 하나를 고른다 */
+ const many=forced||ai[3]==='none'?[]:compareOn()?readyAis():bothReady(ai[3])?PAIR[ai[3]]:[];
  W.run={state:{},done:false,err:'',ai,many};ui.aiOpen=false;render();
- const e=elder(),h=heri(e.hid),{b,p,add}=buildBundle(t,W,e,h);
+ /* 굿즈는 고른 상품의 종목·보유자로 만든다 (다른 종목 상품이면 종목 설명이 엇갈리지 않게) */
+ let e=elder();{const gp=t==='goods'&&W.d.pid!=='new'&&prd(W.d.pid);if(gp&&gp.hid!==e.hid)e=S.elders.find(x=>x.hid===gp.hid)||e}
+ const h=heri(e.hid),{b,p,add}=buildBundle(t,W,e,h);
  let best=null;
  /* 쓰기와 확인을 두 줄로 동시에 돌린다: 소개 페이지(2) → 바로 페이지 확인, 카드뉴스(3) → 바로 카드 확인.
     다 끝나면 2 → 3 순서로 붙이고(전과 같은 순서), 두 확인 결과를 합쳐 붙인다. */
  const st=(n,v)=>{W.run.state[n]=v;render()},chk=!!ai[4]&&ai[4]!=='none',checks=[];
  const write=async n=>{
   if(ai[n]==='none'){await sleep(300);return null}
-  if(n===3&&many.length>1){best=await writeBest(many,b,h,p,ai[3],chk?ai[4]:ai[3]);return best.o}
+  if(n===3&&many.length>1){best=await writeBest(many,b,h,p,realAi(ai[3],3),realAi(chk?ai[4]:ai[3],6));best.o=await fixCards(best.alts[best.pick].ai,b,h,p,best.o);best.alts[best.pick].o=best.o;return best.o}
+  if(n===3)return fixCards(realAi(ai[3],3),b,h,p,await callAgent(ai[3],3,agentData(3,b,h,p)));
   if(n===7)return callAgent(ai[7],7,agent7Data(b));
-  if(n===10)return callAgent(ai[10],10,cdetData(b));
+  if(n===10){await tplReady();return callAgent(ai[10],10,cdetData(b))}
   return callAgent(ai[n],n,agentData(n,b,h,p));
  };
  const lane=async n=>{
@@ -2463,8 +2753,11 @@ async function wizRun(t,forced){
  };
  let outs;const soft=[];
  /* 아키텍처 ② 순서: 개설 기획안(7)을 먼저 쓰고, 그 기획안으로 신청 상세페이지(10)를 쓴다. 이 둘은 실패해도 초안은 만들고 나중에 탭에서 다시 쓴다 */
- if(seq.includes(7)){try{const r=await lane(7);if(r.o)applyAgent(7,b,r.o)}catch(err){soft.push('개설 기획안')}}
- try{outs=await Promise.all(seq.filter(n=>n!==4&&n!==7).map(n=>n===10?lane(10).catch(()=>{soft.push('신청 상세페이지');return{n:10,o:null}}):lane(n)))}catch(err){W.run.err=err.message;render();return}
+ /* 동시에 부른다: 기획안(7) → 신청 상세페이지(10) 한 줄과, 소개 페이지(2)·카드뉴스(3)(+각자 확인)를 함께 돌린다.
+    10 만 7 의 결과가 필요해서 7 다음에 부른다 */
+ const planLine=async()=>{if(!seq.includes(7))return[];try{const r=await lane(7);if(r.o)applyAgent(7,b,r.o)}catch(err){soft.push('개설 기획안')}
+  return seq.includes(10)?[await lane(10).catch(()=>{soft.push('신청 상세페이지');return{n:10,o:null}})]:[]};
+ try{const [pl,...rest]=await Promise.all([planLine(),...seq.filter(n=>n!==4&&n!==7&&n!==10).map(n=>lane(n))]);outs=[...rest,...pl]}catch(err){W.run.err=err.message;render();return}
  let flags=[];
  if(chk){try{flags=(await Promise.all(checks)).flat();st(4,'done')}catch(err){st(4,'fail');W.run.err=err.message;render();return}}
  else{st(4,'run');await sleep(300);st(4,'done')}
@@ -2472,7 +2765,7 @@ async function wizRun(t,forced){
  if(seq.includes(10)){if(b.cdet)b.cdet.by=ai[10];else if(ai[10]==='none')b.cdet={...cdetSample(b),by:'none',at:today()}}
  if(chk)applyAgent(4,b,{flags});
  if(!sess)return;
- const used=seq.map(n=>ai[n]);if(best){used.push(...best.alts.map(x=>x.ai));if(best.alts.length>1){b.alts=best.alts;b.pick=best.pick;b.why=best.why}W.run.failed=best.failed}
+ const used=seq.flatMap(n=>n===4&&bothReady(ai[4])?PAIR[ai[4]]:[realAi(ai[n],n)]);if(best){used.push(...best.alts.map(x=>x.ai));if(best.alts.length>1){b.alts=best.alts;b.pick=best.pick;b.why=best.why}W.run.failed=best.failed}
  if(soft.length)W.run.failed=[...(W.run.failed||[]),...soft.map(x=>x+' (탭에서 다시 쓰기)')];
  const via=aiNames(used);
  add();recheck(b);
@@ -2570,7 +2863,7 @@ function vQuiz(){
  return ph('만들기 · AI 사용','전생 테스트 홍보·통계','홍보물이 유입이 되고 다시 다음 홍보에 반영되는 고리를 숫자로 봐요.')+
  `${tabs}
  <div class="banner">${live?`사용자 웹에서 테스트를 끝낸 <b>실제 기록</b>이에요. 이름 없이 결과 종류만 남고, 다시 하면 한 번 더 세요. 결과 공유는 공유를 끝냈을 때만 세요. ${B('새로고침','qtab',{k:'stat'},'sm ghost')}`:'아래는 <b>예시 숫자</b>예요. 직원 계정으로 온라인 연결을 하면 실제 기록이 보여요.'}</div>
- ${err?`<div class="err">${esc(err)}</div>`:''}${live?'':vOnlineOrders()}
+ ${err?`<div class="err">${esc(err)}</div>`:''}${live||(SB&&!SBS)?'':vOnlineOrders()}
  <div class="grid mt qcards" style="grid-template-columns:repeat(${cards.length},minmax(0,1fr))">${cards.join('')}</div>
  ${qTrend}
  <div class="card mt" style="max-width:820px"><h3>결과 유형 분포${live?'':' (예시)'} <span class="small muted" style="font-weight:500">${wait?'':`전체 ${qTot}명`}</span></h3>${[...S.heritage].sort((a,b)=>(dist[b.id]||0)-(dist[a.id]||0)).map(h=>{const n=dist[h.id]||0,p=qTot?Math.round(n/qTot*100):0;const t=qType(h);return `<div class="prow"><span>${esc(h.name)}${t&&t.modifier?` <small class="muted">${esc(t.modifier)}</small>`:''}</span><span>${wait?'…':`${n}명 <small class="muted">(${p}%)</small>`}</span><div class="ptr" style="--c:var(--k-quiz);--s:var(--k-quiz-s)" role="img" aria-label="${esc(h.name)} ${n}명, 전체의 ${p}%" data-tip="${esc(h.name)}|전체의 ${p}%|${n}명|var(--k-quiz)"><i style="width:${n/max*100}%"></i></div></div>`}).join('')}<p class="small muted mt2">${live&&!wait&&!QSTAT.rows.length?'아직 기록이 없어요. 사용자 웹에서 테스트를 끝내면 여기에 쌓여요.':'많이 나온 유형의 클래스·굿즈부터 먼저 알리면 좋아요. 이름 없이 결과 유형만 기록해요.'}</p></div>`;
@@ -2929,7 +3222,7 @@ function planDoc(b){
    ['3. 대상',[{t:'pairs',rows:[['대상 연령',v(o.targetAge)],['난이도',v(o.level)],['정원',o.minPeople||o.maxPeople?`최소 ${o.minPeople||'?'}명 ~ 최대 ${o.maxPeople||'?'}명`:NEED],['추천 대상',at(A?.targetDescription)]]}]],
    ['4. 일시·장소',[{t:'pairs',rows:[['날짜',fmtDay(o.date)||NEED],['시간',o.startTime&&o.endTime?`${o.startTime} ~ ${o.endTime}${dur?` (${fmtDur(dur)})`:''}`:NEED],['장소',v(o.place)],['주소',v(o.address)],['오시는 길',v(o.directions)]]}]],
    [`5. 진행 순서 (${AI_MARK})`,[A&&A.timetable.length?{t:'table',head:['시간','단계','내용','진행자'],rows:A.timetable.map(r=>[`${r.start}~${r.end}`,r.stage,r.content,r.lead])}:{t:'list',items:[PRE7]},...ttRef]],
-   ['6. 준비물·재료·안전',[{t:'list',label:'주최 준비물',items:o.host.length?o.host:[NEED]},{t:'list',label:'참가자 준비물',items:o.bring.length?o.bring:['없음']},{t:'list',label:'안전 주의사항',items:safety.length?safety:['제안된 안전 주의사항 없음 (도구·재료를 확인한 뒤 보완 필요)']}]],
+   ['6. 준비물·재료·안전',[{t:'list',label:'주최 준비물',items:o.host.length?o.host:[NEED]},{t:'list',label:'참가자 준비물',items:o.bring.length?o.bring:[NEED]},{t:'list',label:'안전 주의사항',items:safety.length?safety:['제안된 안전 주의사항 없음 (도구·재료를 확인한 뒤 보완 필요)']}]],
    ['7. 참가비와 수익 구조',M.blocks],
    ['8. 모집·운영',[{t:'pairs',rows:[['신청 방법',v(o.method)],['신청 마감',fmtDay(o.deadline)||NEED],['환불·취소 기준',v(o.refund)],['문의처',v(o.contact)],['당일 운영 인원',[master,...o.staff.map(s=>`${s.name} (${s.role})`)].filter(Boolean).join(', ')||NEED]]},
      {t:'table',label:`당일 역할 분담 (${AI_MARK})`,head:['담당','할 일'],rows:A&&A.roleSuggestions.length?A.roleSuggestions.map(r=>[r.who,r.task]):[['-',PRE7]]}]],
@@ -2955,6 +3248,7 @@ function vPlanDoc(b){
  const miss=planMissing(b);
  return `${miss.length?`<div class="gap"><b>미입력 ${miss.length}개</b> <span class="small muted">빈칸은 지어내지 않아요. ‘기획안 고치기’에서 채우고, 기획 부분은 AI가 써요.</span><div class="mt2">${miss.map(l=>chip(l,'red')).join('')}</div></div>`:`<div class="banner">빈칸 없이 다 채웠어요.</div>`}
  <div class="row" style="margin-bottom:10px">${B('기획안 고치기','planedit',{id:b.id},'sm ok')}${B(b.ai7?'기획 부분 AI로 다시 쓰기':'기획 부분 AI로 쓰기','planai',{id:b.id},'sm ai')}${B('PDF로 저장 (인쇄)','planprint',{id:b.id},'sm')}${B('마크다운으로 복사','plancopy',{id:b.id},'sm ghost')}</div>
+ ${planChatBox(b)}
  <div class="paperwrap">${planPaper(b)}</div>
  <p class="small muted mt2">공명 팀의 ‘원데이 클래스 개설 기획안’ 양식(10개 항목)이에요. 사실은 입력값 그대로, 7번 정산(참가비 − 실비 − 공명·PG 수수료)은 코드가 계산하고, 종목별 조사 근거(진행 순서 참고·차별화 후보·확인 질문)를 따르며, AI는 한 줄 소개·기획 의도·목표·추천 대상·진행 순서·안전 제안·역할 분담·차별화·기대효과·확인 필요 항목만 써요.</p>`;
 }
@@ -3011,7 +3305,57 @@ function agent7Data(b){
  return{heritage:{category:o.category,masterName:o.masterName,masterTitle:o.masterTitle,설명:h.easy||''},class:{title:o.title,product:o.product,level:o.level,targetAge:o.targetAge,minPeople:numv(o.minPeople),maxPeople:numv(o.maxPeople),...(o.toolsAndMethods.length?{toolsAndMethods:o.toolsAndMethods}:{}),...(o.timetableReference?{timetableReference:o.timetableReference}:{}),...(o.positioningReference?{positioningReference:o.positioningReference}:{})},...(o.checkQuestions.length?{checkQuestions:o.checkQuestions}:{}),
   schedule:{date:o.date,startTime:o.startTime,endTime:o.endTime},place:{name:o.place,address:o.address},fee:{amount:numv(o.fee),materialsIncluded:!!o.materialsIncluded},
   materials:{providedByHost:o.host,broughtByParticipant:o.bring},recruit:{method:o.method,deadline:o.deadline,refundPolicy:o.refund},staff:o.staff,masterMessage:o.masterMessage,safetyNotes:o.safety,
-  기획_방향:b.plan?{message:b.plan.message,points:b.plan.points}:undefined,...(pf.length?{지난_성과:pf}:{}),...(b.fixNote?{보유자_고칠_점:b.fixNote}:{})};
+  기획_방향:b.plan?{message:b.plan.message,points:b.plan.points}:undefined,
+  /* 담당자가 질문지에 자유롭게 적은 말: 기획의 바탕 (2026-12-15: 이전에는 기획안 AI에 넘기지 않았음) */
+  담당자_입력:(I=>{const L=s=>String(s||'').split(/\n|,|·/).map(x=>x.trim()).filter(Boolean),o={체험_한마디:String(I.msg||'').trim(),오면_좋을_분들:I.who||[],진행_순서:L(I.steps),보유자_말씀:String(I.say||'').trim(),쓰지_말_말:String(I.avoid||'').trim()};
+   return Object.fromEntries(Object.entries(o).filter(([,v])=>Array.isArray(v)?v.length:v))})(b.input||{}),...(pf.length?{지난_성과:pf}:{}),...(b.fixNote?{보유자_고칠_점:b.fixNote}:{})};
+}
+/* 기획안 대화 고치기: 말로 요청 → AI가 바꿀 칸을 제안 → ‘적용’을 눌러야 저장. 값을 읽는 방식은 ‘기획안 고치기’ 저장과 같다(readPlanForm). */
+let busyChat=false;
+const planFields=b=>{const o=opOf(b),A=b.ai7;return[...OPF.flatMap(([,fs])=>fs.map(([k,l,t])=>({field:'o_'+k,label:l.split(' · ')[0],t,how:l,now:t==='chk'?String(!!o[k]):String(fieldText(k,t,o[k]??(['list','cost','staff'].includes(t)?[]:'')))}))),
+ ...(A?AIF.map(([k,l,t])=>({field:'a_'+k,label:l.split(' · ')[0],t,how:l,now:String(fieldText(k,t,A[k]??(['list','tt','role'].includes(t)?[]:'')))})):[])]};
+function writePlanFields(b,values){
+ const fd=new FormData();planFields(b).forEach(f=>{const v=f.field in values?values[f.field]:f.now;if(f.t==='chk'){if(v==='true')fd.set(f.field,'on')}else fd.set(f.field,v)});
+ readPlanForm(null,fd,b);
+}
+async function planChatSend(b,msg){
+ msg=String(msg||'').trim().slice(0,500);if(!msg)return;
+ const ai=aiFor(11);if(ai==='none')return toast('AI가 꺼져 있어요. 왼쪽 아래 ‘AI 선택’에서 켜 주세요');
+ if(busyChat)return toast('답을 쓰는 중이에요');
+ const log=b.planChat||(b.planChat=[]),fields=planFields(b);
+ const history=log.slice(-8).map(m=>({누가:m.who==='me'?'직원':'AI',말:m.text,...(m.changes?.length?{제안:m.changes.map(c=>c.label),상태:{pending:'아직 적용 안 함',applied:'적용함',cancel:'취소함'}[m.state]}:{})}));
+ log.push({who:'me',text:msg});busyChat=b.id;save();render();chatDown();
+ try{
+  const r=await callAgent(ai,11,{칸:fields.map(f=>({field:f.field,이름:f.how,지금_값:f.now})),대화:history,요청:msg});
+  const changes=(r.changes||[]).map(c=>{const f=fields.find(x=>x.field===c.field);return f&&String(c.value).trim()!==f.now.trim()?{field:f.field,label:f.label,before:f.now,after:String(c.value).slice(0,2000)}:null}).filter(Boolean);
+  log.push({who:'ai',text:r.reply||'',ai,changes,state:changes.length?'pending':''});
+ }catch(e){log.push({who:'ai',text:e.message,changes:[],state:''})}
+ busyChat=false;save();render();chatDown();
+}
+const chatDown=()=>{const c=$('#planchat');if(c){c.scrollTop=c.scrollHeight;c.closest('.card').scrollIntoView({block:'nearest'})}};
+function planChatApply(b,i){
+ const m=b.planChat?.[i];if(!m||m.state!=='pending')return;
+ const now=Object.fromEntries(planFields(b).map(f=>[f.field,f.now]));
+ if(m.changes.some(c=>(now[c.field]??'')!==c.before))return toast('제안한 뒤에 그 칸이 바뀌었어요. 다시 요청해 주세요');
+ m.undo={op:b.op?JSON.parse(JSON.stringify(b.op)):null,ai7:b.ai7?JSON.parse(JSON.stringify(b.ai7)):null};
+ writePlanFields(b,Object.fromEntries(m.changes.map(c=>[c.field,c.after])));m.state='applied';
+ (b.planChat||[]).forEach(x=>{if(x!==m)delete x.undo});
+ b.log.push({at:today(),t:'기획안 고침 (AI와 대화 · '+m.changes.map(c=>c.label).join(', ')+')'});save();render();chatDown();toast('기획안에 적용했어요');
+}
+function planChatUndo(b,i){
+ const m=b.planChat?.[i];if(!m?.undo)return;
+ if(m.undo.op)b.op=m.undo.op;else delete b.op;if(m.undo.ai7){b.ai7=m.undo.ai7;b.ai7warn=ttWarn(opOf(b),b.ai7)}delete m.undo;m.state='cancel';
+ b.log.push({at:today(),t:'기획안 대화 고치기 되돌림'});save();render();chatDown();toast('되돌렸어요');
+}
+function planChatBox(b){
+ const log=b.planChat||[],short=x=>{const v=String(x||'').trim();return v?(v.length>160?v.slice(0,160)+'…':v):'(비어 있음)'};
+ const rows=log.map((m,i)=>m.who==='me'?`<div class="msg me" style="align-self:flex-end"><div class="bub">${esc(m.text)}</div></div>`:
+  `<div class="msg" style="align-self:flex-start;max-width:92%"><div class="bub" style="max-width:100%">${esc(m.text)}${(m.changes||[]).map(c=>`<div style="margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><b>${esc(c.label)}</b><div class="small muted" style="text-decoration:line-through">${esc(short(c.before))}</div><div class="small">${esc(short(c.after))}</div></div>`).join('')}</div>${m.state==='pending'?`<div class="row" style="margin-top:6px">${B('적용','chatok',{id:b.id,i},'sm ok')}${B('취소','chatno',{id:b.id,i},'sm ghost')}</div>`:m.state==='applied'?`<div class="row" style="margin-top:6px">${chip('적용했어요','green')}${m.undo?B('되돌리기','chatundo',{id:b.id,i},'sm ghost'):''}</div>`:m.state==='cancel'?`<div class="small muted" style="margin-top:4px">적용하지 않았어요</div>`:''}</div>`).join('');
+ return `<div class="card" style="margin-bottom:12px"><h3>AI와 대화하며 고치기</h3>
+ <p class="small muted">말로 요청하면 AI가 바꿀 내용을 먼저 보여 줘요. ‘적용’을 눌러야 기획안에 저장돼요.</p>
+ ${log.length||busyChat===b.id?`<div class="chat" id="planchat" style="max-height:360px;min-height:0;margin:10px 0" aria-live="polite">${rows}${busyChat===b.id?'<div class="msg" style="align-self:flex-start"><div class="bub">기획안을 읽고 고치는 중이에요…</div></div>':''}</div>`:''}
+ <div class="row" style="margin:8px 0">${['기획 의도를 더 쉽게 써 줘','참가비를 45,000원으로 바꿔 줘','추천 대상에 연인과 함께 오는 분을 넣어 줘'].map(q=>B(q,'chatchip',{id:b.id,q},'sm ghost')).join('')}</div>
+ <form data-form="planchat" data-id="${b.id}" class="row" style="flex-wrap:nowrap"><input name="msg" autocomplete="off" maxlength="500" placeholder="예: 시작 시간을 오후 3시로 바꿔 줘" style="flex:1;min-width:0"><button class="btn ai" ${busyChat?'disabled':''}>보내기</button></form></div>`;
 }
 let busyPlan=false;
 async function runPlanAgent(b){
@@ -3046,6 +3390,7 @@ async function runCdet(b){
  if(busyCdet)return toast('상세페이지를 쓰는 중이에요');
  const ai=aiFor(10),h=heri(b.hid)||{};busyCdet=true;ui.cdBusy=true;render();
  try{
+  if(ai!=='none')await tplReady();
   const o=ai==='none'?cdetSample(b):await callAgent(ai,10,cdetData(b));
   b.cdet={...o,by:ai,at:today()};recheck(b);b.log.push({at:today(),t:'신청 상세페이지 '+(ai==='none'?'예시 문구로 채움':'작성 (AI · '+AINAME[ai]+')')});
   if(ai!=='none')S.costLog.unshift({id:uid('k'),bid:b.id,title:b.title+' · 신청 상세페이지',kind:'class',at:today(),via:AINAME[ai],high:1,light:0});
@@ -3066,7 +3411,7 @@ function vClsDet(b){
  const facts=[['날짜',f.날짜&&`${f.날짜} ${f.시작}${f.끝?'~'+f.끝:''}`],['장소',f.장소],['정원',f.정원&&`${f.최소_인원?f.최소_인원+'~':''}${f.정원}명`],['참가비',f.참가비!=null&&won(f.참가비)+(f.재료비_포함?' · 재료비 포함':'')],['준비물',[...f.주최_준비물.map(x=>'드림 '+x),...f.참가자_준비물.map(x=>'가져올 것 '+x)].join(', ')],['환불',f.환불]];
  const sec=(t,body)=>body?`<section><h4>${t}</h4>${body}</section>`:'',ul=a=>(a||[]).length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
  const prev=`<div class="gprev"><div class="gpv-hd">사용자 웹 · 원데이 클래스 신청 상세 미리 보기</div><div class="gpv-b"><p class="small muted">${esc(f.종목)} · 원데이 클래스</p><h3>${esc(f.클래스명)}</h3><p>${esc(f.소개)}</p>
-  <table class="gpv-t">${facts.map(([k,v])=>`<tr><th>${k}</th><td>${v?esc(v):'<span class="gmiss">미입력</span>'}</td></tr>`).join('')}</table>
+  <table class="gpv-t">${facts.map(([k,v])=>`<tr><th>${k}</th><td>${v?esc(v):'<span class="gmiss" aria-label="비어 있음">&nbsp;</span>'}</td></tr>`).join('')}</table>
   ${d?sec('이 클래스는',(d.intro||[]).map(x=>`<p>${esc(x)}</p>`).join('')):''}${sec('진행 순서',tt.length?`<ol>${tt.map(r=>`<li><b>${esc(r.start)}~${esc(r.end)} ${esc(r.stage)}</b> ${esc(r.content)}</li>`).join('')}</ol>`:'')}
   ${d?sec('누가 무엇을 하나요',(d.me||[]).length||(d.help||[]).length?`<p><b>내가 직접 하는 것</b></p>${ul(d.me)}<p><b>보유자가 맡는 것</b></p>${ul(d.help)}`:'')+sec('이 클래스가 다른 점',(d.diff||[]).map(x=>`<p><b>${esc(x.title)}</b> ${esc(x.text)}</p>`).join(''))+sec('안전하게 하려면',ul(d.safe))+sec('가져간 뒤에',ul(d.after))+sec('자주 묻는 것',(d.faq||[]).map(x=>`<p><b>Q. ${esc(x.q)}</b><br>${esc(x.a)}</p>`).join('')):'<p class="small muted mt2">‘AI로 상세페이지 쓰기’를 누르면 이 클래스는·누가 무엇을 하나요·다른 점·안전·자주 묻는 것이 채워져요.</p>'}
   <button class="btn pri cta" disabled>신청하기</button></div></div>`;
@@ -3143,15 +3488,19 @@ function vInbox(){
  let body='';
  if(ui.itab==='apps')body=vOnlineApps()+`<h3 class="mt">이 컴퓨터의 예시 신청</h3>`+(apps.length?`<div class="tw"><table><tr><th>상태</th><th>클래스</th><th>신청자</th><th>연락처</th><th>인원</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${apps.map(a=>`<tr><td style="min-width:140px">${sel('applications',a.id,a.status,L)}</td><td>${esc(cls(a.classId)?.name||'')}</td><td>${esc(a.name)}</td><td>${esc(a.phone)}</td><td>${a.people}명</td><td>${a.at}</td><td>${nb('applications',a)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'a',id:a.id},'sm')}${B('① 보유자께 보낼 글','brief',{k:'a',id:a.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">예시 신청이 없어요.</div></div>');
  else if(ui.itab==='asks')body=vAsks();
- else body=vOnlineOrders()+`<h3 class="mt">이 컴퓨터의 예시 주문</h3>`+(ords.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>주문자</th><th>연락처</th><th>수량</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${ords.map(o=>`<tr><td style="min-width:140px">${sel('orders',o.id,o.status,O)}</td><td>${esc(prd(o.productId)?.name||'')}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${o.qty}개</td><td>${o.at}</td><td>${nb('orders',o)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'o',id:o.id},'sm')}${B('① 보유자께 보낼 글','brief',{k:'o',id:o.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">굿즈 주문이 아직 없어요.</div></div>');
+ else body=(SB&&!SBS?'':vOnlineOrders())+`<h3 class="mt">이 컴퓨터의 예시 주문</h3>`+(ords.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>주문자</th><th>연락처</th><th>수량</th><th>받은 날</th><th>다음 단계</th><th>답장·전달</th></tr>${ords.map(o=>`<tr><td style="min-width:140px">${sel('orders',o.id,o.status,O)}</td><td>${esc(prd(o.productId)?.name||'')}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${o.qty}개</td><td>${o.at}</td><td>${nb('orders',o)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">${B('답장 초안','reply',{k:'o',id:o.id},'sm')}${B('① 보유자께 보낼 글','brief',{k:'o',id:o.id},'sm ghost')}</div></td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">굿즈 주문이 아직 없어요.</div></div>');
  return ph('손님 응대','신청·주문·문의 답하기','새로 들어온 신청·주문·문의에 답해요. 사용자 웹에서 들어온 것들이에요. 상담 없이 신청·주문이 이뤄지고, 여기서 답하고, 들어온 신청 소식을 무형유산 보유자께 알려 드려요.')+
  `<div class="banner">사용자 웹의 클래스 신청과 굿즈 주문은 ‘온라인’ 칸에 들어와요. 결제 방식은 <b>아직 정하지 않았어요</b>. 답장 초안은 아직 정해 둔 예시 문구예요.</div>
  <div class="tabs">${tb('apps','클래스 신청',apps.filter(a=>a.status==='new').length+appsNew().filter(appMine).length)}${tb('orders','굿즈 주문',ords.filter(o=>o.status==='new').length+onlineNew().filter(onlineMine).length)}${tb('asks','문의',asksOpen().length)}</div>${body}`;
 }
 
 /* ───────── 모달 ───────── */
-function modal(title,html,foot){const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${html}<div class="mfoot">${foot||''}${B('닫기','close',{},'ghost')}</div></div>`;m.classList.add('on')}
-const closeModal=()=>{$('#modal').classList.remove('on');$('#modal').innerHTML=''};
+function myAiModal(){modal('내가 쓸 AI 고르기',`<p class="small muted">이 계정(<b>${esc(S.user||'')}</b>)에서 일마다 쓸 AI를 골라요. 이 컴퓨터·브라우저에 저장되고, 다른 사람의 선택은 바뀌지 않아요. 작업 화면 오른쪽 아래 ‘AI 선택’과 같은 설정이에요.</p><div class="aipop myai mt2">${aiPickHtml(true)}</div>`,'');ui.myAi=true}
+/* 팝업 안 칸을 고쳤으면 X·Esc 로 닫을 때 한 번 묻는다 (저장·올리기 버튼은 closeModal 을 바로 부른다) */
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#modal form'))ui.mDirty=true},true);
+function askClose(){if(ui.mDirty&&$('#modal form')&&!confirm('고친 내용을 저장하지 않고 닫을까요?'))return;closeModal()}
+function modal(title,html,foot){ui.myAi=false;const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="${esc(title)}"><button type="button" class="mx" data-act="close" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>${esc(title)}</h2>${html}${foot?`<div class="mfoot">${foot}</div>`:''}</div>`;m.classList.add('on');ui.mDirty=false}
+const closeModal=()=>{ui.myAi=false;ui.mDirty=false;$('#modal').classList.remove('on');$('#modal').innerHTML=''};
 function editModal(b){
  const p=b.page;
  modal('직접 고치기',`<form id="editf" data-form="edit" data-id="${b.id}">
@@ -3181,7 +3530,8 @@ const ACT={
  nav:d=>go(d.to),
 menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0,0)},
  hbtip(){const t=ui.hbTip;clearTimeout(ui.hbTipT);ui.hbTipOn=false;ui.hbTipHid=Date.now();ui.helpOpen=true;if(t)ui.helpDraft=t.q;renderHelp();setTimeout(()=>{const a=$('#helpbot textarea');if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}},0)},
- helptoggle(){ui.hbTipOn=false;ui.helpOpen=!ui.helpOpen;renderHelp();if(ui.helpOpen)helpLoad();if(sess)renderSide();if(ui.helpOpen)setTimeout(()=>$('#helpbot textarea')?.focus(),0)},
+ sbconnect(){sbConnect()},
+ helptoggle(){ui.hbTipOn=false;ui.helpOpen=!ui.helpOpen;renderHelp();if(ui.helpOpen)helpLoad();if(sess)renderSide();setTimeout(()=>(ui.helpOpen?$('#helpbot textarea'):(innerWidth>900?$('.hbtop'):$('.hbface')))?.focus(),0)},
  helpq(d){helpAsk(d.q)},
  helpclear(){ui.help=[];renderHelp();helpClearSaved()},
  helprate(d){const m=(ui.help||[]).find(x=>String(x.id)===String(d.id));const v=d.v==='1';if(m&&m.helpful===v)return helpRate(d.id,null,'');if(!v){const f=prompt('어떤 점이 아쉬웠나요? (한 줄, 비워도 돼요)','');if(f===null)return;return helpRate(d.id,false,f)}helpRate(d.id,true,'')},
@@ -3251,11 +3601,13 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
   all.users=all.users.filter(x=>x.id!==u.id);saveAccs(all);acctModal();toast('계정을 지웠어요')},
  fontbig(){const on=document.documentElement.classList.toggle('big');try{localStorage.setItem('gm_font_big',on?'1':'')}catch(e){}renderTop()},
  reset(){if(confirm('예시 데이터로 처음부터 시작할까요? 지금까지 만든 것이 지워져요.')){const u=S.user;S=seed();S.user=u;ui.wiz={};ui.sel='';save();render();toast('예시 데이터로 돌아갔어요')}},
- close:closeModal,
+ close:()=>askClose(),
+ clsphx:()=>{ui.clsPh='';clsRefresh()},
  cost(){modal('AI 사용 기록',S.costLog.length?`<div class="tw"><table><tr><th>날짜</th><th>요청</th><th>꼼꼼한 AI</th><th>빠른 AI</th><th>AI</th></tr>${S.costLog.map(c=>`<tr><td>${c.at}</td><td>${esc(c.title)}</td><td>${c.high}회</td><td>${c.light}회</td><td class="muted">${esc(c.via||'예시 문구')}</td></tr>`).join('')}</table></div><p class="small muted mt2">어떤 모델을 몇 번 불렀는지만 기록해요. 내 계정은 구독 한도, 무료 API 는 무료 한도를 써서 금액은 따로 계산하지 않아요.</p>`:'<div class="empty">아직 만든 요청이 없어요.</div>')},
  who(d){S.who=d.h;if(d.h!=='all'){const e=S.elders.find(x=>x.hid===d.h);if(e)S.elderId=e.id}save();render()},
  itab(d){ui.itab=d.k==='shop'?'apps':d.k;if(d.k==='shop')go('shop');else render()},qtab(d){ui.qtab=d.k;render()},qreload(){loadQuizData(true)},qrange(d){ui.qrange=d.k;render()},rtab(d){ui.rtab=d.k;render()},
  sbload(){toast('새로 불러와요');loadOnline()},sbout(){setSbs(null);helpReset();ONLINE={orders:[],products:[],role:'',err:'',loaded:false};render()},
+ teamask(d){teamAsk(d)},teamset(d){teamSet(d)},
  shopm(d){const p=prd(d.id);if(!p)return;if(SBS)shopModal(p);else{closeModal();go('shop');toast('먼저 직원 계정으로 온라인 연결해 주세요')}},
  asks(){ui.itab='asks';go('inbox')},apps(){ui.itab='apps';go('inbox')},askm(d){if(SBS)askModal(d.id)},
  async shopoff(d){try{await sb('/rest/v1/products?id=eq.'+encodeURIComponent('gm-'+d.id),{method:'PATCH',body:{status:'closed'},headers:{Prefer:'return=minimal'}});toast('온라인에서 내렸어요')}catch(e){toast(e.message)}await loadOnline()},
@@ -3279,12 +3631,16 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  openb(d){if(!mine((bk(d.id)||{}).hid))S.who='all';ui.sel=d.id;ui.rtab='prev';go('review')},
  wprev(){const t=ui.route,W=ui.wiz[t],k=WIZ[t].steps[W.step][0];W.err='';if(k==='q'&&W.qi>0)W.qi--;else if(W.step>0)W.step--;render()},
  wnext(){
-  const t=ui.route,W=ui.wiz[t],k=WIZ[t].steps[W.step][0];W.err='';
+  const t=ui.route,W=ui.wiz[t],k=WIZ[t].steps[W.step][0];W.err='';W.missK=[];
   if(k==='q'){const q=QS[t][W.qi],v=W.d.ans[q.k];const empty=q.t==='multi'?!(v&&v.length):!String(v??'').trim();
-   if(empty&&!q.opt){W.err='이 문항에 답해 주세요.';render();return}
+   if(empty&&!q.opt){W.missK=['ans.'+q.k];W.missFocus=true;render();return}
    if(W.qi<QS[t].length-1){W.qi++;render();window.scrollTo(0,0);return}}
-  else{W.err=wizValidate(t,W);if(W.err){render();return}}
-  W.step++;render();window.scrollTo(0,0)},
+  else{W.err=wizValidate(t,W);if(W.err||W.missK.length){W.missFocus=true;render();return}}
+  W.missK=[];W.step++;render();window.scrollTo(0,0)},
+ wdemo(){const W=ui.wiz.class,el=S.elders.find(x=>heri(x.hid).name==='조각장');if(!W||!el)return toast('조각장 무형유산 보유자가 등록돼 있지 않아요');S.elderId=el.id;const pl=CLASS_PLAN[heri(el.hid).id]||{};
+  Object.assign(W.d,{say:'은반지 만들기 체험을 젊은 사람들에게 알리고 싶다',cid:'',date:'2027-01-17'>today()?'2027-01-17':day(30),time:'14:00',place:'대구무형유산전수교육관',address:'',directions:'',duration:'2시간',cap:6,minPeople:3,price:50000,output:'은반지 1개',ready:'편한 옷',level:'입문',targetAge:'만 13세 이상',deadline:'',contact:'',steps:(pl.steps||[]).join('\n'),consent:true,
+   ans:{msg:'은판을 두드려 나만의 이니셜 은반지를 만드는 하루',who:['처음 해 보는 분','친구·연인과'],story:'조각장은 금속에 무늬를 새기는 사람이에요.',avoid:''}});
+  W.err='';save();render();toast('시연 값을 넣었어요. ‘다음’만 누르면 돼요. 보유자 말씀은 연습 문장이에요')},
  fillex(){const W=ui.wiz.class,hid=heri(elder().hid).id,pl=CLASS_PLAN[hid]||{},s=seedOf(hid)||{},st=toMin(s.startTime),en=toMin(s.endTime),dm=st!=null&&en!=null&&en>st?en-st:120;
   Object.assign(W.d,{date:s.date&&s.date>=today()?s.date:day(14),time:s.startTime||'14:00',place:s.place||'전수교육관 (예시)',address:s.address||'',directions:s.directions||'',duration:fmtDur(dm),cap:s.maxPeople||8,minPeople:s.minPeople||'',price:s.fee||40000,output:s.product||pl.out||'나무 소품',ready:(s.bring||[]).join(', ')||'편한 옷',level:s.level||pl.level||'입문',targetAge:s.targetAge||'',deadline:s.deadline||'',contact:s.contact||'',steps:(pl.steps||[]).join('\n'),consent:true});render()},
  wrun(d){wizRun(d.t)},
@@ -3298,7 +3654,8 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  async sharenow(){if(!shareOn())return toast('온라인 로그인 뒤에 팀과 함께 저장해요');SHARE_ST.ok=null;await syncShared(false);if(SHARE_ST.ok)toast('팀과 맞췄어요')},
  async apicheck(d){CONNMSG[d.id]=null;toast('확인하고 있어요');try{const j=await localApi('/api/check',{id:d.id});CONNMSG[d.id]={ok:true,t:j.message}}catch(e){CONNMSG[d.id]={ok:false,t:e.message}}await Promise.all([loadConn(),loadProviders()])},
  async aiimg(d){const b=bk(d.id);if(!b||ui.imgBusy)return;ui.imgBusy=true;toast(imgAi()==='gpt'?'GPT가 그림을 그리고 있어요… 1분쯤 걸려요':'그림을 만들고 있어요');try{const j=await localApi('/api/image',{hid:b.hid,ai:imgAi()});if(!/^data:image\/jpeg;base64,/.test(j.image))throw new Error('그림을 받지 못했어요.');modal('AI 시안 그림',`<img src="${esc(j.image)}" alt="AI가 만든 시안 그림" style="width:100%;border-radius:10px"><p class="small muted mt2">AI가 만든 <b>시안</b>이에요. 실제 작품이나 현장 사진처럼 쓰지 마세요.</p>`,`<a class="btn ok" href="${esc(j.image)}" download="gongmyeong_ai_draft.jpg" style="text-decoration:none">저장</a>`)}catch(e){toast(e.message)}ui.imgBusy=false},
- aiset(d){setAiPref({...aiPref(),[d.role]:d.id,off:false});render()},
+ aiset(d){setAiPref({...aiPref(),[d.role]:d.id,off:false});render();if(ui.myAi)myAiModal()},
+ async myai(){if(!PROV.length)await loadProviders();myAiModal()},
  wreset(d){ui.wiz[d.t]=newWiz();render()},
  stage(d){const b=bk(d.id);if(b.flags.some(f=>f.type==='diff'&&!f.resolved)){toast('‘입력과 다름’을 먼저 확인해 주세요');ui.rtab='fact';render();return}b.status=d.to;b.log.push({at:today(),t:'매니저 확인 완료'});save();render()},
  editb(d){editModal(bk(d.id))},
@@ -3342,9 +3699,12 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  igask(d){igAsk(bk(d.id))},iggo(d){closeModal();igPost(bk(d.id))},igrefresh(){IGST=null;render()},
  async igconnect(){const w=window.open('','_blank');/* 누른 순간 빈 창을 먼저 연다: 기다린 뒤 열면 막혀서 이 화면이 넘어가 버린다 */try{const j=await localApi('/api/igconnect',{});if(w){w.opener=null;w.location.href=j.url}else location.href=j.url;toast('연결 창에서 허용한 뒤, 이 화면에서 ‘연결 다시 확인’을 눌러요')}catch(e){if(w)w.close();toast(e.message)}},
  async igdisc(){if(!confirm('인스타 계정 연결을 해제할까요? 다시 연결하기 전까지는 올릴 수 없어요.'))return;try{await localApi('/api/igdisconnect',{});IGST=null;render();toast('연결을 해제했어요')}catch(e){toast(e.message)}},
+ chatchip(d){const b=bk(d.id);if(b)planChatSend(b,d.q)},chatok(d){const b=bk(d.id);if(b)planChatApply(b,+d.i)},chatundo(d){const b=bk(d.id);if(b)planChatUndo(b,+d.i)},
+ chatno(d){const m=bk(d.id)?.planChat?.[+d.i];if(m){m.state='cancel';save();render();chatDown()}},
  planedit(d){planEditModal(bk(d.id))},planai(d){runPlanAgent(bk(d.id))},plancopy(d){copy(planText(bk(d.id)))},
  planprint(d){const b=bk(d.id),w=window.open('','_blank');if(!w)return toast('새 창이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요');
-  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc('원데이 클래스 개설 기획안 - '+b.title)}</title><style>${PAPER_CSS_TXT}@page{size:A4;margin:16mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper{box-shadow:none;padding:0;max-width:none}.paper h2{break-after:avoid}.paper tr{break-inside:avoid}</style></head><body>${planPaper(b)}</body></html>`);
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc('원데이 클래스 개설 기획안 - '+b.title)}</title><style>${PAPER_CSS_TXT}@page{size:A4;margin:16mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.paper{box-shadow:none;padding:0;max-width:none}.paper h2{break-after:avoid}.paper tr{break-inside:avoid}
+</style></head><body>${planPaper(b)}</body></html>`);
   w.document.close();w.focus();setTimeout(()=>w.print(),400)},
  copypost(d){copy(bk(d.id).post)},copytags(d){copy(bk(d.id).tags.join(' '))},
  reply(d){
@@ -3372,7 +3732,7 @@ document.addEventListener('click',e=>{if(ui.aiOpen&&!e.composedPath().includes($
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.aiOpen){ui.aiOpen=false;renderDock()}if(e.key==='Escape'&&ui.navOpen){ui.navOpen=false;renderSide()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset)}});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape')closeModal();
+ if(e.key==='Escape'&&$('#modal').classList.contains('on'))askClose();
  if(e.key==='Enter'){const el=e.target;
   if(el.closest&&el.closest('#gate')){const b=$('#gate [data-act]');if(b&&!b.disabled)b.click()}
   else if(el.matches&&el.matches('.qcard input[data-w]')){ACT.wnext()}}
@@ -3394,8 +3754,8 @@ document.addEventListener('change',e=>{
  if(D.change==='appst'){patchOrder(D.id,{status:el.value},D.v,'applications');return}
  if(D.change==='ocourier'){patchOrder(D.id,{courier:el.value.trim()||null},D.v);return}
  if(D.change==='otrack'){patchOrder(D.id,{tracking_no:el.value.trim()||null},D.v);return}
- if(D.change==='aicompare'){setAiPref({...aiPref(),compare:el.checked});render();return}
- if(D.change==='aioff'){setAiPref({...aiPref(),off:el.checked});render();return}
+ if(D.change==='aicompare'){setAiPref({...aiPref(),compare:el.checked});render();if(ui.myAi)myAiModal();return}
+ if(D.change==='aioff'){setAiPref({...aiPref(),off:el.checked});render();if(ui.myAi)myAiModal();return}
  if(D.change==='elder'){S.elderId=el.value;save();render();return}
  if(D.change==='wcls'){const W=ui.wiz.class,c=cls(el.value);if(!W)return;if(c)fillFromClass(W,c);else W.d.cid='';render();return}
  if(D.change==='gpid'){const f=$('form[data-form=gdet]'),cp=f&&prd(f.dataset.id);if(cp){gdetRead(f,cp);save()}ui.gpid=el.value;render();return}
@@ -3407,7 +3767,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.name==='msg'&&e.target.closest('[data-form=bot]')){e.preventDefault();e.target.form.requestSubmit()}});
 document.addEventListener('keydown',e=>{const t=e.target;if(!t.closest||!t.closest('#helpbot'))return;
- if(e.key==='Escape'){ui.helpOpen=false;renderHelp();$('#helpbot .helppill')?.focus();return}
+ if(e.key==='Escape'){ui.helpOpen=false;renderHelp();(innerWidth>900?$('.hbtop'):$('.hbface'))?.focus();return}
  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&t.name==='msg'){e.preventDefault();t.form.requestSubmit()}});
 document.addEventListener('input',e=>{if(e.target.name==='msg'&&e.target.closest&&e.target.closest('#helpbot'))ui.helpDraft=e.target.value});
 document.addEventListener('submit',e=>{
@@ -3416,11 +3776,12 @@ document.addEventListener('submit',e=>{
  if(f.dataset.form==='chcode'){chPw(fd);return}
  if(f.dataset.form==='addacct'){addAcct(fd);return}
  if(f.dataset.form==='addstaff'){addStaff(f,fd);return}
+ if(f.dataset.form==='planchat'){const b=bk(f.dataset.id);if(b)planChatSend(b,fd.get('msg'));return}
  if(f.dataset.form==='planedit'){const b=bk(f.dataset.id);if(!b)return;readPlanForm(f,fd,b);b.log.push({at:today(),t:'기획안 고침'});save();closeModal();render();toast('기획안을 저장했어요');return}
  if(f.dataset.form==='staffpw'){setStaffPw(fd,f.dataset.id);return}
  if(f.dataset.form==='acctpw'){setAcctPw(fd,f.dataset.id);return}
 
- if(f.dataset.form==='sblogin'){sbToken('password',{email:String(fd.get('email')).trim(),password:String(fd.get('pw'))}).then(()=>loadOnline(),e=>toast(e.message));return}
+ if(f.dataset.form==='sblogin'){sbToken('password',{email:String(fd.get('email')).trim(),password:String(fd.get('pw'))}).then(()=>{if($('#modal #sbf'))closeModal();loadOnline()},e=>toast(e.message));return}
  if(f.dataset.form==='answer'){saveAnswer(fd,f.dataset.id,f.dataset.v||'',e.submitter);return}
  if(f.dataset.form==='shop'){saveShop(fd,f.dataset.id,f.dataset.v||'');return}
  if(f.dataset.form==='gdet'){const p=prd(f.dataset.id);if(!p)return;gdetRead(f,p);const g=e.submitter?.value;if(g==='ai'){if(gdet(p).ai&&!confirm('AI로 다시 쓰면 지금 고친 글이 새 초안으로 바뀌어요. 다시 쓸까요?'))return;save();gdetAi(p);return}if(g==='up'){save();gdetUp(p);return}save();render();toast('저장했어요');return}

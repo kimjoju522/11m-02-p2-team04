@@ -60,8 +60,11 @@
   const isLiquor = (p) => p.product_type === '술' || p.item_id === 'hahyangju';
   /* 견본(기획 예시) 상품은 주문서·결제 수단까지 미리 보여 주고, 마지막 결제는 막는다. 정식 판매(is_sample 해제) 뒤에만 실제 주문·결제. 술은 미리보기도 하지 않는다 */
   const demoBuy = (p) => !!(p && p.is_sample && p.price && !isLiquor(p));
-  const priceText = (p) => (p.is_sample ? (p.price ? '예정가 ' + won(p.price) : '판매 준비 중') : p.price ? won(p.price) : '가격 미정');
-  const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '' : '판매 중', kicker: `${esc(item(p.item_id).name)} 굿즈`, name: esc(p.title), price: esc(priceText(p)), like: p.id });
+  const priceText = (p) => (p.price ? won(p.price) : p.is_sample ? '판매 준비 중' : '가격 미정');
+  const offOf = (p) => (p.list_price && p.price && p.list_price > p.price ? Math.round((1 - p.price / p.list_price) * 100) : 0);
+  /* 목록 카드 가격: 할인하면 할인 전 가격(줄 긋기) · 할인율 · 할인가, 아니면 판매가만 */
+  const priceHtml = (p) => { const off = offOf(p); return off ? `<s class="pr-was">${won(p.list_price)}</s><span class="gd-off">${off}%</span> <b>${esc(priceText(p))}</b>` : esc(priceText(p)); };
+  const card = (p) => G.shopItem({ href: `#/goods/${esc(p.id)}`, img: p.images && p.images[0] ? esc(p.images[0]) : '', alt: esc(p.title), id: p.item_id, tag: p.is_sample ? '' : '판매 중', kicker: `${esc(item(p.item_id).name)} 굿즈`, name: esc(p.title), price: priceHtml(p), like: p.id });
 
   /* 종목 화면 '곁에 두기'에 쓰는 DB 상품 카드 */
   /* 종목 화면·전생 결과의 굿즈 카드. DB를 읽었으면 DB에 게시된 것만 (내린 상품은 예전 시안 카드로도 안 보인다).
@@ -74,7 +77,10 @@
   /* 상세페이지: DB 칸(Minji 설계, data/goods/README.md 2장 순서)을 그대로 그린다. 빈 칸은 건너뛴다 */
   const rowsOf = (v) => (Array.isArray(v) ? v : []).filter((r) => r && typeof r === 'object');
   const sec = (title, body) => (body ? `<section class="gd-sec">${title ? `<h3 class="gd-t">${tx(title)}</h3>` : ''}${body}</section>` : '');
-  const para = (v) => (v ? `<p>${tx(v)}</p>` : '');
+  /* 글 문단: 빈 줄로 나뉜 덩어리는 문단(<p>)으로, 문장은 <span class="sn">으로 감싼다.
+     가운데 정렬 칸(.gd-c)에서는 문장마다 한 줄씩 끊어 읽기 쉽게(style.css), 다른 곳은 그대로 이어서 보인다 */
+  const sents = (line) => line.split(/(?<=[.!?…]["'”’」』)\]]*)\s+/).filter(Boolean).map((t) => `<span class="sn">${esc(t)}</span>`).join(' ');
+  const para = (v) => (v ? String(v).split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean).map((b) => `<p>${b.split('\n').map(sents).join('<br>')}</p>`).join('') : '');
   const table = (pairs) => {
     const rows = pairs.filter(([, v]) => v != null && v !== '');
     return rows.length ? `<table class="gd-table"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${tx(k)}</th><td>${tx(v)}</td></tr>`).join('')}</tbody></table>` : '';
@@ -152,8 +158,10 @@
     im.dataset.src0 = im.dataset.src0 || im.getAttribute('src');
     const want = (o && o['사진']) || im.dataset.src0;
     if (im.getAttribute('src') === want) return;
-    im.onerror = () => { im.onerror = null; im.src = im.dataset.src0; };
+    const th = document.querySelector('.gd .g-th[data-gi="0"] img');
+    im.onerror = () => { im.onerror = null; im.src = im.dataset.src0; if (th) th.src = im.dataset.src0; };
     im.src = want;
+    if (th) th.src = want;
     if (g.scrollLeft) g.scrollTo({ left: 0, behavior: 'smooth' });
   }
   ['change', 'input'].forEach((ev) => document.addEventListener(ev, (e) => {
@@ -168,7 +176,7 @@
   const pickName = (o, text) => (o ? esc(o['이름']) + (o['입력'] && text ? ` · ${esc(text)}` : '') : '');
   function buyInner(p) {
     const { o, text, qty } = pick(p), hasOpt = optList(p).length > 0;
-    const label = p.is_sample ? '총 예정 금액' : '총 상품 금액';
+    const label = '총 상품 금액';
     if (hasOpt && !o) return `<p class="buy-empty">${optSteps(p).length ? '옵션' : '구성'}을 선택하면 여기에 담겨요</p><p class="buy-total"><span>${label}</span><b>0원</b></p>`;
     const sum = won(lineSum(p, o, qty));
     return `<div class="buy-line"><div class="buy-top"><p class="buy-name">${pickName(o, text) || tx(p.title)}</p>${hasOpt ? '<button type="button" class="buy-x" data-unpick aria-label="담은 구성 빼기">✕</button>' : ''}</div>
@@ -254,12 +262,27 @@
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) tabs.forEach((b) => { const el = document.getElementById(b.dataset.pane); if (el && el.getBoundingClientRect().top < innerHeight * 0.6) now = b.dataset.pane; });
     tabs.forEach((b) => b.setAttribute('aria-current', String(b.dataset.pane === now)));
   }, { passive: true });
+  const gIdx = (g) => Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
+  const gGo = (g, i) => { const n = g.children.length; g.scrollTo({ left: ((i % n) + n) % n * g.clientWidth, behavior: 'smooth' }); };
   document.addEventListener('scroll', (e) => {
     const g = e.target.classList && e.target.classList.contains('gallery') ? e.target : null;
-    if (!g) return;
-    const i = Math.round(g.scrollLeft / Math.max(1, g.firstElementChild.getBoundingClientRect().width + 12));
-    g.parentElement.querySelectorAll('.g-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+    const w = g && g.closest('.g-wrap');
+    if (!w) return;
+    const i = gIdx(g);
+    w.querySelectorAll('.g-th').forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
   }, true);
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.g-th, .g-arrow');
+    const g = b && b.closest('.g-wrap') && b.closest('.g-wrap').querySelector('.gallery');
+    if (!g) return;
+    gGo(g, b.dataset.gi != null ? Number(b.dataset.gi) : gIdx(g) + Number(b.dataset.gstep));
+  });
+  document.addEventListener('mouseover', (e) => {
+    const b = e.target.closest && e.target.closest('.g-th');
+    if (!b || !matchMedia('(hover: hover) and (min-width: 901px)').matches) return;
+    const g = b.closest('.g-wrap').querySelector('.gallery');
+    if (gIdx(g) !== Number(b.dataset.gi)) gGo(g, Number(b.dataset.gi));
+  });
   /* 종목 화면 '만드는 과정': Supabase heritage_steps(누구나 읽기)를 그린 뒤 채운다. 못 읽거나 비어 있으면 칸을 숨긴 채 둔다.
      사진은 images/heritage/<종목>-<번호>.jpg|png 에 있는 것만 보이고(없으면 글만), 출처·이용허락을 사진 밑에 적는다. */
   G.after.push(async (name) => {
@@ -307,7 +330,7 @@
     const maker = HOLDER_PIC.includes(p.item_id)
       ? { src: `goods/${p.item_id}_artisan.webp`, alt: `${h.name} ${h.who || ''} 무형유산 보유자`.replace(/\s+/g, ' '), cap: `${h.name} ${h.who || ''} 무형유산 보유자`.replace(/\s+/g, ' ') }
       : { src: p.maker_photo || '', alt: `${h.name} 보유자의 작업 모습`, cap: p.maker_photo_credit || '' };
-    const liked = store.get('likes', []).includes(p.id);
+    const liked = G.likes().includes(p.id);
     const adult = isLiquor(p), ok = adult && G.adultOk && G.adultOk();
     const can = (!p.is_sample && p.price && (!adult || ok)) || demoBuy(p);
     const X = extraOf(p);
@@ -334,13 +357,13 @@
     }).join('');
     const box = rowsOf(p.box_contents).map((r) => `<li><b>${tx(r['구성품'])}${r['수량'] ? ` <small>× ${tx(r['수량'])}</small>` : ''}</b>${r['설명'] ? `<span>${tx(r['설명'])}</span>` : ''}</li>`).join('');
     const useBody = usage.length ? `<ol class="gd-steps">${usage.filter((r) => r['순서'] !== '-').map((r) => `<li><span>${tx(r['방법'])}</span></li>`).join('')}</ol>${usage.filter((r) => r['순서'] === '-').map((r) => `<p class="gd-note">${tx(r['방법'])}</p>`).join('')}` : '';
-    const off = p.list_price && p.price && p.list_price > p.price ? Math.round((1 - p.price / p.list_price) * 100) : 0;
+    const off = offOf(p);
     const imgs = p.images || [];
     /* 가격·배송 칸: 네이버 쇼핑처럼 할인 전 가격 → 할인율·판매가, 그 아래 배송 줄 */
     const priceBlk = (cls) => `<div class="${cls}">${off ? `<s>${won(p.list_price)}</s>` : ''}<p>${off ? `<span class="gd-off">${off}%</span>` : ''}<b>${esc(priceText(p))}</b></p></div>`;
     const infoRows = (shipLine(p) || p.is_sample) ? `<dl class="gd-dl">${shipLine(p) ? `<div><dt>배송</dt><dd>${tx(shipLine(p))}${X['배송 덧붙임'] ? `<small>${tx(X['배송 덧붙임'])}</small>` : ''}</dd></div>` : ''}${p.is_sample ? '<div><dt>판매</dt><dd>기획 예시라 아직 팔지 않아요</dd></div>' : ''}</dl>` : '';
     const parts = [
-      imgs.length ? `<div class="g-wrap"><div class="gallery">${imgs.map((src, i) => `<img src="${esc(src)}" alt="${esc(p.title)} 사진 ${i + 1}">`).join('')}</div>${imgs.length > 1 ? `<p class="g-dots" aria-hidden="true">${imgs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</p>` : ''}</div>` : '',
+      imgs.length ? `<div class="g-wrap${imgs.length > 1 ? ' many' : ''}"><div class="g-stage"><div class="gallery">${imgs.map((src, i) => `<img src="${esc(src)}" alt="${esc(p.title)} 사진 ${i + 1}">`).join('')}</div>${imgs.length > 1 ? '<button type="button" class="g-arrow prev" data-gstep="-1" aria-label="이전 사진">‹</button><button type="button" class="g-arrow next" data-gstep="1" aria-label="다음 사진">›</button>' : ''}</div>${imgs.length > 1 ? `<div class="g-thumbs" aria-label="사진 미리보기">${imgs.map((src, i) => `<button type="button" class="g-th" data-gi="${i}" aria-label="사진 ${i + 1} 보기"${i ? '' : ' aria-current="true"'}><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>` : '',
       `<div class="gd-sum"><p class="gd-store">${esc(h.name)} × 공명</p><h2 class="gd-sum-t">${tx(p.title)}</h2>${p.full_name ? `<p class="gd-full">${tx(p.full_name)}</p>` : ''}${p.subtitle ? `<p class="gd-sum-s">${tx(p.subtitle)}</p>` : ''}
         ${priceBlk('gd-price')}${infoRows}</div>`,
       `<nav class="gd-tabs" aria-label="상품 안내"><button type="button" data-pane="gd-info" aria-current="true">상세정보</button><button type="button" data-pane="gd-spec">상품정보</button><button type="button" data-pane="gd-qna">문의</button><button type="button" data-pane="gd-ship">배송/교환</button></nav>`,
@@ -352,7 +375,7 @@
       block('포인트', '이 물건만의 이야기', points + (swatch ? `<ul class="gd-swatch">${swatch}</ul>` : '')), pic(),
       block('문양', '담긴 무늬와 뜻', motifs, 'cream'),
       block('만든 사람', '만든 사람', (maker.src ? `<figure class="gd-img"><img src="${esc(maker.src)}" alt="${esc(maker.alt)}" loading="lazy">${maker.cap ? `<figcaption class="gd-cap">${tx(maker.cap)}</figcaption>` : ''}</figure>` : '') + para(p.story_maker)),
-      block('과정', '만드는 과정', steps(rowsOf(p.process_steps), '단계', '설명')),
+      /* 2026-12-15 사용자 요청: 굿즈 상세에서는 '만드는 과정' 칸을 뺀다 */
       block('사용 장면', '이럴 때 곁에', cards(rowsOf(p.use_scenes), '장면'), 'cream'), pic(),
       block('추천', '이런 분께 권해요', cards(rowsOf(p.recommend_for), '내용')),
       block('상자', '상자를 열면', box ? `<ol class="gd-steps gd-box">${box}</ol>` : '', 'cream'),
@@ -408,7 +431,7 @@
   G.pages.goods = (id) => {
     if (!goodsReady) return `<div class="svc">${id ? back('#/goods', '굿즈샵') : G.head('굿즈샵')}${ulimiAlley.html('상품을 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp')}</div>`;
     const p = products.find((x) => x.id === id);
-    if (p) return goodsDetail(p) + (p.price ? `<div class="svc">${G.payHtml('goods', p.price, p.is_sample ? '예정가 {w}으로 팔리면' : '1개 {w}을 결제하면')}</div>` : '');
+    if (p) return goodsDetail(p) + (p.price ? `<div class="svc">${G.payHtml('goods', p.price, p.is_sample ? '1개 {w}에 팔리면' : '1개 {w}을 결제하면')}</div>` : '');
     if (id) return dbOk ? G.pages.missing() : base.goods(id);   /* DB에서 내린 상품은 예전 시안 상세로도 열리지 않게 */
     const ids = products.map((x) => x.id).concat(dbOk ? D.products.map((x) => x.id) : []);   /* DB를 읽었으면 시안 카드는 하나도 안 붙인다 */
     return base.goods(undefined, products.map(card).join(''), { ids, sample: products.length > 0 && products.every((x) => x.is_sample) });
@@ -422,7 +445,7 @@
     const p = products.find((x) => x.id === id);
     const demo = demoBuy(p);
     if (!p || (p.is_sample && !demo) || !p.price) return G.pages.missing();
-    if (!session.get() && !demo) {
+    if (!session.get()) {   /* 견본 상품도 로그인·회원가입을 해야 주문서가 열린다(사용자 결정 2026-12-14) */
       store.set('after', '#/order/' + id);
       return `<div class="svc narrow">${G.head('로그인하면 주문할 수 있어요')}<div class="stack"><a class="cta" href="#/login">로그인 · 회원가입</a></div></div>`;
     }
@@ -897,7 +920,8 @@
   /* 시연 클래스 '나만의 은반지 만들기'(c-jogak)는 2026-12-13 사용자 요청으로 내림. 다시 보이려면 id 를 넣는다.
      원데이 클래스 6개는 2026-12-13 사용자 요청("신청할 수 있게 열어줘")으로 DB 클래스로 열었다(supabase/migrations/20261213220200_open_oneday_classes.sql).
      신청은 applications 표에 들어가 운영 매니저 웹 '클래스 신청'에 뜬다 */
-  const SHOW_CLASSES = ['c-somokjang', 'c-changhojang', 'c-dancheongjang', 'c-daegojang', 'c-mopiljang', 'c-hahyangju'];
+  /* 2026-12-15 사용자 요청: 대고장 클래스는 내리고, 조각장 '나만의 은반지 만들기'(c-jogak)는 다시 올림 */
+  const SHOW_CLASSES = ['c-jogak', 'c-somokjang', 'c-changhojang', 'c-dancheongjang', 'c-mopiljang', 'c-hahyangju'];
   async function loadClasses() {
     let rows = [];
     const taken = {};
@@ -946,22 +970,25 @@
       <div class="stack"><a class="btn red wide" href="#/classes">다른 클래스 보기</a>${G.alertBtn && c.item ? G.alertBtn(c.item) : ''}</div>`;
     if (!session.get()) {
       store.set('after', '#/apply/' + id);
-      return `<h1>로그인하면 신청할 수 있어요</h1><div class="stack"><a class="btn red wide" href="#/login">로그인 · 회원가입</a></div>`;
+      return `<div class="svc narrow">${back('#/classes/' + esc(id), '클래스')}${G.head('로그인하면 신청할 수 있어요', esc(c.name))}<div class="stack"><a class="cta" href="#/login">로그인</a><a class="cta line" href="#/signup">회원가입</a></div></div>`;
     }
-    return `${back('#/classes/' + esc(id), '클래스')}<h1>클래스 신청</h1><div class="box"><b>${esc(c.name)}</b></div>
-    <form id="applyForm" class="form" data-id="${esc(c.id)}">
-      <label>인원<input name="people" type="number" min="1" max="${Math.min(10, c.left == null ? 10 : c.left)}" value="1" required></label>
-      <label>이름<input name="name" maxlength="40" autocomplete="name" required></label>
-      <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" value="${esc((myProfile && myProfile.phone) || '')}" required></label>
-      <label>남길 말 (선택)<input name="message" maxlength="500"></label>
-      <p class="sub">클래스 안내와 연락을 위해 이름·연락처를 저장하고, 담당 직원만 봐요. 담당자가 연락해서 확정해요. 결제는 아직 받지 않아요.</p>
+    /* 신청서: 주문서처럼 가운데 좁은 칸(최대 760px). 휴대폰에서는 화면 폭에 맞춘다 */
+    const when = c.startsAt ? new Date(c.startsAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+    return `<div class="svc narrow apply">${back('#/classes/' + esc(id), '클래스')}${G.head('클래스 신청', '담당자가 연락해서 확정해요. 결제는 아직 받지 않아요.')}
+    <div class="ap-cls"><b>${esc(c.name)}</b><span>${[when, c.place, c.price != null ? Number(c.price).toLocaleString('ko-KR') + '원' : ''].filter(Boolean).map(esc).join(' · ')}</span></div>
+    <form id="applyForm" class="form ap-form" data-id="${esc(c.id)}">
+      <label class="ap-n">인원<input name="people" type="number" min="1" max="${Math.min(10, c.left == null ? 10 : c.left)}" value="1" required></label>
+      <div class="ap-two"><label>이름<input name="name" maxlength="40" autocomplete="name" required></label>
+      <label>연락처<input name="phone" inputmode="tel" autocomplete="tel" pattern="[0-9\\-]{9,20}" placeholder="010-0000-0000" value="${esc((myProfile && myProfile.phone) || '')}" required></label></div>
+      <label>남길 말 (선택)<textarea name="message" maxlength="500" rows="3" placeholder="궁금한 점이나 미리 알려 줄 것을 적어 주세요"></textarea></label>
+      <div class="ap-agree"><p class="sub">클래스 안내와 연락을 위해 이름·연락처를 저장하고, 담당 직원만 봐요.</p>
       <label class="check"><input type="checkbox" required> 위 내용에 동의해요 (필수)${pol('privacy')}</label>
       ${c.item === 'hahyangju' ? '<label class="check"><input type="checkbox" required> 참가하는 사람 모두 만 19세 이상이에요 (필수)</label>' : ''}
-      <p class="sub">취소와 환불은 ${pol('refund').trim().replace('자세히 보기', '환불 규정')}을 따라요.</p>
-      <button class="btn red wide">신청하기</button>
-    </form>`;
+      <p class="sub">취소와 환불은 ${pol('refund').trim().replace('자세히 보기', '환불 규정')}을 따라요.</p></div>
+      <button class="cta">신청하기</button>
+    </form></div>`;
   };
-  /* ── 마이페이지 (v48 의 오른쪽 서랍) ── 신청한 클래스 · 들은 클래스 · 주문한 굿즈 */
+  /* ── 마이페이지 (v48 의 오른쪽 서랍) ── 신청한 클래스 · 들은 클래스 · 주문한 굿즈 · 찜(2026-12-14) */
   let mpTab = 'upcoming';
   const mp = () => $('#mypage');
   const md = (v) => esc(String(v).slice(5, 10).replace('-', '.'));
@@ -969,8 +996,19 @@
   const EMPTY = {
     upcoming: '아직 신청한 클래스가 없어요.<br><a href="#/classes">원데이 클래스 보러 가기</a>',
     attended: '다녀온 클래스가 여기에 쌓여요.<br>담당자가 참여 완료로 바꾸면 후기를 남길 수 있어요.',
-    order: '아직 주문한 굿즈가 없어요.<br><a href="#/goods">굿즈샵 보러 가기</a>'
+    order: '아직 주문한 굿즈가 없어요.<br><a href="#/goods">굿즈샵 보러 가기</a>',
+    like: '아직 찜한 게 없어요.<br>클래스나 굿즈 사진의 ♡ 를 누르면 여기 모여요.<br><a href="#/classes">원데이 클래스</a> · <a href="#/goods">굿즈샵</a>'
   };
+  /* 찜 한 칸: 찜한 id 가 클래스인지 굿즈인지 찾아 이름·종목·금액을 보여 준다. 내려간 상품이면 목록에서 뺀다 */
+  function likeRec(id) {
+    const c = D.classes.find((x) => x.id === id && !x.example);
+    if (c) return `<div class="rec"><span class="k">원데이 클래스 · ${esc(item(c.item).name)}</span><span class="st">${c.price != null ? won(c.price) : '금액 미정'}</span>
+      <h4>${esc(c.name)}</h4><div class="acts"><a href="#/classes/${esc(c.id)}">클래스 보기</a><button type="button" data-mp="unlike" data-id="${esc(c.id)}">찜 풀기</button></div></div>`;
+    const p = products.find((x) => x.id === id);
+    if (p) return `<div class="rec"><span class="k">굿즈 · ${esc(item(p.item_id).name)}</span><span class="st">${esc(priceText(p))}</span>
+      <h4>${esc(p.title)}</h4><div class="acts"><a href="#/goods/${esc(p.id)}">상품 보기</a><button type="button" data-mp="unlike" data-id="${esc(p.id)}">찜 풀기</button></div></div>`;
+    return '';
+  }
   function appRec(a) {
     const c = a.classes || {}, gone = a.status === 'canceled', rv = myReviews.find((r) => r.application_id === a.id);
     let acts = '';
@@ -990,13 +1028,14 @@
     const d = mp();
     if (!d) return;
     const apps = myApps || [], orders = myOrders || [];
-    const c = { upcoming: apps.filter((a) => ACTIVE_APP.includes(a.status)).length, attended: apps.filter((a) => a.status === 'attended').length, order: orders.filter((o) => !['canceled', 'refunded'].includes(o.status)).length };
+    const c = { upcoming: apps.filter((a) => ACTIVE_APP.includes(a.status)).length, attended: apps.filter((a) => a.status === 'attended').length, order: orders.filter((o) => !['canceled', 'refunded'].includes(o.status)).length, like: G.likes().map(likeRec).filter(Boolean).length };
     Object.keys(c).forEach((k) => { $('#c-' + k).textContent = c[k]; });
     d.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === mpTab)));
     const maek = myApps && myOrders ? orders.filter((o) => PAID_ORDER.includes(o.status)).reduce((t, o) => t + orderShare(o), 0) + apps.filter((a) => PAID_APP.includes(a.status)).reduce((t, a) => t + appShare(a), 0) : 0;
     const mk = $('#mp-maek');
     if (mk) mk.innerHTML = `<span>내가 이은 맥<small>지금까지 무형유산 보유자께 전한 금액</small></span><b>${won(maek)}</b>`;
     $('#mp-who').textContent = (myProfile && myProfile.nickname ? myProfile.nickname + ' · ' : '') + ((session.get() || {}).email || '');
+    if (mpTab === 'like') { const l = G.likes().map(likeRec).filter(Boolean); $('#mp-list').innerHTML = l.length ? l.join('') : `<div class="mp-empty">${EMPTY.like}</div>`; return; }
     if (!myApps || !myOrders) { $('#mp-list').innerHTML = ulimiAlley.html('신청·주문 내역을 가져오는 중이에요', '울림이가 들고 오고 있어요…', 'images/ulimi-run.webp'); return; }
     const list = mpTab === 'order' ? orders.map(orderRec) : apps.filter((a) => (mpTab === 'attended') === (a.status === 'attended')).map(appRec);
     $('#mp-list').innerHTML = list.length ? list.join('') : `<div class="mp-empty">${EMPTY[mpTab]}</div>`;
@@ -1034,6 +1073,7 @@
       if (!b) return;
       const id = b.dataset.id, act = b.dataset.mp;
       if (act === 'logout') { mpBox.close(); return G.actions.logout(); }
+      if (act === 'unlike') { G.store.set(G.likeKey(), G.likes().filter((x) => x !== id)); toast('찜을 풀었어요'); paintMy(); return G.render(false); }
       if (act === 'review') {
         const box = document.createElement('textarea');
         box.placeholder = '어땠나요? 한두 줄이면 충분해요';
@@ -1298,3 +1338,24 @@
   if (/^#\/(goods|items)/.test(location.hash)) G.render(false);   /* app.js 가 먼저 그린 시안 화면을 바로 '불러오는 중'으로 */
   start();
 })();
+
+/* 맨 위 줄 왼쪽 '뒤로' 버튼 (2026-12-15): 공명 안에서 옮겨 다닌 적이 있으면 바로 전 화면으로,
+   처음 들어온 화면이면(인스타 링크 등으로 바로 들어옴) 공명 밖으로 나가지 않고 위 단계(상세 → 목록, 목록 → 처음 화면)로 */
+(() => {
+  const btn = document.getElementById('back-btn');
+  if (!btn) return;
+  let depth = Number(sessionStorage.getItem('gm_depth')) || 0, going = false;
+  addEventListener('hashchange', () => {
+    depth = going ? Math.max(0, depth - 1) : depth + 1;
+    going = false;
+    sessionStorage.setItem('gm_depth', String(depth));
+  });
+  const up = () => {
+    const parts = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean);
+    return parts.length > 1 ? '#/' + parts[0] : '#/';
+  };
+  btn.addEventListener('click', () => {
+    if (depth > 0 && history.length > 1) { going = true; history.back(); } else location.hash = up();
+  });
+})();
+

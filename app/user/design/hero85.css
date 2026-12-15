@@ -194,3 +194,18 @@ body:not([data-view="home"]) .hero.hx.hx-85{ display: none; }
 .hero.hx.hx-85.peeking::after{ display: none; }
 @media (max-width: 720px){.hero.hx.hx-85::after{ background: linear-gradient(#fff 0, rgba(255,255,255,0) 26%); }}
 .hx-85.g3-ready .g3-load{ opacity: 0 !important; visibility: hidden; }.gate-hero .pk-snd{display:none}
+
+/* ── 킹 v103 에서 가져옴 (2026-12-15): 문 옆 '창호지를 뚫어 보세요', 장인 탭 위 안내, 휴대폰 버튼 자리 ── */
+.ch-poke{position:absolute;left:0;top:0;z-index:4;margin:0;padding:8px 14px;white-space:nowrap;pointer-events:none;background:rgba(255,255,255,.94);border:1px solid #000;color:#000;font-size:clamp(14px,1vw,16px);line-height:1.4;opacity:0;transition:opacity .45s}
+.ch-poke.on{opacity:1}
+.hx-85.peeking .ch-poke,.hx-85.flying .ch-poke{opacity:0}
+.hx-85 .ch-tabhint{position:absolute;left:clamp(12px,5vw,96px);bottom:calc(100% + 10px);margin:0;font-size:clamp(14.5px,1.05vw,17px);line-height:1.4;color:#000;text-shadow:0 0 10px #fff,0 0 4px #fff,0 0 2px #fff;pointer-events:none;white-space:nowrap;transition:opacity .3s}
+.hx-85.peeking .ch-tabhint,.hx-85.flying .ch-tabhint{opacity:0}
+@media (prefers-reduced-motion:reduce){.ch-poke,.hx-85 .ch-tabhint{transition:none}}
+@media (max-width:720px){
+  .hx-85 .ch-tabhint{left:12px;bottom:calc(100% + 8px);font-size:13.5px}
+  .hx-85 .ch-cta{bottom:calc(clamp(64px,10.5vh,90px) + 40px)}
+  .hx-85 #ch-reset{left:auto;right:12px;bottom:calc(100% + 96px);height:36px;font-size:13.5px}
+}
+/* 넓은 화면: 왼쪽 아래 '한지 새로 바르기'가 장인 탭 위 안내 글과 겹치지 않게 한 줄 위로 올린다 */
+@media (min-width:721px){.hx-85 #ch-reset{bottom:calc(100% + 46px)}}

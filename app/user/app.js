@@ -12,6 +12,10 @@
     set(k, v) { try { localStorage.setItem('gm_user_' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 화면은 돈다 */ } }
   };
 
+  /* 찜은 로그인한 회원만(사용자 결정 2026-12-14). 같은 컴퓨터를 여러 사람이 써도 섞이지 않게 회원마다 따로 둔다 */
+  const likeKey = () => 'likes_' + ((store.get('session', null) || {}).id || 'guest');
+  const likes = () => store.get(likeKey(), []);
+
   let toastTimer;
   function toast(m) {
     const t = $('#toast');
@@ -36,7 +40,9 @@
      이미지가 아직 없는 종목은 예전처럼 종목 유물 사진을 쓴다. 새 종목 이미지를 넣으면 CLASS_PIC 에 '종목: 사진 수'를 더한다.
      첫 장(<종목>.webp)은 목록 카드·상세 큰 사진, 나머지(<종목>-2.webp …)는 상세의 '수업 모습' 사진 */
   const CLASS_PIC = { jogakjang: 3, somokjang: 5, changhojang: 5, dancheongjang: 4, daegojang: 6, mopiljang: 3, hahyangju: 2 };
-  const classPic = (h) => (CLASS_PIC[h.id] ? `images/class/${h.id}.webp` : '');
+  /* 매니저 웹에서 클래스마다 올린 사진(detail.photo)이 있으면 그것을, 없으면 종목 예시 사진 (2026-12-15) */
+  const ownPic = (c) => (c && c.detail && /^https:\/\//.test(c.detail.photo || '') ? c.detail.photo : '');
+  const classPic = (h, c) => ownPic(c) || (CLASS_PIC[h.id] ? `images/class/${h.id}.webp` : '');
   /* 상세의 '수업 모습' 사진: 굿즈 상세처럼 사진 한 장 → 작은 제목·제목·설명 순서로, 알맞은 글 칸 바로 뒤에 놓는다.
      img: images/class/<종목>-<img>.webp, after: intro(이 클래스는) · plan(진행 순서) · who(누가 무엇을) · give(준비물) */
   /* 설명 글은 원래 클래스 내용(진행 순서·준비물·누가 무엇을·가져간 뒤에)에 있는 말로만 쓴다. 클래스 내용이 바뀌면 여기도 맞춘다 */
@@ -86,7 +92,15 @@
     mopiljang: { src: 'images/heritage/mopiljang-4.jpg', alt: '붓대에 촉을 끼워 완성한 붓 네 자루', credit: '대구무형유산전수교육관, 모필장 페이지 완성한 붓 네 자루 · 재사용 허락 미확인 · 내부 MVP 시연용' },
     hahyangju: { src: 'images/heritage/hahyangju-3.jpg', alt: '찐 쌀을 손으로 헤치는 모습', credit: '하향주 누리집 OUR ORIGIN 사진 · 재사용 허락 미확인 · 내부 MVP 시연용' }
   };
+  /* 종목 화면(소개 보기) 맨 위: 킹 v90 처럼 어두운 벽에 건 사진 세 점 — 보유자 사진과 작품 둘 (data-artisan.js, 2026-12-14) */
+  const DGMH = '대구무형유산전수교육관';
   const roomFig = (h) => {
+    const x = ((D.artisan || {}).room || {})[h.id];
+    if (x && x.gal && x.gal.length) {
+      const [main, ...rest] = x.gal;
+      return `<div class="room-gal"><figure class="gal-main"><span class="gal-mat"><img src="${esc(main[0])}" alt="${esc(main[1])}${main[2] ? ' — ' + esc(main[2]) : ''}"></span><figcaption><b>${esc(main[1])}</b><span>${main[2] ? esc(main[2]) + ' · ' : ''}사진: ${DGMH}</span></figcaption></figure>
+        <div class="gal-side">${rest.map(([f, t, d, ex]) => `<figure class="gal-f"><span class="gal-mat"><img src="${esc(f)}" alt="${ex ? esc(h.name) + ' 유형 예시 — ' + esc(t) : esc(x.who) + ' 보유자 작품 — ' + esc(t)}" loading="lazy"></span><figcaption><b>${esc(t)}</b><span>${esc(d)}${ex ? '' : ' · 사진: ' + DGMH}</span></figcaption></figure>`).join('')}</div></div>`;
+    }
     const r = ROOM_PIC[h.id];
     return r ? `<figure class="room-ph is-photo"><img src="${r.src}" alt="${esc(r.alt)}"><figcaption>${esc(r.credit)}</figcaption></figure>`
       : `<figure class="room-ph is-color"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"><figcaption>${credit(h)}</figcaption></figure>`;
@@ -112,7 +126,7 @@
   const classList = (list) => `<ul class="cls">${list.map(classRow).join('')}</ul>`;
   /* 카드 사진 오른쪽 위 찜 하트 (킹 브랜치 v84). label 은 이미 esc 한 이름 */
   const heart = (id, label) => {
-    const on = store.get('likes', []).includes(id);
+    const on = likes().includes(id);
     return `<button type="button" class="like" data-act="like" data-id="${esc(id)}" aria-pressed="${on}" aria-label="${label} ${on ? '찜 풀기' : '찜하기'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.7-7.6-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.7c0 5.5-7.6 10.2-7.6 10.2z"/></svg></button>`;
   };
   /* 굿즈 한 칸. 사진이 없으면 종목의 선 무늬를 그린다. o.like 가 있으면 찜 하트를 단다 */
@@ -131,7 +145,7 @@
     const seat = !past && c.left != null ? (c.left > 0 ? ` · <b>남은 자리 ${c.left}</b>` : ' · 자리가 찼어요') : '';
     /* 킹 v85 표기: 1.17 (일) 14:00 */
     const at = c.startsAt ? `${seoul(c.startsAt, { month: 'numeric' }).replace(/\D/g, '')}.${seoul(c.startsAt, { day: 'numeric' }).replace(/\D/g, '')} (${seoul(c.startsAt, { weekday: 'short' })}) ${seoul(c.startsAt, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}${seat}` : '날짜 미정 · 곧 열려요';
-    return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph${classPic(h) ? ' pic' : ''}"><img src="${classPic(h) || photo(h)}" alt="${classPic(h) ? esc(c.name) + ' 예시 이미지' : ''}" loading="lazy"></div>
+    return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph${classPic(h, c) ? ' pic' : ''}"><img src="${classPic(h, c) || photo(h)}" alt="${classPic(h, c) ? esc(c.name) + ' 예시 이미지' : ''}" loading="lazy"></div>
       <p class="k">원데이 · ${esc(h.name)}${tag ? ` <span class="stat${line}">${tag}</span>` : ''}</p><h3>${esc(c.name)}</h3><p class="when">${at}</p><p class="pr">${c.price != null ? `${won(c.price)}<small>1명</small>` : '금액 미정'}</p></a>${heart(c.id, esc(c.name))}</li>`;
   };
   const classGrid = (list) => {
@@ -143,17 +157,18 @@
   };
 
   /* 홈 '장인이 걸어온 길' (킹 브랜치 v84): 가운데 세로선 양옆으로 일곱 종목이 번갈아 놓인다.
-     사진은 장인 사진이 아니라 종목의 유형 예시(공공누리 제1유형) — 장인 사진은 사용 허락이 없어 쓰지 않는다 */
+     사진은 킹 v90 처럼 무형유산 보유자 사진(대구무형유산전수교육관, data-artisan.js — 사용자 결정 2026-12-14). 없으면 종목의 유형 예시 */
   const chainHtml = (s, h) => `<ol class="pc" aria-label="${esc(h.name)}이 이어져 온 길">${s.chain.map((c) => typeof c === 'string'
     ? `<li class="lk${c[0] === 'd' ? ' dash' : c[0] === 'g' ? ' gap' : ''}"${c[0] === 's' ? ' aria-hidden="true"' : ''}>${c[0] === 'g' ? `<i>${esc(c.slice(2))}</i>` : c[0] === 'd' ? '<i>아직 이어지지 않음</i>' : ''}</li>`
     : `<li class="nd${c[2] ? ' ' + c[2] : ''}"><b>${esc(c[0])}</b>${c[1] ? `<small>${esc(c[1])}</small>` : ''}</li>`).join('')}</ol>`;
   const storyHtml = () => `<section class="home-sec story" aria-labelledby="story-h">
       <header class="ls-head"><h2 id="story-h">이 선들은 손에서 손으로<br>이어져 왔습니다</h2>
         <p class="sub">집을 이룬 선 하나하나는 누군가 평생 그어 온 선입니다. 일곱 장인의 선이 어디서 와서, 지금 어디까지 이어져 있는지 따라가 봅니다.</p></header>
-      <div class="path" id="path"><div class="pt-line" aria-hidden="true"><i></i></div>${(D.story || []).map((s, i) => {
+      <div class="path" id="path"><div class="pt-line" aria-hidden="true"><i></i></div>${(D.story || []).slice().sort((a, b) => D.items.findIndex((h) => h.id === a.item) - D.items.findIndex((h) => h.id === b.item)).map((s, i) => {   /* 킹 v90: 첫 화면 종목 줄과 같은 순서 */
         const h = item(s.item);
         return `<article class="pt${i % 2 ? ' r' : ''}">
-          <figure class="pt-ph"><div class="pt-box"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}" loading="lazy"></div><figcaption>${credit(h)}</figcaption></figure>
+          ${((D.artisan || {}).story || {})[h.id] ? `<figure class="pt-ph has"><img src="${esc(D.artisan.story[h.id])}" alt="${esc(h.name)} 보유자 ${esc(s.who)}" loading="lazy"><figcaption>${esc(s.who)} ${esc(h.name)} 보유자 · 사진: 대구무형유산전수교육관</figcaption></figure>`
+            : `<figure class="pt-ph"><div class="pt-box"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}" loading="lazy"></div><figcaption>${credit(h)}</figcaption></figure>`}
           <div class="pt-mid" aria-hidden="true"><span class="pt-dot"></span><span class="pt-no">${String(i + 1).padStart(2, '0')}</span></div>
           <div class="pt-tx"><p class="pt-k">${esc(s.kind)}</p><h3>${esc(h.name)}<small>${esc(s.who)}</small></h3>
             <p class="pt-big">${esc(s.big)}</p>${chainHtml(s, h)}
@@ -171,48 +186,82 @@
   /* 출처 글은 사진 상자 아래에 둔다 (좁은 화면에서 사진에 겹치지 않게) */
   const figure = (h) => `<figure class="dt-fig"><div class="dt-ph"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}"></div><figcaption>${credit(h)}</figcaption></figure>`;
 
-  /* 첫 화면 '인스타그램 최근 게시물': 공명 공식 계정 gg_meon(사용자 확인 2026-12-13)의 최근 게시물 미리보기.
+  /* 첫 화면 '인스타그램 최근 게시물': 공명 공식 인스타 계정의 프로필과 최근 게시물 미리보기.
      api/insta 가 운영 매니저 웹이 연결한 계정의 최근 게시물(최대 6개)을 알려 준다. 누르면 인스타그램에서 열린다.
      게시물을 못 받으면 계정으로 가는 버튼과 안내만 보인다 */
-  let igUser = 'gg_meon';
-  let igPosts = null;   /* null: 아직 모름, []: 못 받음 */
-  /* 인스타에서 바로 못 받을 때(키가 없거나 연결이 끊김) 대신 보여 줄 게시물. 계정에 올라간 글 주소와 표지 사진(images/insta/).
-     새 글이 올라오면 앞에 한 줄 더한다. 키가 있으면 인스타에서 받은 최신 목록이 먼저 보인다 */
+  /* 2026-12-15 사용자 요청: 인스타 프로필 화면처럼(프로필 사진·계정 이름·게시물/팔로워/팔로우 수·소개·링크 + 3칸 격자).
+     api/insta 가 프로필과 최근 게시물(최대 9개)을 인스타에서 받아 오면 그것을, 못 받으면 아래 저장해 둔 값을 보여 준다.
+     계정은 gongmyeong.kr (사용자가 보낸 화면 2026-12-15, 예전 이름 gg_meon) */
+  const IG_PROFILE = { username: 'gongmyeong.kr', name: '공명', posts: 3, followers: 4, follows: 4,
+    bio: '공명(共鳴) — 손의 울림을 당신에게\n대구 무형유산 전승자의 이야기를 전합니다\n사라지기 전에, 알려지게.',
+    website: 'https://gongmyeong-web.vercel.app/past-life', picture: 'design/logo.png' };
+  /* 인스타에서 바로 못 받을 때 보여 줄 게시물(최신이 앞). 새 글은 키가 살아 있으면 자동으로 보인다 */
   const IG_SAVED = [
-    { link: 'https://www.instagram.com/p/DgykhkpDH39/', image: 'images/insta/DgykhkpDH39.webp', type: 'carousel', caption: '내가 무형문화유산이 된다면?' }
+    { link: '', image: 'images/insta/saved-1-eomtaejo.webp', type: 'carousel', caption: '소목장 보유자 엄태조' },
+    { link: '', image: 'images/insta/saved-2-kimyongun.webp', type: 'carousel', caption: '조각장 보유자 김용운' },
+    { link: '', image: 'images/insta/saved-3-pastlife.webp', type: 'carousel', caption: '전생의 나는 어떤 장인이었을까?' }
   ];
-  const igUrl = () => `https://www.instagram.com/${encodeURIComponent(igUser)}/`;
+  let igProfile = IG_PROFILE;
+  let igPosts = null;   /* null: 아직 모름 */
+  const igUser = () => igProfile.username;
+  const igUrl = () => `https://www.instagram.com/${encodeURIComponent(igUser())}/`;
+  const igNum = (v) => (v == null ? '' : Number(v).toLocaleString('ko-KR'));
   const igIcon = { carousel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12"/></svg>', video: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' };
+  const igHead = () => {
+    const p = igProfile, site = p.website ? p.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : '';
+    return `<div class="igp-pic"><img src="${esc(p.picture || IG_PROFILE.picture)}" alt="" referrerpolicy="no-referrer"></div>
+      <div class="igp-info">
+        <div class="igp-top"><h2 id="insta-h" class="igp-user">${esc(p.username)}</h2><a class="igp-follow" href="${igUrl()}" target="_blank" rel="noopener">인스타그램에서 보기</a></div>
+        <ul class="igp-nums"><li>게시물 <b>${igNum(p.posts)}</b></li><li>팔로워 <b>${igNum(p.followers)}</b></li><li>팔로우 <b>${igNum(p.follows)}</b></li></ul>
+        <div class="igp-bio">${p.name ? `<p class="igp-name">${esc(p.name)}</p>` : ''}${p.bio ? `<p>${esc(p.bio).replace(/\n/g, '<br>')}</p>` : ''}${site ? `<a class="igp-link" href="${esc(p.website)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>${esc(site)}</a>` : ''}</div>
+      </div>`;
+  };
   const igGrid = () => {
     if (igPosts === null) return '<p class="ig-empty">최근 게시물을 불러오고 있어요.</p>';
-    if (!igPosts.length) return `<p class="ig-empty">최근 게시물은 인스타그램 <a href="${igUrl()}" target="_blank" rel="noopener">@${esc(igUser)}</a>에서 볼 수 있어요.</p>`;
-    return `<ul class="ig-grid">${igPosts.map((p) => `<li><a href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="인스타그램 게시물 열기${p.caption ? ': ' + esc(p.caption) : ''}"><img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">${igIcon[p.type] ? `<span class="ig-type">${igIcon[p.type]}</span>` : ''}</a></li>`).join('')}</ul>`;
+    if (!igPosts.length) return `<p class="ig-empty">최근 게시물은 인스타그램 <a href="${igUrl()}" target="_blank" rel="noopener">@${esc(igUser())}</a>에서 볼 수 있어요.</p>`;
+    return `<ul class="ig-grid">${igPosts.map((p) => `<li><a href="${esc(p.link || igUrl())}" target="_blank" rel="noopener" aria-label="인스타그램 게시물 열기${p.caption ? ': ' + esc(p.caption) : ''}"><img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">${igIcon[p.type] ? `<span class="ig-type">${igIcon[p.type]}</span>` : ''}</a></li>`).join('')}</ul>`;
   };
   const igApply = () => {
     const sec = document.querySelector('[data-insta]');
     if (!sec) return;
-    sec.querySelectorAll('.insta-go').forEach((go) => { go.href = igUrl(); go.querySelector('b').textContent = '@' + igUser; });
+    const head = sec.querySelector('.igp');
+    if (head) head.innerHTML = igHead();
     const box = sec.querySelector('.ig-box');
     if (box) box.innerHTML = igGrid();
   };
-  fetch('api/insta').then((r) => (r.ok ? r.json() : {})).then((j) => { if (j && j.username) igUser = j.username; igPosts = Array.isArray(j && j.posts) && j.posts.length ? j.posts : IG_SAVED; igApply(); }).catch(() => { igPosts = IG_SAVED; igApply(); });
+  fetch('api/insta').then((r) => (r.ok ? r.json() : {})).then((j) => {
+    const live = j && j.profile && j.profile.username ? j.profile : null;
+    if (live) igProfile = { ...IG_PROFILE, ...Object.fromEntries(Object.entries(live).filter(([, v]) => v !== '' && v != null)) };
+    igPosts = Array.isArray(j && j.posts) && j.posts.length ? j.posts : IG_SAVED;
+    igApply();
+  }).catch(() => { igPosts = IG_SAVED; igApply(); });
 
   const pages = {
     /* v48 처음 화면: 소개 · 일곱 종목 · 인스타 모아 보기 */
     home() {
-      setTimeout(igApply, 0);   /* 화면이 그려진 뒤 인스타 계정 링크를 붙인다 */
-      /* 킹 v85 순서: 첫 화면 → 이어지는 선 → 소개 → 인스타 */
+      /* 킹 v85 순서: 첫 화면 → 이어지는 선 → 인스타 ('장인은 가까이 있고' 소개 칸은 빼기로 함, 2026-12-14) */
       return `${storyHtml()}
-      <section class="home-sec about" aria-labelledby="about-h">
-        <div><h2 id="about-h">장인은 가까이 있고,<br>만날 길이 여기 있습니다</h2></div>
-        <div class="tx">
-          <p>공명은 대구에서 무형유산을 이어 온 장인을 만나는 곳입니다. 열몇 살에 처음 연장을 잡던 날부터 오늘까지, 일곱 분이 걸어온 길을 글로 따라가 볼 수 있습니다.</p>
-          <p>그 길 끝에서는 장인을 직접 뵐 수 있습니다. 장인이 진행하는 원데이 클래스에서 한두 시간, 그 손길을 곁에서 보고 따라 만들어 봅니다.</p>
-        </div></section>
       <section class="home-sec ig" aria-labelledby="insta-h" data-insta>
-        <div class="insta-hd"><div><h2 id="insta-h">인스타그램 최근 게시물</h2><p class="sub">운영 매니저가 무형유산 보유자에게 확인하고 올린 홍보물이에요. 누르면 인스타그램에서 열려요.</p></div>
-          <a class="insta-go" href="${igUrl()}" target="_blank" rel="noopener">인스타그램 <b>@${esc(igUser)}</b> 보러 가기 ↗</a></div>
+        <div class="igp">${igHead()}</div>
+        <div class="igp-tab"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>게시물</span></div>
         <div class="ig-box">${igGrid()}</div></section>`;
+    },
+
+    /* 킹 v103 '장인 소개' (2026-12-15): 일곱 보유자를 한 화면에 모으고, 사진이나 소개 보기를 누르면 그 종목 화면이 열린다 */
+    jangin() {
+      const room = (D.artisan || {}).room || {};
+      return `<section class="svc jangin" aria-labelledby="jangin-h">${head('장인 소개', '대구에서 무형유산을 이어 온 일곱 분입니다. 사진이나 소개 보기를 누르면 그분이 걸어온 길을 볼 수 있습니다.').replace('<h2>', '<h2 id="jangin-h">')}
+        <ul class="jg-list">${D.items.map((h, i) => {
+          const x = room[h.id] || {}, ph = x.gal && x.gal[0] && x.gal[0][0], c = D.classes.find((k) => k.item === h.id), bio = ((D.cdet || {})[h.id] || {}).maker;
+          return `<li class="jg-card">
+            <a class="jg-ph" href="#/items/${h.id}" aria-label="${esc(h.name)} 소개 보기">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : ''}</a>
+            <div class="jg-tx">
+              <p class="jg-k"><span>${String(i + 1).padStart(2, '0')}</span>${esc(h.kind || '무형유산')}</p>
+              <h3>${esc(h.name)}<small>${h.who ? esc(h.who) + ' 보유자' : ''}</small></h3>
+              ${bio ? `<p class="jg-bio">${esc(bio)}</p>` : ''}
+              <div class="jg-btns"><a class="cta" href="#/items/${h.id}">${esc(h.name)} 소개 보기</a>${c ? `<a class="cta line" href="#/classes/${esc(c.id)}">원데이 클래스</a>` : ''}</div>
+            </div></li>`;
+        }).join('')}</ul></section>`;
     },
 
     items(id) {
@@ -257,10 +306,11 @@
         return `<div class="svc"><div class="dt-wrap"><article>
           ${back('#/classes', '원데이 클래스')}<p class="dt-k">${esc(h.name)} · ${esc(h.kind || '무형유산')} · 원데이 클래스${c.example ? ' · 예시' : isPast(c) ? ' · 지난 회차' : ''}</p>
           <h2>${esc(c.name)}</h2><p class="dt-lede">${esc(c.intro)}</p>
-          ${classPic(h) ? `<figure class="dt-fig cls-fig"><img src="${classPic(h)}" alt="${esc(c.name)} 예시 이미지"><figcaption>클래스 예시 이미지예요. 실제 수업 모습과 다를 수 있어요.</figcaption></figure>` : figure(h)}
+          ${classPic(h, c) ? `<figure class="dt-fig cls-fig"><img src="${classPic(h, c)}" alt="${esc(c.name)}${ownPic(c) ? '' : ' 예시 이미지'}"><figcaption>${ownPic(c) ? '이 클래스 사진이에요.' : '클래스 예시 이미지예요. 실제 수업 모습과 다를 수 있어요.'}</figcaption></figure>` : figure(h)}
           ${classMore(c, h, x, steps, give, bring)}
         </article><aside class="panel">${c.example ? '<p class="plain">날짜·금액·정원은 임시값이에요. 신청은 아직 받지 않아요.</p>' : ''}<dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-          <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' + (window.GM.alertBtn ? window.GM.alertBtn(h.id) : '') : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div></div>`;
+          <div class="btns">${c.example ? '<button class="cta" disabled>곧 열려요 · 신청 준비 중</button>' + (window.GM.alertBtn ? window.GM.alertBtn(h.id) : '') : isPast(c) ? '<button class="cta" disabled>지난 회차예요</button>' : c.left === 0 ? '<button class="cta" disabled>자리가 다 찼어요</button>' : `<a class="cta" href="#/apply/${esc(c.id)}">신청하기</a>`}<a class="cta line" href="#/ask/class/${esc(c.id)}">이 클래스 문의하기</a><a class="cta line" href="#/items/${h.id}">${esc(h.name)} 알아보기</a></div></aside></div>
+          ${!c.example && !isPast(c) && c.left !== 0 ? `<div class="buybar"><p><span>1명${c.left != null ? ' · 남은 자리 ' + c.left : ''}</span><b>${c.price != null ? won(c.price) : ''}</b></p><a class="cta" href="#/apply/${esc(c.id)}">신청하기</a></div>` : ''}</div>`;
       }
       return `<div class="svc">${head('원데이 클래스', `한두 시간, 무형유산 보유자에게 직접 배우고 만든 것을 들고 갑니다. 날짜와 남은 자리를 보고 고르세요. ${D.classes.some((c) => !c.example) ? '' : '아래는 화면을 보여 주는 예시예요.'}`)}<hr class="rule">
       ${classGrid(D.classes)}
@@ -273,7 +323,7 @@
         const p = D.products.find((x) => x.id === id);
         if (!p) return pages.missing();
         if (window.GOODS_DETAIL && window.GOODS_DETAIL[id]) return detailPage(p, window.GOODS_DETAIL[id]);
-        const h = item(p.item), liked = store.get('likes', []).includes(p.id);
+        const h = item(p.item), liked = likes().includes(p.id);
         const cls = D.classes.find((c) => c.item === h.id);
         return `<div class="svc"><div class="dt-wrap"><article>${back('#/goods', '굿즈샵')}<div class="gallery">${p.images.map((src, i) => `<img src="${src}" alt="${esc(p.name)} 사진 ${i + 1}">`).join('')}</div></article>
         <aside class="panel"><p class="plain"><b>${esc(h.name)} 굿즈</b></p><h2 class="pname">${esc(p.name)}</h2><p class="plain"><b>${esc(p.hook)}</b><br>${esc(p.desc)}</p>
@@ -367,8 +417,13 @@
       <ul class="pay-list">${s.parts.map(([k, l, v]) => `<li class="pay-${k}"><i aria-hidden="true"></i><span>${l}</span><b>${won(v)}</b><small>${pct(v)}</small></li>`).join('')}</ul>
       <p class="cd-fine">기획안의 가정 비율로 계산한 금액이에요. 연합회·보유자와 정산 비율을 정하면 바뀔 수 있어요.</p></section>`;
   };
-  /* 종목 화면 '걸어온 길' (킹 v87 글, 사진은 뺌) */
+  /* 종목 화면 '걸어온 길' (킹 v90 글과 사진, data-artisan.js). 없으면 킹 v87 글만 */
   const roadHtml = (h) => {
+    const x = ((D.artisan || {}).room || {})[h.id];
+    if (x && x.path) return `<section class="room-sec road"><h3>${esc(x.who)} 보유자가 걸어온 길</h3><div class="room-path">${x.path.map((p) => typeof p !== 'string'
+        ? `<figure class="path-ph${p.w ? ' ' + esc(p.w) : ''}"><span>${p.f.map((f) => `<img src="${esc(f)}" alt="${esc(p.c)}" loading="lazy">`).join('')}</span><figcaption>${esc(p.c)}<small>사진: ${esc(p.s)}</small></figcaption></figure>`
+        : `<p${p[0] === '“' ? ' class="q"' : ''}>${esc(p)}</p>`).join('')}</div>
+      <p class="road-src">출처: ${x.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p></section>`;
     const r = (D.road || {})[h.id];
     return r ? `<section class="room-sec road"><h3>${esc(r.who)} 보유자가 걸어온 길</h3>${r.path.map((p) => `<p${p[0] === '“' ? ' class="q"' : ''}>${esc(p)}</p>`).join('')}
       <p class="road-src">출처: ${r.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p></section>` : '';
@@ -424,13 +479,45 @@
     <section class="dt-sec" id="keep"><h3>곁에 두기 · 굿즈</h3>${cards ? `<div class="shop">${cards}</div>` : `<div class="dt-wait"><b>${esc(h.keep)}</b>준비하고 있어요.</div>`}</section>`;
   }
 
+  /* 로그인 먼저 하라는 창 (사용자 결정 2026-12-14): 클래스 신청·굿즈 구매·찜을 누르면, 로그인 안 했을 때 화면을 넘기지 않고 이 창을 띄운다.
+     로그인·회원가입을 마치면 누르려던 곳(after)으로 돌아간다 */
+  function askLogin(after, what) {
+    store.set('after', after);
+    let d = document.getElementById('login-ask');
+    if (!d) {
+      d = document.createElement('dialog');
+      d.id = 'login-ask';
+      d.className = 'login-ask';
+      d.setAttribute('aria-labelledby', 'la-h');
+      d.innerHTML = `<h2 id="la-h"></h2><p class="la-sub">공명 회원만 할 수 있어요. 가입은 이메일로 1분이면 끝나요.</p>
+        <div class="la-btns"><a class="cta" href="#/login">로그인</a><a class="cta line" href="#/signup">회원가입</a></div>
+        <button type="button" class="la-x" aria-label="닫기">닫기</button>`;
+      d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.la-x') || e.target.closest('.la-btns a')) d.close(); });
+      document.body.appendChild(d);
+    }
+    d.querySelector('#la-h').textContent = `로그인하면 ${what} 수 있어요`;
+    document.querySelectorAll('dialog[open]').forEach((x) => { if (x !== d) x.close(); });
+    if (!d.open) d.showModal();
+    d.querySelector('.la-btns a').focus();
+  }
+  /* 클래스 신청·굿즈 구매 링크는 로그인 안 했으면 넘어가지 않고 창을 띄운다(주소로 바로 들어오면 그 화면에서 안내) */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#/apply/"], a[href^="#/order/"]');
+    if (!a || store.get('session', null)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const href = a.getAttribute('href');
+    askLogin(href, href.startsWith('#/apply/') ? '클래스를 신청할' : '굿즈를 구매할');
+  }, true);
+
   const actions = {
     go(el) { location.hash = el.dataset.to; },
     like(el) {
-      const id = el.dataset.id, set = new Set(store.get('likes', []));
+      if (!store.get('session', null)) { askLogin(location.hash, '찜할'); return; }
+      const id = el.dataset.id, set = new Set(likes());
       const on = !set.has(id);
       on ? set.add(id) : set.delete(id);
-      store.set('likes', [...set]);
+      store.set(likeKey(), [...set]);
       render(false);
       if (el.classList.contains('like')) { const b = document.querySelector(`.like[data-id="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true }); }
       toast(on ? '찜했어요' : '찜을 풀었어요');
@@ -444,7 +531,7 @@
   };
 
   /* 상단 '처음으로 / …' 줄에 쓰는 이름. 둘째 값은 상세 화면 이름 */
-  const CRUMB = { classes: ['원데이 클래스', '클래스 상세'], goods: ['굿즈샵', '상품 상세'], items: ['일곱 종목'], order: ['주문서'], done: ['주문 완료'], orders: ['마이'], login: ['로그인'], signup: ['회원가입'], forgot: ['비밀번호 찾기'], reset: ['새 비밀번호'], welcome: ['가입 마무리'], profile: ['내 정보'], ask: ['문의하기'], adult: ['성인 인증'], news: ['인스타 모아 보기'], apply: ['클래스 신청'], policy: ['약관과 정책'] };
+  const CRUMB = { jangin: ['장인 소개'], classes: ['원데이 클래스', '클래스 상세'], goods: ['굿즈샵', '상품 상세'], items: ['일곱 종목'], order: ['주문서'], done: ['주문 완료'], orders: ['마이'], login: ['로그인'], signup: ['회원가입'], forgot: ['비밀번호 찾기'], reset: ['새 비밀번호'], welcome: ['가입 마무리'], profile: ['내 정보'], ask: ['문의하기'], adult: ['성인 인증'], news: ['인스타 모아 보기'], apply: ['클래스 신청'], policy: ['약관과 정책'] };
   function render(moved) {
     const [page = '', a, b] = location.hash.replace(/^#\/?/, '').split('/');
     const name = page || 'home';
@@ -466,7 +553,7 @@
   });
   window.addEventListener('hashchange', () => render(true));
   /* shop.js 가 화면과 동작을 더한다 */
-  window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, after: [] };
+  window.GM = { pages, actions, render, esc, item, glyph, motif, head, shopItem, back, toast, store, likes, likeKey, askLogin, after: [] };
   /* 첫 화면 3D(design/hall85.js, 킹 v85)가 읽는 것: 일곱 종목의 이름·한자·작품 사진, 한 줄 설명. '자세히 보기'는 종목 화면으로 간다 */
   Object.assign(window.GM, {
     paySplit, payHtml,

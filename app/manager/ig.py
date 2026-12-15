@@ -190,9 +190,30 @@ class IG:
         if not a:
             return {'ready': True, 'connected': False, 'reason': NOT_CONNECTED}
         expired = a.get('needs_reconnect') or int(a.get('expires_at') or 0) <= self.clock()
+        if not expired:
+            a['username'] = self.fresh_username(a)
         return {'ready': True, 'connected': not expired, 'username': a.get('username') or '',
                 'mode': '통합 로그인' if a.get('mode') == 'unified' else 'Instagram 로그인',
                 'reason': RECONNECT if expired else ''}
+
+    def fresh_username(self, a):
+        """인스타에서 계정 이름을 바꿨으면(예: gg_meon → gongmyeong.kr) 지금 이름을 물어 저장해 둔 이름도 바꾼다.
+        못 물으면(토큰 문제·인스타 응답 없음) 저장된 이름을 그대로 쓴다. 토큰·오류 문구는 남기지 않는다."""
+        old = str(a.get('username') or '')
+        try:
+            account_id = str(a.get('account_id') or '')
+            if not re.fullmatch(r'\d+', account_id):
+                return old
+            token = self.unseal(a.get('token') or '')
+            graph = FB_GRAPH if a.get('mode') == 'unified' else IG_GRAPH + '/' + VERSION
+            r = call('GET', '%s/%s?%s' % (graph, account_id, urllib.parse.urlencode({'fields': 'username', 'access_token': token})), timeout=8)
+            name = str(json.loads(r.body or b'{}').get('username') or '') if r is not None and r.status == 200 else ''
+            if re.fullmatch(r'[A-Za-z0-9._]{1,30}', name) and name != old:
+                self._rest('PATCH', '?id=eq.1', {'username': name}, 'return=minimal')
+                return name
+        except (IGError, ValueError, UnicodeDecodeError):
+            pass
+        return old
 
     # ── OAuth ──
     def make_state(self, who):

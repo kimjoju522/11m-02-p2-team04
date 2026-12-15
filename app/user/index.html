@@ -30,10 +30,12 @@
 <body data-view="home">
 <main class="page">
   <header class="topbar">
+    <button type="button" class="back-btn" id="back-btn" aria-label="이전 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>뒤로</span></button>
     <nav class="left menu" aria-label="주요 메뉴">
-      <a href="#/classes" data-tab="classes"><span class="mi">01</span>원데이 클래스</a>
-      <a href="#/goods" data-tab="goods"><span class="mi">02</span>굿즈샵</a>
-      <a href="past-life/" data-tab="test"><span class="mi">03</span>전생 테스트</a>
+      <a href="#/jangin" data-tab="jangin"><span class="mi">01</span>장인 소개</a>
+      <a href="#/classes" data-tab="classes"><span class="mi">02</span>원데이 클래스</a>
+      <a href="#/goods" data-tab="goods"><span class="mi">03</span>굿즈샵</a>
+      <a href="past-life/" data-tab="test"><span class="mi">04</span>전생 테스트</a>
     </nav>
     <a class="logo" href="#/" aria-label="공명 처음 화면으로"><img src="design/logo.png" alt="공명 共鳴"></a>
     <div class="right">
@@ -45,9 +47,9 @@
   <nav class="crumb" aria-label="현재 위치"><a href="#/">처음으로</a><span aria-hidden="true">/</span><span id="crumb-t"></span></nav>
   <!-- 첫 화면: 킹 브랜치 v85 '문살 너머, 일곱 장인의 방' (3D 마당 · 종목 탭 · 한지 들여다보기). 그리는 일은 design/hall85.js -->
   <section class="hero hx hx-85" id="gate-hero" aria-label="공명 — 창호 너머 일곱 장인의 방"><canvas id="g3d" aria-hidden="true"></canvas><p class="g3-load">선을 긋는 중</p><i id="ch-theme" data-theme="mono" hidden></i>
-    <div class="ch-lintel"><p class="ch-kick">맥이 끊기면, 역사 하나가 사라집니다</p><h1 class="ch-title">문살 너머,<br>일곱 장인의 방</h1></div><div class="ch-cta"><a href="#/classes">클래스 신청하기</a><a href="#/goods">굿즈 보러 가기</a><a href="past-life/">전생 테스트 시작</a></div>
+    <div class="ch-lintel"><p class="ch-kick">맥이 끊기면, 역사 하나가 사라집니다</p><h1 class="ch-title">문살 너머,<br>일곱 장인의 방</h1></div><div class="ch-cta"><a href="#/classes">클래스 신청하기</a><a href="#/goods">굿즈 보러 가기</a><a href="past-life/">전생 테스트 시작</a></div><p class="ch-poke">창호지를 뚫어 보세요</p>
     <div class="ch-rail" id="ch-rail"></div>
-    <div class="ch-sill"><nav class="g3-nav" id="g3-nav" aria-label="장인 고르기"></nav><button type="button" id="ch-reset">한지 새로 바르기</button></div>
+    <div class="ch-sill"><p class="ch-tabhint">버튼을 눌러 장인 분들의 방을 구경해 보세요</p><nav class="g3-nav" id="g3-nav" aria-label="장인 고르기"></nav><button type="button" id="ch-reset">한지 새로 바르기</button></div>
     <div class="ch-peek" id="ch-peek" aria-hidden="true"><div class="pk-scene" id="pk-scene"><i class="pk-bg"></i><canvas id="pk-cv"></canvas><img id="pk-img" alt=""><video id="pk-vid" muted loop playsinline preload="none" aria-hidden="true"></video></div><div class="pk-ytw" id="pk-ytw" aria-hidden="true"><div id="pk-yt"></div><div class="pk-ytc"></div></div></div>
     <div class="pk-ui" id="pk-ui" aria-hidden="true">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pk-torn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".009 .013" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="60" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="pk-rim" aria-hidden="true"><i></i></div><div class="pk-caps"><p class="pk-cap" aria-live="polite"></p><p class="pk-credit"></p></div>
@@ -65,7 +67,8 @@
   <div id="view" tabindex="-1"></div>
   <footer>
     <span>© 2026 공명:共鳴 — AX 크리에이티브 트랙 · 팀 공명<br>
-      작품 사진: <a href="https://www.emuseum.go.kr" target="_blank" rel="noopener">e뮤지엄</a>(국립중앙박물관·국립민속박물관·국립국악원·울주민속박물관 소장) · 공공누리 제1유형. 배경을 지우고 잘랐습니다. 대구 무형유산 보유자의 작품이 아닌 유형 예시입니다.<br>
+      작품 사진: <a href="https://www.emuseum.go.kr" target="_blank" rel="noopener">e뮤지엄</a>(국립중앙박물관·국립민속박물관·국립국악원·울주민속박물관 소장) · 공공누리 제1유형. 배경을 지우고 잘랐습니다. 종목을 보여 주는 유형 예시이며 대구 무형유산 보유자의 작품이 아닙니다.<br>
+      보유자 사진·작품 사진: 대구무형유산전수교육관 · 국가유산포털, 사진마다 출처를 함께 적었습니다.<br>
       운영: 팀 공명(대학생 프로젝트 · 시연용 서비스) · 실제 판매를 하지 않아 사업자등록번호·통신판매업 신고번호가 없습니다 · 호스팅: Vercel Inc.<br>
       <a href="#/policy/terms">이용약관</a> · <a href="#/policy/privacy"><b>개인정보 처리방침</b></a> · <a href="#/policy/refund">환불 규정</a> · <a href="#/ask">문의하기</a></span>
     <span>전통에 공명하다</span>
@@ -73,12 +76,13 @@
   <!-- 마이페이지 (v48: 오른쪽에서 열림). 내용은 shop.js 가 채운다 -->
   <dialog class="mypage" id="mypage" aria-labelledby="mp-h">
     <div class="mp-top"><h2 id="mp-h">마이페이지</h2><button class="mp-x" type="button" data-mp-close>닫기 ✕</button></div>
-    <p class="mp-lead">신청한 클래스와 주문한 굿즈를 여기서 확인하고 취소할 수 있어요.</p>
+    <p class="mp-lead">신청한 클래스와 주문한 굿즈를 여기서 확인하고 취소할 수 있어요. 찜한 클래스와 굿즈도 여기 모여요.</p>
     <p class="mp-maek" id="mp-maek"></p>
     <div class="mp-sum" role="tablist" aria-label="내 기록">
       <button type="button" role="tab" data-tab="upcoming" aria-selected="true"><b id="c-upcoming">0</b><span>신청한 클래스</span></button>
       <button type="button" role="tab" data-tab="attended" aria-selected="false"><b id="c-attended">0</b><span>들은 클래스</span></button>
       <button type="button" role="tab" data-tab="order" aria-selected="false"><b id="c-order">0</b><span>주문한 굿즈</span></button>
+      <button type="button" role="tab" data-tab="like" aria-selected="false"><b id="c-like">0</b><span>찜</span></button>
     </div>
     <div class="mp-list" id="mp-list" role="tabpanel"></div>
     <div class="mp-foot"><span><span id="mp-who"></span><br><a href="#/profile">내 정보 고치기</a> · <a href="#/ask">문의하기</a></span><button type="button" data-mp="logout">로그아웃</button></div>
@@ -89,11 +93,13 @@
 <script src="ulimi-alley.js"></script>
 <script src="data.js"></script>
 <script src="data-king.js"></script>
+<script src="data-artisan.js"></script>
 <script src="goods/detail.js"></script>
 <script src="app.js"></script>
 <script src="shop.js"></script>
 <script src="policy.js"></script>
-<!-- 3D 마당 (킹 v85, 유튜브·실루엣 뺌) -->
+<script src="lang.js"></script>
+<!-- 3D 마당 (킹 v85, 유튜브 뺌. 한지 뒤 보유자 실루엣은 v90 처럼 넣음: data-artisan.js 의 GM_SIL) -->
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <script type="module" src="design/hall85.js"></script>
 </body>

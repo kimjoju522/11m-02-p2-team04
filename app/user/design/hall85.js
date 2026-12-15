@@ -1,4 +1,5 @@
 // 공명 사용자 웹 첫 화면 3D: 킹(king) 브랜치 v85 히어로를 옮김 (2026-12-13). 유튜브 영상·장인 실루엣은 뺐다.
+// 2026-12-15 킹 v103 에서 더함: 휴대폰에서 문을 제목과 버튼 사이 가운데에 맞추고(fitTall), 문 앞에 서면 '창호지를 뚫어 보세요'를 띄운다(placePoke).
 
 // 공명 v85 — 근정전 권역의 질서(중심 전각 · 월대 · 좌우 행각) 아래로 세 마당이 내려가는 공방(models/madang55.glb)을 v54의 흑백 선 그대로 그린다. 문 · 한지 · 방 들여다보기는 v40 그대로. 첫 화면은 가운데 축에 서서 전각을 마주 보는 구도(레퍼런스 사진).
 // 공명 v40 히어로(레퍼런스 구도): 빈 공간을 사이에 둔 층층 회랑(models/hoerang.glb, 등불 빛은 블렌더에서 구워 넣음). 문은 오른쪽 벽에 비스듬히 보이고, 복도를 따라 다음 방으로 간다. 한지를 뚫으면 문 정면으로 다가선 뒤 들여다본다.
@@ -40,7 +41,7 @@ const TH = ({
 const rail = document.getElementById('ch-rail');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SERIF = '"Noto Serif KR", serif';
-const SIL = {}; /* 사용자 웹: 장인 실루엣은 쓰지 않는다(사진 사용 허락 없음) */ Object.entries({}).forEach(([k, u]) => { const im = new Image(); im.src = u; SIL[k] = im; });   /* 한지 뒤에 비치는 장인 실루엣(종목 이름 → 그림) */
+const SIL = {}; /* 사용자 웹: 킹 v90 처럼 보유자 실루엣을 한지 뒤에 비춘다(data-artisan.js, 사용자 결정 2026-12-14) */ Object.entries(window.GM_SIL || {}).forEach(([k, u]) => { const im = new Image(); im.src = u; SIL[k] = im; });   /* 한지 뒤에 비치는 장인 실루엣(종목 이름 → 그림) */
 const SHADOWS = false;                           /* 한지에 비치던 장인·작품 그림자를 뺀다: 한지와 문살만 남긴다 */
 const COLS = 8, ROWS = 9, FOOT = 0.17;          // 살 칸 수, 아래 궁판(나무판) 높이 비율
 let seed = 5; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -460,7 +461,7 @@ function unpeek() { if (!Z) return; if (calm.matches) return endPeek(); storyOff
 function b_focusOut() { if (ui.contains(document.activeElement)) document.activeElement.blur(); }
 const pkSize = () => { if (!Z) return; const r = hero.getBoundingClientRect(); if (Math.abs(r.width - Z.w) > 24 || Math.abs(r.height - Z.h) > 24) endPeek(); };                  // 창 크기가 바뀌면 문 앞으로 돌아온다
 ui.querySelector('.pk-back').addEventListener('click', unpeek);
-ui.querySelector('.pk-more').addEventListener('click', () => { const i = peekOn.i; endPeek(); GM.openRoom(i); });
+ui.querySelector('.pk-more').addEventListener('click', () => { if (!peekOn) return; const i = peekOn.i; endPeek(); GM.openRoom(i); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && peekOn && !GM.roomOpen()) unpeek(); });
 function drawPeek(now) {
   const f = Z && Z.fig; if (!f) return;
@@ -558,7 +559,33 @@ const lerpA = (a, b, t) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI
 const mixP = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, yaw: lerpA(a.yaw, b.yaw, t), pitch: a.pitch + (b.pitch - a.pitch) * t });
 function restOf(i) {                                                                 // 세로로 긴 화면에서는 문 쪽으로 더 돌아서서 문이 가운데 오게 한다
   const R = ROOMS[i], base = home && i === 0 ? HOME : nearOf(i); if (!TALL) return base;
-  return mixP(base, { x: R.c[0] + R.n[0] * R.dT + R.r[0] * 2.6, y: R.c[1] + 2.25, z: R.c[2] + R.n[1] * R.dT + R.r[1] * 2.6, yaw: R.yawF + 0.716, pitch: -0.1 }, TALL);
+  return mixP(base, fitTall(i, { x: R.c[0] + R.n[0] * R.dT + R.r[0] * 2.6, y: R.c[1] + 2.25, z: R.c[2] + R.n[1] * R.dT + R.r[1] * 2.6, yaw: R.yawF + 0.716, pitch: -0.1 }), TALL);
+}
+const _fc = new THREE.PerspectiveCamera(70, 1, 0.1, 260); _fc.rotation.order = 'YXZ';
+function fitTall(i, p) {                                                             // v91: 문 네 귀를 재서, 문이 제목 아래·버튼 줄 위의 빈자리 한가운데에 알맞은 크기로 오게 돌아서고 물러선다
+  const R = ROOMS[i], hr = hero.getBoundingClientRect(); if (!hr.height) return p;
+  const tEl = hero.querySelector('.ch-lintel'), bEl = hero.querySelector('.ch-cta');
+  const top = tEl ? Math.max(0.1, (tEl.getBoundingClientRect().bottom - hr.top) / hr.height + 0.02) : 0.28;
+  const rEl = document.getElementById('ch-reset'), tops = [bEl, rEl].filter((e) => e && e.offsetHeight).map((e) => e.getBoundingClientRect().top).filter((y) => y > hr.top + hr.height * 0.5);
+  const bot = tops.length ? Math.min(0.95, (Math.min(...tops) - hr.top) / hr.height - 0.02) : 0.86;     // 버튼 줄과 '한지 새로 바르기' 위까지
+  if (bot - top < 0.25) return p;
+  const tH = Math.tan(cam.fov * Math.PI / 360), tW = tH * cam.aspect, cy = (top + bot) / 2, band = bot - top;
+  const D = { x: R.c[0], y: R.c[1] + (DOOR.y0 + DOOR.y1) / 2, z: R.c[2] }, q = { ...p };
+  _fc.fov = cam.fov; _fc.aspect = cam.aspect; _fc.updateProjectionMatrix();
+  for (let k = 0; k < 6; k++) {
+    _fc.position.set(q.x, q.y, q.z); _fc.rotation.set(q.pitch, q.yaw, 0); _fc.updateMatrixWorld();
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+    for (const s of [-1, 1]) for (const yy of [DOOR.y0, DOOR.y1]) {
+      _v.set(R.c[0] + R.r[0] * s * DOOR.hw * 1.06, R.c[1] + yy, R.c[2] + R.r[1] * s * DOOR.hw * 1.06).applyMatrix4(_fc.matrixWorldInverse).applyMatrix4(_fc.projectionMatrix);
+      x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); y0 = Math.min(y0, _v.y); y1 = Math.max(y1, _v.y);
+    }
+    const mx = (x0 + x1) / 2, sy = (1 - (y0 + y1) / 2) / 2, w = (x1 - x0) / 2, h = (y1 - y0) / 2;
+    q.yaw -= Math.atan(mx * tW); q.pitch -= Math.atan((sy - cy) * 2 * tH);
+    const f = Math.max(0.7, Math.min(1.4, Math.min(0.84 / w, band * 0.94 / h)));         // 문이 너무 작으면 다가서고, 넘치면 물러선다
+    q.x = D.x + (q.x - D.x) / f; q.y = D.y + (q.y - D.y) / f; q.z = D.z + (q.z - D.z) / f;
+  }
+  q.pitch = Math.max(-0.5, Math.min(0.3, q.pitch));
+  return q;
 }
 const frontOf = (i) => { const R = ROOMS[i]; return { x: R.c[0] + R.n[0] * DF, y: R.c[1] + 1.51, z: R.c[2] + R.n[1] * DF, yaw: R.yawF, pitch: 0 }; };
 function route(a, b) {                                                               // 높이가 다른 방으로 갈 때는 열린 마당 위로 올라섰다가 건너가서 내려선다(벽을 지나지 않는다)
@@ -597,10 +624,27 @@ function sizeStage() {
   W0 = Math.round(DOOR.hw * 2 * ppm); H0 = Math.round((DOOR.y1 - DOOR.y0) * ppm);
 }
 const _v = new THREE.Vector3();
+const pokeEl = hero.querySelector('.ch-poke'); let pokeKey = '';
+function placePoke(q, ok) {                                                         // v94: 방을 골라 문 앞에 서면 문 옆(자리가 없으면 문 아래)에 안내 글
+  if (!pokeEl) return;
+  const show = ok && !home && !fly && !fr && !peekOn; pokeEl.classList.toggle('on', show); if (!show) { pokeKey = ''; return; }
+  const tch = hero.classList.contains('touched'), key = cur + ':' + vw + 'x' + vh + ':' + tch; if (key === pokeKey) return; pokeKey = key;      // v95: 한 번 자리를 잡으면 움직이지 않는다
+  const xs = [q[0], q[2], q[4], q[6]], ys = [q[1], q[3], q[5], q[7]], L = Math.min(...xs), Rt = Math.max(...xs), T = Math.min(...ys), B = Math.max(...ys), w = pokeEl.offsetWidth, h = pokeEl.offsetHeight;
+  const minX = vw > 720 ? vw * 0.3 : 8;
+  let x, y;
+  if (L - w - 34 >= minX) { x = L - w - 34; y = T + (B - T) * 0.42 - h / 2; } else { x = (L + Rt) / 2 - w / 2; y = B + 12; }
+  x = Math.max(8, Math.min(vw - w - 8, x)); y = Math.max(8, Math.min(vh - h - 8, y));
+  if (tch && vw <= 720) {                                                          // v96: 휴대폰에서 '한지 새로 바르기'가 떠 있으면 그 왼쪽에 나란히
+    const rb = document.getElementById('ch-reset'), hr = hero.getBoundingClientRect();
+    if (rb && rb.offsetHeight) { const r = rb.getBoundingClientRect(); x = 12; y = r.top - hr.top + (r.height - h) / 2; }
+  }
+  pokeEl.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
 function layoutDoor() {                                                             // 3D 문이 화면에 놓인 네 귀에, 눌리는 문(2D)을 원근까지 맞춰 겹친다
   if (peekOn) return;
   const R = ROOMS[cur], P = [[-1, DOOR.y1], [1, DOOR.y1], [1, DOOR.y0], [-1, DOOR.y0]], q = []; let ok = true;
   P.forEach(([s, py2]) => { _v.set(R.c[0] + R.r[0] * s * DOOR.hw + R.n[0] * 0.03, R.c[1] + py2, R.c[2] + R.r[1] * s * DOOR.hw + R.n[1] * 0.03).applyMatrix4(cam.matrixWorldInverse); if (_v.z > -0.25) ok = false; _v.applyMatrix4(cam.projectionMatrix); q.push((_v.x + 1) / 2 * vw, (1 - _v.y) / 2 * vh); });
+  placePoke(q, ok);
   if (!ok) { rail.style.visibility = 'hidden'; HM = null; lockAt = null; return; }
   rail.style.visibility = '';
   if (front === 1 && !fr) { lockAt = { x: Math.round(q[0]), y: Math.round(q[1]) }; HM = null; Object.assign(rail.style, { left: lockAt.x + 'px', top: lockAt.y + 'px', width: W0 + 'px', height: H0 + 'px', transform: '', transformOrigin: '' }); return; }

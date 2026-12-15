@@ -18,6 +18,7 @@ import secrets
 import shutil
 import socket
 import subprocess
+import concurrent.futures
 import sys
 import tempfile
 import threading
@@ -52,7 +53,7 @@ LABEL = {'claude': 'Claude (내 계정)', 'gpt': 'GPT (내 계정)', 'free': '�
          'groq': '무료 API (Groq)'}
 # AI 마다 동시에 부를 수 있는 수. 서로 다른 AI 와 서로 다른 일은 함께 돈다.
 GATES = {k: threading.BoundedSemaphore(n) for k, n in
-         (('claude', 3), ('gpt', 2), ('free', 4), ('groq', 4), ('image', 1), ('gptimage', 1))}
+         (('claude', 4), ('gpt', 3), ('free', 4), ('groq', 4), ('image', 1), ('gptimage', 1))}
 PHONE = re.compile(r'01[016789][-. ]?\d{3,4}[-. ]?\d{4}')
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+(\.[\w-]+)+')
 
@@ -189,8 +190,9 @@ def _gemini_once(model, key, body):
         data=json.dumps(body).encode('utf-8'),
         headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
     try:
-        # 오래 기다리지 않는다: 가벼운 모델 30초, 꼼꼼한 모델 45초 안에 답이 없으면 다른 모델로
-        with urllib.request.urlopen(req, timeout=30 if model == GEMINI_LITE else 45) as res:
+        # 오래 기다리지 않는다: 가벼운 모델 30초, 꼼꼼한 모델 22초 안에 답이 없으면 가벼운 모델로
+        # (2026-12-15 시험: 꼼꼼한 모델이 45초 동안 답이 없다가 끊기는 일이 잦았다. 답하는 날은 15초 안쪽)
+        with urllib.request.urlopen(req, timeout=30 if model == GEMINI_LITE else 22) as res:
             data = json.load(res)
         text = ''.join(p.get('text', '') for p in data['candidates'][0]['content']['parts'])
         return json.loads(text)
@@ -273,8 +275,16 @@ def ask_groq(system, user, schema, tier):
             'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
             'response_format': {'type': 'json_schema',
                                 'json_schema': {'name': 'answer', 'strict': True, 'schema': schema}}}
-    data = fetch_json('https://api.groq.com/openai/v1/chat/completions',
-                      {'Authorization': 'Bearer ' + env.get('GROQ_API_KEY', '')}, body, 120)
+    # 여러 일을 한꺼번에 부르면 분당 한도(429)에 잠깐 걸린다: 3초 쉬고 한 번만 다시 해 본다
+    for attempt in (0, 1):
+        try:
+            data = fetch_json('https://api.groq.com/openai/v1/chat/completions',
+                              {'Authorization': 'Bearer ' + env.get('GROQ_API_KEY', '')}, body, 120)
+            break
+        except AIError as e:
+            if attempt or '한도' not in str(e):
+                raise
+            time.sleep(3)
     try:
         return json.loads(data['choices'][0]['message']['content'])
     except (ValueError, KeyError, IndexError, TypeError):
@@ -517,7 +527,7 @@ MOTIFS = {
     'h1': 'Korean dangcho scroll vine pattern carved into a wooden surface',
     'h2': 'detail of Korean traditional wooden joinery, interlocking wood without nails',
     'h3': 'Korean traditional flower lattice window, wooden hanok door',
-    'h4': 'Korean dancheong painted pattern in five cardinal colors',
+    'h4': 'close up of Korean dancheong ornament painted on a wooden ceiling beam, symmetric lotus and geometric motifs in blue, green, red, white and black',
     'h5': 'close up of a Korean traditional leather drum',
     'h6': 'Korean calligraphy brush with a bamboo handle on hanji paper',
     'h7': 'lotus flowers beside white porcelain on hanji paper',
@@ -583,7 +593,7 @@ def make_image(hid, ai=''):
         data = fetch_json('https://api.cloudflare.com/client/v4/accounts/%s/ai/run/@cf/black-forest-labs/flux-1-schnell'
                           % urllib.parse.quote(env['CF_ACCOUNT_ID'], safe=''),
                           {'Authorization': 'Bearer ' + env['CF_API_TOKEN']},
-                          {'prompt': motif + ', calm background, soft natural light, no text, no people', 'steps': 4}, 120)
+                          {'prompt': motif + ', calm plain background, soft natural light, no text, no letters, no characters, no writing, no signature, no watermark, no people', 'steps': 4}, 120)
     finally:
         GATES['image'].release()
     image = (data.get('result') or data).get('image')
@@ -670,6 +680,137 @@ def ref_for(agent, token):
     return out
 
 
+# ───── 종목 근거 (공명 DB · 국가유산청 · 위키백과) ─────
+# 굿즈 상세페이지(9)가 종목·문양 이야기를 지어내지 않고 근거로 쓰게, AI 를 부르기 전에 서버가 찾아 붙인다.
+# DB 는 누구나 읽는 공개 표(heritage_items·heritage_steps·게시된 products)만 공개 키로 읽는다. 바깥 검색에는 종목·문양 이름만 보낸다.
+FACT_AGENTS = {9}
+FACT_CACHE = {}
+FACT_LOCK = threading.Lock()
+TAG = re.compile(r'<[^>]+>')
+
+
+def fetch_text(url, timeout=8):
+    req = urllib.request.Request(url, headers={'User-Agent': 'gongmyeong-manager/1.0 (heritage research)'})
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        return res.read(800_000).decode('utf-8', 'replace')
+
+
+def xml_field(block, tag):
+    m = re.search(r'<%s>\s*(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?\s*</%s>' % (tag, tag), block, re.S)
+    return m.group(1).strip() if m else ''
+
+
+def plain(text, n):
+    text = re.sub(r'\s+', ' ', TAG.sub(' ', text or '')).strip()
+    return text[:n]
+
+
+def khs_fact(name):
+    """국가유산청 공개 API 에서 종목 설명 본문. 국가무형유산(17) 또는 대구 지정(22)만 고른다."""
+    q = urllib.parse.quote(name)
+    xml = fetch_text('https://www.khs.go.kr/cha/SearchKindOpenapiList.do?pageUnit=30&ccbaMnm1=' + q)
+    for it in re.findall(r'<item>(.*?)</item>', xml, re.S):
+        kd, asno, ct = xml_field(it, 'ccbaKdcd'), xml_field(it, 'ccbaAsno'), xml_field(it, 'ccbaCtcd')
+        if xml_field(it, 'ccbaMnm1') == name and (kd == '17' or ct == '22') and re.fullmatch(r'\d{1,13}', asno or ''):
+            args = 'ccbaKdcd=%s&ccbaAsno=%s&ccbaCtcd=%s' % (kd, asno, ct)
+            body = plain(xml_field(fetch_text('https://www.khs.go.kr/cha/SearchKindOpenapiDt.do?' + args), 'content'), 1500)
+            if body:
+                return {'name': '국가유산청 국가유산포털 · ' + name,
+                        'url': 'https://www.heritage.go.kr/heri/cul/culSelectDetail.do?' + args, 'text': body}
+    return None
+
+
+def wiki_facts(words):
+    """위키백과(한국어)에서 문양 이름으로 찾은 첫 문단. 제목이나 본문에 그 말이 있는 것만."""
+    out = []
+    api = 'https://ko.wikipedia.org/w/api.php?format=json&utf8=1&'
+    for w in words[:4]:
+        hits = json.loads(fetch_text(api + 'action=query&list=search&srlimit=5&srsearch=' + urllib.parse.quote(w + ' 문양'))).get('query', {}).get('search', [])
+        hits.sort(key=lambda x: (w not in x.get('title', ''), len(x.get('title', ''))))   # 제목에 그 문양 이름이 있는 짧은 글부터
+        for hit in hits[:2]:
+            t = hit.get('title', '')
+            pages = json.loads(fetch_text(api + 'action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=' + urllib.parse.quote(t))).get('query', {}).get('pages', {})
+            text = plain(next(iter(pages.values()), {}).get('extract', ''), 700)
+            if text and (w in t if len(w) < 3 else w in t + text):
+                out.append({'name': '위키백과 · ' + t, 'url': 'https://ko.wikipedia.org/wiki/' + urllib.parse.quote(t.replace(' ', '_')), 'text': text})
+                break
+    return out
+
+
+def db_facts(name, token=None):
+    """공명 DB: 종목 소개, 만드는 과정, 같은 종목 굿즈의 문양 뜻·전통 이야기.
+    직원 토큰이 있으면 그 토큰으로 읽어(staff_read 정책) 아직 초안인 팀 굿즈(둥 등)의 문양 뜻도 근거로 쓴다.
+    토큰이 없으면 공개 키로 판매 중인 굿즈만 읽힌다."""
+    pub = supabase_public()
+    if not pub:
+        return None
+    head = {'apikey': pub['key'], 'Authorization': 'Bearer ' + (token if TOKEN_OK.fullmatch(token or '') else pub['key'])}
+    rows = fetch_json(pub['url'] + '/rest/v1/heritage_items?select=*&name=eq.' + urllib.parse.quote(name), head, None, 8)
+    if not isinstance(rows, list) or not rows:
+        return None
+    it = rows[0]
+    keep = ('name', 'level', 'national_no', 'daegu_no', 'designated_year', 'summary', 'description', 'detail_title',
+            'holder_name', 'holder_story', 'work_example', 'source_links')
+    out = {'종목': {k: (clip(it[k], 600) if isinstance(it[k], str) else it[k]) for k in keep if it.get(k) not in (None, '', [])}}
+    iid = urllib.parse.quote(str(it.get('id', '')))
+    steps = fetch_json(pub['url'] + '/rest/v1/heritage_steps?select=step_no,easy_title,term,body&order=step_no&item_id=eq.' + iid, head, None, 8)
+    if isinstance(steps, list) and steps:
+        out['종목의_만드는_과정'] = [{k: v for k, v in s.items() if v not in (None, '')} for s in steps[:8] if isinstance(s, dict)]
+    prods = fetch_json(pub['url'] + '/rest/v1/products?select=title,motifs,story_tradition&status=in.(published,draft)&limit=6&item_id=eq.' + iid, head, None, 8)
+    if isinstance(prods, list) and prods:
+        out['같은_종목_다른_굿즈'] = [{'title': p.get('title'), 'motifs': (p.get('motifs') or [])[:4], 'story_tradition': clip(p.get('story_tradition'), 500)}
+                                  for p in prods if isinstance(p, dict)]
+    return out
+
+
+MOTIF_WORDS = ('삼태극', '태극', '오방색', '십장생', '봉황', '용', '구름', '연꽃', '매화', '대나무', '난초', '국화', '모란', '당초',
+               '박쥐', '학', '거북', '소나무', '사슴', '물고기', '석류', '포도', '나비', '수복', '만자', '번개무늬', '칠보')
+
+
+def facts_for(agent, data, token=None):
+    if agent not in FACT_AGENTS or not isinstance(data, dict) or not isinstance(data.get('종목'), dict):
+        return None
+    name = str(data['종목'].get('name') or '').strip()[:20]
+    if not re.fullmatch(r'[가-힣]{2,10}', name):
+        return None
+    title = str((data.get('product') or {}).get('name') or '') if isinstance(data.get('product'), dict) else ''
+    raw = re.split(r'[\s,·/()「」\'"]+', str(data['종목'].get('motif') or ''))
+    memo = str(data.get('memo') or '')
+    raw += [w for w in re.findall(r'[가-힣]+', title + ' ' + memo) if re.fullmatch(r'[가-힣]{1,6}문', w)]   # 이름·메모 속 문양 이름 (수복문·연화문 …)
+    raw = [w for w in MOTIF_WORDS if w in title + ' ' + memo] + raw   # 메모에 적힌 전통 문양 (삼태극·용·구름 …)
+    words = list(dict.fromkeys(w for w in raw if re.fullmatch(r'[가-힣A-Za-z]{1,12}', w) and w != name))[:4]
+    key = name + '|' + ','.join(words) + ('|staff' if token else '')
+    with FACT_LOCK:
+        hit = FACT_CACHE.get(key)
+        if hit and time.time() - hit[0] < 3600:
+            return hit[1]
+    out, web = {}, []
+    jobs = {'db': lambda: db_facts(name, token), 'khs': lambda: khs_fact(name), 'wiki': lambda: wiki_facts(words)}
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        futs = {k: pool.submit(f) for k, f in jobs.items()}
+        for k, fu in futs.items():
+            try:
+                r = fu.result(timeout=12)
+            except Exception as e:   # 근거를 못 찾아도 글은 쓴다
+                sys.stderr.write('[facts] %s %s\n' % (k, type(e).__name__))
+                continue
+            if k == 'db' and r:
+                out['공명_DB'] = r
+            elif k == 'khs' and r:
+                web.append(r)
+            elif k == 'wiki' and r:
+                web.extend(r)
+    if web:
+        out['바깥_자료'] = web
+    if not out:
+        return None
+    out['안내'] = ('종목과 문양을 설명할 근거다. 이 안에 있는 사실만 쓰고, 문장을 그대로 베끼지 말고 쉬운 말로 다시 쓴다. '
+                  '근거끼리 다르면 공명_DB 를 먼저 따른다. 바깥_자료는 다른 지역·다른 물건 이야기일 수 있으니 이 종목·이 문양 이야기인 것만 쓴다.')
+    with FACT_LOCK:
+        FACT_CACHE[key] = (time.time(), out)
+    return out
+
+
 def call_agent(provider, agent, data, token=None):
     spec = prompts.AGENTS.get(agent)
     if spec is None or provider not in ASK:
@@ -681,6 +822,9 @@ def call_agent(provider, agent, data, token=None):
     ref = ref_for(agent, token)
     if ref and isinstance(data, dict):
         data = dict(data, 참고_자료=ref)
+    fact = facts_for(agent, data, token)
+    if fact:
+        data = dict(data, 종목_근거=fact)
     user = json.dumps(data, ensure_ascii=False)
     gate = GATES[provider]
     if not gate.acquire(timeout=120):
