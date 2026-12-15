@@ -845,12 +845,13 @@ h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
 .btn.k,.dfa .btn.k{background:#fff!important;border-color:var(--line2)!important;color:var(--ink)}
 .btn.k:hover{background:var(--n100)!important}
 /* 그래프 한 톤 (2026-12-16): 차콜 한 색. 막대 목록은 맨 위(가장 볼 것)만 진하게, 날짜 막대는 가장 높은 날만 진하게. 카드 머리의 연한 바탕색은 기능 표지라 그대로 */
-:root{--k-class:var(--n800);--k-goods:var(--n800);--k-quiz:var(--n800)}
+/* 2026-12-16 김승희 결정: 강조 하나만 그 영역 색(클래스 쪽빛·굿즈 황토·카드뉴스 보라), 나머지 막대는 연한 회색. 보라는 빨강(문제)과 헷갈리지 않게 분홍 대신 */
+:root{--k-class:#2a6aa0;--k-goods:#b5822e;--k-quiz:#6a4fa0;--k-quiz-s:#eeeaf6;--k-quiz-t:#553d86}
 .mlist .mrow .mbar i{background:var(--n300)}
 .mlist .mrow .mbar i{background:var(--n300)!important}
-.mlist .mrow:first-child .mbar i{background:var(--n900)!important}
+.mlist .mrow:first-child .mbar i{background:var(--c)!important}
 .mcols span i{background:var(--n300)}
-.mcols span i.pk{background:var(--n900)}
+.mcols span i.pk{background:var(--c)}
 /* 막대끼리 붙어 겹쳐 보이지 않게: 사이를 흰 틈으로, 바탕 줄은 중립 회색 */
 .mcols{gap:4px}
 .mbar,.wtrack{background:var(--n100)}
