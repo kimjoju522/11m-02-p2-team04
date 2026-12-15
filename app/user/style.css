@@ -901,3 +901,6 @@ body[data-view="home"] .back-btn{display:none}
    (막대가 화면 위에 겹쳐 뜨는 휴대폰·맥 트랙패드에서는 아무 차이 없음). 처음 화면(3D 문)은 그대로 */
 html:has(body:not([data-view="home"])){scrollbar-gutter:stable both-edges}
 
+/* 가운데 칸(.gd-c) 안의 글·목록이 '.gd p{margin:0 0 12px}' 같은 규칙에 밀려 상자 왼쪽에 붙던 것: 양옆 여백을 늘 가운데로 */
+.gd .gd-c>*{margin-left:auto;margin-right:auto}
+.gd .gd-c>figure.gd-img{margin-left:auto;margin-right:auto}
