@@ -948,6 +948,11 @@ body:has(.acct[open]) .aitip,body.navopen .aitip{display:none}
 
 /* 글 사이에 들어가는 작은 선 아이콘 (2026-12-16): 그림 문자·기호를 모두 이것으로 맞춤 */
 svg.ic2{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.17em;display:inline-block}
+
+/* 업무 현황: 합친 홍보 단계 카드를 빼서 두 칸 (2026-12-16) */
+.dglance{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dglance .wbars{grid-column:auto}
+@media(max-width:900px){.dglance{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -2836,7 +2841,7 @@ function vHome(only){
    {name:'신청·주문 확인',pct:pc(pLocal.filter(Boolean).length,pLocal.length),fig:pLocal.length?`${pLocal.filter(Boolean).length}/${pLocal.length}건`:'없음',tip:'확인한 신청·주문',warn:pLocal.some(v=>!v)?'답장 필요':'',act:'nav',d:{to:'inbox'}},
    {name:'문의 답변',pct:pc(askAll.length-askN,askAll.length),fig:askAll.length?`${askAll.length-askN}/${askAll.length}건`:'없음',tip:'답변한 문의',warn:askN?'답변 필요':'',act:'asks'},
    {name:'오늘 할 일',pct:pc(tdList.filter(x=>x.done).length,tdList.length),fig:tdList.length?`${tdList.filter(x=>x.done).length}/${tdList.length}개`:'없음',tip:'끝낸 할 일',warn:late?`밀린 일 ${late}`:'',act:'nav',d:{to:'tasks'}}],JJ,'')}<p class="note mt2">막대가 꽉 찰수록 다 처리한 거예요.</p></div>
-  <div class="card"><h3>홍보가 어디까지 왔나</h3>${segBar(STAGES.map((st,i)=>({name:st[1],n:mineC.filter(b=>b.status===st[0]).length,col:SR[i],ink:SRI[i]})),'홍보 단계','아직 만든 홍보가 없어요.')}<p class="note mt2">카드뉴스·클래스·굿즈 홍보를 모두 합친 거예요. 진할수록 게시에 가까워요.</p></div>
+  <!-- 2026-12-16: 합친 '홍보가 어디까지 왔나'는 위 세 칸의 단계와 겹쳐 뺐다 -->
   ${bars}</section>`;
  return vDash({t,mineC,ing,todo,late,waits,nn,askN,unsold,unlisted,live,oWait,oErr,pr,won,pc,cN,cCap,cWon,cNew,pOrd,gQ,gWon,gStock,qN,qTop,qWait,clsM,gdsM,quizM,glance,
   cPts:pApps.map(a=>[a.d,a.n]),gPts:pOrd.map(o=>[o.d,o.q]),qPts:live?qRows.filter(r=>inR(r.created_at)).map(r=>[r.created_at,1]):null});
