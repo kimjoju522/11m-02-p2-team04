@@ -142,7 +142,7 @@
     else if (past) { tag = '지난 회차'; line = ' line'; off = true; }
     else if (c.left === 0) { tag = '마감'; line = ' line'; off = true; }
     else if (c.left != null && c.left <= 3) tag = '마감 임박';
-    const seat = !past && c.left != null ? (c.left > 0 ? ` · <b>남은 자리 ${c.left}</b>` : ' · 자리가 찼어요') : '';
+    const seat = !past && c.left != null ? (c.left > 0 ? ` · <b style="white-space:nowrap">남은 자리 ${c.left}</b>` : ' · 자리가 찼어요') : '';
     /* 킹 v85 표기: 1.17 (일) 14:00 */
     const at = c.startsAt ? `${seoul(c.startsAt, { month: 'numeric' }).replace(/\D/g, '')}.${seoul(c.startsAt, { day: 'numeric' }).replace(/\D/g, '')} (${seoul(c.startsAt, { weekday: 'short' })}) ${seoul(c.startsAt, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}${seat}` : '날짜 미정 · 곧 열려요';
     return `<li><a href="#/classes/${esc(c.id)}"${off ? ' class="off"' : ''}><div class="ph${classPic(h, c) ? ' pic' : ''}"><img src="${classPic(h, c) || photo(h)}" alt="${classPic(h, c) ? esc(c.name) + ' 예시 이미지' : ''}" loading="lazy"></div>

@@ -7,7 +7,7 @@ window.DATA = window.DATA || {};
 window.DATA.artisan = {
  "story": {
   "mopiljang": "images/artisan/story-mopiljang.jpg",
-  "jogakjang": "images/artisan/story-jogakjang.jpg",
+  "jogakjang": "images/artisan/story-jogakjang-2.jpg",
   "somokjang": "images/artisan/story-somokjang.jpg",
   "daegojang": "images/artisan/story-daegojang.jpg",
   "dancheongjang": "images/artisan/story-dancheongjang.jpg",
