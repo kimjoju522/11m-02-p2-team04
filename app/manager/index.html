@@ -613,6 +613,14 @@ button.ckr:hover>span:last-child{text-decoration:underline}
 @media(max-width:700px){.wgrid{grid-template-columns:minmax(0,1fr)}.wt b{font-size:28px}}
 .walert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:#fbf1dc;border:1px solid #e6c98a;color:#5c4207;font-size:13.5px;word-break:keep-all}.walert b{color:#a8720c}.walert span{flex:1;min-width:200px}
 tr.unsold td{background:#fdf0ee}
+/* 2026-12-16 홈 위계: 카드 제목·성과 숫자를 가장 크게, 보조 글은 작고 연하게 (멘토 피드백) */
+.dch b{font-size:18px;font-weight:800;letter-spacing:-.3px}.dch small{display:none}
+.dcb .dlbl{font-size:11px;font-weight:600;color:#8a847e}
+.dperfw{background:var(--gray-s);border-radius:10px;padding:10px 12px}
+.dperfw>.dlbl{font-size:12px;font-weight:800;color:var(--ink2)}
+.dperfw .dperf{flex-wrap:wrap;gap:2px 12px}.dperfw .dperf>div{flex:1 1 120px}
+.dperfw .dperf>b{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-1px;color:var(--ink)}.dperfw .dperf>b small{font-size:13px;color:var(--muted)}
+.dt.info .dgo{display:none}
 </style>
 <style>
 /* 울림이 대화창: 흰 카드·회색 바탕과 헷갈리지 않게 따뜻한 연회색 바탕, 흰 말풍선, 테두리로 구분한다 */
@@ -2424,7 +2432,7 @@ function vDash(x){
  const steps=k=>{const bs=mineC.filter(b=>b.kind===k),me=new Set(bs.filter(b=>nextOf(b).who==='me').map(b=>b.status));
   return `<div><div class="dlbl"><span>${KS[k]} 홍보가 어디까지 왔나</span></div><button class="dsteps" data-act="nav" data-to="review" aria-label="${KS[k]} 홍보 단계 보기">${STAGES.map(([st])=>`<span class="${me.has(st)?'on':''}"><b>${bs.filter(b=>b.status===st).length}</b>${SN[st]}</span>`).join('')}</button></div>`};
  const pr2={month:'이번 달',week:'지난 7일',all:'전체'}[pr];
- const perfWrap=(k,inner)=>`<div><div class="dlbl"><span>성과 · ${k==='quiz'&&live?'전체 기간':pr2}</span>${!live&&!oWait&&!oErr?'<span class="q">예시 숫자</span>':''}</div>${oWait?'<div class="note">실제 기록을 불러오는 중이에요…</div>':oErr?`<div class="note">실제 기록을 못 불러왔어요 ${B('다시 불러오기','sbload',{},'sm ghost')}</div>`:inner}</div>`;
+ const perfWrap=(k,inner)=>`<div class="dperfw"><div class="dlbl"><span>성과 · ${k==='quiz'&&live?'전체 기간':pr2}</span>${!live&&!oWait&&!oErr?'<span class="q">예시 숫자</span>':''}</div>${oWait?'<div class="note">실제 기록을 불러오는 중이에요…</div>':oErr?`<div class="note">실제 기록을 못 불러왔어요 ${B('다시 불러오기','sbload',{},'sm ghost')}</div>`:inner}</div>`;
  const bar=p=>`<div class="dbar" role="img" aria-label="${p}%"><i style="width:${p}%"></i></div>`;
  const perf={
   class:perfWrap('class',`<div class="dperf"><b>${x.cN}<small>명 신청</small></b><div class="note">${x.cCap?`다가오는 클래스 정원 ${x.cCap}명 중 ${pc(x.cN,x.cCap)}%`:'열린 클래스가 아직 없어요'}<br>참가비 예상 ${won(x.cWon)}</div></div><div class="mcl">클래스별 신청 · 적은 순</div>${meters(x.clsM,'var(--k-class)','정원이 있는 다가오는 클래스가 없어요.')}${miniCols({pts:x.cPts,pr,col:'var(--k-class)',name:'신청',unit:'명'})}`),
