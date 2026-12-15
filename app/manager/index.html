@@ -172,6 +172,7 @@ body.hasdock .side{padding-bottom:78px}
 .aipop{width:320px;max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 34px rgba(0,0,0,.22)}
 .aipop h4{font-size:13.5px;margin:0 0 6px}
 .aipop.myai{width:auto;max-height:none;box-shadow:none;border:0;padding:0;background:transparent}
+.seg button{white-space:nowrap}@media(max-width:420px){.seg button{font-size:12px;padding:9px 2px}}
 .aipop p{font-size:12.5px;color:var(--muted);line-height:1.6;margin:10px 0 0}
 .seg{display:flex;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px}
 .seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 6px;font:700 13px/1.2 inherit;color:var(--ink);cursor:pointer}
@@ -974,7 +975,7 @@ function genQuiz(inp,H,pv=0,sv=0){
    AI 는 이야기 글만 쓰고, 일정·장소·가격·무형유산 보유자 말씀은 코드가 입력값 그대로 붙인다. */
 const AIKEY='gm_manager_ai_v2';   /* v2: 하는 일마다 AI를 새로 정해서 예전 선택은 쓰지 않는다 */
 let PROV=[],busyRegen=false;
-const AINAME={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq',none:'예시 문구'};
+const AINAME={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq',mine:'내 유료 AI',duo:'무료 AI 함께',none:'예시 문구'};
 /* Vercel 에 올린 화면(HOSTED)은 Supabase 직원 로그인 토큰을 함께 보낸다 */
 const HOSTED=!['localhost','127.0.0.1'].includes(location.hostname);
 async function api(url,opt={},retry=true){
@@ -984,13 +985,26 @@ async function api(url,opt={},retry=true){
  return r;
 }
 async function loadProviders(){try{const r=await api('/api/providers');if(r.ok)PROV=(await r.json()).providers}catch(e){PROV=[]}render()}
-const aiChoices=()=>PROV.filter(p=>isAdmin()||p.id==='free'||p.id==='groq');
+/* AI 묶음 (2026-12-15 김승희 결정): 내 컴퓨터에서는 Claude·GPT 를 따로 고르지 않고 '내 유료 AI' 하나로 합친다.
+   일마다 맞는 쪽을 쓰고(정보 글·확인은 Claude, 창의 글·그림은 GPT), 카드뉴스 글과 사실 확인은 둘이 동시에 해서 더 좋은 결과를 쓴다.
+   Vercel 은 '무료 AI 함께'(Gemini + Groq)를 같은 방식으로 쓴다. 서버에는 언제나 실제 AI 하나의 이름으로 부른다. */
+const provReady=id=>PROV.some(p=>p.id===id&&p.ready)&&(isAdmin()||id==='free'||id==='groq');
+const PAIR={mine:['claude','gpt'],duo:['free','groq']};
+const aiChoices=()=>{const out=[];
+ if(!HOSTED&&isAdmin()&&PROV.some(p=>p.id==='claude'||p.id==='gpt'))out.push({id:'mine',label:'내 유료 AI (Claude + GPT)',ready:provReady('claude')||provReady('gpt')});
+ if(PROV.some(p=>p.id==='free'||p.id==='groq'))out.push({id:'duo',label:'무료 AI 함께 (Gemini + Groq)',ready:provReady('free')||provReady('groq')});
+ return out.concat(PROV.filter(p=>p.id==='free'||p.id==='groq'))};
+/* 묶음 이름을 그 일에 맞는 실제 AI 로 바꾼다. 한쪽이 꺼져 있으면 다른 쪽을 쓴다 */
+function realAi(id,n){const pr=PAIR[id];if(!pr)return id;
+ const first=id==='mine'?(n===3?'gpt':'claude'):((n===8||n===11)?'groq':'free'),other=pr.find(x=>x!==first);
+ return provReady(first)?first:provReady(other)?other:first}
+const bothReady=id=>!!PAIR[id]&&PAIR[id].every(provReady);
 /* 하는 일마다 AI 하나. 정보 글은 Claude, 창의적인 글·그림은 GPT (2026-12-11 김승희 결정).
    Vercel 에서는 Claude·GPT 가 돌지 않아 무료 API 를 쓴다. */
 const ROLES=[['page','소개 페이지 (정보 글)',[1,2]],['write','카드뉴스 글 (창의)',[3]],['check','사실 확인',[4]],['plan','기획안 기획 부분·대화 고치기',[7,11]],['help','도움 봇',[8]],['gdet','굿즈 상세페이지',[9]],['cdet','클래스 신청 상세페이지',[10]]];
-const ROLE_DEF={page:'claude',write:'gpt',check:'claude',plan:'claude',todo:'claude',help:'claude',gdet:'claude',cdet:'claude'};
-const HOSTED_DEF={page:'free',write:'free',check:'free',plan:'free',todo:'groq',help:'free',gdet:'free',cdet:'free'};
-const imgAi=()=>aiPref().image!=='cf'&&!HOSTED&&aiReady('gpt')?'gpt':'cf';
+const ROLE_DEF={page:'mine',write:'mine',check:'mine',plan:'mine',todo:'mine',help:'mine',gdet:'mine',cdet:'mine'};
+const HOSTED_DEF={page:'duo',write:'duo',check:'duo',plan:'duo',todo:'duo',help:'duo',gdet:'duo',cdet:'duo'};
+const imgAi=()=>aiPref().image!=='cf'&&!HOSTED&&provReady('gpt')?'gpt':'cf';
 const AIROUTES=['class','goods','quiz','notice','review','gpage'];
 const aiPref=()=>{try{const v=JSON.parse(localStorage.getItem(AIKEY+':'+(sess&&sess.id)));return v&&typeof v==='object'?v:{}}catch(e){return{}}};
 const setAiPref=v=>{try{localStorage.setItem(AIKEY+':'+sess.id,JSON.stringify(v))}catch(e){}};
@@ -998,7 +1012,7 @@ const aiReady=id=>aiChoices().some(p=>p.id===id&&p.ready);
 function aiPick(role,pref=aiPref()){if(aiReady(pref[role]))return pref[role];const d=(HOSTED?HOSTED_DEF:ROLE_DEF)[role];if(aiReady(d))return d;const p=aiChoices().find(x=>x.ready);return p?p.id:'none'}
 function aiFor(n){const pref=aiPref();return pref.off?'none':aiPick(ROLES.find(r=>r[2].includes(n))[0],pref)}
 const aiNames=ids=>[...new Set(ids)].map(i=>AINAME[i]).join(' + ');
-function aiLabel(){const ids=[2,3,4].map(aiFor);if(ids.every(i=>i==='none'))return 'AI 안 씀 (예시 문구)';const mine=ids.some(i=>i==='claude'||i==='gpt');return aiNames(ids)+(mine?' (내 계정)':'')}
+function aiLabel(){const ids=[2,3,4].map(aiFor);if(ids.every(i=>i==='none'))return 'AI 안 씀 (예시 문구)';const mine=ids.some(i=>i==='claude'||i==='gpt'||i==='mine');return aiNames(ids)+(mine?' (내 계정)':'')}
 /* ── 도움 봇 (오른쪽 아래) ──
    매니저가 일하다 헷갈릴 때 묻는다. 지금 화면과 '지금 해야 할 일'을 같이 보내서 그에 맞게 답한다.
    이 컴퓨터는 Claude 빠른 모델, Vercel 은 Gemini. AI가 없거나 실패하면 정해 둔 안내로 바로 답한다. */
@@ -1166,11 +1180,11 @@ setInterval(()=>{
  clearTimeout(ui.hbTipT);ui.hbTipT=setTimeout(()=>{hbTipShow(false);ui.hbTipHid=Date.now()},HB_SHOW);
 },1000);
 function aiPickHtml(all){
- const pref=aiPref(),off=!!pref.off,choices=aiChoices(),SHORT={claude:'Claude',gpt:'GPT',free:'Gemini',groq:'Groq'};
- const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['free','groq','claude','gpt'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
- return `${ROLES.filter(r=>all||r[0]!=='help').map(r=>`<h4>${r[0]==='help'?'울림이 (도움 봇)':r[1]}</h4>${seg(r[0])}`).join('')}<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','GPT',!HOSTED&&aiReady('gpt')],['cf','Cloudflare',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>
+ const pref=aiPref(),off=!!pref.off,choices=aiChoices(),SHORT={mine:'내 유료 AI',duo:'무료 함께',free:'Gemini',groq:'Groq'};
+ const seg=role=>{const cur=off?'':aiPick(role,pref);return `<div class="seg">${['mine','duo','free','groq'].map(id=>{const p=choices.find(x=>x.id===id);if(!p)return'';return `<button class="${cur===id?'on':''}" data-act="aiset" data-role="${role}" data-id="${id}" aria-pressed="${cur===id}" ${p.ready?'':'disabled'}>${SHORT[id]}</button>`}).join('')}</div>`};
+ return `${ROLES.filter(r=>all||r[0]!=='help').map(r=>`<h4>${r[0]==='help'?'울림이 (도움 봇)':r[1]}</h4>${seg(r[0])}`).join('')}<h4>AI 시안 그림 (창의)</h4><div class="seg">${[['gpt','내 유료 AI (GPT)',!HOSTED&&provReady('gpt')],['cf','Cloudflare (무료)',true]].map(([id,l,ok])=>`<button class="${imgAi()===id?'on':''}" data-act="aiset" data-role="image" data-id="${id}" aria-pressed="${imgAi()===id}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div>
  ${choices.some(p=>(p.id==='free'||p.id==='groq')&&!p.ready)?'<p style="margin:0 0 10px">Gemini·Groq 는 무료 API 예요. 키를 넣으면 켜져요.</p>':''}${choices.filter(p=>p.ready).length>1?`<label class="aioff"><input type="checkbox" data-change="aicompare" ${pref.compare===true?'checked':''}> 여러 AI가 동시에 글을 쓰고 가장 좋은 안 고르기 (느려요)</label>`:''}<label class="aioff"><input type="checkbox" data-change="aioff" ${off?'checked':''}> AI 안 쓰고 예시 문구로 만들기</label>
- ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API(Gemini·Groq)만 써요. Claude·GPT 는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p>Claude·GPT 는 이 컴퓨터에 로그인한 내 계정의 구독을 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>Claude·GPT 는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}`;
+ ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED?'<p>여기서는 무료 API만 써요. <b>무료 AI 함께</b>를 고르면 Gemini·Groq가 일을 나눠 맡고, 카드뉴스 글과 사실 확인은 둘이 동시에 해서 더 좋은 쪽을 써요. 내 유료 AI(Claude·GPT)는 내 컴퓨터의 운영 매니저 웹에서 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':isAdmin()?'<p><b>내 유료 AI</b>는 이 컴퓨터에 로그인한 내 Claude·GPT 구독을 함께 써요. 정보 글·확인은 Claude, 창의 글·그림은 GPT가 맡고, 카드뉴스 글과 사실 확인은 둘이 동시에 해서 더 좋은 쪽을 써요. <b>무료 AI 함께</b>는 Gemini·Groq를 같은 방식으로 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>내 유료 AI(Claude·GPT)는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}`;
 }
 function renderDock(){
  const d=$('#dock');if(!sess||!AIROUTES.includes(ui.route)){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
@@ -1179,6 +1193,17 @@ function renderDock(){
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}" title="AI 선택: ${esc(aiLabel())}"><span class="ail">AI 선택: ${esc(aiLabel())}</span><span aria-hidden="true">${ui.aiOpen?'▲':'▼'}</span></button>`;
 }
 async function callAgent(ai,n,data){
+ /* 사실 확인은 묶음의 두 AI 가 동시에 보고 찾은 표시를 합친다 (하나가 실패하면 다른 하나로) */
+ if(n===4&&bothReady(ai)){const rs=await Promise.allSettled(PAIR[ai].map(x=>callAgent(x,4,data))),ok=rs.filter(x=>x.status==='fulfilled').map(x=>x.value);
+  if(!ok.length)throw rs[0].reason;const seen=new Set(),flags=[];
+  ok.forEach(o=>(o.flags||[]).forEach(f=>{const k=JSON.stringify(f).replace(/\s+/g,'');if(!seen.has(k)){seen.add(k);flags.push(f)}}));return{...ok[0],flags}}
+ /* 무료 AI 함께: 맡은 AI 가 12초 안에 답하지 않거나 실패하면 다른 AI 도 바로 불러 먼저 온 좋은 답을 쓴다 (Gemini 가 가끔 45초씩 멈춤) */
+ if(ai==='duo'&&n!==4&&bothReady(ai)){const a1=realAi(ai,n),a2=PAIR.duo.find(x=>x!==a1);
+  return new Promise((ok,no)=>{let pending=0,done=false,second=false,last=null,t;
+   const go=x=>{pending++;callAgent(x,n,data).then(v=>{if(!done){done=true;clearTimeout(t);ok(v)}},e=>{last=e;pending--;if(!second)start2();else if(!pending&&!done)no(last)})};
+   const start2=()=>{if(second||done)return;second=true;go(a2)};
+   t=setTimeout(start2,12000);go(a1)})}
+ ai=realAi(ai,n);
  let r;try{r=await api('/api/agent',{method:'POST',headers:{'Content-Type':'application/json','X-Gongmyeong':'1',...(!HOSTED&&SBS?{'X-Ref-Token':'Bearer '+SBS.access}:{})},body:JSON.stringify({provider:ai,agent:n,data})})}catch(e){throw new Error('서버에 연결하지 못했어요.'+(HOSTED?' 인터넷을 확인해 주세요.':' server.py 가 켜져 있는지 확인해 주세요.'))}
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.result)throw new Error(j.error||'AI 호출에 실패했어요.');return j.result
 }
@@ -2511,7 +2536,7 @@ function sRun(t,W){
  if(R?.done){const b=bk(R.bid);after=`<div class="card mt" style="max-width:900px;border-color:var(--green)"><h3>${chip('끝났어요','green')} ${esc(b.title)}</h3>${pickedLine(b)}${R.failed?.length?`<p class="small muted">답을 받지 못한 AI: ${R.failed.join(', ')}</p>`:''}<p class="small">초안이 만들어졌어요. 사실 확인에서 <b>${b.flags.filter(f=>f.type!=='note').length}개</b>를 표시했어요. 확인·게시에서 미리 보고, 고치고, ${noEl(t)?'게시 승인해요':'무형유산 보유자 확인을 받아 게시해요'}.</p><div class="row mt2">${B('확인·게시에서 열기','openb',{id:b.id},'ok big')}${B('하나 더 만들기','wreset',{t},'ghost')}</div></div>`}
  return `<div class="card" style="max-width:900px"><h3>AI가 하는 순서 · ${agNames(STAGE[t])} (+ 는 동시에)</h3><div class="ag">${chips}</div>
  <p class="small muted mt2">${(()=>{const ids=seq.map(n=>R?R.ai[n]:aiFor(n));return ids.every(i=>i==='none')?'AI 없이, 입력한 값으로 예시 문구를 만들어요.':`<b>${aiNames(ids)}</b>로 만들어요. ${t==='class'?'기획안·신청 상세페이지까지 써서 1~2분 걸려요.':'보통 30초 안팎 걸려요.'}${(()=>{const m=R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[];return m.length>1?` 인스타 글은 <b>${m.map(i=>AINAME[i]).join('·')}</b>가 동시에 쓰고 가장 좋은 안을 골라요.`:''})()} 일정·장소·가격·무형유산 보유자 말씀은 입력한 그대로 붙여요.`})()} 날짜·금액·인원은 글과 입력값을 한 번 더 대조해요.</p>
- ${[...seq.map(n=>R?R.ai[n]:aiFor(n)),...(R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[])].includes('free')?'<p class="small">무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요. 질문 답에 이름·연락처를 적지 마세요 (전화번호·이메일은 자동으로 가려요).</p>':''}
+ ${[...seq.map(n=>R?R.ai[n]:aiFor(n)),...(R?R.many:compareOn()&&aiFor(3)!=='none'?readyAis():[])].some(i=>i==='free'||i==='groq'||i==='duo')?'<p class="small">무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요. 질문 답에 이름·연락처를 적지 마세요 (전화번호·이메일은 자동으로 가려요).</p>':''}
  ${R&&R.err?`<div class="err mt">${esc(R.err)}</div><div class="row mt2">${B('다시 시도','wrun',{t},'ai big')}${B('AI 없이 예시 문구로 만들기','wrunnone',{t},'ghost')}${B('이전으로','wback',{t},'ghost')}</div>`:''}
  ${R?'':`<div class="mt">${B('만들기 시작','wrun',{t},'ai big')}</div>`}${R&&!R.done&&!R.err?'<div class="mt">'+ulimiAlley.html('AI가 만드는 중이에요','이 화면을 닫지 말고 잠시만 기다려 주세요',UA_IMG)+'</div>':''}</div>${after}${R?'':`<div class="nav2">${B('이전','wprev',{},'ghost')}<span></span></div>`}`;
 }
@@ -2529,7 +2554,7 @@ function wizValidate(t,W){
 /* 서로 기다릴 필요가 없는 에이전트는 같은 묶음에서 동시에 부른다 */
 const STAGE={class:[[7],[2,3,10],[4]],goods:[[3],[4]],quiz:[[3],[4]],notice:[[3],[4]]};
 const compareOn=()=>aiPref().compare===true;   /* 가장 느린 AI를 기다리게 돼서 기본은 끈다 */
-const readyAis=()=>aiChoices().filter(p=>p.ready).map(p=>p.id);
+const readyAis=()=>['claude','gpt','free','groq'].filter(provReady);
 /* 여러 AI 를 동시에 부른다. 첫 답이 온 뒤에는 grace 만 더 기다린다 */
 function gather(jobs,grace=45000){return new Promise(resolve=>{const out=[];let done=0,timer=null,closed=false;const finish=()=>{if(!closed){closed=true;clearTimeout(timer);resolve(out)}};
  jobs.forEach(j=>j.p.then(o=>{if(!closed){out.push({ai:j.ai,o});if(!timer)timer=setTimeout(finish,grace)}},e=>{if(!closed)out.push({ai:j.ai,err:e.message})}).then(()=>{if(++done===jobs.length)finish()}))})}
@@ -2543,7 +2568,8 @@ async function writeBest(ais,b,h,p,prefer,judge){
 }
 async function wizRun(t,forced){
  const W=ui.wiz[t],seq=SEQ[t],ai=Object.fromEntries(seq.map(n=>[n,forced||aiFor(n)]));if(W.run&&!W.run.done&&!W.run.err)return;
- const many=!forced&&compareOn()&&ai[3]!=='none'?readyAis():[];
+ /* 카드뉴스 글: '여러 AI 비교'를 켰으면 준비된 AI 모두, 아니면 고른 묶음의 두 AI 가 동시에 쓰고 심사가 하나를 고른다 */
+ const many=forced||ai[3]==='none'?[]:compareOn()?readyAis():bothReady(ai[3])?PAIR[ai[3]]:[];
  W.run={state:{},done:false,err:'',ai,many};ui.aiOpen=false;render();
  const e=elder(),h=heri(e.hid),{b,p,add}=buildBundle(t,W,e,h);
  let best=null;
@@ -2552,7 +2578,7 @@ async function wizRun(t,forced){
  const st=(n,v)=>{W.run.state[n]=v;render()},chk=!!ai[4]&&ai[4]!=='none',checks=[];
  const write=async n=>{
   if(ai[n]==='none'){await sleep(300);return null}
-  if(n===3&&many.length>1){best=await writeBest(many,b,h,p,ai[3],chk?ai[4]:ai[3]);return best.o}
+  if(n===3&&many.length>1){best=await writeBest(many,b,h,p,realAi(ai[3],3),realAi(chk?ai[4]:ai[3],6));return best.o}
   if(n===7)return callAgent(ai[7],7,agent7Data(b));
   if(n===10){await tplReady();return callAgent(ai[10],10,cdetData(b))}
   return callAgent(ai[n],n,agentData(n,b,h,p));
@@ -2567,8 +2593,11 @@ async function wizRun(t,forced){
  };
  let outs;const soft=[];
  /* 아키텍처 ② 순서: 개설 기획안(7)을 먼저 쓰고, 그 기획안으로 신청 상세페이지(10)를 쓴다. 이 둘은 실패해도 초안은 만들고 나중에 탭에서 다시 쓴다 */
- if(seq.includes(7)){try{const r=await lane(7);if(r.o)applyAgent(7,b,r.o)}catch(err){soft.push('개설 기획안')}}
- try{outs=await Promise.all(seq.filter(n=>n!==4&&n!==7).map(n=>n===10?lane(10).catch(()=>{soft.push('신청 상세페이지');return{n:10,o:null}}):lane(n)))}catch(err){W.run.err=err.message;render();return}
+ /* 동시에 부른다: 기획안(7) → 신청 상세페이지(10) 한 줄과, 소개 페이지(2)·카드뉴스(3)(+각자 확인)를 함께 돌린다.
+    10 만 7 의 결과가 필요해서 7 다음에 부른다 */
+ const planLine=async()=>{if(!seq.includes(7))return[];try{const r=await lane(7);if(r.o)applyAgent(7,b,r.o)}catch(err){soft.push('개설 기획안')}
+  return seq.includes(10)?[await lane(10).catch(()=>{soft.push('신청 상세페이지');return{n:10,o:null}})]:[]};
+ try{const [pl,...rest]=await Promise.all([planLine(),...seq.filter(n=>n!==4&&n!==7&&n!==10).map(n=>lane(n))]);outs=[...rest,...pl]}catch(err){W.run.err=err.message;render();return}
  let flags=[];
  if(chk){try{flags=(await Promise.all(checks)).flat();st(4,'done')}catch(err){st(4,'fail');W.run.err=err.message;render();return}}
  else{st(4,'run');await sleep(300);st(4,'done')}
@@ -2576,7 +2605,7 @@ async function wizRun(t,forced){
  if(seq.includes(10)){if(b.cdet)b.cdet.by=ai[10];else if(ai[10]==='none')b.cdet={...cdetSample(b),by:'none',at:today()}}
  if(chk)applyAgent(4,b,{flags});
  if(!sess)return;
- const used=seq.map(n=>ai[n]);if(best){used.push(...best.alts.map(x=>x.ai));if(best.alts.length>1){b.alts=best.alts;b.pick=best.pick;b.why=best.why}W.run.failed=best.failed}
+ const used=seq.flatMap(n=>n===4&&bothReady(ai[4])?PAIR[ai[4]]:[realAi(ai[n],n)]);if(best){used.push(...best.alts.map(x=>x.ai));if(best.alts.length>1){b.alts=best.alts;b.pick=best.pick;b.why=best.why}W.run.failed=best.failed}
  if(soft.length)W.run.failed=[...(W.run.failed||[]),...soft.map(x=>x+' (탭에서 다시 쓰기)')];
  const via=aiNames(used);
  add();recheck(b);

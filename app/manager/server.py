@@ -53,7 +53,7 @@ LABEL = {'claude': 'Claude (내 계정)', 'gpt': 'GPT (내 계정)', 'free': '�
          'groq': '무료 API (Groq)'}
 # AI 마다 동시에 부를 수 있는 수. 서로 다른 AI 와 서로 다른 일은 함께 돈다.
 GATES = {k: threading.BoundedSemaphore(n) for k, n in
-         (('claude', 3), ('gpt', 2), ('free', 4), ('groq', 4), ('image', 1), ('gptimage', 1))}
+         (('claude', 4), ('gpt', 3), ('free', 4), ('groq', 4), ('image', 1), ('gptimage', 1))}
 PHONE = re.compile(r'01[016789][-. ]?\d{3,4}[-. ]?\d{4}')
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+(\.[\w-]+)+')
 
@@ -190,8 +190,9 @@ def _gemini_once(model, key, body):
         data=json.dumps(body).encode('utf-8'),
         headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
     try:
-        # 오래 기다리지 않는다: 가벼운 모델 30초, 꼼꼼한 모델 45초 안에 답이 없으면 다른 모델로
-        with urllib.request.urlopen(req, timeout=30 if model == GEMINI_LITE else 45) as res:
+        # 오래 기다리지 않는다: 가벼운 모델 30초, 꼼꼼한 모델 22초 안에 답이 없으면 가벼운 모델로
+        # (2026-12-15 시험: 꼼꼼한 모델이 45초 동안 답이 없다가 끊기는 일이 잦았다. 답하는 날은 15초 안쪽)
+        with urllib.request.urlopen(req, timeout=30 if model == GEMINI_LITE else 22) as res:
             data = json.load(res)
         text = ''.join(p.get('text', '') for p in data['candidates'][0]['content']['parts'])
         return json.loads(text)
@@ -274,8 +275,16 @@ def ask_groq(system, user, schema, tier):
             'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
             'response_format': {'type': 'json_schema',
                                 'json_schema': {'name': 'answer', 'strict': True, 'schema': schema}}}
-    data = fetch_json('https://api.groq.com/openai/v1/chat/completions',
-                      {'Authorization': 'Bearer ' + env.get('GROQ_API_KEY', '')}, body, 120)
+    # 여러 일을 한꺼번에 부르면 분당 한도(429)에 잠깐 걸린다: 3초 쉬고 한 번만 다시 해 본다
+    for attempt in (0, 1):
+        try:
+            data = fetch_json('https://api.groq.com/openai/v1/chat/completions',
+                              {'Authorization': 'Bearer ' + env.get('GROQ_API_KEY', '')}, body, 120)
+            break
+        except AIError as e:
+            if attempt or '한도' not in str(e):
+                raise
+            time.sleep(3)
     try:
         return json.loads(data['choices'][0]['message']['content'])
     except (ValueError, KeyError, IndexError, TypeError):
