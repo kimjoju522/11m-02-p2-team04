@@ -925,6 +925,12 @@ body:has(.acct[open]) .aitip,body.navopen .aitip{display:none}
 .mepg .meai .aipop.myai .seg{margin:0 0 14px}
 .mepg .meai .aipop.myai>:last-child{margin-bottom:0}
 @media(max-width:900px){.mepg{display:flex;flex-direction:column}.mecol{display:contents}.meinfo{order:1}.meai{order:2}.mecol>.mecard:not(.meinfo):not(.meai){order:3}}
+
+/* 숫자 줄이기 (2026-12-16): 숫자 대신 작은 점 */
+.dfdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);vertical-align:middle}
+.whobar .whodot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--n900);margin-left:6px;vertical-align:middle}
+.whobar button.on .whodot{background:#fff}
+.menubtn .mdot2{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -1302,7 +1308,7 @@ function aiLabel(){const ids=[2,3,4].map(aiFor);if(ids.every(i=>i==='none'))retu
 const HELPQ=['지금 뭐부터 해야 해?','이 화면은 뭐 하는 곳이야?','무형유산 보유자 확인은 어떻게 받아?','인스타에는 어떻게 올려?'];
 const ROUTE_NAME={...Object.fromEntries(NAV.flatMap(g=>g.items)),me:'내 계정',clsedit:'클래스 개설',clsreview:'클래스 검토',class:'원데이 클래스 카드뉴스',goods:'굿즈 카드뉴스',quiz:'전생 테스트 카드뉴스',notice:'기타 공지 카드뉴스'};
 const SCREEN_HELP={
- home:'홈은 한 화면에 다 보여요. 맨 위 ‘일하는 순서’ 4칸(알리기 → 확인하기 → 올리기 → 답하기)에 남은 일 수가 나와요.\n아래 세 칸(카드뉴스·원데이 클래스·굿즈)은 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서예요. ‘여기부터’부터 누르면 돼요.\n처음이면 ‘울림이와 1분 둘러보기’를 눌러 보세요.',
+ home:'홈은 한 화면에 다 보여요. 맨 위 ‘일하는 순서’ 4칸(알리기 → 확인하기 → 올리기 → 답하기)에 할 일이 있으면 점이 찍혀요. 손님이 기다리는 ‘답하기’만 건수가 나와요.\n아래 세 칸(카드뉴스·원데이 클래스·굿즈)은 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서예요. ‘여기부터’부터 누르면 돼요.\n처음이면 ‘울림이와 1분 둘러보기’를 눌러 보세요.',
  class:'4단계예요.\n① 요청 기록: 무형유산 보유자가 하신 말씀 적기\n② 체험 정보 넣기\n③ 질문에 답하기\n④ ‘만들기 시작’: AI가 30초 안팎에 소개 페이지와 카드뉴스를 만들어요. 다 되면 ‘확인·게시’로 가요.',
  goods:'굿즈를 고르거나 새로 등록하고 홍보물을 만들어요.',
  carousel:'인스타 카드뉴스 주제를 골라요.\n① 위 ‘성과를 보고 고르기’에 신청이 적은 클래스·재고가 많은 굿즈가 먼저 나와요\n② 주제(원데이 클래스·굿즈·전생 테스트·기타 공지)를 누르면 AI가 카드뉴스 초안을 써요\n③ 만든 것은 ‘카드뉴스 확인·올리기’에 모여요',
@@ -1606,10 +1612,10 @@ function renderSide(){
  /* 좁은 화면(900px 이하)에서는 메뉴를 접어 두고 '메뉴' 버튼으로 연다 (2026-12-11: 반응형) */
  let tot=0;
  const navHtml=NAV.filter(g=>g.g!=='설정'||isAdmin()).map(g=>(g.g?`<div class="ng"><span>${g.g}</span>${g.s?`<i>${g.s}</i>`:''}</div>`:'')+g.items.map(([k,l])=>{
-  const n=k==='shop'?unsoldGoods().length:k==='classes'?unlistedClasses().length:k==='tasks'?openTasks().filter(x=>x.due<=today()).length:k==='review'?openCount():k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
+  const n=k==='tasks'?openTasks().filter(x=>x.due<=today()).length:k==='inbox'?newCount()+onlineNew().length+appsNew().length+asksOpen().length:0;tot+=n;
   return `<button class="nav ${ui.route===k||(k==='carousel'&&TOPICS.includes(ui.route))?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
- $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="hbface ${ui.helpOpen?'on':''}" data-act="helptoggle" aria-expanded="${!!ui.helpOpen}" aria-label="${ui.helpOpen?'울림이 닫기':'도움 봇 울림이 열기'}" title="울림이에게 물어보기"><span class="hbchar" aria-hidden="true"></span>${hbNews()&&!ui.helpOpen?'<i class="hbdot" aria-hidden="true"></i>':''}</button><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<span class="n">${tot}</span>`:''}</button></div>`+navHtml+
+ $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="hbface ${ui.helpOpen?'on':''}" data-act="helptoggle" aria-expanded="${!!ui.helpOpen}" aria-label="${ui.helpOpen?'울림이 닫기':'도움 봇 울림이 열기'}" title="울림이에게 물어보기"><span class="hbchar" aria-hidden="true"></span>${hbNews()&&!ui.helpOpen?'<i class="hbdot" aria-hidden="true"></i>':''}</button><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<i class="mdot2" aria-label="할 일 있음"></i>`:''}</button></div>`+navHtml+
  `<div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div><button class="nav meline ${ui.route==='me'?'on':''}" data-act="nav" data-to="me" title="내 계정 · AI 고르기 · 비밀번호 · 나가기"><span class="mav" aria-hidden="true">${esc(String(S.user||'나').trim().slice(0,1))}</span><span class="mtx"><b>${esc(S.user||'')}</b><small>${esc(ROLEL[sess.role]||'운영 매니저')} · AI: ${esc(aiLabel())}</small></span><span class="mgo" aria-hidden="true">›</span></button>`;
  placeHelpPill();
 }
@@ -2600,7 +2606,8 @@ function vDash(x){
  const card=k=>`<section class="dcard dk-${k} ${tab===k?'cur':''}" aria-label="${KS[k]}"><div class="dch"><span class="dic" aria-hidden="true">${meta[k][0]}</span><div><b>${KS[k]}</b><small>${meta[k][1]}</small></div></div><div class="dcb">${todoBox(k)}${steps(k)}${perf[k]}<div class="dfa">${btns[k]}</div></div></section>`;
  /* 일하는 순서 4칸: 인수인계 없이도 이 웹으로 하는 일이 한 줄로 보인다 */
  const nDraft=mineC.filter(b=>b.status==='draft').length,nCheck=ing.filter(b=>b.status!=='draft').length,nUp=unsold.length+unlisted.length,nCus=newApps+newOrds+askN;
- const fs=(no,title,sub,n,unit,st,act,d)=>`<button class="dfs ${st}" data-act="${act}" ${da(d)}><span class="no">${no}</span><span class="dfx"><b>${title}</b><small>${sub}</small></span><span class="dfn">${n?n+unit:'없음'}</span></button>`;
+ /* 2026-12-16: 숫자가 너무 많아 헷갈려서, 순서 칸에는 숫자 대신 '할 일 있음' 점만. 손님이 기다리는 4번만 건수를 보여 준다 */
+ const fs=(no,title,sub,n,unit,st,act,d)=>`<button class="dfs ${st}" data-act="${act}" ${da(d)} title="${n?n+unit:'없음'}"><span class="no">${no}</span><span class="dfx"><b>${title}</b><small>${sub}</small></span><span class="dfn">${no===4&&n?n+unit+' 기다림':n?'<i class="dfdot" aria-label="할 일 있음"></i>':'없음'}</span></button>`;
  const flow=`<div class="dflow" role="group" aria-label="일하는 순서">`+
   fs(1,'알리기','AI가 홍보 초안을 써요',nDraft,'개 초안',nDraft?'warn':'',  'nav',{to:'carousel'})+
   fs(2,'확인하기','내가 고치고 보유자께 확인',nCheck,'개',nCheck?'warn':'','nav',{to:'review'})+
@@ -2611,7 +2618,7 @@ function vDash(x){
  const range=`<span class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</span>`;
  const DAY='일월화수목금토'[new Date().getDay()];
  return `<div class="dash3">
- <div class="dhd"><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p>${mdk(t)} (${DAY}) · ${nTodo?`남은 일 <b class="hot">${nTodo}개</b>예요. ‘여기부터’부터 하면 돼요.`:'남은 일이 없어요. 새 홍보를 만들어 볼까요?'}</p><div class="dfil">${range}</div></div>
+ <div class="dhd"><h1>안녕하세요, ${esc(S.user)}님 👋</h1><p>${mdk(t)} (${DAY}) · ${nTodo?`지금 할 일 <b class="hot" title="아래 세 칸의 ‘지금 할 일’ + 답변 기다리는 문의 + 오늘 할 일">${nTodo}개</b>예요. ‘여기부터’부터 하면 돼요.`:'지금 할 일이 없어요. 새 홍보를 만들어 볼까요?'}</p><div class="dfil">${range}</div></div>
  ${whoBar()}
  ${flow}
  <div class="d3">${card('class')}${card('goods')}${card('quiz')}</div>
@@ -2623,7 +2630,7 @@ function vDash(x){
 }
 /* 울림이와 1분 둘러보기: 화면의 중요한 곳을 차례로 짚어 준다 */
 const TOUR=[
- ['.dflow','이 웹으로 하는 일은 이 4단계예요. ① 알리기 → ② 확인하기 → ③ 올리기 → ④ 답하기. 숫자는 지금 남은 일이고, 누르면 그 화면으로 가요.'],
+ ['.dflow','이 웹으로 하는 일은 이 4단계예요. ① 알리기 → ② 확인하기 → ③ 올리기 → ④ 답하기. 점이 찍힌 칸에 할 일이 있고, ‘답하기’ 숫자는 기다리는 손님 수예요. 누르면 그 화면으로 가요.'],
  ['.dfirst','가장 급한 일에는 ‘여기부터’가 붙어요. 첫날에는 여기부터 누르면 돼요.'],
  ['.d3','홈은 주요 기능 세 칸이에요 (카드뉴스 · 원데이 클래스 · 굿즈). 세 칸 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서라 한 칸만 익히면 돼요.'],
  ['#side','왼쪽 메뉴도 같은 순서예요. 카드뉴스 → 원데이 클래스 → 굿즈 → 답하기 → 일정·성과.'],
@@ -2832,7 +2839,7 @@ const openTasks=()=>S.tasks.filter(x=>!x.done&&mine(taskHid(x))).sort((a,b)=>a.d
 const nTasks=h=>S.tasks.filter(x=>!x.done&&taskHid(x)===h).length;
 const nNews=h=>S.applications.filter(a=>a.status==='new'&&appHid(a)===h).length+S.orders.filter(o=>o.status==='new'&&ordHid(o)===h).length;
 const WHOROUTES=['tasks','inbox','review','classes','shop','gpage'];
-const whoBar=()=>`<div class="whobar" role="group" aria-label="사람 골라 보기"><button class="${who()?'':'on'}" data-act="who" data-h="all">전체</button>${S.heritage.map(h=>{const n=nTasks(h.id)+nNews(h.id);return `<button class="${who()===h.id?'on':''}" data-act="who" data-h="${h.id}" aria-pressed="${who()===h.id}">${esc(h.name)}${n?`<em title="남은 할 일 ${nTasks(h.id)} · 새 신청·주문 ${nNews(h.id)}">${n}</em>`:''}</button>`}).join('')}</div>`;
+const whoBar=()=>`<div class="whobar" role="group" aria-label="사람 골라 보기"><button class="${who()?'':'on'}" data-act="who" data-h="all">전체</button>${S.heritage.map(h=>{const n=nTasks(h.id)+nNews(h.id);return `<button class="${who()===h.id?'on':''}" data-act="who" data-h="${h.id}" aria-pressed="${who()===h.id}">${esc(h.name)}${n?`<i class="whodot" title="남은 할 일 ${nTasks(h.id)} · 새 신청·주문 ${nNews(h.id)}" aria-label="할 일 있음"></i>`:''}</button>`}).join('')}</div>`;
 const whoChip=(h,t='')=>h&&!t.includes(heri(h).name)?`<span class="chip">${esc(heri(h).name)}</span> `:'';
 const when=x=>(x.due<today()&&!x.done?'밀림 · ':'')+mdk(x.due)+(x.time?' '+x.time:'');
 
