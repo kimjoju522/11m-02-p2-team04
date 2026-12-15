@@ -886,4 +886,18 @@ body[data-view="home"] .back-btn{display:none}
   body:has(.dt-wrap) .crumb{max-width:calc(1480px + 2 * var(--pad));margin-left:auto;margin-right:auto;box-sizing:border-box;width:100%}
 }
 .dt-wrap article .dt-sec,.dt-wrap article .cd-glance{max-width:none}
+/* 굿즈 상세 넓은 화면 (2026-12-15): 위는 사진 | 구매 칸 나란히, 그 아래 목차·상세 글은 화면 가운데에 넓게
+   (상세 글이 왼쪽 칸 안에서만 가운데 정렬돼 화면 기준으로 왼쪽에 쏠려 보이던 것) */
+@media(min-width:901px){
+  .dt-wrap:has(.gd){row-gap:0}
+  .dt-wrap:has(.gd)>article,.dt-wrap:has(.gd) .gd{display:contents}
+  .dt-wrap:has(.gd)>article>.back{grid-column:1/-1;grid-row:1;justify-self:start}
+  .dt-wrap:has(.gd) .gd>.g-wrap{grid-column:1;grid-row:2;align-self:start;margin-top:0;padding-top:12px;border-top:1px solid var(--black)}
+  .dt-wrap:has(.gd)>.panel{grid-column:2;grid-row:2;align-self:start;position:static;max-height:none;overflow:visible}  /* 사진 옆 제자리 (따라 내려오면 아래 상세 글을 가림) */
+  .dt-wrap:has(.gd) .gd>.gd-tabs,.dt-wrap:has(.gd) .gd>.gd-pane,.dt-wrap:has(.gd) .gd>.gd-note{grid-column:1/-1;width:100%;max-width:1000px;justify-self:center;box-sizing:border-box}
+  .dt-wrap:has(.gd) .gd>.gd-tabs{margin-top:clamp(40px,4vw,64px)}
+}
+/* 스크롤 막대가 오른쪽 자리(약 15px)를 차지해 가운데 글이 왼쪽으로 쏠려 보이지 않게, 왼쪽에도 같은 폭을 비워 둔다
+   (막대가 화면 위에 겹쳐 뜨는 휴대폰·맥 트랙패드에서는 아무 차이 없음). 처음 화면(3D 문)은 그대로 */
+html:has(body:not([data-view="home"])){scrollbar-gutter:stable both-edges}
 
