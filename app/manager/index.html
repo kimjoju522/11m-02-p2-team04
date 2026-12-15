@@ -881,6 +881,24 @@ body:has(.acct[open]) .aitip,body.navopen .aitip{display:none}
 .aitip::before{content:"";position:absolute;top:-6px;right:40px;width:12px;height:12px;background:var(--n900);transform:rotate(45deg)}
 .aitip b{color:#fff}
 .aitip .btn{background:#fff;color:var(--n900);border:0;align-self:flex-end}
+
+/* 내 계정 쪽 · 왼쪽 아래 내 이름 줄 (2026-12-16) */
+.nav.meline{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--line);border-radius:0;text-align:left;min-height:56px}
+.nav.meline.on{box-shadow:inset 3px 0 0 var(--dk)}
+.nav.meline+.sidefoot{margin-top:0}
+.mav{flex:none;width:32px;height:32px;border-radius:50%;background:var(--n900);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.mav.big{width:48px;height:48px;font-size:19px}
+.meline .mtx{display:flex;flex-direction:column;min-width:0;flex:1}
+.meline .mtx b{font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meline .mtx small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.meline .mgo{color:var(--muted);font-size:18px}
+.mepg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1040px;align-items:start}
+.mepg .meai{grid-row:span 3}
+.mecard h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.meid{display:flex;align-items:center;gap:12px}
+.meid b{font-size:16px}
+.mepg .aipop.myai{max-height:none;overflow:visible}
+@media(max-width:900px){.mepg{grid-template-columns:1fr}.mepg .meai{grid-row:auto}.nav.meline{margin-top:6px;border-top:1px solid var(--line)}}
 </style>
 </head>
 <body>
@@ -1256,7 +1274,7 @@ function aiLabel(){const ids=[2,3,4].map(aiFor);if(ids.every(i=>i==='none'))retu
    매니저가 일하다 헷갈릴 때 묻는다. 지금 화면과 '지금 해야 할 일'을 같이 보내서 그에 맞게 답한다.
    이 컴퓨터는 Claude 빠른 모델, Vercel 은 Gemini. AI가 없거나 실패하면 정해 둔 안내로 바로 답한다. */
 const HELPQ=['지금 뭐부터 해야 해?','이 화면은 뭐 하는 곳이야?','무형유산 보유자 확인은 어떻게 받아?','인스타에는 어떻게 올려?'];
-const ROUTE_NAME={...Object.fromEntries(NAV.flatMap(g=>g.items)),clsedit:'클래스 개설',clsreview:'클래스 검토',class:'원데이 클래스 카드뉴스',goods:'굿즈 카드뉴스',quiz:'전생 테스트 카드뉴스',notice:'기타 공지 카드뉴스'};
+const ROUTE_NAME={...Object.fromEntries(NAV.flatMap(g=>g.items)),me:'내 계정',clsedit:'클래스 개설',clsreview:'클래스 검토',class:'원데이 클래스 카드뉴스',goods:'굿즈 카드뉴스',quiz:'전생 테스트 카드뉴스',notice:'기타 공지 카드뉴스'};
 const SCREEN_HELP={
  home:'홈은 한 화면에 다 보여요. 맨 위 ‘일하는 순서’ 4칸(알리기 → 확인하기 → 올리기 → 답하기)에 남은 일 수가 나와요.\n아래 세 칸(카드뉴스·원데이 클래스·굿즈)은 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서예요. ‘여기부터’부터 누르면 돼요.\n처음이면 ‘울림이와 1분 둘러보기’를 눌러 보세요.',
  class:'4단계예요.\n① 요청 기록: 무형유산 보유자가 하신 말씀 적기\n② 체험 정보 넣기\n③ 질문에 답하기\n④ ‘만들기 시작’: AI가 30초 안팎에 소개 페이지와 카드뉴스를 만들어요. 다 되면 ‘확인·게시’로 가요.',
@@ -1312,7 +1330,7 @@ function helpLocal(q){
  if(has(/뭐부터|먼저|할 ?일|오늘|급한|밀린|뭐 해야|뭘 해야/)){const n=helpNext();return {answer:n.length?'지금 할 일이에요. 위에서부터 하나씩 하면 돼요.\n'+n.slice(0,4).map((x,i)=>`${i+1}. ${x}`).join('\n'):'지금 급한 일은 없어요.\n‘홈’에서 새 신청·주문이 있는지만 봐 주세요.',go:'home'}}
  if(has(/이 ?화면|여기|뭐 하는 ?곳|뭐하는 ?곳/))return {answer:`지금은 ‘${ROUTE_NAME[ui.route]||'홈'}’ 화면이에요.\n${SCREEN_HELP[ui.route]||SCREEN_HELP.home}`,go:''};
  if(has(/환불|취소|반품|교환/))return {answer:`규정부터 확인해요.\n· 클래스: ${OP_DEF.refund}\n· 굿즈: ${(pol('refund_goods')||[])[1]||''}\n· 주문 제작 굿즈: ${(pol('refund_custom')||[])[1]||''}\n‘신청·주문·문의 답하기’에서 그 신청·주문의 상태를 ‘취소’나 ‘환불’로 바꾸고, ‘문자 문구’로 손님께 안내해요. 결제한 돈을 돌려주는 일은 총괄 관리자에게 알려 주세요.`,go:'inbox'};
- if(has(/AI|에이아이|느려|느림|오래 걸/i))return {answer:'왼쪽 아래 ‘AI 선택’에서 하는 일마다 쓸 AI를 골라요.\n홍보물 하나는 보통 30초 안팎 걸려요. 시안 그림은 1분쯤 걸려요.',go:''};
+ if(has(/AI|에이아이|느려|느림|오래 걸/i))return {answer:'왼쪽 아래 내 이름을 눌러 ‘내 계정 → AI 설정’에서 하는 일마다 쓸 AI를 골라요.\n홍보물 하나는 보통 30초 안팎 걸려요. 시안 그림은 1분쯤 걸려요.',go:''};
 const R=[[/개설|회차|클래스.{0,8}(열|올리|날짜|정원|일정)|(열|올리).{0,8}클래스/,'classes'],[/판매|굿즈샵|재고/,'shop'],[/공명인|보유자|확인 ?받|문자|여쭤|승인|게시|인스타|올리/,'review'],[/클래스|원데이|체험/,'class'],[/굿즈|상품/,'goods'],[/전생|MBTI|테스트|통계/i,'quiz'],[/신청|주문|문의|답장/,'inbox'],[/연결|모니터링|기록/,'api']];
  const hit=R.find(([r])=>has(r));
  if(hit&&canGo(hit[1]))return {answer:`‘${ROUTE_NAME[hit[1]]}’에서 해요.\n${SCREEN_HELP[hit[1]]}`,go:hit[1]};
@@ -1566,16 +1584,31 @@ function renderSide(){
   return `<button class="nav ${ui.route===k||(k==='carousel'&&TOPICS.includes(ui.route))?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="hbface ${ui.helpOpen?'on':''}" data-act="helptoggle" aria-expanded="${!!ui.helpOpen}" aria-label="${ui.helpOpen?'울림이 닫기':'도움 봇 울림이 열기'}" title="울림이에게 물어보기"><span class="hbchar" aria-hidden="true"></span>${hbNews()&&!ui.helpOpen?'<i class="hbdot" aria-hidden="true"></i>':''}</button><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<span class="n">${tot}</span>`:''}</button></div>`+navHtml+
- `<div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
+ `<button class="nav meline ${ui.route==='me'?'on':''}" data-act="nav" data-to="me" title="내 계정 · AI 고르기 · 비밀번호 · 나가기"><span class="mav" aria-hidden="true">${esc(String(S.user||'나').trim().slice(0,1))}</span><span class="mtx"><b>${esc(S.user||'')}</b><small>${esc(ROLEL[sess.role]||'운영 매니저')} · AI: ${esc(aiLabel())}</small></span><span class="mgo" aria-hidden="true">›</span></button><div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div>`;
  placeHelpPill();
+}
+/* 2026-12-16: '내 계정' 쪽 — 다른 앱의 설정·마이페이지처럼 내 정보·AI 설정·사용 기록·화면·계정 관리를 한곳에 모은다.
+   왼쪽 메뉴 맨 아래 내 이름 줄(휴대폰은 '메뉴' 안 맨 아래)을 누르면 온다. 오른쪽 위 드롭다운과 첫 안내 말풍선은 없앴다 */
+function vMe(){
+ const hi=S.costLog.reduce((n,c)=>n+c.high,0),li=S.costLog.reduce((n,c)=>n+c.light,0),big=document.documentElement.classList.contains('big');
+ const recent=S.costLog.slice(-5).reverse();
+ return ph('내 정보·설정','내 계정','내 정보와 AI 설정을 여기서 바꿔요. 이 컴퓨터·브라우저에 저장되고, 다른 사람의 설정은 바뀌지 않아요.')+
+ `<div class="mepg">
+ <section class="card mecard"><h3>내 정보</h3><div class="meid"><span class="mav big" aria-hidden="true">${esc(String(S.user||'나').trim().slice(0,1))}</span><div><b>${esc(S.user||'')}</b><div class="small muted">${esc(ROLEL[sess.role]||'운영 매니저')}${HOSTED?' · 직원 계정':''}</div></div></div>
+  <div class="row mt2">${B('비밀번호 바꾸기','chcode',{},'sm')}${B('나가기','logout',{},'sm ghost')}</div></section>
+ <section class="card mecard meai"><h3>AI 설정 <span class="small muted">지금: ${esc(aiLabel())}</span></h3><p class="small muted">하는 일마다 어떤 AI가 글을 쓸지 골라요. 바꾸면 바로 저장돼요.</p><div class="aipop myai mt2">${aiPickHtml(true)}</div></section>
+ <section class="card mecard"><h3>AI 사용 기록 <span class="small muted">${hi+li}회</span></h3>${recent.length?`<div class="tw"><table><tr><th>날짜</th><th>요청</th><th>AI</th></tr>${recent.map(c=>`<tr><td>${c.at}</td><td>${esc(c.title)}</td><td class="muted">${esc(c.via||'예시 문구')}</td></tr>`).join('')}</table></div>${S.costLog.length>5?`<div class="mt2">${B('전체 기록 보기','cost',{},'sm ghost')}</div>`:''}`:'<div class="empty">아직 AI에 맡긴 일이 없어요.</div>'}</section>
+ <section class="card mecard"><h3>화면</h3><label class="aioff"><input type="checkbox" data-act="fontbig" ${big?'checked':''}> 글씨 크게 보기</label></section>
+ ${isAdmin()?`<section class="card mecard"><h3>계정 관리 <span class="small muted">총괄 관리자만</span></h3><p class="small muted">운영 매니저 계정을 만들고, 비밀번호를 새로 정해 줘요.</p><div class="mt2">${B(HOSTED?'계정 관리 열기':'운영 매니저 계정 관리','accts',{},'sm')}</div></section>`:''}
+ </div>`;
 }
 function renderTop(){
  const hi=S.costLog.reduce((n,c)=>n+c.high,0),li=S.costLog.reduce((n,c)=>n+c.light,0);
  const demo=!(SB&&SBS&&ONLINE.loaded&&!ONLINE.err);setTimeout(()=>{const h=$('#top')?.offsetHeight;if(h)document.documentElement.style.setProperty('--toph',h+'px')},0);
- $('#top').innerHTML=`<b class="ptitle">${esc(ROUTE_NAME[ui.route]||'')}</b>${demo?'<span class="demochip" title="직원 계정으로 온라인 연결하면 실제 기록을 다뤄요">연습용 예시 데이터 · 눌러 봐도 손님에게 안 가요</span>':''}${WHOROUTES.includes(ui.route)||ui.route==='home'||ui.route==='api'||ui.route==='monitor'?'':`<label>담당 무형유산 보유자 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
+ $('#top').innerHTML=`<b class="ptitle">${esc(ROUTE_NAME[ui.route]||'')}</b>${demo?'<span class="demochip" title="직원 계정으로 온라인 연결하면 실제 기록을 다뤄요">연습용 예시 데이터 · 눌러 봐도 손님에게 안 가요</span>':''}${WHOROUTES.includes(ui.route)||ui.route==='home'||ui.route==='api'||ui.route==='monitor'||ui.route==='me'?'':`<label>담당 무형유산 보유자 <select data-change="elder">${S.elders.map(x=>`<option value="${x.id}" ${x.id===S.elderId?'selected':''}>${esc(heri(x.hid).name)} · ${esc(x.name)}</option>`).join('')}</select></label>`}
  <span class="sp"></span>
  ${shareBadge()}
- <details class="acct"><summary class="badge" title="내 계정 · AI 고르기 · 글씨 크기 · AI 사용 기록 · 나가기">내 계정 · ${esc(S.user||'')} ▾</summary><div class="acctm"><span class="small muted">${ROLEL[sess.role]||'운영 매니저'}</span><button class="btn sm ghost acai" data-act="myai" title="일마다 어떤 AI를 쓸지 내 계정에 맞게 골라요">AI 고르기<span class="muted">지금: ${esc(aiLabel())}</span></button><button class="btn sm ghost" data-act="fontbig">${document.documentElement.classList.contains('big')?'글씨 보통':'글씨 크게'}</button><button class="btn sm ghost" data-act="cost" title="AI에 글을 맡긴 횟수예요">AI 사용 기록 (${hi+li}회)</button><button class="btn sm ghost" data-act="chcode">비밀번호 바꾸기</button>${isAdmin()?`<button class="btn sm ghost" data-act="accts">${HOSTED?'계정 관리':'운영 매니저 계정 관리'}</button>`:''}<button class="btn sm ghost" data-act="logout">나가기</button></div></details>`;
+`;
  placeHelpPill();
 }
 /* ───────── 로그인 (연합회 직원 전용: 총괄 관리자 · 운영 매니저) ─────────
@@ -1894,7 +1927,7 @@ function render(){
  if(!sess)return;
  if((ui.route==='api'||ui.route==='monitor')&&!isAdmin())ui.route='home';
  document.body.classList.toggle('rhome',ui.route==='home');renderSide();renderTop();
- const V={clsreview:vClsReview,clsedit:vClsEdit,home:()=>vHome(),gpage:vGpage,carousel:vCarousel,notice:()=>vWiz('notice'),stats:()=>vHome('stats'),tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:()=>tplCard()+vApi(),monitor:vMonitor};
+ const V={clsreview:vClsReview,clsedit:vClsEdit,home:()=>vHome(),gpage:vGpage,carousel:vCarousel,notice:()=>vWiz('notice'),stats:()=>vHome('stats'),tasks:()=>vHome(true),shop:vShop,classes:vClasses,class:()=>vWiz('class'),goods:()=>vWiz('goods'),quiz:vQuiz,review:vReview,inbox:vInbox,api:()=>tplCard()+vApi(),monitor:vMonitor,me:vMe};
  $('#view').innerHTML=sbBar()+(WHOROUTES.includes(ui.route)?whoBar():'')+V[ui.route]();
  glueDots($('#view'));paintTpl();drawTrend();markMiss();fitView();
 }
@@ -1906,7 +1939,7 @@ function markMiss(){const W=ui.wiz&&ui.wiz[ui.route];if(!W||!(W.missK||[]).lengt
 document.addEventListener('input',e=>{const el=e.target;if(!el.closest||!el.closest('.miss'))return;const W=ui.wiz&&ui.wiz[ui.route],k=el.dataset.w||el.dataset.wm;if(W&&k&&W.missK)W.missK=W.missK.filter(x=>x!==k);el.classList.remove('miss');el.closest('.f')?.classList.remove('miss');el.closest('.opts')?.classList.remove('miss')},true);
 /* 가운뎃점·괄호·따옴표 옆에서 줄이 바뀌어 '판매(사진', '열기’를'처럼 한 덩어리가 둘로 쪼개지지 않게 보이지 않는 이음표(U+2060)를 넣는다 */
 function glueDots(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const t=n.nodeValue;if(!/[·()‘’“”]/.test(t))continue;const p=n.parentElement;if(p&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))continue;n.nodeValue=t.replace(/(\S)(?=[·(‘“])/g,'$1\u2060').replace(/([·)’”])(?=\S)/g,'$1\u2060')}}
-const go=r=>{ui.route=r;ui.navOpen=false;if(ui.tour!=null&&r!=='home'){ui.tour=null;tourShow()}render();window.scrollTo(0,0);if(r==='monitor')loadAudit()};
+const go=r=>{if(r==='me'){if(!PROV.length)loadProviders();else if(HOSTED)loadBridge()}ui.route=r;ui.navOpen=false;if(ui.tour!=null&&r!=='home'){ui.tour=null;tourShow()}render();window.scrollTo(0,0);if(r==='monitor')loadAudit()};
 
 /* ───────── 온라인 굿즈샵 (Supabase) ─────────
    사용자 웹과 같은 표를 본다. 직원 계정으로 로그인해야 주문이 보인다(RLS). 비밀 키는 쓰지 않는다. */
@@ -3560,7 +3593,7 @@ function writePlanFields(b,values){
 }
 async function planChatSend(b,msg){
  msg=String(msg||'').trim().slice(0,500);if(!msg)return;
- const ai=aiFor(11);if(ai==='none')return toast('AI가 꺼져 있어요. 왼쪽 아래 ‘AI 선택’에서 켜 주세요');
+ const ai=aiFor(11);if(ai==='none')return toast('AI가 꺼져 있어요. 왼쪽 아래 내 이름 → ‘내 계정’에서 켜 주세요');
  if(busyChat)return toast('답을 쓰는 중이에요');
  const log=b.planChat||(b.planChat=[]),fields=planFields(b);
  const history=log.slice(-8).map(m=>({누가:m.who==='me'?'직원':'AI',말:m.text,...(m.changes?.length?{제안:m.changes.map(c=>c.label),상태:{pending:'아직 적용 안 함',applied:'적용함',cancel:'취소함'}[m.state]}:{})}));
@@ -3600,7 +3633,7 @@ function planChatBox(b){
 let busyPlan=false;
 async function runPlanAgent(b){
  const o=opOf(b),ai=aiFor(7);
- if(ai==='none')return toast('AI가 꺼져 있어요. 왼쪽 아래 ‘AI 선택’에서 켜 주세요');
+ if(ai==='none')return toast('AI가 꺼져 있어요. 왼쪽 아래 내 이름 → ‘내 계정’에서 켜 주세요');
  if(!o.startTime||!o.endTime||!o.masterName)return toast('시작·끝 시간과 무형유산 보유자 이름을 먼저 ‘기획안 고치기’에서 넣어 주세요');
  if(busyPlan)return toast('기획 부분을 쓰는 중이에요');
  busyPlan=true;toast(AINAME[ai]+'로 기획 부분을 쓰는 중이에요… 1분 정도 걸려요');
@@ -3781,8 +3814,8 @@ function vInbox(){
 /* ───────── 모달 ───────── */
 /* 2026-12-16: AI 선택을 '내 계정' 메뉴로만 옮겨서, 처음 AI 쓰는 화면에 들어오면 어디서 바꾸는지 한 번만 알려 준다 (계정마다 한 번) */
 const AITIPK=()=>'gm-aitip:'+(sess&&sess.id);
-function aiTipOn(){try{return !!sess&&AIROUTES.includes(ui.route)&&!localStorage.getItem(AITIPK())}catch(e){return false}}
-function myAiModal(){try{localStorage.setItem(AITIPK(),'1')}catch(e){}modal('내가 쓸 AI 고르기',`<p class="small muted">이 계정(<b>${esc(S.user||'')}</b>)에서 일마다 쓸 AI를 골라요. 이 컴퓨터·브라우저에 저장되고, 다른 사람의 선택은 바뀌지 않아요. 언제든 오른쪽 위 ‘내 계정 ▾ → AI 고르기’에서 다시 바꿀 수 있어요.</p><div class="aipop myai mt2">${aiPickHtml(true)}</div>`,'');ui.myAi=true}
+function aiTipOn(){return false} /* 2026-12-16: '내 계정' 쪽이 생겨서 첫 안내 말풍선은 쓰지 않는다 */
+function myAiModal(){try{localStorage.setItem(AITIPK(),'1')}catch(e){}modal('내가 쓸 AI 고르기',`<p class="small muted">이 계정(<b>${esc(S.user||'')}</b>)에서 일마다 쓸 AI를 골라요. 이 컴퓨터·브라우저에 저장되고, 다른 사람의 선택은 바뀌지 않아요. 언제든 왼쪽 아래 내 이름을 눌러 ‘내 계정’에서 다시 바꿀 수 있어요.</p><div class="aipop myai mt2">${aiPickHtml(true)}</div>`,'');ui.myAi=true}
 /* 팝업 안 칸을 고쳤으면 X·Esc 로 닫을 때 한 번 묻는다 (저장·올리기 버튼은 closeModal 을 바로 부른다) */
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#modal form'))ui.mDirty=true},true);
 function askClose(){if(ui.mDirty&&$('#modal form')&&!confirm('고친 내용을 저장하지 않고 닫을까요?'))return;closeModal()}
@@ -3886,7 +3919,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
   if(u.role==='admin'&&all.users.filter(x=>x.role==='admin').length<2)return toast('마지막 총괄 관리자는 지울 수 없어요');
   if(!confirm(`‘${u.name}’(${u.id}) 계정을 지울까요?`))return;
   all.users=all.users.filter(x=>x.id!==u.id);saveAccs(all);acctModal();toast('계정을 지웠어요')},
- fontbig(){const on=document.documentElement.classList.toggle('big');try{localStorage.setItem('gm_font_big',on?'1':'')}catch(e){}renderTop()},
+ fontbig(){const on=document.documentElement.classList.toggle('big');try{localStorage.setItem('gm_font_big',on?'1':'')}catch(e){}render()},
  reset(){if(confirm('예시 데이터로 처음부터 시작할까요? 지금까지 만든 것이 지워져요.')){const u=S.user;S=seed();S.user=u;ui.wiz={};ui.sel='';save();render();toast('예시 데이터로 돌아갔어요')}},
  close:()=>askClose(),
  clsphx:()=>{ui.clsPh='';clsRefresh()},
