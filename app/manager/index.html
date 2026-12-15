@@ -2654,10 +2654,9 @@ function vDash(x){
  ${whoBar()}
  ${flow}
  <div class="d3">${card('class')}${card('goods')}${card('quiz')}</div>
- <div class="dsec"><h2>업무 현황 한눈에</h2></div>
- ${x.glance}
+ <!-- 2026-12-16: '업무 현황 한눈에'(처리율·종목별 남은 일)는 세 칸·보유자 줄·그 밖의 일과 겹쳐 뺐다 -->
  ${recsHtml().replace('성과를 보고 고르기','다음 홍보 추천')}
- <div class="detc"><b>세 기능 밖의 일</b><button class="lk" data-act="asks">답변 기다리는 문의 <b>${askN}건</b></button><button class="lk" data-act="nav" data-to="tasks">오늘 할 일 <b>${todo.length}개</b>${late?` <span class="hot">(밀린 일 ${late}개)</span>`:''}${todo[0]?` · “${esc(todo[0].text.slice(0,24))}”`:''}</button><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>
+ <div class="detc"><b>그 밖의 일</b><button class="lk" data-act="asks">답변 기다리는 문의 <b>${askN}건</b></button><button class="lk" data-act="nav" data-to="tasks">오늘 할 일 <b>${todo.length}개</b>${late?` <span class="hot">(밀린 일 ${late}개)</span>`:''}${todo[0]?` · “${esc(todo[0].text.slice(0,24))}”`:''}</button><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>
  </div>`;
 }
 /* 울림이와 1분 둘러보기: 화면의 중요한 곳을 차례로 짚어 준다 */
