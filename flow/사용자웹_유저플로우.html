@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공명 사용자 웹 유저플로우 (진입 통합)</title>
+<meta name="claude:search" content="웹 서비스 사용자 흐름을 가로로 한 장에 그린 순서도(유저플로우)입니다. 첫 화면에서 종목 선택 또는 테스트로 갈라져 굿즈·클래스 상세를 거치고, 아래 칸에서 로그인, 결제 정보 입력, 저장, 결제 완료로 이어집니다. 흑백 바탕에 붉은 강조색, 타원·사각형·마름모·평행사변형·원통 도형을 씁니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#666,#a3a3a3);--line:light-dark(#d9d9d9,#333);--red:light-dark(#c8231b,#ff5c50);--redsoft:light-dark(#fbe9e7,#3a1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+.wrap{max-width:1500px;margin:0 auto;padding:0 20px}
+header{background:#000;color:#fff;padding:36px 0 30px}
+header .wrap{display:grid;gap:10px}
+h1{font-family:"Noto Serif KR",serif;line-height:1.15;margin:0;font-size:clamp(30px,4.4vw,48px)}
+header p{margin:0;max-width:62ch;color:#dcdcdc;font-size:17px}
+header b{color:#ff6a5e}
+.meta{font-size:13px;color:#a8a8a8}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:22px 0 10px;font-size:14px;color:var(--mut);padding:0;list-style:none}
+.legend li{display:inline-flex;align-items:center;gap:8px}
+.legend svg{width:34px;height:20px}
+figure{margin:0 0 64px}
+.map{border:1px solid var(--line)}
+.map svg{display:block;width:100%;min-width:1200px;height:auto;color:var(--ink)}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+svg text{fill:currentColor;font-size:14px;text-anchor:middle;dominant-baseline:middle}
+svg .n{fill:var(--bg);stroke:currentColor;stroke-width:1.6}
+svg .d{fill:var(--redsoft);stroke:var(--red);stroke-width:1.8}
+svg .se{fill:currentColor}
+svg text.w{fill:var(--bg);font-weight:700}
+svg text.b{font-weight:700}
+svg text.s{font-size:12px;fill:var(--mut)}
+svg text.lab{font-size:12.5px;font-weight:700;fill:var(--red)}
+svg text.m{font-size:12px;fill:var(--mut)}
+svg text.h{font-size:15px;font-weight:700;text-anchor:start}
+svg .l{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+svg .ld{fill:none;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:6 5}
+svg .memo{fill:none;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:6 5}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>공명 사용자 웹, 한 장으로 보는 유저플로우 (진입 통합)</h1>
+    <p>인스타 게시물로 들어오면 글마다 정해진 화면으로 바로 가고, 검색 등으로 들어오면 첫 화면에서 <b>종목 엿보기 놀이 · 전생 테스트 · 원데이 클래스 · 굿즈샵</b> 네 갈래로 들어가 굿즈·클래스 상세페이지까지 둘러보고, 구매·신청을 누르면 로그인과 결제로 끝납니다.</p>
+    <div class="meta">2026-12-15 기준 · 흐름은 기획 단계 안</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <ul class="legend">
+    <li><svg viewBox="0 0 34 20"><ellipse cx="17" cy="10" rx="15" ry="8" fill="currentColor"/></svg>시작·끝</li>
+    <li><svg viewBox="0 0 34 20"><rect x="2" y="3" width="30" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>화면</li>
+    <li><svg viewBox="0 0 34 20"><rect x="2" y="3" width="30" height="14" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>행동</li>
+    <li><svg viewBox="0 0 34 20"><polygon points="17,1 32,10 17,19 2,10" fill="var(--redsoft)" stroke="var(--red)" stroke-width="1.5"/></svg>판단·갈림</li>
+    <li><svg viewBox="0 0 34 20"><polygon points="9,3 32,3 25,17 2,17" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>입력·출력</li>
+    <li><svg viewBox="0 0 34 20"><path d="M7 5v10a10 3 0 0 0 20 0V5" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="17" cy="5" rx="10" ry="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>저장(DB)</li>
+  </ul>
+
+  <figure>
+    <div class="map scroll">
+<svg viewBox="0 0 1410 1170" role="img" aria-label="공명 사용자 웹 유저플로우: 첫 화면에서 종목 엿보기 놀이, 전생 테스트, 원데이 클래스, 굿즈샵 네 갈래로 갈라져 클래스 상세나 굿즈 상세로 가고, 아래 칸에서 구매·신청 누름, 로그인했나 판단, 회원가입·로그인, 결제 정보 입력, 주문·신청 저장, 결제 완료로 끝난다.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a8a8a"/></marker>
+</defs>
+<!-- 들어오기 (통합) -->
+<text class="h" x="220" y="30">들어오기 — 인스타 게시물을 보고 링크로, 또는 검색 등으로 공명 웹에 접속</text>
+<ellipse class="se" cx="100" cy="66" rx="92" ry="22"/>
+<text class="w" x="100" y="66">시작</text>
+<line class="l" x1="100" y1="88" x2="100" y2="103" marker-end="url(#a)"/>
+<polygon class="d" points="100,105 185,140 100,175 15,140"/>
+<text class="b" x="100" y="140">어디서 알게 됐나?</text>
+<line class="l" x1="185" y1="140" x2="228" y2="140" marker-end="url(#a)"/>
+<text class="lab" x="207" y="126">인스타</text>
+<rect class="n" x="230" y="116" width="160" height="48"/>
+<text class="b" x="310" y="140">인스타 게시물 보기</text>
+<line class="l" x1="390" y1="140" x2="433" y2="140" marker-end="url(#a)"/>
+<polygon class="d" points="520,105 605,140 520,175 435,140"/>
+<text class="b" x="520" y="140">어떤 게시물?</text>
+<polyline class="l" points="520,175 520,192 103,192"/>
+<circle cx="100" cy="192" r="3.5" fill="currentColor"/>
+<text class="lab" x="230" y="182">프로필 공식 링크</text>
+<text class="lab" x="408" y="228" style="text-anchor:start">전생 테스트 글</text>
+<polyline class="l" points="605,140 1355,140"/>
+<text class="m" x="860" y="126">게시물 링크를 눌러 공명 웹으로</text>
+<line class="l" x1="1250" y1="140" x2="1250" y2="330" marker-end="url(#a)"/>
+<text class="lab" x="1240" y="126" style="text-anchor:end">클래스 글</text>
+<text class="lab" x="1345" y="126" style="text-anchor:end">굿즈 글</text>
+<line x1="200" y1="210" x2="1410" y2="210" stroke="var(--line)" stroke-width="1.5"/>
+<g transform="translate(0,210)">
+
+<!-- 칸 제목 -->
+<text class="h" x="220" y="34">둘러보기 — 로그인 없이</text>
+<text class="s" x="760" y="70">둘러보기</text>
+<text class="s" x="1175" y="70">고르기</text>
+
+<!-- 시작 · 첫 화면 -->
+<line class="l" x1="100" y1="-35" x2="100" y2="282" marker-end="url(#a)"/>
+<text class="lab" x="112" y="60" style="text-anchor:start">검색 등으로 바로 접속</text>
+<rect class="n" x="20" y="284" width="160" height="72"/>
+<text class="b" x="100" y="304">첫 화면</text>
+<text class="s" x="100" y="326">콘텐츠 소개</text>
+<text class="s" x="100" y="343">종목 엿보기 놀이 안내</text>
+<line class="l" x1="180" y1="320" x2="218" y2="320" marker-end="url(#a)"/>
+
+<!-- 어디로? -->
+<polygon class="d" points="300,275 380,320 300,365 220,320"/>
+<text class="b" x="300" y="320">어디로?</text>
+
+<!-- ③ 원데이 클래스 -->
+<polyline class="l" points="300,275 300,150 468,150" marker-end="url(#a)"/>
+<text class="lab" x="340" y="136">③</text>
+<rect class="n" x="470" y="122" width="150" height="56"/>
+<text class="b" x="545" y="142">원데이 클래스</text>
+<text class="s" x="545" y="162">종목별 클래스 목록</text>
+<line class="l" x1="620" y1="150" x2="1158" y2="150" marker-end="url(#a)"/>
+<text class="lab" x="715" y="136">하나 고름</text>
+
+<!-- ① 히어로에서 종목 선택 -->
+<line class="l" x1="380" y1="320" x2="418" y2="320" marker-end="url(#a)"/>
+<text class="lab" x="390" y="306" style="text-anchor:end">①</text>
+<rect class="n" x="420" y="292" width="140" height="56" rx="16"/>
+<text class="b" x="490" y="312">종목 엿보기</text>
+<text class="s" x="490" y="332">창호지 찢고 영상 보기</text>
+<line class="l" x1="560" y1="320" x2="588" y2="320" marker-end="url(#a)"/>
+<rect class="n" x="590" y="292" width="120" height="56"/>
+<text class="b" x="650" y="312">종목 설명</text>
+<text class="s" x="650" y="332">굿즈·클래스 고름</text>
+<line class="l" x1="710" y1="320" x2="718" y2="320" marker-end="url(#a)"/>
+
+<polygon class="d" points="810,275 900,320 810,365 720,320"/>
+<text class="b" x="810" y="320">무엇을 볼까?</text>
+<polyline class="l" points="810,275 810,153"/>
+<circle cx="810" cy="150" r="3.5" fill="currentColor"/>
+<text class="lab" x="822" y="215" style="text-anchor:start">클래스 신청하기</text>
+<line class="l" x1="900" y1="320" x2="1158" y2="320" marker-end="url(#a)"/>
+<text class="lab" x="1030" y="306">굿즈 보러 가기</text>
+
+<!-- ② 전생 테스트 -->
+<polyline class="l" points="300,365 300,480 468,480" marker-end="url(#a)"/>
+<text class="lab" x="384" y="498">② 전생 테스트 버튼</text>
+<text class="m" x="384" y="516">엿보기 거치지 않고 바로</text>
+<rect class="n" x="470" y="452" width="150" height="56"/>
+<text class="b" x="545" y="472">전생 테스트</text>
+<text class="s" x="545" y="492">테스트 화면</text>
+<line class="l" x1="620" y1="480" x2="638" y2="480" marker-end="url(#a)"/>
+
+<polygon class="n" points="660,452 800,452 780,508 640,508"/>
+<text class="s" x="720" y="470">입력</text>
+<text class="b" x="720" y="490">6문항 답</text>
+<line class="l" x1="790" y1="480" x2="813" y2="480" marker-end="url(#a)"/>
+
+<polygon class="n" points="835,452 975,452 955,508 815,508"/>
+<text class="s" x="895" y="470">출력</text>
+<text class="b" x="895" y="490">결과 · 추천 종목</text>
+<line class="l" x1="965" y1="480" x2="988" y2="480" marker-end="url(#a)"/>
+
+<polygon class="d" points="1070,435 1150,480 1070,525 990,480"/>
+<text class="b" x="1070" y="480">다음은?</text>
+<polyline class="l" points="1070,435 1070,400 650,400 650,350" marker-end="url(#a)"/>
+<text class="lab" x="860" y="386">추천 종목 설명 보기</text>
+<polyline class="l" points="1150,480 1250,480 1250,350" marker-end="url(#a)"/>
+<text class="lab" x="1200" y="466">추천 종목 굿즈</text>
+
+<!-- ④ 굿즈샵 -->
+<polyline class="l" points="300,480 300,590 468,590" marker-end="url(#a)"/>
+<text class="lab" x="340" y="576">④</text>
+<rect class="n" x="470" y="562" width="150" height="56"/>
+<text class="b" x="545" y="582">굿즈샵</text>
+<text class="s" x="545" y="602">종목별 굿즈 목록</text>
+<polyline class="l" points="620,590 1250,590 1250,483"/>
+<circle cx="1250" cy="480" r="3.5" fill="currentColor"/>
+<text class="lab" x="900" y="576">하나 고름</text>
+
+<!-- 상세 -->
+<rect class="n" x="1160" y="122" width="180" height="56"/>
+<text class="b" x="1250" y="150">클래스 상세페이지</text>
+<rect class="n" x="1160" y="292" width="180" height="56"/>
+<text class="b" x="1250" y="320">굿즈 상세페이지</text>
+
+<!-- 아래 칸으로 -->
+<polyline class="l" points="1340,150 1375,150 1375,700"/>
+<line class="l" x1="1340" y1="320" x2="1375" y2="320"/>
+<polyline class="l" points="1375,700 345,700 345,750" marker-end="url(#a)"/>
+<text class="m" x="860" y="686">굿즈·클래스 모두 같은 과정</text>
+
+<line x1="0" y1="650" x2="1410" y2="650" stroke="var(--line)" stroke-width="1.5"/>
+<text class="h" x="20" y="700">구매 · 신청</text>
+
+<g transform="translate(0,100)">
+<!-- 구매 과정 -->
+<rect class="n" x="270" y="652" width="150" height="56" rx="16"/>
+<text class="b" x="345" y="680">구매·신청 누름</text>
+<line class="l" x1="420" y1="680" x2="433" y2="680" marker-end="url(#a)"/>
+
+<polygon class="d" points="520,635 605,680 520,725 435,680"/>
+<text class="b" x="520" y="680">로그인했나?</text>
+<line class="l" x1="605" y1="680" x2="642" y2="680" marker-end="url(#a)"/>
+<text class="lab" x="623" y="666">예</text>
+<line class="l" x1="520" y1="725" x2="520" y2="768" marker-end="url(#a)"/>
+<text class="lab" x="530" y="748" style="text-anchor:start">아니오</text>
+
+<rect class="n" x="445" y="770" width="150" height="56"/>
+<text class="b" x="520" y="798">회원가입·로그인</text>
+<polyline class="l" points="595,798 720,798 720,712" marker-end="url(#a)"/>
+
+<polygon class="n" points="665,652 805,652 785,708 645,708"/>
+<text class="s" x="725" y="670">입력</text>
+<text class="b" x="725" y="690">결제 정보</text>
+<line class="l" x1="795" y1="680" x2="838" y2="680" marker-end="url(#a)"/>
+
+<path class="n" d="M840 662 v40 a60 12 0 0 0 120 0 v-40"/>
+<ellipse class="n" cx="900" cy="662" rx="60" ry="12"/>
+<text class="b" x="900" y="690">주문·신청 저장</text>
+<line class="l" x1="960" y1="680" x2="1006" y2="680" marker-end="url(#a)"/>
+
+<ellipse class="se" cx="1078" cy="680" rx="70" ry="24"/>
+<text class="w" x="1078" y="680">결제 완료</text>
+</g>
+
+<!-- 인스타 선 (다리로 넘어감) -->
+<path class="l" d="M400,-18 V144 a6,6 0 0 1 0,12 V314 a6,6 0 0 1 0,12 V477"/>
+<circle cx="400" cy="480" r="3.5" fill="currentColor"/>
+<path class="l" d="M1355,-70 V144 a6,6 0 0 1 0,12 V268 H1320 V289" marker-end="url(#a)"/>
+</g>
+</svg>
+    </div>
+    <figcaption>위 칸은 로그인 없이 둘러보는 길, 아래 칸은 구매·신청 과정입니다. 빨간 마름모가 갈림길, 작은 점은 선이 합쳐지는 곳, 선이 엇갈리는 곳은 작은 다리(⌒)로 넘어갑니다. 화면이 좁으면 옆으로 밀어서 보세요.</figcaption>
+  </figure>
+</main>
+</body>
+</html>
