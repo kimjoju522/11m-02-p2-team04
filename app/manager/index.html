@@ -572,7 +572,8 @@ button.ckr:hover>span:last-child{text-decoration:underline}
 @media(max-width:700px){.qcards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 [data-tip]{cursor:default}
 .trend .tnote{font-size:12.5px;color:var(--muted);margin-top:4px}
-.srt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 화면 읽기용 표: 표는 height:1px 를 무시하고 길어져 빈 스크롤이 생겨서, 화면에 고정해 쪽 길이에 안 들어가게 (2026-12-16) */
+.srt{position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 .legend small{font-weight:500;color:var(--muted);margin-left:3px}
 .donut .dsum{font-variant-numeric:tabular-nums}
 .workbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0}
