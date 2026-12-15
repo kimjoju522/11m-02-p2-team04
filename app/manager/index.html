@@ -851,6 +851,12 @@ h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
 .mlist .mrow:first-child .mbar i{background:var(--n900)!important}
 .mcols span i{background:var(--n300)}
 .mcols span i.pk{background:var(--n900)}
+/* 막대끼리 붙어 겹쳐 보이지 않게: 사이를 흰 틈으로, 바탕 줄은 중립 회색 */
+.mcols{gap:4px}
+.mbar,.wtrack{background:var(--n100)}
+.wtrack{gap:0}
+.wtrack i+i{border-left:2px solid #fff}
+.segb span+span{box-shadow:-2px 0 0 #fff}
 </style>
 </head>
 <body>
