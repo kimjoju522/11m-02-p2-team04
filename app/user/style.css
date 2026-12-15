@@ -904,3 +904,35 @@ html:has(body:not([data-view="home"])){scrollbar-gutter:stable both-edges}
 /* 가운데 칸(.gd-c) 안의 글·목록이 '.gd p{margin:0 0 12px}' 같은 규칙에 밀려 상자 왼쪽에 붙던 것: 양옆 여백을 늘 가운데로 */
 .gd .gd-c>*{margin-left:auto;margin-right:auto}
 .gd .gd-c>figure.gd-img{margin-left:auto;margin-right:auto}
+/* 첫 화면 인스타: 인스타 프로필 화면처럼 (2026-12-15) — 프로필 사진 | 계정 이름·보기 버튼 / 숫자 / 이름·소개·링크, 아래 '게시물' 줄과 3칸 격자 */
+.ig .igp,.ig .igp-tab,.ig .ig-grid{max-width:935px;margin-left:auto;margin-right:auto}
+.igp{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(20px,6vw,90px);padding:0 clamp(0px,2vw,24px)}
+.igp-pic{width:clamp(86px,16vw,150px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.igp-pic img{display:block;width:100%;height:100%;object-fit:contain;padding:12%;box-sizing:border-box}
+.igp-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.igp-user{margin:0;font-size:clamp(19px,2vw,22px);font-weight:600;letter-spacing:0;font-family:inherit;word-break:break-all}
+.igp-follow{display:inline-block;padding:7px 16px;border-radius:8px;background:#000;color:#fff!important;font-size:14px;font-weight:600;text-decoration:none!important;white-space:nowrap}
+.igp-follow:hover,.igp-follow:focus-visible{background:#333}
+.igp-nums{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 28px;font-size:15px;white-space:nowrap}
+.igp-nums b{font-weight:700;margin-left:4px}
+.igp-bio{margin-top:14px;font-size:14.5px;line-height:1.55;word-break:keep-all}
+.igp-bio p{margin:0}
+.igp-name{font-weight:700}
+.igp-link{display:inline-flex;align-items:center;gap:5px;margin-top:4px;color:#00376b!important;font-weight:600;text-decoration:none!important;word-break:break-all}
+.igp-link svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.igp-tab{margin-top:clamp(28px,4vw,44px);border-top:1px solid rgba(0,0,0,.16);display:flex;justify-content:center}
+.igp-tab span{display:inline-flex;align-items:center;gap:6px;margin-top:-1px;padding:14px 4px;border-top:1px solid #000;font-size:12.5px;font-weight:600;letter-spacing:.08em}
+.igp-tab svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+.ig .ig-box{margin-top:0}
+.ig .ig-grid{gap:3px}
+@media(max-width:600px){
+  .igp{grid-template-columns:auto minmax(0,1fr);align-items:start;gap:16px 20px;padding:0}
+  .igp-info{display:contents}
+  .igp-pic{grid-row:1/span 2}
+  .igp-top{grid-column:2;align-self:end}
+  .igp-nums{grid-column:2;margin-top:4px;gap:2px 16px;font-size:14px}
+  .igp-bio{grid-column:1/-1;margin-top:0}
+  .igp-follow{padding:6px 12px;font-size:13px}
+}
+
+#view .ig h2.igp-user{font-family:Inter,Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;font-weight:600;letter-spacing:0;line-height:1.3}
