@@ -170,7 +170,7 @@
           ${((D.artisan || {}).story || {})[h.id] ? `<figure class="pt-ph has"><img src="${esc(D.artisan.story[h.id])}" alt="${esc(h.name)} 보유자 ${esc(s.who)}" loading="lazy"><figcaption>${esc(s.who)} ${esc(h.name)} 보유자 · 사진: 대구무형유산전수교육관</figcaption></figure>`
             : `<figure class="pt-ph"><div class="pt-box"><img src="${photo(h)}" alt="${esc(h.name)} 유형 예시 — ${esc(ART[h.id].work)}" loading="lazy"></div><figcaption>${credit(h)}</figcaption></figure>`}
           <div class="pt-mid" aria-hidden="true"><span class="pt-dot"></span><span class="pt-no">${String(i + 1).padStart(2, '0')}</span></div>
-          <div class="pt-tx"><p class="pt-k">${esc(s.kind)}</p><h3>${esc(h.name)}<small>${esc(s.who)}</small></h3>
+          <div class="pt-tx"><p class="pt-k">${esc(s.kind)}</p><div class="nm-row"><h3>${esc(h.name)}</h3><p class="nm-s">${esc(s.who)}</p></div>
             <p class="pt-big">${esc(s.big)}</p>${chainHtml(s, h)}
             <div class="pt-foot"><p class="pt-num"><b>${esc(s.num)}</b><span>${esc(s.cap)}</span></p>${s.say ? `<blockquote class="pt-say"><p>“${esc(s.say[0])}”</p><cite>${esc(s.say[1])}</cite></blockquote>` : ''}</div>
             <p class="pt-more"><a class="pt-go" href="#/items/${h.id}">${esc(h.name)} 소개 보기</a><a href="${esc(s.src[1])}" target="_blank" rel="noopener">출처: ${esc(s.src[0])}</a></p></div>
@@ -257,7 +257,7 @@
             <a class="jg-ph" href="#/items/${h.id}" aria-label="${esc(h.name)} 소개 보기">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : ''}</a>
             <div class="jg-tx">
               <p class="jg-k"><span>${String(i + 1).padStart(2, '0')}</span>${esc(h.kind || '무형유산')}</p>
-              <h3>${esc(h.name)}<small>${h.who ? esc(h.who) + ' 보유자' : ''}</small></h3>
+              <div class="nm-row"><h3>${esc(h.name)}</h3>${h.who ? `<p class="nm-s">${esc(h.who)} 보유자</p>` : ''}</div>
               ${bio ? `<p class="jg-bio">${esc(bio)}</p>` : ''}
               <div class="jg-btns"><a class="cta" href="#/items/${h.id}">${esc(h.name)} 소개 보기</a>${c ? `<a class="cta line" href="#/classes/${esc(c.id)}">원데이 클래스</a>` : ''}</div>
             </div></li>`;
@@ -453,7 +453,7 @@
         : c.points.length ? `<section class="dt-sec"><h3>이런 점이 좋아요</h3><ol class="dt-steps">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>` : ''}${sh.at('plan')}
       ${x ? `<section class="dt-sec"><h3>누가 무엇을 하나요</h3><div class="cd-two"><div><h4>내가 직접 하는 것</h4>${ul(x.me)}</div><div><h4>장인이 맡는 것</h4>${ul(x.help)}</div></div></section>${sh.at('who')}
       <section class="dt-sec"><h3>이 클래스가 다른 점</h3><div class="cd-diff">${x.diff.map(([a, b]) => `<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div></section>
-      <section class="dt-sec"><h3>만나는 장인</h3><div class="cd-maker"><p class="cd-who">${esc(h.who)}<small>${esc(h.name)} 보유자</small></p><p class="cd-p">${esc(x.maker)}</p>
+      <section class="dt-sec"><h3>만나는 장인</h3><div class="cd-maker"><div class="nm-row"><p class="cd-who">${esc(h.who)}</p><p class="nm-s">${esc(h.name)} 보유자</p></div><p class="cd-p">${esc(x.maker)}</p>
         ${h.say ? sayHtml(h) : ''}<a class="cta line cd-room" href="#/items/${h.id}">${esc(h.who)} 보유자가 걸어온 길 보기</a></div></section>`
         : h.say ? `<section class="dt-sec"><h3>보유자 이야기</h3>${sayHtml(h)}</section>` : ''}
       ${give.length || bring.length ? `<section class="dt-sec"><h3>준비물</h3><dl class="dt-kv">${give.length ? `<dt>드리는 것</dt><dd>${give.map(esc).join(', ')}</dd>` : ''}<dt>가져올 것</dt><dd>${bring.length ? bring.map(esc).join(', ') : '없어요. 몸만 오세요.'}</dd></dl></section>` : ''}${sh.at('give')}
@@ -540,7 +540,8 @@
     /* 한옥 그림은 처음 화면에서만 보인다 */
     document.body.dataset.view = name;
     const crumb = CRUMB[name] && (a && CRUMB[name][1] ? `<a href="#/${name}">${CRUMB[name][0]}</a><span aria-hidden="true"> / </span>${CRUMB[name][1]}` : CRUMB[name][0]);
-    $('#crumb-t').innerHTML = crumb || '';
+    { /* 번역기는 이미 옮긴 줄 안의 글이 바뀌면 다시 옮기지 않아서, 위치 표시 줄을 통째로 새로 끼운다 */
+      const nav = document.querySelector('.crumb'), nn = nav.cloneNode(true); nn.querySelector('#crumb-t').innerHTML = crumb || ''; nav.replaceWith(nn); }
     document.title = (crumb ? (a && CRUMB[name][1] ? CRUMB[name][1] : CRUMB[name][0]) : '사라지기 전에, 알려지게') + ' — 공명:共鳴';
     document.querySelectorAll('.menu a').forEach((t) => (t.dataset.tab === name ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')));
     if (moved) { window.scrollTo({ top: 0, behavior: 'instant' }); view.focus({ preventScroll: true }); }

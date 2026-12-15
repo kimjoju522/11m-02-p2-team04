@@ -975,3 +975,30 @@ html:has(body:not([data-view="home"])){scrollbar-gutter:stable both-edges}
 }
 /* 2026-12-15 메뉴 1번이 '무형유산 보유자'로 길어져서: 휴대폰 메뉴 칸을 글 길이만큼 나누고 양옆 여백을 둔다 */
 @media (max-width:720px){.topbar .menu a{flex:1 1 auto;padding-left:6px;padding-right:6px}}
+/* 2026-12-16 팀 피드백(현희): 처음부터 검은 버튼이 '마우스를 올린 것'처럼 보인다.
+   규칙 하나로 맞춘다 — 검정 바탕은 마우스를 올리거나 누를 때만. 중요한 버튼은 흰 바탕 + 가는 먹선 + 굵은 글자 + → 로 구분 */
+.my.fill,.hx-85 .ch-cta a:first-child,.cta:not(.line),.room-go,.ls-end .go:not(.line){background:#fff;color:#000;border:1px solid #000;font-weight:600}
+.my.fill:hover,.my.fill:focus-visible,.hx-85 .ch-cta a:first-child:hover,.hx-85 .ch-cta a:first-child:focus-visible,.cta:not(.line):hover,.cta:not(.line):focus-visible,.room-go:hover,.room-go:focus-visible,.ls-end .go:not(.line):hover,.ls-end .go:not(.line):focus-visible{background:#000;color:#fff}
+.cta.line:hover,.cta.line:focus-visible{background:#000;color:#fff}
+.hx-85 .ch-cta a:first-child::after,.cta:not(.line):not(:disabled)::after,.room-go:not(:disabled):not(.done)::after,.ls-end .go:not(.line)::after{content:"→";margin-left:.45em;font-weight:500}
+.cta:not(.line):disabled,.cta:not(.line):disabled:hover,.room-go:disabled,.room-go:disabled:hover{background:#fff;color:var(--muted);border:1px solid rgba(0,0,0,.25);cursor:default}
+
+/* 2026-12-16 다른 언어로 볼 때 이름(큰 글)과 설명(작은 글)이 번역기에서 섞여 글자 크기가 튀었다.
+   한 제목 안에 두지 않고 나란히 놓은 두 줄로 나눠, 번역기가 따로 옮기게 한다 */
+.nm-row{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:2px}
+.nm-row .nm-s{margin:0;font-family:var(--font);font-size:15px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.pt-tx .nm-row{column-gap:14px}
+.pt-tx .nm-row .nm-s{font-size:clamp(15px,1.1vw,18px);color:rgba(0,0,0,.6)}
+.jg-tx .nm-row .nm-s{font-family:var(--serif)}
+.cd-maker .nm-row{margin-bottom:10px;column-gap:10px}
+.dt-sec .cd-maker .cd-who{margin:0}
+.nm-row h3,.nm-row .cd-who,.nm-row .nm-s{word-break:keep-all;overflow-wrap:normal}
+.gm-nm{white-space:nowrap}
+/* 중국어·일본어는 띄어쓰기가 없어서 한국어용 '단어 단위 줄바꿈(keep-all)'을 두면 글이 화면 밖으로 넘친다 */
+html:lang(zh-CN) body *,html:lang(ja) body *{word-break:normal!important;line-break:strict}
+/* 일본어·중국어에서 머리 줄의 로그인·회원가입이 한 글자씩 세로로 갈리지 않게 */
+.topbar .right a,.topbar .right button{white-space:nowrap}
+/* 다른 언어는 메뉴 글이 길어져 휴대폰에서 양옆이 잘렸다: 한 칸 안에서 두 줄까지 내려가게 한다 */
+@media (max-width:720px){html:not(:lang(ko)) .topbar .menu a{white-space:normal;min-width:0;text-align:center;line-height:1.2;padding-top:6px;padding-bottom:6px;font-size:12.5px}}
+/* 일본어·중국어는 띄어쓰기가 없어 단어 중간에서 끊긴다: 한 줄로 두고 글을 조금 줄인다 */
+@media (max-width:720px){html:lang(ja) .topbar .menu a,html:lang(zh-CN) .topbar .menu a{white-space:nowrap;font-size:11px;letter-spacing:-.03em;padding-left:4px;padding-right:4px}}
