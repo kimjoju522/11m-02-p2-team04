@@ -1155,11 +1155,30 @@ function helpKnown(){const o={};const add=(hid,k,v)=>{const n=heri(hid)?.name;if
  S.classes.forEach(c=>{add(c.hid,'클래스',c.name);if(c.output)add(c.hid,'클래스',c.output)});S.products.forEach(p=>add(p.hid,'굿즈',p.name));
  (ONLINE.products||[]).forEach(p=>add(DBHID[p.item_id],'굿즈',p.title));Object.entries(CLASS_SEED).forEach(([n,s])=>{const hid=Object.keys(HIDDB).find(k=>heri(k)?.name===n);if(hid&&s.product)add(hid,'클래스',s.product)});
  return o}
+/* 울림이가 읽는 규정: DB policies 표 전부(못 읽으면 코드에 적어 둔 문장). 제목: 글 */
+function helpRules(){const o={},put=(id,v)=>{if(v&&v[1])o[v[0]||id]=String(v[1]).slice(0,400)};
+ put('refund_class',(POL&&POL.refund_class)||['클래스 환불',OP_DEF.refund]);
+ new Set([...Object.keys(POL_FB),...Object.keys(POL||{})]).forEach(id=>id!=='refund_class'&&put(id,pol(id)));
+ return o}
+/* 울림이가 읽는 숫자: 지금 화면이 이미 불러온 것만. 손님 이름·연락처는 넘기지 않는다 */
+function helpFacts(){
+ const live=!!(SB&&SBS&&ONLINE.loaded&&!ONLINE.err),t=today(),mon=t.slice(0,7),hn=hid=>heri(hid)?.name||'';
+ const o={숫자_출처:live?'사용자 웹 실제 기록 (온라인 연결됨)':'이 컴퓨터의 예시 목록 (온라인 연결 전)'};
+ o.클래스=S.classes.filter(c=>c.published||(c.date||'')>=t).map(c=>{const n=booked(c.id),cap=+c.cap||0;return{이름:c.name,종목:hn(c.hid),날짜:c.date||'',시간:c.time||'',정원:cap,신청:n,남은_자리:Math.max(0,cap-n),사용자_웹:clsOnWeb(c)?'올림':'안 올림',지난_수업:(c.date||'9')<t}}).slice(0,20);
+ o.굿즈=live?(ONLINE.products||[]).map(x=>({이름:x.title,종목:hn(DBHID[x.item_id]),재고:x.stock==null?'모름':+x.stock,가격:x.price==null?'':+x.price,굿즈샵:x.status==='published'?'판매 중':'안 올림'})).slice(0,30)
+  :S.products.map(x=>({이름:x.name,종목:hn(x.hid),재고:+x.stock||0,가격:+x.price||0,굿즈샵:x.published?'판매 중':'안 올림'}));
+ const inM=d=>String(d||'').slice(0,7)===mon;
+ if(live){const A=(ONLINE.apps||[]).filter(a=>a.status!=='canceled'),O=(ONLINE.orders||[]).filter(x=>!['canceled','refunded'].includes(x.status));
+  o.이번_달={달:mon,클래스_신청:A.filter(a=>inM(a.created_at)).length+'건',신청_인원:A.filter(a=>inM(a.created_at)).reduce((n,a)=>n+(+a.people||1),0)+'명',굿즈_주문:O.filter(x=>inM(x.created_at)).length+'건',새_신청:appsNew().length+'건',새_주문:(ONLINE.orders||[]).filter(x=>x.status==='ordered').length+'건',답_안_한_문의:asksOpen().length+'건'}}
+ else o.이번_달={달:mon,클래스_신청:S.applications.filter(a=>a.status!=='cancel'&&inM(a.at||a.date)).length+'건 (예시)',굿즈_주문:S.orders.filter(x=>x.status!=='canceled'&&inM(x.at)).length+'건 (예시)'};
+ const rows=live&&QSTAT.rows,dist=rows?Object.fromEntries(S.heritage.map(h=>[h.name,rows.filter(r=>r.result_type===HIDDB[h.id]).length])):Object.fromEntries(S.heritage.map(h=>[h.name,+(S.quiz.dist||{})[h.id]||0]));
+ o.전생_테스트={기준:rows?'실제 기록':'예시 숫자',완료:rows?rows.length+'명':(S.quiz.participants||0)+'명 (예시)',결과_많은_순:Object.entries(dist).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v+'명')};
+ return o}
 function helpLocal(q){
  const has=r=>r.test(q);
  if(has(/뭐부터|먼저|할 ?일|오늘|급한|밀린|뭐 해야|뭘 해야/)){const n=helpNext();return {answer:n.length?'지금 할 일이에요. 위에서부터 하나씩 하면 돼요.\n'+n.slice(0,4).map((x,i)=>`${i+1}. ${x}`).join('\n'):'지금 급한 일은 없어요.\n‘홈’에서 새 신청·주문이 있는지만 봐 주세요.',go:'home'}}
  if(has(/이 ?화면|여기|뭐 하는 ?곳|뭐하는 ?곳/))return {answer:`지금은 ‘${ROUTE_NAME[ui.route]||'홈'}’ 화면이에요.\n${SCREEN_HELP[ui.route]||SCREEN_HELP.home}`,go:''};
- if(has(/환불|취소|반품|교환/))return {answer:`규정부터 확인해요.\n· 클래스: ${OP_DEF.refund}\n· 굿즈: ${(POL_FB.refund_goods||[])[1]||''}\n‘신청·주문·문의 답하기’에서 그 신청·주문의 상태를 ‘취소’나 ‘환불’로 바꾸고, ‘문자 문구’로 손님께 안내해요. 결제한 돈을 돌려주는 일은 총괄 관리자에게 알려 주세요.`,go:'inbox'};
+ if(has(/환불|취소|반품|교환/))return {answer:`규정부터 확인해요.\n· 클래스: ${OP_DEF.refund}\n· 굿즈: ${(pol('refund_goods')||[])[1]||''}\n· 주문 제작 굿즈: ${(pol('refund_custom')||[])[1]||''}\n‘신청·주문·문의 답하기’에서 그 신청·주문의 상태를 ‘취소’나 ‘환불’로 바꾸고, ‘문자 문구’로 손님께 안내해요. 결제한 돈을 돌려주는 일은 총괄 관리자에게 알려 주세요.`,go:'inbox'};
  if(has(/AI|에이아이|느려|느림|오래 걸/i))return {answer:'왼쪽 아래 ‘AI 선택’에서 하는 일마다 쓸 AI를 골라요.\n홍보물 하나는 보통 30초 안팎 걸려요. 시안 그림은 1분쯤 걸려요.',go:''};
 const R=[[/개설|회차|클래스.{0,8}(열|올리|날짜|정원|일정)|(열|올리).{0,8}클래스/,'classes'],[/판매|굿즈샵|재고/,'shop'],[/공명인|보유자|확인 ?받|문자|여쭤|승인|게시|인스타|올리/,'review'],[/클래스|원데이|체험/,'class'],[/굿즈|상품/,'goods'],[/전생|MBTI|테스트|통계/i,'quiz'],[/신청|주문|문의|답장/,'inbox'],[/연결|모니터링|기록/,'api']];
  const hit=R.find(([r])=>has(r));
@@ -1209,7 +1228,8 @@ async function helpAsk(q){
   if(cur!==want)ACT.fontbig();ans={answer:want?(cur?'이미 글씨를 크게 해 두었어요.':'글씨를 크게 바꿨어요.')+'\n다시 작게 하려면 ‘글씨 작게 해 줘’라고 하거나, 위쪽 ‘내 계정 ▾’에서 바꿔요.':(cur?'글씨를 원래 크기로 바꿨어요.':'지금 글씨가 원래 크기예요.'),go:''};via='울림이가 바로 했어요'}
  if(!ans&&ai!=='none'){
   const t0=performance.now();
-  try{const o=await callAgent(ai,8,{question:q,screen:ROUTE_NAME[ui.route]||'',role:isAdmin()?'총괄 관리자':'운영 매니저',next:helpNext(),known:helpKnown(),rules:{클래스_환불:OP_DEF.refund||'',굿즈_교환환불:(POL_FB.refund_goods||[])[1]||''},
+  try{if(SB&&!POL)await loadPol(true);if(SB&&SBS&&!QSTAT.rows)await loadQuizStat().catch(()=>{});}catch(e){}
+  try{const o=await callAgent(ai,8,{question:q,screen:ROUTE_NAME[ui.route]||'',role:isAdmin()?'총괄 관리자':'운영 매니저',next:helpNext(),known:helpKnown(),rules:helpRules(),facts:helpFacts(),
     history:ui.help.slice(-7,-1).map(m=>(m.role==='me'?'매니저: ':'봇: ')+m.text.slice(0,200)),today:today()});
    if(o&&o.answer&&o.answer.trim()){ans={answer:o.answer.trim(),go:o.go};via=AINAME[ai]+' · '+Math.max(1,Math.round((performance.now()-t0)/1000))+'초'}}
   catch(e){via='AI가 답하지 못해서 기본 안내로 답했어요'}
@@ -2055,7 +2075,7 @@ async function loadTpl(){if(TPL.loading)return;TPL.loading=true;const loc=S.tpl|
  catch(e){TPL={goods:{body:loc.goods||'',at:''},class:{body:loc.class||'',at:''},loaded:true,err:e.message}}render()}
 const POL_FB={refund_goods:['굿즈 교환·환불','받은 날부터 7일 안에 교환·환불할 수 있어요. 단순 변심이면 반품 배송비는 내가 내요. 받은 물건이 설명과 다르면 3개월 안에(안 날부터 30일) 무를 수 있고, 배송비는 공명이 내요.'],refund_custom:['주문 제작 굿즈 환불 제한','이 상품은 주문을 받고 하나씩 만들어서, 만들기 시작한 뒤에는 단순 변심으로 무를 수 없어요. 주문 전에 동의를 받아요.'],kc_salbit:['살빛 KC 인증','전기안전·전자파 인증 대상이 아니에요 (USB 5V 전원, 켜기·끄기·밝기 조절만 있는 조명). 어댑터는 들어 있지 않아요. KC 인증 어댑터를 써 주세요.'],radio_dung:['둥 전파 인증','전파 인증 정보는 인증을 마친 뒤 안내해요.'],liquor:['전통주 판매','하향주 선물세트는 승인받은 전통주 제조자가 판매하고, 공명은 판매 화면만 제공해요. 성인 인증을 받은 분만 주문할 수 있어요.']};
 const GPOL=Object.keys(POL_FB);
-async function loadPol(){if(POL||!SB)return;POL={};try{(await sb('/rest/v1/policies?select=id,title,screen_text')).forEach(r=>POL[r.id]=[r.title,r.screen_text])}catch(e){}render()}
+async function loadPol(quiet){if(POL||!SB)return;POL={};try{(await sb('/rest/v1/policies?select=id,title,screen_text')).forEach(r=>POL[r.id]=[r.title,r.screen_text])}catch(e){}if(!quiet)render()}
 const pol=id=>(POL&&POL[id])||POL_FB[id];
 const gL=a=>Array.isArray(a)?a.filter(r=>r&&typeof r==='object'):[];
 function gdet(p){
