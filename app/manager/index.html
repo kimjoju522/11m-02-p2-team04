@@ -3481,43 +3481,49 @@ async function elderRedo(b,parts,memo){
  S.tasks.push({id:uid('t'),text:`${e.name||'무형유산 보유자'} 선생님께 고친 내용 다시 여쭙기 — ${b.title}`,due:day(2),done:false,ref:KIND[b.kind],bid:b.id,hid:b.hid,time:''});
  save();render();toast('고친 초안이 나왔어요. 매니저 확인 뒤 보유자께 다시 여쭤요');
 }
-/* 수료서 (2026-12-15): 신청 줄의 ‘수료서’ → 이름·클래스·날짜·보유자를 확인하고 A4 가로로 인쇄하거나 PDF로 저장 */
+/* 수료서 (2026-12-15): 신청 줄의 ‘수료서’ → 종목·이름·날짜·보유자를 확인하고 A4 가로로 인쇄하거나 PDF로 저장.
+   클래스(수업) 이름은 넣지 않고 7종목(조각장·소목장·창호장·단청장·대고장·모필장·하향주)별로 한자와 포인트 색만 달라진다 */
+const CERT_KIND={조각장:['彫刻匠','#6b4a2f'],소목장:['小木匠','#4f6b3a'],창호장:['窓戶匠','#3c5f73'],단청장:['丹靑匠','#a33a2e'],대고장:['大鼓匠','#8a6a1f'],모필장:['毛筆匠','#3f3f52'],하향주:['荷香酒','#8a4a6a']};
 function certHtml(c){
- const e=x=>esc(x||''),logo=new URL('photos/gongmyeong-logo.png',location.href).href;
+ const e=x=>esc(x||''),logo=new URL('photos/gongmyeong-logo.png',location.href).href,k=CERT_KIND[c.kind]||['','#5a4a3a'],ac=k[1];
  return `<!doctype html><meta charset="utf-8"><title>수료서 · ${e(c.name)}</title><style>
 @page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:0;background:#fff;color:#3a332c;font-family:'Noto Serif KR','Nanum Myeongjo','Apple SD Gothic Neo',serif;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pg{width:297mm;height:210mm;padding:11mm;background:#faf6ee}.o{height:100%;border:1.6mm solid #5a4a3a;padding:2mm}.i{height:100%;border:.4mm solid #5a4a3a;display:flex;flex-direction:column;align-items:center;padding:9mm 20mm 9mm;text-align:center}
+.pg{width:297mm;height:210mm;padding:11mm;background:#faf6ee}.o{height:100%;border:1.6mm solid ${ac};padding:2mm}.i{height:100%;border:.4mm solid ${ac};display:flex;flex-direction:column;align-items:center;padding:9mm 20mm 9mm;text-align:center}
 .logo{height:26mm}.ttl{font-size:15mm;letter-spacing:6mm;margin:5mm 0 0 6mm;font-weight:700}.sub{font-size:3.6mm;letter-spacing:1.4mm;color:#8a7a68;margin-top:2mm}
-.nm{margin-top:11mm;font-size:10mm;font-weight:700;border-bottom:.4mm solid #5a4a3a;padding:0 12mm 1.5mm}.nm small{font-size:5.5mm;font-weight:400;margin-left:2mm}
+.kd{margin-top:5mm;font-size:5mm;letter-spacing:2mm;color:${ac};font-weight:700}.kd:before,.kd:after{content:"";display:inline-block;width:16mm;height:.4mm;background:${ac};vertical-align:middle;margin:0 4mm}
+.nm{margin-top:9mm;font-size:10mm;font-weight:700;border-bottom:.4mm solid ${ac};padding:0 12mm 1.5mm}.nm small{font-size:5.5mm;font-weight:400;margin-left:2mm}
 .tx{margin-top:9mm;font-size:5mm;line-height:1.95}.tx b{font-weight:700}
 .dt{margin-top:7mm;font-size:4.2mm;color:#6b5d4e}
 .ft{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:flex-end;font-size:4.2mm}.ft .is{text-align:right}.ft .gm{font-size:6mm;font-weight:700;letter-spacing:1mm}
-.seal{display:inline-block;margin-left:4mm;width:17mm;height:17mm;border:.7mm solid #a33a2e;color:#a33a2e;border-radius:2mm;font-size:5.6mm;line-height:1.1;font-weight:700;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;text-align:center}
+.seal{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;text-align:center;margin-left:4mm;width:17mm;height:17mm;border:.7mm solid ${ac};color:${ac};border-radius:2mm;font-size:5.6mm;line-height:1.1;font-weight:700}
 </style><div class="pg"><div class="o"><div class="i">
 <img class="logo" src="${logo}" alt="공명 로고"><div class="ttl">수료서</div><div class="sub">CERTIFICATE OF COMPLETION</div>
+${k[0]?`<div class="kd">${k[0]}</div>`:''}
 <div class="nm">${e(c.name)}<small>님</small></div>
-<div class="tx">위 사람은 ${c.holder?`<b>${e(c.holder)}</b>와 함께하는 `:''}<b>‘${e(c.title)}’</b><br>원데이 클래스를 수료하였기에 이 증서를 드립니다.</div>
+<div class="tx">위 사람은 ${c.holder?`<b>${e(c.holder)}</b>와 함께하는 `:''}<b>${e(c.kind)} 원데이 클래스</b>를<br>수료하였기에 이 증서를 드립니다.</div>
 ${c.date?`<div class="dt">클래스 일자 ${e(c.date)}</div>`:''}
 <div class="ft"><div>${e(c.issued)}</div><div class="is"><span class="gm">공명</span><span class="seal"><span>共<br>鳴</span></span></div></div>
 </div></div></div>`;
 }
+const certHolder=hid=>{const e=(S.elders.find(x=>x.hid===hid)||{}).name||'',person=e.replace(/\s*선생님$/,'');return hid?`${heri(hid).name||''} 보유자${person?' '+person:''}`:''};
 function certData(d){
  let name='',title='',hid='',date='',c;
  if(d.k==='o'){const a=(ONLINE.apps||[]).find(x=>x.id===d.id);if(!a)return null;name=a.name;title=a.classes?.title||'';hid=DBHID[a.classes?.item_id]||'';c=S.classes.find(x=>'gm-'+x.id===a.class_id)||S.classes.find(x=>x.name===title)}
- else{const a=S.applications.find(x=>x.id===d.id);if(!a)return null;name=a.name;c=cls(a.classId);title=(c||{}).name||''}
+ else{const a=S.applications.find(x=>x.id===d.id);if(!a)return null;name=a.name;c=cls(a.classId)}
  if(c){hid=hid||c.hid;date=c.date||''}
- const e=(S.elders.find(x=>x.hid===hid)||{}).name||'',person=e.replace(/\s*선생님$/,'');
- return {name,title,date,holder:hid?`${heri(hid).name||''} 보유자${person?' '+person:''}`:''};
+ return {name,hid,date,holder:certHolder(hid)};
 }
 function certModal(d){
  const c=certData(d);if(!c)return;const t=new Date(),today=t.getFullYear()+'년 '+(t.getMonth()+1)+'월 '+t.getDate()+'일';
- const f=(id,l,v)=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}"></div>`;
- modal('수료서 만들기',`<p class="small muted">칸을 확인하고 ‘인쇄·PDF 저장’을 눌러요. 새 창에서 인쇄 대화상자의 ‘PDF로 저장’을 고르면 파일이 돼요.</p>${f('cn','참가자 이름',c.name)}${f('ct','클래스 이름',c.title)}${f('ch','무형유산 보유자',c.holder)}${f('cd','클래스 일자 (예: 2026년 12월 20일)',c.date?(c.date.replace(/^(\d+)-(\d+)-(\d+)$/,(m,y,mo,da)=>`${y}년 ${+mo}월 ${+da}일`)):'')}${f('ci','발급일',today)}`,B('인쇄·PDF 저장','certprint',{},'pri'));
+ const f=(id,l,v)=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}"></div>`,
+  hs=S.heritage.filter(h=>CERT_KIND[h.name]);
+ modal('수료서 만들기',`<p class="small muted">칸을 확인하고 ‘인쇄·PDF 저장’을 눌러요. 새 창에서 인쇄 대화상자의 ‘PDF로 저장’을 고르면 파일이 돼요. 수료서에는 클래스 이름 대신 종목만 들어가요.</p>${f('cn','참가자 이름',c.name)}<div class="f"><label for="ck">종목</label><select id="ck" data-change="certkind">${hs.map(h=>`<option value="${esc(h.id)}" ${h.id===c.hid?'selected':''}>${esc(h.name)}</option>`).join('')}</select></div>${f('ch','무형유산 보유자',c.holder)}${f('cd','클래스 일자 (예: 2026년 12월 20일)',c.date.replace(/^(\d+)-(\d+)-(\d+)$/,(m,y,mo,da)=>`${y}년 ${+mo}월 ${+da}일`))}${f('ci','발급일',today)}`,B('인쇄·PDF 저장','certprint',{},'pri'));
 }
 function certPrint(){
  const v=id=>($('#'+id).value||'').trim(),name=v('cn');if(!name)return toast('참가자 이름을 적어 주세요');
+ const kind=(heri($('#ck').value)||{}).name||'';
  const w=window.open('','_blank');if(!w)return toast('새 창이 막혔어요. 팝업을 허용해 주세요');
- w.document.write(certHtml({name,title:v('ct'),holder:v('ch'),date:v('cd'),issued:v('ci')}));w.document.close();setTimeout(()=>w.print(),600);
+ w.document.write(certHtml({name,kind,holder:v('ch'),date:v('cd'),issued:v('ci')}));w.document.close();setTimeout(()=>w.print(),600);
 }
 function elderPrint(b){
  const e=S.elders.find(x=>x.id===b.elderId)||{},lines=elderPaperLines(b)||[],need=[...new Set(elderNeeds(b))];
@@ -3813,6 +3819,7 @@ document.addEventListener('change',e=>{
  if(D.change==='ostat'){patchOrder(D.id,{status:el.value},D.v);return}
  if(D.change==='tplph'){const b=bk(D.id),x=b?.slides?.[+D.i];if(x&&x.ph){x.ph[+D.k]=el.value;save();render()}return}
  if(D.change==='handle'){S.handle=el.value.trim().replace(/^@/,'').slice(0,30);save();render();return}
+ if(D.change==='certkind'){$('#ch').value=certHolder(el.value);return}
  if(D.change==='appst'){patchOrder(D.id,{status:el.value},D.v,'applications');return}
  if(D.change==='ocourier'){patchOrder(D.id,{courier:el.value.trim()||null},D.v);return}
  if(D.change==='otrack'){patchOrder(D.id,{tracking_no:el.value.trim()||null},D.v);return}
