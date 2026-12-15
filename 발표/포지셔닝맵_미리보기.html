@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공명 포지셔닝 맵 미리보기 (공급자 시점)</title>
+<style>
+  :root { --ink:#1f2328; --sub:#5b6470; --line:#d6d9de; --bg:#fafaf8; --accent:#b4321f; --accent-soft:#fbe9e5; --plat:#2d5fa3; --base:#7a828c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif; line-height:1.55; }
+  main { max-width:1000px; margin:0 auto; padding:28px 20px 56px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .meta { color:var(--sub); font-size:13px; margin:0 0 18px; }
+  .meta b { color:var(--accent); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:18px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:inherit; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:760px){ .grid { grid-template-columns:1fr; } }
+  h2 { font-size:15px; margin:0 0 8px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th,td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#f3f1ec; font-weight:600; }
+  ul { margin:0; padding-left:18px; font-size:13px; }
+  li { margin-bottom:5px; }
+  .legend { display:flex; gap:18px; flex-wrap:wrap; font-size:12px; color:var(--sub); margin:6px 4px 0; }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .note { font-size:12px; color:var(--sub); }
+  .svcs { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:760px){ .svcs { grid-template-columns:1fr; } }
+  .svc { border:1px solid var(--line); border-top:4px solid var(--base); border-radius:8px; padding:10px 12px; }
+  .svc h3 { font-size:14px; margin:0 0 6px; }
+  .svc h3 span { font-size:11px; font-weight:400; color:var(--sub); margin-left:4px; }
+  .svc dl { display:grid; grid-template-columns:62px 1fr; gap:4px 8px; margin:0; font-size:12.5px; }
+  .svc dt { font-weight:700; color:var(--sub); }
+  .svc dd { margin:0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>공명 포지셔닝 맵 <span style="font-size:15px;color:var(--sub);font-weight:400">· 공급자(보존회·연합회) 시점</span></h1>
+  <p class="meta">2026-12-11 · <b>잠정안</b> — 축과 정의는 합의, 점 위치는 조사 근거 기준 잠정 · 상세는 <code>포지셔닝맵.md</code> · 점에 마우스를 올리면 근거가 보입니다</p>
+
+  <div class="card">
+    <svg viewBox="0 0 920 730" role="img" aria-label="공명 포지셔닝 맵">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#8a919b"/>
+        </marker>
+      </defs>
+
+      <!-- 상단 우측 강조 칸 -->
+      <rect x="675" y="40" width="175" height="140" fill="#fbe9e5" opacity="0.7"/>
+
+      <!-- 격자 -->
+      <g stroke="#d6d9de" stroke-width="1">
+        <line x1="150" y1="40"  x2="850" y2="40"/>
+        <line x1="150" y1="180" x2="850" y2="180"/>
+        <line x1="150" y1="320" x2="850" y2="320"/>
+        <line x1="150" y1="460" x2="850" y2="460"/>
+        <line x1="150" y1="600" x2="850" y2="600"/>
+        <line x1="150" y1="40"  x2="150" y2="600"/>
+        <line x1="325" y1="40"  x2="325" y2="600"/>
+        <line x1="500" y1="40"  x2="500" y2="600"/>
+        <line x1="675" y1="40"  x2="675" y2="600"/>
+        <line x1="850" y1="40"  x2="850" y2="600"/>
+      </g>
+
+      <!-- 세로축 눈금 (위가 높음) -->
+      <g font-size="12" fill="#3b4350" text-anchor="end">
+        <text x="140" y="104" font-weight="600">3. 고객층에 맞춰</text>
+        <text x="140" y="120" font-weight="600">기획안까지 제공</text>
+        <text x="140" y="244" font-weight="600">2. 담당자 조언</text>
+        <text x="140" y="384" font-weight="600">1. 일반 가이드</text>
+        <text x="140" y="524" font-weight="600">0. 없음</text>
+      </g>
+      <text transform="translate(22,320) rotate(-90)" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">고객 맞춤 기획 지원  →  높음</text>
+
+      <!-- 가로축 눈금 -->
+      <g font-size="12" fill="#3b4350" text-anchor="middle">
+        <text x="237.5" y="622" font-weight="600">1. 직접 실행</text>
+        <text x="412.5" y="622" font-weight="600">2. 채널·노출 제공</text>
+        <text x="587.5" y="622" font-weight="600">3. 제작 일부 대행</text>
+        <text x="762.5" y="622" font-weight="600">4. 제작~게시·확인 일괄</text>
+      </g>
+      <text x="500" y="660" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">홍보·마케팅 실행 수준  →  서비스가 대신 해 주는 정도 높음</text>
+
+      <!-- 프립: 2~3단계 걸침 -->
+      <g>
+        <title>프립 (가로 3 · 세로 1) — 유료 서비스 기준
+유료 컨시어지(3단계, 건별): 광고·체험단·로고는 판매 중, 촬영·블로그/인스타 운영 대행은 신청마감(2026-12-15 확인)
+기본 제공: 월별 기획전·시즌 무료 홍보 선정(2단계)
+상품 기획 컨설팅은 현재 목록에 없음. 앱 푸시 타게팅은 광고 대상 선택이지 고객 맞춤 기획이 아님. [근거 A]</title>
+        <circle cx="587" cy="390" r="9" fill="#2d5fa3"/>
+        <text x="587" y="424" text-anchor="middle" font-size="13" font-weight="700" fill="#2d5fa3">프립 *</text>
+        <text x="587" y="440" text-anchor="middle" font-size="11" fill="#5b6470">유료 대행(광고·체험단·로고)</text>
+      </g>
+
+      <!-- 아이디어스 -->
+      <g>
+        <title>아이디어스 (가로 2 · 세로 1)
+신청제 기획전, 작카데미 VOD(일부 등급은 실시간 교육), 소수 정예 컨설팅은 비정기
+일반 작가용 담당 MD는 못 찾음. 광고는 유료. [근거 A]</title>
+        <circle cx="412" cy="390" r="9" fill="#2d5fa3"/>
+        <text x="412" y="424" text-anchor="middle" font-size="13" font-weight="700" fill="#2d5fa3">아이디어스</text>
+        <text x="412" y="440" text-anchor="middle" font-size="11" fill="#5b6470">작가 교육·기획전</text>
+      </g>
+
+      <!-- 솜씨당 -->
+      <g>
+        <title>솜씨당 (가로 2 · 세로 2) — 점선: 범위 불명
+입점 FAQ에 "노출·구매율을 높이기 위해 담당 MD가 컨설팅"이라고 안내(2단계 근거, 공식).
+타깃 설정을 MD가 돕는다는 근거는 재조사에서도 없음 → 3단계 아님. 2030 여성 고려·가격대 권고는 마케터가 쓴 일반 뉴스레터(2024-01).
+신규 안내 사이트(sssdhost.co.kr)에는 MD 문구가 빠져 있음. SNS·알림톡 홍보는 플랫폼 채널 노출. [근거 A]</title>
+        <circle cx="450" cy="250" r="15" fill="none" stroke="#2d5fa3" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="450" cy="250" r="9" fill="#2d5fa3"/>
+        <text x="450" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#2d5fa3">솜씨당 *</text>
+        <text x="450" y="284" text-anchor="middle" font-size="11" fill="#5b6470">범용 클래스 플랫폼</text>
+        <text x="450" y="298" text-anchor="middle" font-size="11" fill="#5b6470">(무형유산 지식 없음)</text>
+      </g>
+
+      <!-- 선발형: 국가유산청×아이디어스 -->
+      <g>
+        <title>국가유산청×아이디어스 전승공예품 판로 지원 (가로 2 · 세로 2) [선발형]
+수수료 면제, 창작활동비, 판매 설정 1:1 가이드, 반기별 판매 컨설팅 1회, 주 1회 트렌드 안내, 외부 광고
+국가무형유산 전승자만. 1차 50명(3~4월), 2차 최대 30명(5월), 올해 모집 종료. 대구 지정 5종목은 그 자격만으로는 대상 밖.
+점선: 컨설팅이 상품 기획·타깃·가격까지 조언하는지는 원문에 없음. [근거 A]</title>
+        <polygon points="360,238 372,250 360,262 348,250" fill="#c26a00"/>
+        <circle cx="360" cy="250" r="17" fill="none" stroke="#c26a00" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="340" y="246" text-anchor="end" font-size="13" font-weight="700" fill="#c26a00">국가유산청×아이디어스 *</text>
+        <text x="340" y="261" text-anchor="end" font-size="11" fill="#5b6470">1차 50·2차 30명 · 판매 MD 컨설팅</text>
+      </g>
+
+      <!-- 선발형: 별작가 -->
+      <g>
+        <title>아이디어스 별작가 프로젝트 (가로 3 · 세로 2) [선발형]
+한 달 전문 MD 1:1, 프로필·작품 촬영, 단독 기획전. 사연 접수 후 심사 선발. 2026년 기수는 4명씩(1기 5명, 44:1은 언론 보도). [근거 A·B]</title>
+        <polygon points="587,238 599,250 587,262 575,250" fill="#c26a00"/>
+        <text x="607" y="246" font-size="13" font-weight="700" fill="#c26a00">별작가 *</text>
+        <text x="607" y="261" font-size="11" fill="#5b6470">월 4명 안팎 선발 · 한 달 MD 1:1·촬영</text>
+      </g>
+
+      <!-- 네이버 -->
+      <g>
+        <title>네이버 스마트스토어·플레이스 (가로 2 · 세로 1)
+AI 소식글 초안, 자동 광고(광고비 별도), 성별·연령 통계, 무료 교육. 게시는 사장이 직접. [근거 A, 2026-12-15]</title>
+        <circle cx="412" cy="345" r="9" fill="#2d5fa3"/>
+        <text x="428" y="350" font-size="13" font-weight="700" fill="#2d5fa3">네이버 스마트스토어</text>
+      </g>
+
+      <!-- 크몽 -->
+      <g>
+        <title>크몽 마케팅 외주 (가로 4 · 세로 2)
+인스타 운영대행은 제작·게시·성과 보고를 한 상품으로 판매. 타깃 분석은 상담 수준이고 분석 리포트·4주 마케팅은 따로 판매. [근거 A, 2026-12-15]</title>
+        <circle cx="762" cy="215" r="9" fill="#2d5fa3"/>
+        <text x="778" y="220" font-size="13" font-weight="700" fill="#2d5fa3">크몽 외주 *</text>
+      </g>
+
+      <!-- 범용 AI -->
+      <g>
+        <title>범용 AI 마케팅 서비스 (가로 4 · 세로 3) — 점선: 업체 설명 기준
+로보엠디: 타깃·방향 제안 리포트, 인스타·스레드 자동 발행, 반응 지표. 월 77,000원부터. 실제 산출물은 시험하지 않음. [근거 A, 2026-12-15]</title>
+        <circle cx="697" cy="78" r="15" fill="none" stroke="#2d5fa3" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="697" cy="78" r="9" fill="#2d5fa3"/>
+        <text x="676" y="78" text-anchor="end" font-size="13" font-weight="700" fill="#2d5fa3">범용 AI 마케팅 *</text>
+        <text x="676" y="93" text-anchor="end" font-size="11" fill="#5b6470">업체 설명 기준</text>
+      </g>
+
+      <!-- 직접 홍보 -->
+      <g>
+        <title>직접 홍보 운영 (가로 1 · 세로 0)
+보존회가 직접 인스타 등을 운영. 현재 대부분의 방식. [일반 유형]</title>
+        <circle cx="200" cy="500" r="9" fill="#7a828c"/>
+        <text x="216" y="505" font-size="13" font-weight="700" fill="#5b6470">직접 홍보 운영</text>
+      </g>
+
+      <!-- 자사 홈페이지 -->
+      <g>
+        <title>자사 홈페이지 (가로 1 · 세로 0)
+연합회·전수교육관 홈페이지. 올리기만 가능. 전수교육관 인스타 990명. [기획안]</title>
+        <circle cx="200" cy="550" r="9" fill="#7a828c"/>
+        <text x="216" y="555" font-size="13" font-weight="700" fill="#5b6470">자사 홈페이지</text>
+        <text x="216" y="570" font-size="11" fill="#5b6470">(연합회·전수교육관)</text>
+      </g>
+
+      <!-- 공명 -->
+      <g>
+        <title>공명 (가로 4 · 세로 3)
+질문에 답하면 홍보물 제작 → 규칙으로 사실 대조 → 장인 확인 → 승인 후 인스타 자동 업로드 → 통계
+2030 눈높이로 소개·구성을 정리. 무형유산 특화. [기획안·v08]</title>
+        <circle cx="762" cy="110" r="22" fill="none" stroke="#b4321f" stroke-width="1.5"/>
+        <circle cx="762" cy="110" r="14" fill="#b4321f"/>
+        <text x="762" y="82" text-anchor="middle" font-size="17" font-weight="800" fill="#b4321f">공명</text>
+        <text x="762" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#b4321f">무형유산 특화</text>
+        <text x="762" y="167" text-anchor="middle" font-size="11" fill="#5b6470">2030 눈높이로 정리 + 승인 후 게시</text>
+      </g>
+    </svg>
+    <div class="legend">
+      <span><i style="background:#b4321f"></i>공명</span>
+      <span><i style="background:#2d5fa3"></i>민간 플랫폼</span>
+      <span><i style="background:#7a828c"></i>기존 방식</span>
+      <span><i style="background:#c26a00;border-radius:2px;transform:rotate(45deg)"></i>선발형 지원(심사·공모로 일부만 받음)</span>
+      <span>점선 원 = 확인 못 한 부분이 있는 배치</span>
+      <span>이름 옆 * = 아래 각주에 설명 있음</span>
+    </div>
+    <p class="note" style="margin:10px 4px 0">* 솜씨당: 입점 안내에 "노출·구매율 담당 MD 컨설팅"이 공식으로 있어 담당자 조언(2단계)에 두었습니다. 재조사에서도 MD가 타깃 설정을 돕는다는 근거는 없어 3단계로는 올리지 않았습니다(2030 여성·가격대 권고는 마케터가 쓴 일반 뉴스레터). 신규 안내 사이트에는 MD 문구가 빠져 있어 점선으로 표시했습니다.<br>* 프립: 유료 서비스 기준입니다. 광고·체험단·로고는 건별로 구매하면 누구나 쓸 수 있습니다(3단계로 표시). 촬영·SNS 운영 대행은 12/15 기준 신청마감입니다. 기본 제공(기획전·무료 홍보 선정)만 쓰면 2단계입니다.<br>* 크몽 외주: 판매자가 여럿인 장터입니다. 인스타 운영대행은 제작·게시·성과 보고를 한 상품으로 팝니다. 타깃 분석은 상담 수준이고 분석 리포트는 따로 팔립니다. 타깃 기획안부터 보고까지 패키지 표에 모두 넣은 상품은 확인한 범위에서 없었습니다.<br>* 범용 AI 마케팅 예시: 로보엠디(SNS 제작·자동 발행), KT 사장이지 소마AI(홍보 제안·발행·매출 확인), SOVI(마케팅 문구·기획), 메이크스랩(상담 후 자동화 구축). 점의 위치는 로보엠디의 업체 설명을 기준으로 했습니다. 샘플 결과물이나 이용 후기로 확인되지 않아 점선입니다.<br>* 선발형(주황 마름모): 별작가와 국가유산청×아이디어스는 심사·공모로 일부만 받습니다. 누구나 고르는 서비스가 아니라 참고용으로 따로 표시했고, 6장 유사 사례 비교표에도 있습니다. 국가유산청×아이디어스의 점선 원은 컨설팅 조언 범위가 공고·보도자료·안내문 어디에도 없다는 뜻입니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>맵에 나오는 서비스, 처음 보는 분을 위한 소개</h2>
+    <div class="svcs">
+      <div class="svc" style="border-top-color:#2d5fa3">
+        <h3>아이디어스 <span>민간 플랫폼 · 핸드메이드 온라인 장터</span></h3>
+        <dl>
+        <dt>어떤 곳</dt><dd>작가가 손으로 만든 물건을 직접 파는 온라인 장터입니다. (주)백패커가 2014년부터 운영합니다.</dd>
+        <dt>쓰는 방식</dt><dd>작가가 신청해 심사를 통과하면 작품을 올려 팝니다. 사진·설명은 작가가 만듭니다. 팔린 돈은 수수료를 뺀 뒤 한 달에 두 번 받습니다.</dd>
+        <dt>비용</dt><dd>작가 등급에 따라 월 이용료와 판매 수수료가 다릅니다. 광고는 원하는 작가만 돈을 내고 씁니다.</dd>
+        <dt>규모</dt><dd>누적 거래액 1조 3,600억 원, 앱 내려받기 2,000만 건 (2025년, 회사 발표)</dd>
+        </dl>
+      </div>
+      <div class="svc" style="border-top-color:#2d5fa3">
+        <h3>솜씨당 <span>민간 플랫폼 · 원데이 클래스 예약</span></h3>
+        <dl>
+        <dt>어떤 곳</dt><dd>공예·요리·미술 같은 하루짜리 체험 수업을 찾아 예약하는 곳입니다. (주)솜씨당컴퍼니가 운영합니다.</dd>
+        <dt>쓰는 방식</dt><dd>강사(작가)가 수업을 등록하면 검수를 거쳐 노출되고, 손님이 예약·결제합니다. 담당 MD(플랫폼 직원)가 노출·판매를 돕는다고 안내합니다.</dd>
+        <dt>비용</dt><dd>등록은 무료이고 팔린 수업에만 수수료가 붙습니다. 수수료율은 공식 페이지에서 찾지 못했습니다.</dd>
+        <dt>규모</dt><dd>전국 작가 3만 명 (회사 안내, 기준일 표시 없음)</dd>
+        </dl>
+      </div>
+      <div class="svc" style="border-top-color:#2d5fa3">
+        <h3>프립 <span>민간 플랫폼 · 여가·취미 활동 예약</span></h3>
+        <dl>
+        <dt>어떤 곳</dt><dd>클래스·모임·액티비티·여행 같은 "놀거리"를 사고파는 곳입니다. ㈜프렌트립이 운영합니다.</dd>
+        <dt>쓰는 방식</dt><dd>상품을 여는 사람(호스트)이 직접 상품 페이지를 만들어 올립니다. 돈을 더 내면 광고, 체험단 마케팅, 로고 디자인을 건별로 살 수 있습니다. 촬영·SNS 운영 대행 상품도 있으나 2026-12-15에는 신청이 마감되어 있었습니다.</dd>
+        <dt>비용</dt><dd>입점비는 없고 판매액의 19.8%가 수수료입니다. 광고는 따로 냅니다(예: 홈 화면 광고 15만 원).</dd>
+        <dt>규모</dt><dd>호스트 3만 1,000명, 가입자 150만 명 (회사 안내, 기준일 표시 없음)</dd>
+        </dl>
+      </div>
+      <div class="svc" style="border-top-color:#2d5fa3">
+        <h3>네이버 스마트스토어·플레이스 <span>민간 플랫폼 · 온라인 가게와 지도 등록</span></h3>
+        <dl>
+        <dt>어떤 곳</dt><dd>네이버에 온라인 가게(스마트스토어)를 열거나, 지도·검색에 매장과 예약(플레이스)을 올리는 곳입니다.</dd>
+        <dt>쓰는 방식</dt><dd>사장이 직접 등록하고 글을 올립니다. AI가 소식글 초안을 써 주고, 광고비를 내면 광고를 자동으로 만들어 줍니다. 성별·연령 통계와 무료 온라인 교육이 있습니다.</dd>
+        <dt>비용</dt><dd>개설·등록은 무료이고 팔리면 수수료가 붙습니다. 광고비는 따로입니다.</dd>
+        </dl>
+      </div>
+      <div class="svc" style="border-top-color:#2d5fa3">
+        <h3>크몽 <span>민간 플랫폼 · 외주 장터</span></h3>
+        <dl>
+        <dt>어떤 곳</dt><dd>디자인·마케팅 같은 일을 맡길 사람을 찾아 사는 장터입니다.</dd>
+        <dt>쓰는 방식</dt><dd>인스타 운영대행, 상세페이지, 사진 촬영, 광고 대행, 타깃 분석 리포트를 골라 삽니다. 결과물과 범위는 판매자마다 다릅니다.</dd>
+        <dt>비용</dt><dd>상품마다 1만 원대부터 수백만 원까지입니다. 살 때 수수료 4.5%가 더 붙습니다.</dd>
+        </dl>
+      </div>
+      <div class="svc" style="border-top-color:#2d5fa3">
+        <h3>범용 AI 마케팅 서비스 <span>민간 서비스 · 예: 로보엠디</span></h3>
+        <dl>
+        <dt>어떤 곳</dt><dd>업종을 가리지 않고 홍보물을 AI로 만들어 주는 서비스입니다. 로보엠디는 ㈜아이클레이브가 운영합니다.</dd>
+        <dt>쓰는 방식</dt><dd>타깃과 홍보 방향을 제안하고, 인스타그램·스레드에 예약 발행한다고 안내합니다. 직접 써 보지는 않았습니다.</dd>
+        <dt>비용</dt><dd>로보엠디는 월 77,000원부터입니다.</dd>
+        </dl>
+      </div>
+      <div class="svc" style="border-top-color:#c26a00">
+        <h3>국가유산청×아이디어스 <span>선발형 지원 · 정부 사업</span></h3>
+        <dl>
+        <dt>어떤 곳</dt><dd>국가유산청과 아이디어스가 함께, 전통공예 전승자가 온라인에서 작품을 팔 수 있게 돕는 사업입니다.</dd>
+        <dt>쓰는 방식</dt><dd>국가무형유산 전승자만 신청할 수 있고 뽑힌 사람만 지원받습니다. 2026년 1차 50명, 2차 최대 30명이며 모집은 끝났습니다. 대구 지정 종목 자격만으로는 신청할 수 없습니다.</dd>
+        <dt>비용</dt><dd>뽑히면 수수료 면제(이수자는 6개월), 판매 담당자 상담, 기획전, 광고를 지원받습니다. 창작활동비는 보유자·전승교육사만 받습니다.</dd>
+        </dl>
+      </div>
+      <div class="svc" style="border-top-color:#c26a00">
+        <h3>별작가 <span>선발형 지원 · 아이디어스 자체 프로그램</span></h3>
+        <dl>
+        <dt>어떤 곳</dt><dd>아이디어스가 매달 일부 작가를 골라 한 달 동안 집중적으로 밀어 주는 프로그램입니다.</dd>
+        <dt>쓰는 방식</dt><dd>작가가 사연을 내면 심사해서 월 4명 안팎(2026년)을 뽑습니다. 전담 직원 1:1 도움, 사진 촬영, 단독 기획전을 줍니다.</dd>
+        <dt>비용</dt><dd>참가비는 로그인해야 볼 수 있어 확인하지 못했습니다.</dd>
+        </dl>
+      </div>
+      <div class="svc" style="border-top-color:#7a828c">
+        <h3>직접 홍보 운영 <span>기존 방식</span></h3>
+        <dl>
+        <dt>어떤 곳</dt><dd>업체가 아니라 지금 하는 방식입니다. 연합회 직원이 인스타그램 같은 계정을 직접 운영합니다.</dd>
+        <dt>쓰는 방식</dt><dd>무엇을 올릴지 정하고, 사진·글을 만들고, 게시하는 일을 모두 직접 합니다.</dd>
+        <dt>비용</dt><dd>이용료는 없지만 직원의 시간과 솜씨에 기댑니다.</dd>
+        </dl>
+      </div>
+      <div class="svc" style="border-top-color:#7a828c">
+        <h3>자사 홈페이지 <span>기존 방식 · 연합회·전수교육관</span></h3>
+        <dl>
+        <dt>어떤 곳</dt><dd>연합회와 전수교육관이 가진 자기 홈페이지입니다.</dd>
+        <dt>쓰는 방식</dt><dd>소식과 소개를 직접 올립니다. 찾아오는 사람만 보게 되고, 홍보물 제작이나 조언은 없습니다.</dd>
+        <dt>규모</dt><dd>전수교육관 인스타그램 팔로워 990명</dd>
+        </dl>
+      </div>
+      <div class="svc" style="border-top-color:#b4321f">
+        <h3>공명 <span>우리 서비스 (개발 중)</span></h3>
+        <dl>
+        <dt>어떤 곳</dt><dd>대구 무형유산을 2030에게 알리려는 연합회를 돕는 AI 홍보 도우미입니다.</dd>
+        <dt>쓰는 방식</dt><dd>질문에 답하면 홍보물을 만들고, 사실이 맞는지 대조하고, 장인 확인을 받은 뒤, 승인하면 인스타그램에 올립니다(인스타 게시는 계정 연결이 필요해 시험 중).</dd>
+        <dt>비용</dt><dd>판매가 생기면 수수료(클래스 5%, 굿즈 5.5%)를 받고, 주 수익은 정부 지원사업이고 광고 등은 보충 수익입니다(계획).</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="note" style="margin:10px 4px 0">업체 정보는 각 회사의 공식 안내를 기준으로 2026-12-14(네이버·크몽·범용 AI는 12-15)에 확인했습니다. 규모 수치는 회사가 스스로 발표한 값입니다.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>축 정의</h2>
+      <table>
+        <tr><th colspan="2">가로: 홍보·마케팅 실행 수준</th></tr>
+        <tr><td>1</td><td>직접 실행 — 기획·제작·게시를 공급자가 전부 함</td></tr>
+        <tr><td>2</td><td>채널·노출 제공 — 플랫폼에 노출, 콘텐츠는 공급자가 만듦</td></tr>
+        <tr><td>3</td><td>제작 일부 대행 — 촬영·상세페이지·광고 일부를 건별로 대신 함</td></tr>
+        <tr><td>4</td><td>일괄 — 제작 → 확인 → 게시 → 성과 확인까지</td></tr>
+        <tr><th colspan="2">세로: 고객 맞춤 기획 지원</th></tr>
+        <tr><td>0</td><td>없음</td></tr>
+        <tr><td>1</td><td>일반 가이드 — 공개 글·교육</td></tr>
+        <tr><td>2</td><td>담당자 조언 — 개별 상품에 조언</td></tr>
+        <tr><td>3</td><td>고객층에 맞춰 기획안까지 제공</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>이 맵에서 조심할 점</h2>
+      <ul>
+        <li><b>공명만 오른쪽 위에 있지 않습니다.</b> 크몽 외주(판매자마다 다름)와 범용 AI 마케팅 서비스(업체 설명 기준)도 같은 칸입니다. 이 맵에서 공명의 차이는 "무형유산 특화"(무형유산 지식, 장인 확인, 사실 값 대조)입니다.</li>
+        <li><b>가로축은 도달 규모를 재지 않습니다.</b> 솜씨당·프립은 트래픽이 크고 공명은 팔로워 990명(전수교육관 기준)에서 시작합니다. MBTI 테스트 공유와 인스타 홍보로 유입을 직접 만드는 것이 답입니다.</li>
+        <li><b>기능이 가장 가까운 것은 범용 AI 마케팅 서비스</b>입니다. 차이는 축 밖의 정보라 라벨로 보입니다. 부족하면 세로축을 "무형유산 특화도"로 바꾸는 방안이 있습니다.</li>
+        <li>뮷즈·K-헤리티지·고와예는 공급자가 올라탈 수 없어 맵에서 뺐고, 국가유산청 공모·별작가 같은 선발형 지원은 주황 마름모로 따로 표시하고 비교표에도 씁니다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== 발표용 2x2 ===== -->
+  <h1 style="margin-top:34px">발표용 2×2 버전 <span style="font-size:15px;color:var(--sub);font-weight:400">· 위 맵과 같은 배치, 중앙선만 그은 단순화</span></h1>
+  <p class="meta">점 위치는 위 맵과 동일하고, 선발형 지원은 뺐습니다. 가로 중앙선은 2단계와 3단계 사이, 세로 중앙선은 "담당자 조언(2단계)" 바로 아래에 그었습니다.</p>
+
+  <div class="card">
+    <svg viewBox="0 0 920 700" role="img" aria-label="공명 포지셔닝 맵 2x2 발표용">
+      <!-- 사분면 배경 -->
+      <rect x="110" y="30"  width="350" height="280" fill="#f6f5f1"/>
+      <rect x="460" y="30"  width="350" height="280" fill="#fbe9e5"/>
+      <rect x="110" y="310" width="350" height="280" fill="#f6f5f1"/>
+      <rect x="460" y="310" width="350" height="280" fill="#f6f5f1"/>
+
+      <!-- 외곽선과 중앙선 -->
+      <rect x="110" y="30" width="700" height="560" fill="none" stroke="#d6d9de"/>
+      <line x1="460" y1="30" x2="460" y2="590" stroke="#8a919b" stroke-width="1.5"/>
+      <line x1="110" y1="310" x2="810" y2="310" stroke="#8a919b" stroke-width="1.5"/>
+
+      <!-- 사분면 설명 -->
+      <g font-size="12" fill="#6b7480">
+        <text x="124" y="52" font-weight="700">맞춤 조언은 있지만 홍보는 직접</text>
+        <text x="124" y="68">솜씨당 담당 MD 컨설팅(범위 불명)</text>
+        <text x="798" y="52" text-anchor="end" font-weight="700" fill="#b4321f">대신 만들어 주고 + 고객 맞춤 기획</text>
+        <text x="798" y="68" text-anchor="end" fill="#b4321f">이 칸에서 무형유산 특화는 공명뿐</text>
+        <text x="124" y="574" font-weight="700">직접 하거나 노출 채널만 제공</text>
+        <text x="798" y="574" text-anchor="end" font-weight="700">대신 해 주지만 맞춤 기획은 없음</text>
+        <text x="798" y="558" text-anchor="end">건별 유료 광고·체험단·로고 대행</text>
+      </g>
+
+      <!-- 축 이름 -->
+      <text x="460" y="625" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">홍보·마케팅 실행 수준</text>
+      <text x="124" y="625" font-size="12" fill="#5b6470">직접 해야 함</text>
+      <text x="796" y="625" text-anchor="end" font-size="12" fill="#5b6470">대신 만들고 게시까지</text>
+      <text transform="translate(26,310) rotate(-90)" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">고객 맞춤 기획 지원</text>
+      <text transform="translate(48,570) rotate(-90)" font-size="12" fill="#5b6470">없음</text>
+      <text transform="translate(48,128) rotate(-90)" text-anchor="end" font-size="12" fill="#5b6470">고객층에 맞춰 기획안까지</text>
+
+      <!-- 프립 -->
+      <g>
+        <title>프립 (유료 기준, 3단계): 유료 컨시어지로 광고·체험단·로고를 건별 판매. 촬영·SNS 운영 대행은 신청마감(12/15). 상품 기획 컨설팅은 현재 목록에 없음.</title>
+        <circle cx="547" cy="415" r="9" fill="#2d5fa3"/>
+        <text x="547" y="448" text-anchor="middle" font-size="13" font-weight="700" fill="#2d5fa3">프립 *</text>
+      </g>
+      <!-- 아이디어스 -->
+      <g>
+        <title>아이디어스: 신청제 기획전, 작가 교육(작카데미), 소수 정예 컨설팅은 비정기.</title>
+        <circle cx="372" cy="415" r="9" fill="#2d5fa3"/>
+        <text x="360" y="448" text-anchor="end" font-size="13" font-weight="700" fill="#2d5fa3">아이디어스</text>
+      </g>
+      <!-- 솜씨당 -->
+      <g>
+        <title>솜씨당 (점선: 범위 불명): 담당 MD가 노출·구매율을 컨설팅(공식 FAQ). 타깃 설정을 MD가 돕는다는 근거는 없음 → 3단계 아님.</title>
+        <circle cx="400" cy="260" r="15" fill="none" stroke="#2d5fa3" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="400" cy="260" r="9" fill="#2d5fa3"/>
+        <text x="400" y="236" text-anchor="middle" font-size="13" font-weight="700" fill="#2d5fa3">솜씨당 *</text>
+        <text x="400" y="288" text-anchor="middle" font-size="11" fill="#5b6470">범용 클래스 플랫폼</text>
+        <text x="400" y="301" text-anchor="middle" font-size="11" fill="#5b6470">(무형유산 지식 없음)</text>
+      </g>
+      <!-- 네이버 -->
+      <g>
+        <title>네이버 스마트스토어·플레이스 (가로 2 · 세로 1)
+AI 소식글 초안, 자동 광고(광고비 별도), 성별·연령 통계, 무료 교육. 게시는 사장이 직접. [근거 A, 2026-12-15]</title>
+        <circle cx="372" cy="365" r="9" fill="#2d5fa3"/>
+        <text x="358" y="370" text-anchor="end" font-size="13" font-weight="700" fill="#2d5fa3">네이버 스마트스토어</text>
+      </g>
+
+      <!-- 크몽 -->
+      <g>
+        <title>크몽 마케팅 외주 (가로 4 · 세로 2)
+인스타 운영대행은 제작·게시·성과 보고를 한 상품으로 판매. 타깃 분석은 상담 수준이고 분석 리포트·4주 마케팅은 따로 판매. [근거 A, 2026-12-15]</title>
+        <circle cx="722" cy="260" r="9" fill="#2d5fa3"/>
+        <text x="722" y="289" text-anchor="middle" font-size="13" font-weight="700" fill="#2d5fa3">크몽 외주 *</text>
+      </g>
+
+      <!-- 범용 AI -->
+      <g>
+        <title>범용 AI 마케팅 서비스 (가로 4 · 세로 3) — 점선: 업체 설명 기준
+로보엠디: 타깃·방향 제안 리포트, 인스타·스레드 자동 발행, 반응 지표. 월 77,000원부터. 실제 산출물은 시험하지 않음. [근거 A, 2026-12-15]</title>
+        <circle cx="625" cy="125" r="15" fill="none" stroke="#2d5fa3" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="625" cy="125" r="9" fill="#2d5fa3"/>
+        <text x="604" y="124" text-anchor="end" font-size="13" font-weight="700" fill="#2d5fa3">범용 AI 마케팅 *</text>
+        <text x="604" y="139" text-anchor="end" font-size="11" fill="#5b6470">업체 설명 기준</text>
+      </g>
+
+      <!-- 직접 홍보 -->
+      <g>
+        <circle cx="200" cy="495" r="9" fill="#7a828c"/>
+        <text x="216" y="500" font-size="13" font-weight="700" fill="#5b6470">직접 홍보 운영</text>
+      </g>
+      <!-- 자사 홈페이지 -->
+      <g>
+        <circle cx="200" cy="525" r="9" fill="#7a828c"/>
+        <text x="216" y="530" font-size="13" font-weight="700" fill="#5b6470">자사 홈페이지</text>
+      </g>
+      <!-- 공명 -->
+      <g>
+        <title>공명: 질문에 답하면 홍보물 제작 → 사실 대조 → 장인 확인 → 승인 후 인스타 자동 업로드. 2030 눈높이로 정리. 무형유산 특화.</title>
+        <circle cx="722" cy="135" r="24" fill="none" stroke="#b4321f" stroke-width="1.5"/>
+        <circle cx="722" cy="135" r="15" fill="#b4321f"/>
+        <text x="722" y="102" text-anchor="middle" font-size="18" font-weight="800" fill="#b4321f">공명</text>
+        <text x="722" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#b4321f">무형유산 특화</text>
+      </g>
+    </svg>
+    <div class="legend">
+      <span><i style="background:#b4321f"></i>공명</span>
+      <span><i style="background:#2d5fa3"></i>민간 플랫폼</span>
+      <span><i style="background:#7a828c"></i>기존 방식</span>
+      <span>점선 원 = 확인 못 한 부분이 있는 배치</span>
+      <span>이름 옆 * = 아래 각주에 설명 있음</span>
+    </div>
+    <p class="note" style="margin:10px 4px 0">※ 비교 대상은 판매 플랫폼, 마케팅 외주, 범용 AI 서비스, 기존 방식입니다.<br>* 솜씨당: 공식 안내에 담당 MD 컨설팅이 있어 담당자 조언(2단계)에 두었고, 타깃 설정을 돕는다는 근거는 없어 3단계는 아닙니다. 채용공고와 작가 후기까지 봐도 타깃·기획 조언을 명시한 공식 근거가 없고 새 안내 사이트에 MD 문구가 빠져 있어 점선입니다.<br>* 프립: 유료 서비스 기준입니다. 기본 제공만 쓰면 2단계이고, 건별 유료 대행을 사면 3단계입니다.<br>* 크몽 외주: 판매자가 여럿인 장터입니다. 인스타 운영대행은 제작·게시·성과 보고를 한 상품으로 팝니다. 타깃 분석은 상담 수준이고 분석 리포트는 따로 팔립니다. 타깃 기획안부터 보고까지 패키지 표에 모두 넣은 상품은 확인한 범위에서 없었습니다.<br>* 범용 AI 마케팅 예시: 로보엠디(SNS 제작·자동 발행), KT 사장이지 소마AI(홍보 제안·발행·매출 확인), SOVI(마케팅 문구·기획), 메이크스랩(상담 후 자동화 구축). 점의 위치는 로보엠디의 업체 설명을 기준으로 했습니다. 샘플 결과물이나 이용 후기로 확인되지 않아 점선입니다.</p>
+  </div>
+</main>
+</body>
+</html>
