@@ -155,8 +155,10 @@
     im.dataset.src0 = im.dataset.src0 || im.getAttribute('src');
     const want = (o && o['사진']) || im.dataset.src0;
     if (im.getAttribute('src') === want) return;
-    im.onerror = () => { im.onerror = null; im.src = im.dataset.src0; };
+    const th = document.querySelector('.gd .g-th[data-gi="0"] img');
+    im.onerror = () => { im.onerror = null; im.src = im.dataset.src0; if (th) th.src = im.dataset.src0; };
     im.src = want;
+    if (th) th.src = want;
     if (g.scrollLeft) g.scrollTo({ left: 0, behavior: 'smooth' });
   }
   ['change', 'input'].forEach((ev) => document.addEventListener(ev, (e) => {
@@ -257,12 +259,27 @@
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) tabs.forEach((b) => { const el = document.getElementById(b.dataset.pane); if (el && el.getBoundingClientRect().top < innerHeight * 0.6) now = b.dataset.pane; });
     tabs.forEach((b) => b.setAttribute('aria-current', String(b.dataset.pane === now)));
   }, { passive: true });
+  const gIdx = (g) => Math.round(g.scrollLeft / Math.max(1, g.clientWidth));
+  const gGo = (g, i) => { const n = g.children.length; g.scrollTo({ left: ((i % n) + n) % n * g.clientWidth, behavior: 'smooth' }); };
   document.addEventListener('scroll', (e) => {
     const g = e.target.classList && e.target.classList.contains('gallery') ? e.target : null;
-    if (!g) return;
-    const i = Math.round(g.scrollLeft / Math.max(1, g.firstElementChild.getBoundingClientRect().width + 12));
-    g.parentElement.querySelectorAll('.g-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+    const w = g && g.closest('.g-wrap');
+    if (!w) return;
+    const i = gIdx(g);
+    w.querySelectorAll('.g-th').forEach((t, k) => (k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
   }, true);
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.g-th, .g-arrow');
+    const g = b && b.closest('.g-wrap') && b.closest('.g-wrap').querySelector('.gallery');
+    if (!g) return;
+    gGo(g, b.dataset.gi != null ? Number(b.dataset.gi) : gIdx(g) + Number(b.dataset.gstep));
+  });
+  document.addEventListener('mouseover', (e) => {
+    const b = e.target.closest && e.target.closest('.g-th');
+    if (!b || !matchMedia('(hover: hover) and (min-width: 901px)').matches) return;
+    const g = b.closest('.g-wrap').querySelector('.gallery');
+    if (gIdx(g) !== Number(b.dataset.gi)) gGo(g, Number(b.dataset.gi));
+  });
   /* 종목 화면 '만드는 과정': Supabase heritage_steps(누구나 읽기)를 그린 뒤 채운다. 못 읽거나 비어 있으면 칸을 숨긴 채 둔다.
      사진은 images/heritage/<종목>-<번호>.jpg|png 에 있는 것만 보이고(없으면 글만), 출처·이용허락을 사진 밑에 적는다. */
   G.after.push(async (name) => {
@@ -343,7 +360,7 @@
     const priceBlk = (cls) => `<div class="${cls}">${off ? `<s>${won(p.list_price)}</s>` : ''}<p>${off ? `<span class="gd-off">${off}%</span>` : ''}<b>${esc(priceText(p))}</b></p></div>`;
     const infoRows = (shipLine(p) || p.is_sample) ? `<dl class="gd-dl">${shipLine(p) ? `<div><dt>배송</dt><dd>${tx(shipLine(p))}${X['배송 덧붙임'] ? `<small>${tx(X['배송 덧붙임'])}</small>` : ''}</dd></div>` : ''}${p.is_sample ? '<div><dt>판매</dt><dd>기획 예시라 아직 팔지 않아요</dd></div>' : ''}</dl>` : '';
     const parts = [
-      imgs.length ? `<div class="g-wrap"><div class="gallery">${imgs.map((src, i) => `<img src="${esc(src)}" alt="${esc(p.title)} 사진 ${i + 1}">`).join('')}</div>${imgs.length > 1 ? `<p class="g-dots" aria-hidden="true">${imgs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</p>` : ''}</div>` : '',
+      imgs.length ? `<div class="g-wrap${imgs.length > 1 ? ' many' : ''}"><div class="g-stage"><div class="gallery">${imgs.map((src, i) => `<img src="${esc(src)}" alt="${esc(p.title)} 사진 ${i + 1}">`).join('')}</div>${imgs.length > 1 ? '<button type="button" class="g-arrow prev" data-gstep="-1" aria-label="이전 사진">‹</button><button type="button" class="g-arrow next" data-gstep="1" aria-label="다음 사진">›</button>' : ''}</div>${imgs.length > 1 ? `<div class="g-thumbs" aria-label="사진 미리보기">${imgs.map((src, i) => `<button type="button" class="g-th" data-gi="${i}" aria-label="사진 ${i + 1} 보기"${i ? '' : ' aria-current="true"'}><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>` : '',
       `<div class="gd-sum"><p class="gd-store">${esc(h.name)} × 공명</p><h2 class="gd-sum-t">${tx(p.title)}</h2>${p.full_name ? `<p class="gd-full">${tx(p.full_name)}</p>` : ''}${p.subtitle ? `<p class="gd-sum-s">${tx(p.subtitle)}</p>` : ''}
         ${priceBlk('gd-price')}${infoRows}</div>`,
       `<nav class="gd-tabs" aria-label="상품 안내"><button type="button" data-pane="gd-info" aria-current="true">상세정보</button><button type="button" data-pane="gd-spec">상품정보</button><button type="button" data-pane="gd-qna">문의</button><button type="button" data-pane="gd-ship">배송/교환</button></nav>`,

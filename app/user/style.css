@@ -823,3 +823,39 @@ body{top:0!important}
 .login-ask .la-x{margin-top:14px;padding:8px 12px;border:0;background:none;font:inherit;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .login-ask{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100svh - 40px)}
 .login-ask[open]{display:block}
+/* ── 굿즈 상세 사진 칸 (2026-12-15): 큰 사진 + ‹ › 버튼 + 작은 미리보기 (아마존처럼)
+   컴퓨터: 미리보기 세로 줄이 큰 사진 왼쪽 · 휴대폰: 미리보기 가로 줄이 큰 사진 아래 ── */
+.gd .g-stage{position:relative}
+.gd .g-wrap .gallery{gap:0;margin-top:0}
+.gd .g-wrap .gallery img{flex:0 0 100%;width:100%;border:0;scroll-snap-align:start}
+.g-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0 0 3px;border:1px solid var(--black);border-radius:50%;background:rgba(255,255,255,.92);color:var(--black);font-size:28px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.g-arrow.prev{left:12px}.g-arrow.next{right:12px}
+.g-arrow:hover{background:var(--black);color:var(--white)}
+.g-arrow:focus-visible,.g-th:focus-visible{outline:2px solid var(--black);outline-offset:2px}
+.g-thumbs{display:flex;gap:8px;overflow:auto;scrollbar-width:none}
+.g-thumbs::-webkit-scrollbar{display:none}
+.g-th{flex:none;width:60px;height:60px;padding:0;border:1px solid rgba(0,0,0,.18);background:#f4f3f0;cursor:pointer;opacity:.7}
+.g-th img{display:block;width:100%;height:100%;object-fit:cover}
+.g-th[aria-current="true"]{border:2px solid var(--black);opacity:1}
+.g-th:hover{opacity:1}
+@media(min-width:901px){
+  .dt-wrap:has(.gd){grid-template-columns:minmax(0,1fr) clamp(320px,34vw,440px);gap:clamp(24px,2.6vw,40px);max-width:1480px;margin-left:auto;margin-right:auto}
+  .gd{max-width:none}
+  .gd .g-wrap.many{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
+  .gd .g-wrap.many .g-thumbs{grid-column:1;grid-row:1;flex-direction:column;max-height:calc(100svh - var(--stick,150px) - 40px)}
+  .gd .g-wrap.many .g-th{width:72px;height:72px}
+  .gd .g-stage{grid-column:2;grid-row:1}
+  .gd .g-stage{container-type:inline-size}
+  .gd .g-wrap .gallery{width:100%;height:min(125cqw,calc(100svh - var(--stick,150px) - 40px));background:#f4f3f0;border:1px solid rgba(0,0,0,.12)}
+  .gd .g-wrap .gallery img{height:auto;align-self:stretch;aspect-ratio:auto}
+}
+@media(max-width:900px){
+  .gd .g-wrap .gallery img{max-height:72svh}
+  .gd .g-thumbs{padding:10px var(--pad) 0}
+  .g-arrow{width:38px;height:38px;font-size:24px}
+}
+/* 상세정보: 넓은 화면에서는 휴대폰 폭(560px)에 묶지 않고 넓게 */
+@media(min-width:721px){
+  .gd-c>*{max-width:800px}
+  .gd-pic{max-width:800px}
+}
