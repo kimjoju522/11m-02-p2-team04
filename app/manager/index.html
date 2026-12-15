@@ -866,6 +866,10 @@ h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
 .rold summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:4px 0}
 .rold .ri{margin-top:6px}
 .ri.on{border-color:var(--dk);background:var(--n100)}
+
+/* 쪽 제목 옆 AI 선택 (2026-12-16) */
+.h1row .aihd{margin-left:auto;align-self:center;font-size:12.5px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:5px 12px;min-height:32px;color:var(--ink2);white-space:nowrap;cursor:pointer}
+.h1row .aihd:hover{background:var(--n100)}
 </style>
 </head>
 <body>
@@ -1431,7 +1435,8 @@ function aiPickHtml(all){
  ${!choices.length?'<p class="err">AI 서버가 꺼져 있어요. <b>server.py</b>로 켜 주세요.</p>':HOSTED&&!aiReady('mine')?`<p><b>무료 AI 함께</b>를 고르면 Gemini·Groq가 일을 나눠 맡고, 카드뉴스 글과 사실 확인은 둘이 동시에 해서 더 좋은 쪽을 써요. 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>${isAdmin()?'<p class="small muted">내 맥에서 운영 매니저 서버(5173)가 켜져 있으면 여기서도 <b>내 유료 AI</b>를 고를 수 있어요. 켠 뒤 이 창을 다시 열어 주세요.</p>':''}`:isAdmin()?'<p><b>내 유료 AI</b>는 이 컴퓨터에 로그인한 내 Claude·GPT 구독을 함께 써요. 정보 글·확인은 Claude, 창의 글·그림은 GPT가 맡고, 카드뉴스 글과 사실 확인은 둘이 동시에 해서 더 좋은 쪽을 써요. <b>무료 AI 함께</b>는 Gemini·Groq를 같은 방식으로 써요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있어요.</p>':'<p>내 유료 AI(Claude·GPT)는 총괄 관리자만 쓸 수 있어요. 무료 API 는 입력 내용이 서비스 개선에 쓰일 수 있으니 이름·연락처를 적지 마세요.</p>'}`;
 }
 function renderDock(){
- const d=$('#dock');if(!sess||!AIROUTES.includes(ui.route)){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
+ /* 2026-12-16: 오른쪽 아래 떠 있던 'AI 선택'이 내용·울림이를 가려서, 쪽 제목 옆 작은 버튼(ph)으로 옮겼다. 여기서는 비우기만 한다 */
+ const d=$('#dock');if(true){ui.aiOpen=false;d.innerHTML='';document.body.classList.remove('hasdock');return}
  document.body.classList.add('hasdock');
  d.innerHTML=`${ui.aiOpen?`<div class="aipop" role="dialog" aria-label="AI 선택">${aiPickHtml()}
  </div>`:''}<button class="aipill" data-act="aitoggle" aria-expanded="${!!ui.aiOpen}" title="AI 선택: ${esc(aiLabel())}"><span class="ail">AI 선택: ${esc(aiLabel())}</span><span aria-hidden="true">${ui.aiOpen?'▲':'▼'}</span></button>`;
@@ -1785,7 +1790,7 @@ function vMonitor(){
  <p class="small muted mt2">같이 쓰는 자료(온라인 주문·상품·문의)에서 겹침을 확인해요. 클래스·할 일·홍보물은 컴퓨터마다 따로 저장돼서 다른 컴퓨터끼리는 부딪히지 않아요.</p></div>`;
 }
 const KICK={'보기·관리':'홈','만들기':'카드뉴스','확인·처리':'확인·응대','올리기 전 확인':'사용자 웹에 올리기','사용자 웹에 올리기':'사용자 웹에 올리기','답하기':'답하기','설정':'관리자 전용'};
-const ph=(k,t,s)=>`<div class="kick">${(k=>KICK[k]||k)(String(k).replace(/\s*·\s*AI (사용|없음)$/,''))}</div><div class="h1row"><h1>${t}</h1>${s?`<details class="subq"><summary aria-label="이 화면 설명">?</summary><p class="sub">${s}</p></details>`:''}</div>`;
+const ph=(k,t,s)=>`<div class="kick">${(k=>KICK[k]||k)(String(k).replace(/\s*·\s*AI (사용|없음)$/,''))}</div><div class="h1row"><h1>${t}</h1>${s?`<details class="subq"><summary aria-label="이 화면 설명">?</summary><p class="sub">${s}</p></details>`:''}${sess&&AIROUTES.includes(ui.route)?`<button class="aihd" data-act="myai" title="일마다 쓸 AI 바꾸기">AI: ${esc(aiLabel())} <span aria-hidden="true">▾</span></button>`:''}</div>`;
 let TREND=null,TRO=0;
 /* 기간 추이 카드 (홈·테스트 통계가 함께 씀). pts=[[날짜, 수]], pr=month|week|all, tabs=[[키, 이름, 단위, 색]] */
 const kday=v=>{v=String(v||'');if(v.length>10&&v.includes('T')){const x=new Date(v);if(!isNaN(x))return iso(x)}return v.slice(0,10)};
