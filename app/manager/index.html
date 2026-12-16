@@ -2309,12 +2309,21 @@ const TPST={published:['판매 중','green'],draft:['판매 전','red'],closed:[
    (공장마다 최소 주문 수량이 다르다. 첫 제작은 작게 → 반응 보고 다시 주문) */
 const firstLot=(t,item)=>{t=String(t||'');return item==='hahyangju'||/술|주\b|향 HYANG/.test(t)?'양조장 한 번 빚는 양':/소반|트레이|함|램프|조명|액자|살빛|짜임/.test(t)?'30~50개':/책갈피|키링|배지|명함|카드|케이스|스티커|엽서|파우치|에코백|연 YEON|한 올|새김/.test(t)?'100개 안팎':'50~100개'};
 const soldOf=title=>(ONLINE.orders||[]).filter(o=>o.products?.title===title&&!['canceled','refunded'].includes(o.status)).reduce((n,o)=>n+(+o.qty||1),0);
-const stockTds=(stock,sold,title,item)=>stock==null||stock===''?`<td colspan="2" style="min-width:150px"><span class="chip">수량 정하기 전</span><div class="small muted" style="margin-top:4px">보통 첫 제작 ${firstLot(title,item)}</div></td>`:`<td style="white-space:nowrap">${(+stock)+sold}개</td><td style="white-space:nowrap"><b>${+stock}개</b>${+stock<=3?' '+chip('적음','red'):''}</td>`;
+const lotNum=(t,item)=>{const s=firstLot(t,item);return /100/.test(s)?100:/30/.test(s)?30:item==='hahyangju'?30:50};
+const stockTds=(stock,sold,title,item,btn='')=>stock==null||stock===''?`<td colspan="2" style="min-width:150px"><span class="chip">수량 정하기 전</span><div class="small muted" style="margin-top:4px">보통 첫 제작 ${firstLot(title,item)}</div>${btn?`<div class="mt2">${btn}</div>`:''}</td>`:`<td style="white-space:nowrap">${(+stock)+sold}개</td><td style="white-space:nowrap"><b>${+stock}개</b>${+stock<=3?' '+chip('적음','red'):''}${btn?`<div class="mt2">${btn}</div>`:''}</td>`;
+/* 팀 굿즈 수량 정하기·고치기: 남은 수량(stock)만 바꾼다. 처음 정할 때는 보통 첫 제작 수량을 미리 채워 둔다 */
+function teamStockModal(d){const x=teamProds().find(y=>y.id===d.id);if(!x)return;const first=x.stock==null;
+ modal(first?'수량 정하기':'남은 수량 고치기',`<form id="tsf" data-form="tstock" data-id="${esc(x.id)}" data-v="${esc(x.updated_at||'')}"><p><b>${esc(x.title||x.id)}</b></p><div class="f"><label for="tsn">${first?'처음 만든 수량':'지금 남은 수량'}</label><div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><input id="tsn" name="n" type="number" min="0" inputmode="numeric" value="${first?lotNum(x.title,x.item_id):+x.stock}" style="max-width:140px" required><span>개</span></div></div>${first?`<p class="small muted">보통 첫 제작은 ${firstLot(x.title,x.item_id)}예요. 공장마다 최소 주문 수량이 다르니 견적 받은 수량으로 적어요.</p>`:''}<p class="small muted">저장하면 사용자 웹 굿즈샵의 남은 수량도 바로 바뀌어요.</p></form>`,'<button class="btn pri" form="tsf">저장</button>')}
+async function saveTeamStock(fd,id,seen){const x=teamProds().find(y=>y.id===id);if(!x)return;const n=Math.max(0,Math.round(+fd.get('n')));if(!Number.isFinite(n))return toast('수량을 숫자로 적어 주세요');
+ try{const r=await sb('/rest/v1/products?id=eq.'+encodeURIComponent(id)+(seen?'&updated_at=eq.'+encodeURIComponent(seen):''),{method:'PATCH',body:{stock:n},headers:{Prefer:'return=representation'}});closeModal();
+  if(!r?.length){await loadOnline();return toast('다른 사람이 먼저 바꿨어요. 새 내용을 확인하고 다시 해 주세요')}
+  logAct('change',`굿즈 ‘${x.title}’ 수량 ${x.stock==null?'정함':'고침'}: ${x.stock==null?'':x.stock+'개 → '}${n}개`,'product:'+id);save();await loadOnline();toast('수량을 저장했어요')}
+ catch(e){logAct('error',`굿즈 ‘${x.title}’ 수량 저장 실패: `+e.message,'product:'+id);toast(e.message)}}
 const teamImg=x=>{const s=String((x.images||[])[0]||'');return !s?'':/^https?:/.test(s)?s:USERWEB+s.replace(/^\/+/,'')};
 const teamNeed=x=>[!x.title&&'상품 이름',!(x.images||[]).length&&'사진',x.price==null&&x.item_id!=='hahyangju'&&'가격',x.stock!=null&&+x.stock<=0&&'재고(0개)'].filter(Boolean);
 const teamRow=(x,edit)=>{const st=TPST[x.status]||[x.status,''],img=teamImg(x),need=teamNeed(x);
   const act=!edit?`<span class="small muted">${SBS?'고칠 권한 없음':'직원 계정 연결 후'}</span>`:x.status==='published'?(!x.is_sample&&x.item_id!=='hahyangju'?B('견본으로 돌리기','teamask',{id:x.id,to:'sample'},'sm ghost')+' ':'')+`<a class="btn sm ghost" style="text-decoration:none;color:inherit" href="${esc(USERWEB+'#/goods/'+encodeURIComponent(x.id))}" target="_blank" rel="noopener">사용자 웹에서 보기</a> ${B('굿즈샵에서 내리기','teamask',{id:x.id,to:'closed'},'sm ghost')}`:B(x.status==='closed'?'다시 올리기':'굿즈샵에 올리기','teamask',{id:x.id,to:'published'},'sm ok');
-  return `<tr${x.status==='draft'?' class="unsold"':''}><td style="width:64px">${img?`<img src="${esc(img)}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:8px;background:#eee">`:'<span class="small muted">사진 없음</span>'}</td><td><b>${esc(x.title||x.id)}</b>${x.is_sample?' '+chip('견본',''):''}${need.length?`<div class="small" style="color:var(--red)">비어 있음: ${esc(need.join(', '))}</div>`:''}</td><td style="white-space:nowrap">${chip(st[0],st[1])}${x.status==='published'?'<br>'+(x.is_sample?chip('견본 · 주문 안 받음',''):chip('주문 받는 중','green')):''}</td><td style="min-width:132px">${act}</td><td>${esc(heri(DBHID[x.item_id])?.name||x.item_id||'')}</td><td>${x.price!=null?(+x.price).toLocaleString()+'원':'—'}</td>${stockTds(x.stock,soldOf(x.title),x.title,x.item_id)}</tr>`};;
+  return `<tr${x.status==='draft'?' class="unsold"':''}><td style="width:64px">${img?`<img src="${esc(img)}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:8px;background:#eee">`:'<span class="small muted">사진 없음</span>'}</td><td><b>${esc(x.title||x.id)}</b>${x.is_sample?' '+chip('견본',''):''}${need.length?`<div class="small" style="color:var(--red)">비어 있음: ${esc(need.join(', '))}</div>`:''}</td><td style="white-space:nowrap">${chip(st[0],st[1])}${x.status==='published'?'<br>'+(x.is_sample?chip('견본 · 주문 안 받음',''):chip('주문 받는 중','green')):''}</td><td style="min-width:132px">${act}</td><td>${esc(heri(DBHID[x.item_id])?.name||x.item_id||'')}</td><td>${x.price!=null?(+x.price).toLocaleString()+'원':'—'}</td>${stockTds(x.stock,soldOf(x.title),x.title,x.item_id,edit?B(x.stock==null?'수량 정하기':'고치기','teamstock',{id:x.id},x.stock==null?'sm ok':'sm ghost'):'')}</tr>`};;
 const pnm=p=>String(p.name||'').replace(/\s*\(시안\)\s*$/,'')||'이름 짓기 전 굿즈';
 function shopList(){
  const edit=ONLINE.role==='admin'||ONLINE.role==='manager',un=new Set(unsoldGoods().map(p=>p.id)),on=!!(SB&&SBS);
@@ -4088,7 +4097,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  who(d){S.who=d.h;if(d.h!=='all'){const e=S.elders.find(x=>x.hid===d.h);if(e)S.elderId=e.id}save();render()},
  itab(d){ui.itab=d.k==='shop'?'apps':d.k;if(d.k==='shop')go('shop');else render()},qtab(d){ui.qtab=d.k;render()},qreload(){loadQuizData(true)},qrange(d){ui.qrange=d.k;render()},rtab(d){ui.rtab=d.k;render()},
  sbload(){toast('새로 불러와요');loadOnline()},sbout(){setSbs(null);helpReset();ONLINE={orders:[],products:[],role:'',err:'',loaded:false};render()},
- teamask(d){teamAsk(d)},teamset(d){teamSet(d)},
+ teamask(d){teamAsk(d)},teamstock(d){teamStockModal(d)},teamset(d){teamSet(d)},
  shopm(d){const p=prd(d.id);if(!p)return;if(SBS)shopModal(p);else{closeModal();go('shop');toast('먼저 직원 계정으로 온라인 연결해 주세요')}},
  asks(){ui.itab='asks';go('inbox')},apps(){ui.itab='apps';go('inbox')},askm(d){if(SBS)askModal(d.id)},
  async shopoff(d){try{await sb('/rest/v1/products?id=eq.'+encodeURIComponent('gm-'+d.id),{method:'PATCH',body:{status:'closed'},headers:{Prefer:'return=minimal'}});toast('온라인에서 내렸어요')}catch(e){toast(e.message)}await loadOnline()},
@@ -4265,6 +4274,7 @@ document.addEventListener('input',e=>{if(e.target.name==='msg'&&e.target.closest
 document.addEventListener('submit',e=>{
  const f=e.target;if(!f.dataset.form)return;e.preventDefault();const fd=new FormData(f);
  if(f.dataset.form==='help'){helpAsk(fd.get('msg'));return}
+ if(f.dataset.form==='tstock'){saveTeamStock(fd,f.dataset.id,f.dataset.v);return}
  if(f.dataset.form==='kpigoal'){const g={};for(const k of Object.keys(KPIG)){const v=Math.round(+fd.get(k));g[k]=v>0?v:KPIG[k]}S.kpiGoal=g;save();closeModal();toast('목표를 바꿨어요');render();return}
  if(f.dataset.form==='tadd'){const tx=String(fd.get('text')||'').trim();if(!tx){f.text.focus();return}S.tasks.push({id:uid('t'),text:tx.slice(0,120),due:ui.calD||today(),done:false,ref:'',hid:who()||'',time:String(fd.get('time')||'')});save();toast('할 일에 추가했어요');render();return}
  if(f.dataset.form==='chcode'){chPw(fd);return}
