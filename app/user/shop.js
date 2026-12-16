@@ -1223,10 +1223,11 @@
           store.set('after', '#/orders');
           location.hash = next === '#/orders' ? '#/' : next;
         } else {
-          /* 저장되면 버튼에 '저장했어요 ✓'를 잠깐 보여 주고 마이페이지로 돌아간다 (토스트만 뜨고 그대로 있으면 됐는지 헷갈린다) */
+          /* 저장되면 버튼에 '저장했어요 ✓'를 잠깐 보여 주고, 화면은 그대로 둔 채 그 위에 마이페이지를 연다
+             (처음 화면으로 갔다가 여는 방식은 홈이 잠깐 비쳐서 어색했다) */
           toast('내 정보를 저장했어요');
           button.textContent = '저장했어요 ✓';
-          setTimeout(() => { if (location.hash === '#/profile') { location.hash = '#/'; openMy(); } }, 900);
+          setTimeout(() => { if (location.hash === '#/profile') { openMy(); button.textContent = '저장하기'; button.disabled = false; } }, 700);
         }
       } else if (f.id === 'forgotForm') {
         await api('/auth/v1/recover?redirect_to=' + encodeURIComponent(here()), { method: 'POST', body: { email: String(fd.get('email')).trim() } });
