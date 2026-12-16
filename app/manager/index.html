@@ -3069,7 +3069,7 @@ function vWiz(t){
  if(key==='run')body=sRun(t,W);
  const COL={class:['var(--k-class)','var(--k-class-s)'],goods:['var(--k-goods)','var(--k-goods-s)'],quiz:['var(--k-quiz)','var(--k-quiz-s)'],notice:['var(--k-quiz)','var(--k-quiz-s)']}[t];
  const tip={ninfo:'공지 제목·날짜·장소·내용을 적어 주세요. 날짜·장소는 AI가 바꾸지 않아요.',req:'무형유산 보유자가 전화·만남에서 하신 말씀을 적어 주세요. 비워 두고 넘어가도 돼요.',info:'이미 하고 있는 체험 정보를 채워 주세요. 별표(*) 칸은 꼭 필요해요. 급하면 ‘예시로 채우기’를 눌러요.',prd:'홍보할 굿즈를 고르거나, 새 상품을 등록해요.',pick:'이번에 만들 홍보물을 골라요.',q:'한 문항씩 답해 주세요. 무형유산 보유자가 하신 말씀 그대로 적으면 돼요. 글을 쓰는 칸에서는 Enter로 다음으로 넘어가요.',run:'파란 ‘만들기 시작’을 누르면 AI가 차례로 만들어요. 끝나면 확인·게시로 가요.'}[key];
- return `<div style="--wc:${COL[0]};--ws:${COL[1]}">${head}<div class="nextbar"><b>지금 할 일</b> ${tip}${t==='class'&&key!=='run'?` ${B('시연 값 미리 깔기','wdemo',{},'sm ghost')}`:''}</div>${who}${body}</div>`;
+ return `<div style="--wc:${COL[0]};--ws:${COL[1]}">${head}<div class="nextbar"><b>지금 할 일</b> ${tip}${t==='class'&&key!=='run'&&!HOSTED?` ${B('시연 값 미리 깔기','wdemo',{},'sm ghost')}`:''}</div>${who}${body}</div>`;
 }
 const wf=(W,p,label,o={})=>{const v=getp(W.d,p);const ty=o.type||'text';
  const inpt=ty==='area'?`<textarea data-w="${p}" placeholder="${esc(o.ph||'')}">${esc(v)}</textarea>`:`<input type="${ty}" data-w="${p}" value="${esc(v)}" placeholder="${esc(o.ph||'')}" ${o.min!=null?`min="${o.min}"`:''}>`;
@@ -4211,9 +4211,9 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
    if(W.qi<QS[t].length-1){W.qi++;render();window.scrollTo(0,0);return}}
   else{W.err=wizValidate(t,W);if(W.err||W.missK.length){W.missFocus=true;render();return}}
   W.missK=[];W.step++;render();window.scrollTo(0,0)},
- wdemo(){const W=ui.wiz.class,el=S.elders.find(x=>heri(x.hid).name==='조각장');if(!W||!el)return toast('조각장 무형유산 보유자가 등록돼 있지 않아요');S.elderId=el.id;const pl=CLASS_PLAN[heri(el.hid).id]||{};
-  Object.assign(W.d,{say:'은반지 만들기 체험을 젊은 사람들에게 알리고 싶다',cid:'',date:'2027-01-17'>today()?'2027-01-17':day(30),time:'14:00',place:'대구무형유산전수교육관',address:'',directions:'',duration:'2시간',cap:6,minPeople:3,price:50000,output:'은반지 1개',ready:'편한 옷',level:'입문',targetAge:'만 13세 이상',deadline:'',contact:'',steps:(pl.steps||[]).join('\n'),consent:true,
-   ans:{msg:'은판을 두드려 나만의 이니셜 은반지를 만드는 하루',who:['처음 해 보는 분','친구·연인과'],story:'조각장은 금속에 무늬를 새기는 사람이에요.',avoid:''}});
+ wdemo(){const W=ui.wiz.class,el=S.elders.find(x=>heri(x.hid).name==='대고장');if(!W||!el)return toast('대고장 무형유산 보유자가 등록돼 있지 않아요');S.elderId=el.id;
+  Object.assign(W.d,{say:'미니 장구 만들기 체험을 젊은 사람들에게 알리고 싶다',cid:'',date:'2027-01-24'>today()?'2027-01-24':day(30),time:'14:00',place:'대구무형유산전수교육관 기능교육실 201호',address:'',directions:'',duration:'1시간 30분',cap:10,minPeople:3,price:40000,output:'미니 장구 1개',ready:'편한 옷',level:'입문',targetAge:'전 연령',deadline:'',contact:'',steps:'통에 가죽을 대고 줄을 꿰어 연결\n줄을 당겨 조이고 매듭 짓기(마지막 조이기는 강사가 확인)\n채 잡는 법을 배우고 기본 장단 쳐 보기',consent:true,
+   ans:{msg:'통에 가죽을 대고 줄을 조여 나만의 미니 장구를 만드는 하루',who:['처음 해 보는 분','친구·연인과'],story:'대고장은 가죽을 씌워 큰북을 만드는 사람이에요.',avoid:''}});
   W.err='';save();render();toast('시연 값을 넣었어요. ‘다음’만 누르면 돼요. 보유자 말씀은 연습 문장이에요')},
  fillex(){const W=ui.wiz.class,hid=heri(elder().hid).id,pl=CLASS_PLAN[hid]||{},s=seedOf(hid)||{},st=toMin(s.startTime),en=toMin(s.endTime),dm=st!=null&&en!=null&&en>st?en-st:120;
   Object.assign(W.d,{date:s.date&&s.date>=today()?s.date:day(14),time:s.startTime||'14:00',place:s.place||'전수교육관 (예시)',address:s.address||'',directions:s.directions||'',duration:fmtDur(dm),cap:s.maxPeople||8,minPeople:s.minPeople||'',price:s.fee||40000,output:s.product||pl.out||'나무 소품',ready:(s.bring||[]).join(', ')||'편한 옷',level:s.level||pl.level||'입문',targetAge:s.targetAge||'',deadline:s.deadline||'',contact:s.contact||'',steps:(pl.steps||[]).join('\n'),consent:true});render()},

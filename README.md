@@ -193,7 +193,7 @@
 | `logo` | 로⁠고 |
 | `slide-template` | 발⁠표 양⁠식 |
 | `ulim-character` | 울⁠림⁠이 캐⁠릭⁠터 |
-| `character/baekho` | 백⁠호 캐⁠릭⁠터 그⁠림⁠과 영⁠상 |
+| `character/Ullim` | 백⁠호 캐⁠릭⁠터 그⁠림⁠과 영⁠상 |
 
 **새 파⁠일⁠을 둘 곳**
 
