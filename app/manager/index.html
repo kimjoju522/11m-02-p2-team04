@@ -651,7 +651,6 @@ tr.unsold td{background:#fdf0ee}
    할 일이 있으면 빨간 점, 가만히 있으면 위로 도움 말풍선이 뜬다. 휴대폰은 맨 위 얼굴 버튼을 쓴다 */
 .hbtopw{position:fixed;right:20px;bottom:20px;z-index:22;display:flex}
 /* 2026-12-16: 울림이가 마지막 칸을 가리지 않게 넓은 화면 내용 아래에 여백 */
-@media(min-width:901px){#view{padding-bottom:96px}}
 .hbtopw:hover .hbtip{opacity:1;transform:none;pointer-events:auto}
 body.hbdock .hbtopw{display:none}
 .hbtop{position:relative;display:grid;place-items:center;width:60px;height:60px;padding:0;border:2px solid #fff;border-radius:50%;background:#efe6da;box-shadow:0 0 0 2px #bfae97,0 12px 28px rgba(20,24,32,.28);cursor:pointer;transition:transform .2s}
@@ -982,6 +981,25 @@ svg.ic2{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;strok
 .gbar .gl{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px;transform:translateX(-1px)}
 @media(max-width:1180px){.gkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.gkpi .pk:last-child{grid-column:auto}}
 @media(max-width:600px){.gkpi{grid-template-columns:minmax(0,1fr)}}
+
+/* 2026-12-16: 울림이는 화면 위에 떠 있지 않고, 위쪽 줄 '사용 설명서' 옆 버튼이 된다 (내용을 가리지 않게) */
+.hbtopw{position:relative;right:auto;bottom:auto;z-index:6;display:flex}
+body.hbdock .hbtopw{display:flex}
+.hbtop{display:inline-flex;align-items:center;gap:6px;width:auto;height:32px;padding:0 12px 0 3px;border:1px solid var(--line);border-radius:999px;background:#fff;box-shadow:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.hbtop .hbchar{width:26px;height:26px;flex:none;border-radius:50%;background:var(--hb-a) center 85%/88% auto no-repeat,#efe6da}
+.hbtop b{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+.hbtop:hover{transform:none;border-color:var(--blue)}
+.hbtop.on{background:#f3ece2;border-color:#bfae97}
+.hbtop .hbdot{top:-3px;right:-3px;width:11px;height:11px}
+.hbtopw .hbtip{top:calc(100% + 10px);bottom:auto;right:0;left:auto;transform-origin:85% 0;z-index:30}
+.hbtopw .hbtip::after{top:-7px;bottom:auto;right:26px;left:auto;transform:rotate(225deg)}
+
+.gstart{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;background:#f6f1e9;font-size:13.5px;word-break:keep-all}.gstart b{font-size:14px;margin-bottom:2px}
+.gorder{margin:10px 0 2px;word-break:keep-all}
+.ggrp{margin-top:12px}.ggrp .gg{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:-4px}
+
+@media(min-width:901px){.mbox:has(.ggrp){width:min(900px,calc(100vw - 48px))}.ggrp .glist{grid-template-columns:repeat(3,minmax(0,1fr))}.ggrp{margin-top:10px}.gitem{padding:9px 12px}}
+.gstart{position:relative}.gtour{margin-top:8px}@media(min-width:901px){.gtour{position:absolute;right:14px;top:50%;transform:translateY(-50%);margin:0}}
 </style>
 </head>
 <body>
@@ -993,7 +1011,6 @@ svg.ic2{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;strok
 <div class="modal" id="modal"></div>
 <div id="dock"></div>
 <div id="helpbot"></div>
-<div id="hbtopslot" class="hbtopw"></div>
 <div id="newver" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1481,6 +1498,7 @@ function placeHelpPill(html){
  if(html!==undefined)hbPillHtml=html;
  const slot=$('#hbtopslot');if(!slot)return;
  slot.innerHTML=sess&&innerWidth>900?hbPillHtml:'';
+ {const tp=slot.querySelector('.hbtip'),on=!!(ui.hbTipOn&&ui.hbTip);if(tp){tp.classList.toggle('on',on);tp.setAttribute('aria-hidden',String(!on));tp.tabIndex=on?0:-1}}   // 위쪽 줄을 다시 그려도 꺼 둔 말풍선이 되살아나지 않게
  /* 울림이가 '○○ 화면으로 가기'를 알려 줬으면, 대화창이 열려 있는 동안 왼쪽 메뉴의 그 칸을 파랗게 표시한다 */
  const last=(ui.help||[]).filter(m=>m.role!=='me').pop();
  document.querySelectorAll('#side .nav.hbhl').forEach(x=>x.classList.remove('hbhl'));
@@ -1705,7 +1723,7 @@ function renderTop(){
  $('#top').innerHTML=`<b class="ptitle">${esc(ROUTE_NAME[ui.route]||'')}</b>${demo?'<span class="demochip" title="직원 계정으로 온라인 연결하면 실제 기록을 다뤄요">연습용 예시 데이터 · 눌러 봐도 손님에게 안 가요</span>':''}
  <span class="sp"></span>
  ${shareBadge()}
- <button class="btn sm ghost guidebtn" data-act="guide">${ico('book','ic2')}사용 설명서</button>
+ <button class="btn sm ghost guidebtn" data-act="guide">${ico('book','ic2')}사용 설명서</button><div id="hbtopslot" class="hbtopw"></div>
 `;
  placeHelpPill();
 }
@@ -2731,26 +2749,35 @@ const KPIG={cls:60,goods:30,quiz:100,days:3};
 function kpiGoalModal(){const G={...KPIG,...(S.kpiGoal||{})},f=(k,l,u)=>`<div class="f"><label for="kg_${k}">${l}</label><div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><input id="kg_${k}" name="${k}" type="number" min="1" inputmode="numeric" value="${G[k]}" style="max-width:140px"><span>${u}</span></div></div>`;
  modal('한 달 목표 바꾸기',`<form id="kgf" data-form="kpigoal">${f('cls','원데이 클래스 정원 채움','%')}${f('goods','굿즈 팔린 개수','개')}${f('quiz','전생 테스트 참여','명')}${f('days','홍보 초안에서 게시까지','일 이내')}<p class="small muted">이 컴퓨터에 저장돼요.</p></form>`,'<button class="btn pri" form="kgf">저장</button>')}
 /* 2026-12-16: 사용 설명서 — 홈의 '일하는 순서' 4칸 대신, 오른쪽 위에서 언제든 열어 기능마다 한 줄씩 본다 */
+/* 2026-12-16: 왼쪽 메뉴 묶음과 같은 순서·같은 이름. 각 줄은 '언제 여는지 → 무엇을 하는지' */
 const GUIDE=[
- ['home','홈','오늘 할 일이 모여 있어요. 원데이 클래스·굿즈·카드뉴스 세 칸에서 ‘여기부터’가 붙은 일부터 하면 돼요.'],
- ['classes','클래스 개설·올리기','보유자 말씀과 체험 정보를 넣으면 AI가 클래스 소개와 카드뉴스 초안을 만들어요.'],
- ['gpage','상세페이지 만들기','굿즈 사진과 설명을 넣으면 AI가 상세페이지 초안을 쓰고, 다 되면 굿즈샵에 올려요.'],
- ['carousel','카드뉴스 만들기','클래스·굿즈·전생 테스트·공지 중 골라 인스타 카드뉴스 초안을 만들어요.'],
- ['review','카드뉴스 확인·올리기','초안을 고치고, 필요하면 보유자께 확인받은 뒤 인스타에 올려요.'],
- ['shop','판매·재고 관리','사용자 웹 굿즈샵에서 판매 중인 굿즈만 모였어요. 가격·재고를 고치거나 내려요.'],
- ['inbox','신청·주문·문의 답하기','손님이 보낸 신청·주문·문의에 순서대로 답해요. 표의 ①, ② 버튼만 누르면 돼요.'],
- ['tasks','일정·할 일','달력에서 클래스 날짜와 할 일 마감을 봐요.'],
- ['stats','성과·통계','클래스 신청, 굿즈 매출, 전생 테스트 결과를 봐요.'],
- ['me','내 계정','쓸 AI를 고르고, 글씨 크기 같은 화면 설정을 바꿔요.']];
+ ['','처음 볼 곳',[
+  ['home','홈','매일 처음 여는 곳이에요. 오늘 할 일이 모여 있고, ‘여기부터’가 붙은 일부터 누르면 돼요.']]],
+ ['','만들기',[
+  ['classes','클래스 개설·올리기','새 원데이 클래스를 열 때. 날짜·장소·보유자 말씀을 넣으면 AI가 소개 글을 먼저 써 줘요.'],
+  ['gpage','상세페이지 만들기','새 굿즈를 팔 때. 사진과 설명을 넣으면 AI가 판매 페이지 글을 써 주고, 다 되면 굿즈샵에 올려요.'],
+  ['carousel','카드뉴스 만들기','인스타 홍보가 필요할 때. 무엇을 알릴지 고르면 AI가 카드뉴스를 먼저 만들어 줘요.']]],
+ ['','확인·올리기',[
+  ['review','카드뉴스 확인·올리기','AI가 만든 카드뉴스를 읽고 고친 뒤, 보유자께 확인받고 인스타에 올려요.'],
+  ['shop','판매·재고 관리','굿즈샵에서 팔고 있는 굿즈를 봐요. 남은 수량·가격을 고치거나 판매를 멈춰요.']]],
+ ['','답하기',[
+  ['inbox','신청·주문·문의 답하기','손님이 클래스를 신청하거나 굿즈를 주문했을 때. 표의 ① → ② 버튼 순서대로 누르면 돼요.']]],
+ ['','성과',[
+  ['tasks','일정·할 일','달력에서 클래스 날짜와 할 일을 봐요. 잊지 않게 할 일을 적어 둘 수도 있어요.'],
+  ['stats','성과·통계','이번 달 목표를 얼마나 채웠는지 봐요. 클래스 자리, 굿즈 판매, 전생 테스트 참여 수가 나와요.']]],
+ ['','설정',[
+  ['monitor','활동 기록 보기','누가 언제 무엇을 바꿨는지 봐요.'],
+  ['api','AI·인스타 연결','AI와 인스타 계정을 연결해요. 처음 한 번만 하면 돼요.'],
+  ['me','내 계정','쓸 AI를 고르고, 글씨 크기 같은 화면 설정을 바꿔요.']]]];
 function guideModal(){
- modal('공명 사용 설명서',`<p class="small muted">일하는 순서: 만들기 → 확인하기 → 올리기 → 답하기. 헷갈리면 오른쪽 아래 울림이에게 물어보세요.</p><div class="glist">${GUIDE.map(([to,t,s])=>`<button class="gitem" data-act="guidego" data-to="${to}"><b>${t}</b><small>${s}</small><span class="go" aria-hidden="true">›</span></button>`).join('')}</div>`,`${B('울림이와 1분 둘러보기','guidetour',{},'pri')}`);
+ modal('공명 사용 설명서',`<div class="gstart"><b>처음이라면 이 두 가지만 기억하세요</b><span>① 홈에서 ‘여기부터’가 붙은 일을 누른다</span><span>② 모르겠으면 오른쪽 위 울림이를 눌러 물어본다</span><span class="gtour">${B('울림이와 1분 둘러보기','guidetour',{},'sm pri')}</span></div><p class="small muted gorder">일은 왼쪽 메뉴 순서대로 흘러가요: 만들기 → 확인·올리기 → 답하기 → 성과. 아래 칸을 누르면 그 화면으로 가요.</p>${GUIDE.map(([,g,items])=>`<div class="ggrp"><div class="gg">${g}</div><div class="glist">${items.map(([to,t,s])=>`<button class="gitem" data-act="guidego" data-to="${to}"><b>${t}</b><small>${s}</small><span class="go" aria-hidden="true">›</span></button>`).join('')}</div></div>`).join('')}`,`${B('닫기','close',{},'ghost')}`);
 }
 /* 울림이와 1분 둘러보기: 화면의 중요한 곳을 차례로 짚어 준다 */
 const TOUR=[
   ['.dfirst','가장 급한 일에는 ‘여기부터’가 붙어요. 첫날에는 여기부터 누르면 돼요.'],
- ['.d3','홈은 주요 기능 세 칸이에요 (카드뉴스 · 원데이 클래스 · 굿즈). 세 칸 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서라 한 칸만 익히면 돼요.'],
- ['#side','왼쪽 메뉴도 같은 순서예요. 카드뉴스 → 원데이 클래스 → 굿즈 → 답하기 → 일정·성과.'],
- ['.hbtop, .hbface','헷갈리면 언제든 저(울림이)를 눌러 물어보세요. 어디로 가면 되는지 메뉴에 파랗게 표시해 드려요.']];
+ ['.d3','홈은 주요 기능 세 칸이에요 (원데이 클래스 · 굿즈 · 카드뉴스). 세 칸 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서라 한 칸만 익히면 돼요.'],
+ ['#side','왼쪽 메뉴는 일하는 순서예요. 만들기 → 확인·올리기 → 답하기 → 성과.'],
+ ['.hbtop, .hbface','헷갈리면 언제든 오른쪽 위 저(울림이)를 눌러 물어보세요. 어디로 가면 되는지 메뉴에 파랗게 표시해 드려요.']];
 function tourShow(){
  document.querySelectorAll('.tourhl').forEach(e=>e.classList.remove('tourhl'));$('#tourbox')?.remove();
  if(ui.tour==null)return;
