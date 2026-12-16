@@ -649,16 +649,19 @@ tr.unsold td{background:#fdf0ee}
 @media(max-width:600px){.dfs{flex-wrap:wrap;row-gap:4px}.dfx{flex:1 1 56px}}
 /* 울림이 dot: 운영 매니저만의 비서봇. 넓은 화면에서는 어느 화면이든 오른쪽 아래에 떠 있고, 누르면 오른쪽에 패널이 열린다.
    할 일이 있으면 빨간 점, 가만히 있으면 위로 도움 말풍선이 뜬다. 휴대폰은 맨 위 얼굴 버튼을 쓴다 */
-.hbtopw{position:fixed;right:24px;bottom:24px;z-index:22;display:flex}
+.hbtopw{position:fixed;right:20px;bottom:20px;z-index:22;display:flex}
+/* 2026-12-16: 울림이가 마지막 칸을 가리지 않게 넓은 화면 내용 아래에 여백 */
+@media(min-width:901px){#view{padding-bottom:96px}}
+.hbtopw:hover .hbtip{opacity:1;transform:none;pointer-events:auto}
 body.hbdock .hbtopw{display:none}
-.hbtop{position:relative;display:grid;place-items:center;width:84px;height:84px;padding:0;border:3px solid #fff;border-radius:50%;background:#efe6da;box-shadow:0 0 0 2px #bfae97,0 12px 28px rgba(20,24,32,.28);cursor:pointer;transition:transform .2s}
-.hbtop .hbchar{width:76px;height:76px;border-radius:50%;background:var(--hb-a) center 85%/88% auto no-repeat}
+.hbtop{position:relative;display:grid;place-items:center;width:60px;height:60px;padding:0;border:2px solid #fff;border-radius:50%;background:#efe6da;box-shadow:0 0 0 2px #bfae97,0 12px 28px rgba(20,24,32,.28);cursor:pointer;transition:transform .2s}
+.hbtop .hbchar{width:54px;height:54px;border-radius:50%;background:var(--hb-a) center 85%/88% auto no-repeat}
 .hbtop:hover{transform:translateY(-3px)}.hbtop:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .hbtop b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.hbtop .hbdot{top:4px;right:4px;left:auto;width:16px;height:16px}
+.hbtop .hbdot{top:1px;right:1px;left:auto;width:13px;height:13px}
 @media (prefers-reduced-motion:reduce){.hbtop .hbchar{background-image:var(--hb-s)}.hbtop{transition:none}}
 .hbtopw .hbtip{left:auto;right:0;bottom:calc(100% + 12px);top:auto;transform-origin:85% 100%}
-.hbtopw .hbtip::after{left:auto;right:28px}
+.hbtopw .hbtip::after{left:auto;right:22px}
 #view{padding-bottom:110px}
 @media(min-width:901px){#dock{right:124px;bottom:46px}body.hbdock #dock{right:calc(var(--hbw) + 12px);bottom:12px}body.hasdock .nav2{max-width:min(760px,calc(100% - 400px));min-width:300px}body.hbdock.hasdock .nav2{max-width:760px;padding-bottom:68px}}
 @media(max-width:900px){.hbtopw{display:none}}
@@ -1532,8 +1535,10 @@ function hbTipPick(){
 setInterval(()=>{
  const now=Date.now();if(ui.lastAct==null)ui.lastAct=now;
  if(!sess||ui.helpOpen||document.hidden||ui.hbTipOn||!$('.hbtip'))return;
+ /* 2026-12-16: 말풍선이 자꾸 떠서 화면을 가린다는 의견 — 저절로는 접속당 한 번만. 그 뒤엔 울림이에 마우스를 올릴 때만 보인다 */
+ if((ui.hbTipN||0)>=1)return;
  if(now-Math.max(ui.lastAct,ui.hbTipHid||0)<HB_IDLE)return;
- ui.hbTip=hbTipPick();hbTipShow(true);
+ ui.hbTip=hbTipPick();hbTipShow(true);ui.hbTipN=(ui.hbTipN||0)+1;
  clearTimeout(ui.hbTipT);ui.hbTipT=setTimeout(()=>{hbTipShow(false);ui.hbTipHid=Date.now()},HB_SHOW);
 },1000);
 function aiPickHtml(all){
@@ -2670,14 +2675,14 @@ function vDash(x){
  const newOrds=S.orders.filter(o=>o.status==='new'&&mine(ordHid(o))).length+onlineNew().filter(onlineMine).length;
  /* 칸마다 할 일: 빨강=손님이 기다림, 노랑=내 차례 */
  const T={
-  class:[newApps&&{c:'r',t:`새 신청 ${newApps}건에 답장하기`,go:'답장',a:'apps',d:{}},unlisted.length&&{c:'y',t:`사용자 웹에 안 올린 회차 ${unlisted.length}개`,go:'올리기',a:'nav',d:{to:'classes'}}].filter(Boolean),
-  goods:[newOrds&&{c:'r',t:`새 주문 ${newOrds}건 확인하기`,go:'주문',a:'ordersgo',d:{}},unsold.length&&{c:'y',t:`판매 안 올린 굿즈 ${unsold.length}개 올리기`,go:'올리기',a:'nav',d:{to:'gpage'}}].filter(Boolean),
+  class:[newApps&&{c:'r',t:`새 신청 ${newApps}건 답장`,go:'답장',a:'apps',d:{}},unlisted.length&&{c:'y',t:`사용자 웹에 안 올린 회차 ${unlisted.length}개`,go:'올리기',a:'nav',d:{to:'classes'}}].filter(Boolean),
+  goods:[newOrds&&{c:'r',t:`새 주문 ${newOrds}건 확인`,go:'주문',a:'ordersgo',d:{}},unsold.length&&{c:'y',t:`판매 안 올린 굿즈 ${unsold.length}개`,go:'올리기',a:'nav',d:{to:'gpage'}}].filter(Boolean),
   quiz:[]};
  /* 2026-12-16: '확인할 홍보 N개'·'보유자 답 기다리는 홍보'는 바로 아래 단계 칸과 같은 숫자라 뺐다. 내 차례 수는 단계 칸 제목에 */
  /* 가장 급한 일 하나에 '여기부터' */
  let first=null;for(const c of ['r','y'])for(const k of ['class','goods','quiz']){if(first)break;const it=T[k].find(v=>v.c===c);if(it)first=it}
  const nTodo=Object.values(T).flat().filter(v=>v.c!=='ok').length+askN+todo.length;
- const trow=v=>v.info?`<div class="dt ${v.c} info"><span class="dd" aria-hidden="true"></span><span class="dtt">${v.t}</span>${v===first?'<span class="dfirst">여기부터</span>':''}<span class="dgo">위 ‘2 확인하기’에서</span></div>`:`<button class="dt ${v.c}" data-act="${v.a}" ${da(v.d)}><span class="dd" aria-hidden="true"></span><span class="dtt">${v.t}</span>${v===first?'<span class="dfirst">여기부터</span>':''}<span class="dgo">${v.go} →</span></button>`;
+ const trow=v=>v.info?`<div class="dt ${v.c} info"><span class="dd" aria-hidden="true"></span><span class="dtt">${v.t}</span>${v===first?'<span class="dfirst">여기부터</span>':''}<span class="dgo">위 ‘2 확인하기’에서</span></div>`:`<button class="dt ${v.c}" data-act="${v.a}" ${da(v.d)}><span class="dd" aria-hidden="true"></span><span class="dtt">${v.t}</span>${v===first?'<span class="dfirst">여기부터</span>':''}<span class="dgo" aria-label="${esc(v.go)}로 가기">→</span></button>`;
  const todoBox=k=>`<div><div class="dlbl"><span>지금 할 일 ${T[k].filter(v=>v.c!=='ok').length}개</span></div><div class="dtodo">${T[k].length?T[k].map(trow).join(''):'<div class="dt ok none"><span class="dd" aria-hidden="true"></span><span class="dtt">지금 할 일은 없어요</span></div>'}</div></div>`;
  const SN={draft:'초안',mgr:'매니저 확인',elder:'보유자 확인',pub:'게시'};
  const steps=k=>{const bs=mineC.filter(b=>b.kind===k),me=new Set(bs.filter(b=>nextOf(b).who==='me').map(b=>b.status));
