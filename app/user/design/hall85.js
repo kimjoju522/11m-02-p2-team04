@@ -115,7 +115,7 @@ bays.forEach((b) => {
   b.el.querySelector('.ch-more').addEventListener('click', () => GM.openRoom(b.i));
   b.el.querySelector('.ch-shut').addEventListener('click', () => { setOpen(b, false); b.door.focus({ preventScroll: true }); });
   b.door.addEventListener('click', (e) => {
-    const q = b.q; if (!q || peekOn) return;
+    const q = b.q; if (!q || peekOn || home) return;                              // 첫 전경에서는 문을 못 뚫는다: 아래 버튼으로 방 앞에 가야 뚫린다
     const lp = railXY(e); let x = lp.x * dpr, y = lp.y * dpr;
     if (e.detail === 0 || x < q.px || y < q.py || x > q.px + q.pw || y > q.py + q.ph) { x = q.px + q.cw * 1.5; y = q.py + q.ch * 5.5; }   // 키보드·이름판은 가운데 칸
     const c = Math.min(COLS - 1, Math.floor((x - q.px) / q.cw)), r = Math.min(ROWS - 1, Math.floor((y - q.py) / q.ch)), fresh = !b.cells[r * COLS + c];
@@ -644,7 +644,7 @@ function layoutDoor() {                                                         
   if (peekOn) return;
   const R = ROOMS[cur], P = [[-1, DOOR.y1], [1, DOOR.y1], [1, DOOR.y0], [-1, DOOR.y0]], q = []; let ok = true;
   P.forEach(([s, py2]) => { _v.set(R.c[0] + R.r[0] * s * DOOR.hw + R.n[0] * 0.03, R.c[1] + py2, R.c[2] + R.r[1] * s * DOOR.hw + R.n[1] * 0.03).applyMatrix4(cam.matrixWorldInverse); if (_v.z > -0.25) ok = false; _v.applyMatrix4(cam.projectionMatrix); q.push((_v.x + 1) / 2 * vw, (1 - _v.y) / 2 * vh); });
-  placePoke(q, ok);
+  placePoke(q, ok); rail.inert = home; hero.classList.toggle('g3-home', home);
   if (!ok) { rail.style.visibility = 'hidden'; HM = null; lockAt = null; return; }
   rail.style.visibility = '';
   if (front === 1 && !fr) { lockAt = { x: Math.round(q[0]), y: Math.round(q[1]) }; HM = null; Object.assign(rail.style, { left: lockAt.x + 'px', top: lockAt.y + 'px', width: W0 + 'px', height: H0 + 'px', transform: '', transformOrigin: '' }); return; }

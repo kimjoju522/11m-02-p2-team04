@@ -1004,3 +1004,6 @@ html:lang(zh-CN) body *,html:lang(ja) body *{word-break:normal!important;line-br
 @media (max-width:720px){html:lang(ja) .topbar .menu a,html:lang(zh-CN) .topbar .menu a{white-space:nowrap;font-size:11px;letter-spacing:-.03em;padding-left:4px;padding-right:4px}}
 /* a.cta는 grid라서 → 가 글 아래 줄로 떨어졌다(휴대폰 아래 '신청하기' 바): 글과 → 를 한 줄에 둔다 */
 a.cta{grid-auto-flow:column;justify-content:center}
+
+/* 첫 전경(집 전체)에서는 문이 눌리지 않는다: 아래 버튼으로 방 앞에 가야 창호지를 뚫을 수 있다 */
+.hx-85.g3-home .ch-rail{pointer-events:none}
