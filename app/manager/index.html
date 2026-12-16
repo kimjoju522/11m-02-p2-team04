@@ -955,6 +955,14 @@ svg.ic2{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;strok
 @media(max-width:900px){.dglance{grid-template-columns:minmax(0,1fr)}}
 
 .dlbl .dmine{font-size:12px;font-weight:700;color:var(--ink)}
+
+.guidebtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px;margin-top:10px}
+.mbox:has(.glist){width:min(720px,calc(100vw - 32px));max-width:none}
+.gitem{display:grid;grid-template-columns:1fr auto;column-gap:10px;text-align:left;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;color:var(--ink);font:inherit}
+.gitem:hover{border-color:var(--ink)}
+.gitem b{font-size:14.5px}.gitem small{grid-column:1;font-size:13px;color:var(--muted);margin-top:2px;word-break:keep-all}
+.gitem .go{grid-column:2;grid-row:1/3;align-self:center;font-size:20px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1332,7 +1340,7 @@ function aiLabel(){const ids=[2,3,4].map(aiFor);if(ids.every(i=>i==='none'))retu
 const HELPQ=['지금 뭐부터 해야 해?','이 화면은 뭐 하는 곳이야?','무형유산 보유자 확인은 어떻게 받아?','인스타에는 어떻게 올려?'];
 const ROUTE_NAME={...Object.fromEntries(NAV.flatMap(g=>g.items)),me:'내 계정',clsedit:'클래스 개설',clsreview:'클래스 검토',class:'원데이 클래스 카드뉴스',goods:'굿즈 카드뉴스',quiz:'전생 테스트 카드뉴스',notice:'기타 공지 카드뉴스'};
 const SCREEN_HELP={
- home:'홈은 한 화면에 다 보여요. 맨 위 ‘일하는 순서’ 4칸(알리기 → 확인하기 → 올리기 → 답하기)에 할 일이 있으면 점이 찍혀요. 손님이 기다리는 ‘답하기’만 건수가 나와요.\n아래 세 칸(카드뉴스·원데이 클래스·굿즈)은 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서예요. ‘여기부터’부터 누르면 돼요.\n처음이면 ‘울림이와 1분 둘러보기’를 눌러 보세요.',
+ home:'홈은 한 화면에 다 보여요.\n세 칸(카드뉴스·원데이 클래스·굿즈)은 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서예요. ‘여기부터’부터 누르면 돼요.\n처음이면 오른쪽 위 ‘사용 설명서’를 눌러 보세요.',
  class:'4단계예요.\n① 요청 기록: 무형유산 보유자가 하신 말씀 적기\n② 체험 정보 넣기\n③ 질문에 답하기\n④ ‘만들기 시작’: AI가 30초 안팎에 소개 페이지와 카드뉴스를 만들어요. 다 되면 ‘확인·게시’로 가요.',
  goods:'굿즈를 고르거나 새로 등록하고 홍보물을 만들어요.',
  carousel:'인스타 카드뉴스 주제를 골라요.\n① 위 ‘성과를 보고 고르기’에 신청이 적은 클래스·재고가 많은 굿즈가 먼저 나와요\n② 주제(원데이 클래스·굿즈·전생 테스트·기타 공지)를 누르면 AI가 카드뉴스 초안을 써요\n③ 만든 것은 ‘카드뉴스 확인·올리기’에 모여요',
@@ -1615,7 +1623,7 @@ const openCount=()=>S.contents.filter(b=>b.status!=='pub').length;
 
 /* ───────── 화면 틀 ───────── */
 /* 메뉴 아이콘 (선 그림, 글자색을 따라간다) */
-const ICO={alert:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',dot:'<circle cx="12" cy="12" r="4.5"/>',up:'<path d="M7 11V20H4V11zM7 11l4-8c1.4 0 2.4 1 2.2 2.5L12.6 9H18.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/>',down:'<path d="M7 13V4H4v9zM7 13l4 8c1.4 0 2.4-1 2.2-2.5L12.6 15H18.5a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.3 4H7"/>',chevd:'<path d="M6 9l6 6 6-6"/>',chevu:'<path d="M6 15l6-6 6 6"/>',
+const ICO={book:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',alert:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',dot:'<circle cx="12" cy="12" r="4.5"/>',up:'<path d="M7 11V20H4V11zM7 11l4-8c1.4 0 2.4 1 2.2 2.5L12.6 9H18.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/>',down:'<path d="M7 13V4H4v9zM7 13l4 8c1.4 0 2.4-1 2.2-2.5L12.6 15H18.5a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.3 4H7"/>',chevd:'<path d="M6 9l6 6 6-6"/>',chevu:'<path d="M6 15l6-6 6 6"/>',
  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  class:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',
  goods:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
@@ -1676,6 +1684,7 @@ function renderTop(){
  $('#top').innerHTML=`<b class="ptitle">${esc(ROUTE_NAME[ui.route]||'')}</b>${demo?'<span class="demochip" title="직원 계정으로 온라인 연결하면 실제 기록을 다뤄요">연습용 예시 데이터 · 눌러 봐도 손님에게 안 가요</span>':''}
  <span class="sp"></span>
  ${shareBadge()}
+ <button class="btn sm ghost guidebtn" data-act="guide">${ico('book','ic2')}사용 설명서</button>
 `;
  placeHelpPill();
 }
@@ -2665,17 +2674,31 @@ function vDash(x){
  return `<div class="dash3">
  <div class="dhd"><h1>안녕하세요, ${esc(S.user)}님</h1><p>${mdk(t)} (${DAY}) · ${nTodo?`지금 할 일 <b class="hot" title="아래 세 칸의 ‘지금 할 일’ + 답변 기다리는 문의 + 오늘 할 일">${nTodo}개</b>예요. ‘여기부터’부터 하면 돼요.`:'지금 할 일이 없어요. 새 홍보를 만들어 볼까요?'}</p><div class="dfil">${range}</div></div>
  ${whoBar()}
- ${flow}
+ <!-- 2026-12-16: '일하는 순서' 4칸은 세 칸의 할 일과 겹쳐 뺐다. 순서·기능 설명은 오른쪽 위 '사용 설명서'로 -->
  <div class="d3">${card('class')}${card('goods')}${card('quiz')}</div>
  <!-- 2026-12-16: '업무 현황 한눈에'(처리율·종목별 남은 일)는 세 칸·보유자 줄·그 밖의 일과 겹쳐 뺐다 -->
  ${recsHtml().replace('성과를 보고 고르기','다음 홍보 추천')}
  <div class="detc"><b>그 밖의 일</b><button class="lk" data-act="asks">답변 기다리는 문의 <b>${askN}건</b></button><button class="lk" data-act="nav" data-to="tasks">오늘 할 일 <b>${todo.length}개</b>${late?` <span class="hot">(밀린 일 ${late}개)</span>`:''}${todo[0]?` · “${esc(todo[0].text.slice(0,24))}”`:''}</button><span class="sp"></span>${B('일정·할 일 보기','nav',{to:'tasks'},'sm ghost')}</div>
  </div>`;
 }
+/* 2026-12-16: 사용 설명서 — 홈의 '일하는 순서' 4칸 대신, 오른쪽 위에서 언제든 열어 기능마다 한 줄씩 본다 */
+const GUIDE=[
+ ['home','홈','오늘 할 일이 모여 있어요. 원데이 클래스·굿즈·카드뉴스 세 칸에서 ‘여기부터’가 붙은 일부터 하면 돼요.'],
+ ['classes','클래스 개설·올리기','보유자 말씀과 체험 정보를 넣으면 AI가 클래스 소개와 카드뉴스 초안을 만들어요.'],
+ ['gpage','상세페이지 만들기','굿즈 사진과 설명을 넣으면 AI가 굿즈샵 상세페이지 초안을 써요.'],
+ ['carousel','카드뉴스 만들기','클래스·굿즈·전생 테스트·공지 중 골라 인스타 카드뉴스 초안을 만들어요.'],
+ ['review','카드뉴스 확인·올리기','초안을 고치고, 필요하면 보유자께 확인받은 뒤 인스타에 올려요.'],
+ ['shop','판매·재고 관리','굿즈를 사용자 웹 굿즈샵에 올리고 재고를 맞춰요.'],
+ ['inbox','신청·주문·문의 답하기','손님이 보낸 신청·주문·문의에 순서대로 답해요. 표의 ①, ② 버튼만 누르면 돼요.'],
+ ['tasks','일정·할 일','달력에서 클래스 날짜와 할 일 마감을 봐요.'],
+ ['stats','성과·통계','클래스 신청, 굿즈 매출, 전생 테스트 결과를 봐요.'],
+ ['me','내 계정','쓸 AI를 고르고, 글씨 크기 같은 화면 설정을 바꿔요.']];
+function guideModal(){
+ modal('공명 사용 설명서',`<p class="small muted">일하는 순서: 만들기 → 확인하기 → 올리기 → 답하기. 헷갈리면 오른쪽 아래 울림이에게 물어보세요.</p><div class="glist">${GUIDE.map(([to,t,s])=>`<button class="gitem" data-act="guidego" data-to="${to}"><b>${t}</b><small>${s}</small><span class="go" aria-hidden="true">›</span></button>`).join('')}</div>`,`${B('울림이와 1분 둘러보기','guidetour',{},'pri')}`);
+}
 /* 울림이와 1분 둘러보기: 화면의 중요한 곳을 차례로 짚어 준다 */
 const TOUR=[
- ['.dflow','이 웹으로 하는 일은 이 4단계예요. ① 알리기 → ② 확인하기 → ③ 올리기 → ④ 답하기. 점이 찍힌 칸에 할 일이 있고, ‘답하기’ 숫자는 기다리는 손님 수예요. 누르면 그 화면으로 가요.'],
- ['.dfirst','가장 급한 일에는 ‘여기부터’가 붙어요. 첫날에는 여기부터 누르면 돼요.'],
+  ['.dfirst','가장 급한 일에는 ‘여기부터’가 붙어요. 첫날에는 여기부터 누르면 돼요.'],
  ['.d3','홈은 주요 기능 세 칸이에요 (카드뉴스 · 원데이 클래스 · 굿즈). 세 칸 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서라 한 칸만 익히면 돼요.'],
  ['#side','왼쪽 메뉴도 같은 순서예요. 카드뉴스 → 원데이 클래스 → 굿즈 → 답하기 → 일정·성과.'],
  ['.hbtop, .hbface','헷갈리면 언제든 저(울림이)를 눌러 물어보세요. 어디로 가면 되는지 메뉴에 파랗게 표시해 드려요.']];
@@ -4032,6 +4055,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
   upchoose(){const cU=unlistedClasses().length,gU=unsoldGoods().length,row=(to,t,sub,n)=>`<button class="upc" data-act="upgo" data-to="${to}"><b>${t}</b><small>${sub}</small><span class="dfn">${n?n+'개':''}</span></button>`;
    modal('무엇을 올릴까요?',`<div class="upcs">${row('classes','클래스','사용자 웹에 회차 열기',cU)}${row('gpage','굿즈','굿즈샵에 상세페이지 올리기',gU)}${row('review','게시물','확인한 홍보를 인스타에 올리기',0)}</div>`)},
   upgo(d){closeModal();go(d.to)},dtab(d){ui.dtab=d.k;render()},
+ guide(){guideModal()},guidego(d){closeModal();go(d.to)},guidetour(){closeModal();ACT.tour()},
  tour(){ui.tour=0;if(ui.route!=='home')go('home');setTimeout(tourShow,50)},tournext(){ui.tour++;tourShow()},tourend(){ui.tour=null;tourShow()},
  clsnew(){clsModal(null)},alertopen(d){ui.newHid=d.h;clsModal(null);ui.newHid=''},clsedit(d){const c=cls(d.id);if(c)clsModal(c)},clscopy(d){const c=cls(d.id);if(c)clsModal(c,true)},
  clsup(d){const c=cls(d.id);if(c)clsUp(c)},clsapprove(d){const c=cls(d.id);if(!c)return;c.chk={sig:clsSig(c),at:new Date().toISOString()};logAct('change',`클래스 ‘${c.name}’ 올리기 전 검토 승인`,'class:'+c.id);save();clsUp(c)},clsdown(d){const c=cls(d.id);if(c&&confirm(`‘${c.name}’을 사용자 웹에서 내릴까요? 새 신청을 받지 않게 돼요.`))clsDown(c)},
