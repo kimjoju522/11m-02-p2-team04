@@ -964,6 +964,11 @@ svg.ic2{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;strok
 .gitem b{font-size:14.5px}.gitem small{grid-column:1;font-size:13px;color:var(--muted);margin-top:2px;word-break:keep-all}
 .gitem .go{grid-column:2;grid-row:1/3;align-self:center;font-size:20px;color:var(--muted)}
 
+
+.gpick{gap:10px}.gcont{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
+.gchip small{font-weight:500;color:var(--muted);margin-left:2px}
+.gchip.on{background:var(--ink);border-color:var(--ink);color:#fff}.gchip.on small{color:#ddd}
 </style>
 </head>
 <body>
@@ -2483,11 +2488,12 @@ function gPreview(p,d){
 }
 function vGpage(){
  if(!TPL.loaded&&!TPL.loading)setTimeout(loadTpl,0);if(SB&&!POL)setTimeout(loadPol,0);
- const ps=S.products.filter(p=>mine(p.hid));let p=prd(ui.gpid);if(!p||!mine(p.hid))p=ps[0];
+ /* 2026-12-16: 매니저는 '새 굿즈를 올리는' 사람이라, 맨 앞은 '+ 새 굿즈 만들기'. 고르기 칸 대신 쓰다 만(아직 판매 안 하는) 굿즈만 '이어서 쓰기'로 작게 */
+ const ps=S.products.filter(p=>mine(p.hid)),drafts=ps.filter(x=>!onSale(x));let p=prd(ui.gpid);if(!p||!mine(p.hid))p=drafts[0];
  const head=ph('굿즈','상세페이지 만들기','어떤 굿즈인지 몇 줄만 적으면 AI가 상세페이지 초안을 써요. 가격·재고·배송비만 직접 정하고 굿즈샵에 올리면 사용자 웹에 바로 보여요.');
  const tg=TPL.goods,tpl=`<div class="banner gtpl"><span><b>양식</b> · ${tg.body?`공명 굿즈 양식대로 써요${tg.at?' ('+dayOf(tg.at)+' 고침)':''}`:'기본 양식으로 써요'}</span>${B(isAdmin()?'양식 고치기':'양식 보기','tplm',{k:'goods'},'sm ghost')}</div>`;
- const pick=`<div class="gpick"><label>상품 <select data-change="gpid" aria-label="상품 고르기">${ps.map(x=>`<option value="${x.id}" ${x===p?'selected':''}>${esc(pnm(x))} · ${esc(heri(x.hid).name)}${onSale(x)?' · 판매 중':''}</option>`).join('')}</select></label>${B('+ 새 굿즈','gnew',{},'sm')}</div>`;
- if(!p)return head+tpl+pick+'<div class="empty">굿즈가 없어요. ‘+ 새 굿즈’로 만들어요.</div>';
+ const pick=`<div class="gpick">${B('+ 새 굿즈 만들기','gnew',{},'pri')}${drafts.length?`<span class="gcont"><span class="small muted">쓰다 만 굿즈 이어서 쓰기</span>${drafts.map(x=>`<button class="gchip${x===p?' on':''}" data-act="gpick" data-id="${esc(x.id)}" aria-pressed="${x===p}">${esc(pnm(x))} <small>${esc(heri(x.hid).name)}</small></button>`).join('')}</span>`:''}</div>`;
+ if(!p)return head+tpl+pick+`<div class="empty">팔고 싶은 굿즈를 ‘+ 새 굿즈 만들기’로 시작해요. 몇 줄만 적으면 AI가 상세페이지 초안을 써요.</div>${SB&&SBS&&teamProds().some(x=>x.status!=='published')?teamCard():''}`;
  ui.gpid=p.id;const d=gdet(p),miss=gMiss(d,p),a=d.ai,alc=HIDDB[p.hid]==='hahyangju',on=!!(SB&&SBS),live=d.stage==='live'&&onSale(p);
  const done=[!!(d.memo||d.title),!!a,!!a&&!miss.length,live],curI=done.findIndex(x=>!x);
  const steps=`<div class="steps gsteps">${['굿즈 설명','AI 초안','확인·값 정하기','굿즈샵에 올리기'].map((s,i)=>`<div class="${i===curI?'on':done[i]?'ok':''}"><i>${done[i]?ico('check','ic2'):i+1}</i>${s}</div>`).join('')}</div>`;
@@ -4055,7 +4061,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  cdetai(d){const b=bk(d.id);if(!b)return;if(b.cdet&&!confirm('AI로 다시 쓰면 지금 고친 글이 새 초안으로 바뀌어요. 다시 쓸까요?'))return;runCdet(b)},
  clsupb(d){const b=bk(d.id),c=b&&cls(b.refId);if(c)clsUp(c)},
  elderprint(d){const b=bk(d.id);if(b)elderPrint(b)},
- elderfix(d){const b=bk(d.id);if(b)elderFixModal(b)},gnew(){gnewModal()},async gphai(){const f=$('form[data-form=gdet]'),p=f&&prd(f.dataset.id);if(!p||ui.imgBusy)return;if(!SB||!SBS)return toast('사진은 직원 계정으로 연결한 뒤에 올릴 수 있어요');const d=gdetRead(f,p);ui.imgBusy=true;render();toast('AI가 시안 그림을 그리고 있어요… 1분쯤 걸려요');try{const j=await localApi('/api/image',{hid:p.hid,ai:imgAi()});if(!/^data:image\/jpeg;base64,/.test(j.image))throw new Error('그림을 받지 못했어요.');const blob=await(await fetch(j.image)).blob(),name='products/gm-'+p.id+'-ai-'+Date.now()+'.jpg';await sb('/storage/v1/object/media/'+name,{method:'POST',raw:blob,headers:{'Content-Type':'image/jpeg'}});d.photos.push(SB.url+'/storage/v1/object/public/media/'+name);d.sample=true;logAct('change',`굿즈 ‘${d.title||pnm(p)}’ 에 AI 시안 그림을 넣음`,'product:gm-'+p.id);save();toast('AI 시안 그림을 넣었어요 · 견본으로 표시했어요')}catch(e){toast(e.message)}ui.imgBusy=false;render()},gopage(d){ui.gpid=d.id;go('gpage')},
+ elderfix(d){const b=bk(d.id);if(b)elderFixModal(b)},gnew(){gnewModal()},gpick(d){const f=$('form[data-form=gdet]'),cp=f&&prd(f.dataset.id);if(cp){gdetRead(f,cp);save()}ui.gpid=d.id;render()},async gphai(){const f=$('form[data-form=gdet]'),p=f&&prd(f.dataset.id);if(!p||ui.imgBusy)return;if(!SB||!SBS)return toast('사진은 직원 계정으로 연결한 뒤에 올릴 수 있어요');const d=gdetRead(f,p);ui.imgBusy=true;render();toast('AI가 시안 그림을 그리고 있어요… 1분쯤 걸려요');try{const j=await localApi('/api/image',{hid:p.hid,ai:imgAi()});if(!/^data:image\/jpeg;base64,/.test(j.image))throw new Error('그림을 받지 못했어요.');const blob=await(await fetch(j.image)).blob(),name='products/gm-'+p.id+'-ai-'+Date.now()+'.jpg';await sb('/storage/v1/object/media/'+name,{method:'POST',raw:blob,headers:{'Content-Type':'image/jpeg'}});d.photos.push(SB.url+'/storage/v1/object/public/media/'+name);d.sample=true;logAct('change',`굿즈 ‘${d.title||pnm(p)}’ 에 AI 시안 그림을 넣음`,'product:gm-'+p.id);save();toast('AI 시안 그림을 넣었어요 · 견본으로 표시했어요')}catch(e){toast(e.message)}ui.imgBusy=false;render()},gopage(d){ui.gpid=d.id;go('gpage')},
  gphdel(d){const f=$('form[data-form=gdet]'),p=f&&prd(f.dataset.id);if(!p)return;const g=gdetRead(f,p);g.photos.splice(+d.i,1);save();render()},
  gphfirst(d){const f=$('form[data-form=gdet]'),p=f&&prd(f.dataset.id);if(!p)return;const g=gdetRead(f,p),[x]=g.photos.splice(+d.i,1);g.photos.unshift(x);save();render()},
  ordersgo(){ui.itab='orders';go('inbox')},
