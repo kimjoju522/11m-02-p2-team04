@@ -3069,7 +3069,7 @@ function vWiz(t){
  if(key==='run')body=sRun(t,W);
  const COL={class:['var(--k-class)','var(--k-class-s)'],goods:['var(--k-goods)','var(--k-goods-s)'],quiz:['var(--k-quiz)','var(--k-quiz-s)'],notice:['var(--k-quiz)','var(--k-quiz-s)']}[t];
  const tip={ninfo:'공지 제목·날짜·장소·내용을 적어 주세요. 날짜·장소는 AI가 바꾸지 않아요.',req:'무형유산 보유자가 전화·만남에서 하신 말씀을 적어 주세요. 비워 두고 넘어가도 돼요.',info:'이미 하고 있는 체험 정보를 채워 주세요. 별표(*) 칸은 꼭 필요해요. 급하면 ‘예시로 채우기’를 눌러요.',prd:'홍보할 굿즈를 고르거나, 새 상품을 등록해요.',pick:'이번에 만들 홍보물을 골라요.',q:'한 문항씩 답해 주세요. 무형유산 보유자가 하신 말씀 그대로 적으면 돼요. 글을 쓰는 칸에서는 Enter로 다음으로 넘어가요.',run:'파란 ‘만들기 시작’을 누르면 AI가 차례로 만들어요. 끝나면 확인·게시로 가요.'}[key];
- return `<div style="--wc:${COL[0]};--ws:${COL[1]}">${head}<div class="nextbar"><b>지금 할 일</b> ${tip}${t==='class'&&key!=='run'?` ${B('시연 값 미리 깔기','wdemo',{},'sm ghost')}`:''}</div>${who}${body}</div>`;
+ return `<div style="--wc:${COL[0]};--ws:${COL[1]}">${head}<div class="nextbar"><b>지금 할 일</b> ${tip}${t==='class'&&key!=='run'&&!HOSTED?` ${B('시연 값 미리 깔기','wdemo',{},'sm ghost')}`:''}</div>${who}${body}</div>`;
 }
 const wf=(W,p,label,o={})=>{const v=getp(W.d,p);const ty=o.type||'text';
  const inpt=ty==='area'?`<textarea data-w="${p}" placeholder="${esc(o.ph||'')}">${esc(v)}</textarea>`:`<input type="${ty}" data-w="${p}" value="${esc(v)}" placeholder="${esc(o.ph||'')}" ${o.min!=null?`min="${o.min}"`:''}>`;
