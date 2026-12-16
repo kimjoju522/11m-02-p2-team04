@@ -964,8 +964,6 @@ svg.ic2{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;strok
 .gitem b{font-size:14.5px}.gitem small{grid-column:1;font-size:13px;color:var(--muted);margin-top:2px;word-break:keep-all}
 .gitem .go{grid-column:2;grid-row:1/3;align-self:center;font-size:20px;color:var(--muted)}
 
-.tsep td{background:#f6f4f1;padding:10px 12px;border-top:2px solid var(--line)}
-.tsep b{margin-right:8px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -2283,7 +2281,7 @@ const shopTable=()=>{const ps=S.products.filter(p=>mine(p.hid)),un=new Set(unsol
  return (un.size?`<div class="walert" role="status"><b>${ico('alert','ic2')} 판매 안 올린 굿즈 ${un.size}개</b> 홍보는 게시했는데 굿즈샵에는 아직 없어요. 빨간 줄의 ‘온라인에 올리기’를 눌러 주세요.</div>`:'')+
  (ps.length?`<div class="tw"><table><tr><th>상품명</th><th>종목</th><th>가격</th><th>재고</th><th>홍보</th><th>굿즈샵 판매</th></tr>${ps.map(p=>`<tr${un.has(p.id)?' class="unsold"':''}><td>${esc(p.name)}</td><td>${esc(heri(p.hid).name||'')}</td><td>${(+p.price||0).toLocaleString()}원</td><td>${+p.stock||0}개</td><td>${promoPub(p)?chip('홍보 게시됨','green'):S.contents.some(b=>b.kind==='goods'&&b.refId===p.id)?chip('홍보 확인 중',''):'<span class="small muted">홍보 없음</span>'}</td><td>${un.has(p.id)?chip('판매 안 올림','red')+' ':''}${shopCell(p)}</td></tr>`).join('')}</table></div>`:'<div class="empty">등록한 굿즈가 없어요. ‘굿즈 알리기’에서 먼저 등록해요.</div>')};
 function vShop(){
- return ph('사용자 웹에 올리기','판매·재고 관리','굿즈를 사용자 웹 굿즈샵에 판매로 올리거나 고치고 내려요. 홍보(카드뉴스)는 ‘카드뉴스 확인·올리기’에서, 판매(사진·가격·재고)는 여기에서 해요.')+
+ return ph('사용자 웹에 올리기','판매·재고 관리','사용자 웹 굿즈샵에서 지금 판매 중인 굿즈만 모았어요. 고치거나 내려요. 새로 올리기는 ‘상세페이지 만들기’에서 해요.')+
  `<div class="banner">굿즈 하나를 알리려면 <b>① 홍보 게시</b>와 <b>② 판매 올리기</b> 둘 다 해야 손님이 보고 바로 살 수 있어요. 홍보에 ‘게시 승인’을 누르면 판매 올리기 창이 같이 떠요.</div>`+
  (!SB?vOnlineOrders():'')+shopList()}
 /* 팀이 DB에 직접 넣어 둔 굿즈(둥·새김·연 …): 매니저 웹 밖에서 만든 상품이라 내용은 그대로 두고, 여기서는 판매로 올리고 내리기만 한다.
@@ -2303,18 +2301,19 @@ function shopList(){
   const promo=promoPub(p)?'홍보 게시됨':S.contents.some(b=>b.kind==='goods'&&b.refId===p.id)?'홍보 확인 중':'홍보 없음';
   return {o:pub?2:u?-1:0,h:`<tr${u?' class="unsold"':''}><td style="width:64px">${img(cur?teamImg(cur):'')}</td><td><b>${esc(pnm(p))}</b>${sam?' '+chip('견본',''):''}<div class="small muted">${promo}</div></td><td style="white-space:nowrap">${pub?chip('판매 중','green'):chip(u?'판매 안 올림':'올리기 전',u?'red':'')}</td><td style="min-width:132px">${B('상세페이지','gopage',{id:p.id},'sm ghost')} ${shopCell(p)}</td><td>${esc(heri(p.hid).name||'')}</td><td>${+p.price>0?(+p.price).toLocaleString()+'원':'—'}</td><td>${+p.stock||0}개</td></tr>`}});
  const team=on?teamProds().map(x=>({o:x.status==='published'?2:x.status==='closed'?1:0,h:teamRow(x,edit)})):[];
- /* 2026-12-16: 판매 중인 상품을 위에, 판매하지 않는 상품(판매 안 올림·올리기 전·판매 전·내림)은 아래 묶음으로 내린다.
-    아래 묶음이 있는 까닭: 이미 만들어 둔 굿즈라 '굿즈샵에 올리기' 한 번이면 팔 수 있어서. 내린 상품도 '다시 올리기'로 되살린다 */
- const rows=[...mineR,...team].sort((a,b)=>a.o-b.o),onR=rows.filter(r=>r.o===2),offR=rows.filter(r=>r.o!==2);
- return `<div class="card mt"><h3>굿즈샵 상품 <span class="small muted" style="font-weight:500">${rows.length}개</span></h3>`+
-  (un.size?`<div class="walert" role="status"><b>${ico('alert','ic2')} 판매 안 올린 굿즈 ${un.size}개</b> 홍보는 게시했는데 굿즈샵에는 아직 없어요. 빨간 줄의 ‘굿즈샵에 올리기’를 눌러 주세요.</div>`:'')+
-  (rows.length?`<div class="tw"><table><tr><th>사진</th><th>상품명</th><th>상태</th><th>굿즈샵</th><th>종목</th><th>가격</th><th>재고</th></tr>${onR.length?onR.map(r=>r.h).join(''):'<tr><td colspan="7" class="small muted">아직 판매 중인 굿즈가 없어요.</td></tr>'}${offR.length?`<tr class="tsep"><td colspan="7"><b>판매하지 않는 상품 ${offR.length}개</b><span class="small muted">만들어 두었지만 굿즈샵에는 안 보여요. ‘굿즈샵에 올리기’를 누르면 바로 팔 수 있어요.</span></td></tr>${offR.map(r=>r.h).join('')}`:''}</table></div>`:'<div class="empty">아직 굿즈가 없어요. ‘상세페이지 만들기’에서 새 굿즈를 만들어요.</div>')+`</div>`}
+ /* 2026-12-16: 판매·재고 관리에는 사용자 웹 굿즈샵에 실제로 보이는(판매 중) 굿즈만. 사용자 웹에 없는데 여기 있으면 헷갈려서.
+    판매 전·내린 굿즈를 올리는 일은 '상세페이지 만들기'에서 한다(팀 DB 굿즈는 그 화면 아래 표) */
+ const all=[...mineR,...team],rows=all.filter(r=>r.o===2),offN=all.length-rows.length;
+ return `<div class="card mt"><h3>굿즈샵에서 판매 중 <span class="small muted" style="font-weight:500">${rows.length}개</span></h3>`+
+  (un.size?`<div class="walert" role="status"><b>${ico('alert','ic2')} 판매 안 올린 굿즈 ${un.size}개</b> 홍보는 게시했는데 굿즈샵에는 아직 없어요. ‘상세페이지 만들기’에서 올려 주세요. ${B('올리러 가기','nav',{to:'gpage'},'sm')}</div>`:'')+
+  (rows.length?`<div class="tw"><table><tr><th>사진</th><th>상품명</th><th>상태</th><th>굿즈샵</th><th>종목</th><th>가격</th><th>재고</th></tr>${rows.map(r=>r.h).join('')}</table></div>`:'<div class="empty">아직 굿즈샵에서 판매 중인 굿즈가 없어요. ‘상세페이지 만들기’에서 굿즈샵에 올리면 여기 보여요.</div>')+
+  (offN?`<div class="row mt2" style="align-items:center"><span class="small muted">굿즈샵에 안 보이는 굿즈 ${offN}개는 여기 없어요. 올리기는 ‘상세페이지 만들기’에서 해요.</span>${B('상세페이지 만들기','nav',{to:'gpage'},'sm ghost')}</div>`:'')+`</div>`}
 function teamCard(){
- const ps=teamProds().sort((a,b)=>(a.status==='draft'?0:a.status==='closed'?1:2)-(b.status==='draft'?0:b.status==='closed'?1:2));
+ const ps=teamProds().filter(x=>x.status!=='published').sort((a,b)=>(a.status==='draft'?0:a.status==='closed'?1:2)-(b.status==='draft'?0:b.status==='closed'?1:2));
  const edit=ONLINE.role==='admin'||ONLINE.role==='manager';
  const row=x=>teamRow(x,edit);
  const nd=ps.filter(x=>x.status==='draft').length;
- return `<div class="card mt"><h3>팀이 DB에 넣어 둔 굿즈 ${nd?chip('판매 전 '+nd+'개','red'):''}</h3><p class="small muted">상세페이지 글·사진·사양은 팀이 이미 넣어 두었어요. 여기서는 굿즈샵에 <b>올리기</b>(손님에게 보이게)와 <b>내리기</b>만 해요.</p>${ps.length?`<div class="tw"><table><tr><th>사진</th><th>상품명</th><th>상태</th><th>굿즈샵</th><th>종목</th><th>가격</th><th>재고</th></tr>${ps.map(row).join('')}</table></div>`:'<div class="empty">팀이 넣어 둔 굿즈가 없어요.</div>'}</div>`}
+ return `<div class="card mt"><h3>팀이 넣어 둔 굿즈 · 아직 판매 안 함 ${nd?chip('판매 전 '+nd+'개','red'):''}</h3><p class="small muted">글·사진·사양은 팀이 이미 넣어 두었어요. ‘굿즈샵에 올리기’를 누르면 사용자 웹에 보이고 ‘판매·재고 관리’로 옮겨 가요.</p>${ps.length?`<div class="tw"><table><tr><th>사진</th><th>상품명</th><th>상태</th><th>굿즈샵</th><th>종목</th><th>가격</th><th>재고</th></tr>${ps.map(row).join('')}</table></div>`:'<div class="empty">팀이 넣어 둔 굿즈가 없어요.</div>'}</div>`}
 function teamAsk(d){
  const x=teamProds().find(y=>y.id===d.id);if(!x)return toast('상품을 찾지 못했어요. 새로고침해 주세요');
  if(d.to==='sample')return modal('견본으로 돌릴까요?',`<p><b>${esc(x.title||x.id)}</b>를 다시 견본으로 바꿔요. 굿즈샵에는 그대로 보이지만 ‘예정가’로 나오고, 손님은 주문서 미리보기까지만 볼 수 있어요. 이미 들어온 주문은 그대로 남아요.</p>`,B('견본으로 돌리기','teamset',{id:x.id,to:'sample',v:x.updated_at||''},'ok'));
@@ -2516,7 +2515,7 @@ function vGpage(){
  const bar=`<div class="gbar">${miss.length?`<span class="gmiss">올리기 전에 채울 칸: ${miss.map(esc).join(', ')}</span>`:'<span class="small" style="color:var(--green);font-weight:700" aria-label="다 채움">✓</span>'}<span class="sp"></span><button class="btn ghost" name="go" value="save">저장</button><button class="btn ai" name="go" value="ai" ${ui.gBusy?'disabled':''}>${ui.gBusy?'AI가 쓰는 중…':a?'AI로 다시 쓰기':'AI 초안 쓰기'}</button><button class="btn pri" name="go" value="up" ${a&&!ui.gBusy&&!miss.length?'':'disabled'} title="${!a?'AI 초안을 먼저 써요':miss.length?'사진과 4번 칸(가격·재고·배송비)을 먼저 채워요':''}">${live?'고친 내용 다시 올리기':'굿즈샵에 올리기'}</button></div>`;
  const state=live?chip('굿즈샵에 판매 중','green'):onSale(p)?chip('굿즈샵에 다른 내용으로 올라가 있음',''):chip('굿즈샵에 아직 없음','red');
  return `<div class="gpage">${head}${tpl}<div class="gtop">${pick}${state}${on?'':`<span class="small muted">직원 계정 연결 전이라 이 컴퓨터에만 저장돼요 · ${B('연결하러 가기','nav',{to:'shop'},'sm ghost')}</span>`}</div>${steps}
- <div class="gwrap"><form class="gform" data-form="gdet" data-id="${esc(p.id)}" novalidate>${brief}${photos}${aiSec}${staff}${pols}${bar}</form><aside class="gside">${gPreview(p,d)}</aside></div></div>`;
+ <div class="gwrap"><form class="gform" data-form="gdet" data-id="${esc(p.id)}" novalidate>${brief}${photos}${aiSec}${staff}${pols}${bar}</form><aside class="gside">${gPreview(p,d)}</aside></div>${on&&teamProds().some(x=>x.status!=='published')?teamCard():''}</div>`;
 }
 
 /* ───────── 클래스 개설·올리기 (사용자 웹에 올리기 > 클래스 개설·올리기) ─────────
@@ -2690,10 +2689,10 @@ function vDash(x){
 const GUIDE=[
  ['home','홈','오늘 할 일이 모여 있어요. 원데이 클래스·굿즈·카드뉴스 세 칸에서 ‘여기부터’가 붙은 일부터 하면 돼요.'],
  ['classes','클래스 개설·올리기','보유자 말씀과 체험 정보를 넣으면 AI가 클래스 소개와 카드뉴스 초안을 만들어요.'],
- ['gpage','상세페이지 만들기','굿즈 사진과 설명을 넣으면 AI가 굿즈샵 상세페이지 초안을 써요.'],
+ ['gpage','상세페이지 만들기','굿즈 사진과 설명을 넣으면 AI가 상세페이지 초안을 쓰고, 다 되면 굿즈샵에 올려요.'],
  ['carousel','카드뉴스 만들기','클래스·굿즈·전생 테스트·공지 중 골라 인스타 카드뉴스 초안을 만들어요.'],
  ['review','카드뉴스 확인·올리기','초안을 고치고, 필요하면 보유자께 확인받은 뒤 인스타에 올려요.'],
- ['shop','판매·재고 관리','굿즈를 사용자 웹 굿즈샵에 올리고 재고를 맞춰요.'],
+ ['shop','판매·재고 관리','사용자 웹 굿즈샵에서 판매 중인 굿즈만 모였어요. 가격·재고를 고치거나 내려요.'],
  ['inbox','신청·주문·문의 답하기','손님이 보낸 신청·주문·문의에 순서대로 답해요. 표의 ①, ② 버튼만 누르면 돼요.'],
  ['tasks','일정·할 일','달력에서 클래스 날짜와 할 일 마감을 봐요.'],
  ['stats','성과·통계','클래스 신청, 굿즈 매출, 전생 테스트 결과를 봐요.'],
