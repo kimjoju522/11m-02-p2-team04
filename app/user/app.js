@@ -8,8 +8,15 @@
   const day = (s) => { const [, m, d] = s.split('-').map(Number); return m + '월 ' + d + '일'; };
 
   const store = {
-    get(k, f) { try { return JSON.parse(localStorage.getItem('gm_user_' + k)) ?? f; } catch (e) { return f; } },
-    set(k, v) { try { localStorage.setItem('gm_user_' + k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 화면은 돈다 */ } }
+    get(k, f) {
+      try {
+        const v = JSON.parse(localStorage.getItem('gm_user_' + k));
+        /* '로그인 뒤 갈 곳'은 30분만 기억한다: 며칠 전 문의하기 화면을 봤다고 오늘 가입 뒤 그리로 가지 않게 */
+        if (k === 'after') return v && v.t && Date.now() - v.t < 30 * 60 * 1000 ? v.h : f;
+        return v ?? f;
+      } catch (e) { return f; }
+    },
+    set(k, v) { try { localStorage.setItem('gm_user_' + k, JSON.stringify(k === 'after' ? { h: v, t: Date.now() } : v)); } catch (e) { /* 저장 못 해도 화면은 돈다 */ } }
   };
 
   /* 찜은 로그인한 회원만(사용자 결정 2026-12-14). 같은 컴퓨터를 여러 사람이 써도 섞이지 않게 회원마다 따로 둔다 */
