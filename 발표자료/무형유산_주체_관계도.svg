@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="290" viewBox="30 260 1220 290" role="img" aria-label="무형유산 보유자들이 모여 연합회를 이루고, 연합회가 운영하는 전수교육관의 담당자가 공명으로 2030에게 알리며, 2030은 원데이 클래스에서 보유자를 직접 만난다." font-family="Noto Sans KR, Malgun Gothic, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d1d21"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker>
+</defs>
+
+<g text-anchor="middle">
+<rect x="50" y="290" width="180" height="110" rx="6" fill="#1d1d21"/>
+<text x="140" y="330" font-size="22" font-weight="900" fill="#fff">무형유산</text>
+<text x="140" y="358" font-size="22" font-weight="900" fill="#fff">보유자</text>
+<text x="140" y="384" font-size="14" fill="#cfcbc4">기술을 지닌 장인</text>
+
+<rect x="300" y="290" width="180" height="110" rx="6" fill="#fff" stroke="#1d1d21" stroke-width="2"/>
+<text x="390" y="344" font-size="24" font-weight="700">연합회</text>
+<text x="390" y="374" font-size="14" fill="#5b5a58">보유자들이 모인 단체</text>
+
+<rect x="550" y="290" width="180" height="110" rx="6" fill="#fff" stroke="#1d1d21" stroke-width="2"/>
+<text x="640" y="334" font-size="24" font-weight="700">전수교육관</text>
+<text x="640" y="362" font-size="14" fill="#5b5a58">체험·홍보 담당자</text>
+<text x="640" y="384" font-size="14" font-weight="700" fill="#c8371e">= 공명 운영 매니저</text>
+
+<rect x="800" y="290" width="180" height="110" rx="6" fill="#c8371e"/>
+<text x="890" y="344" font-size="30" font-weight="900" fill="#fff">공명</text>
+<text x="890" y="374" font-size="14" fill="#fff">클래스·굿즈 홍보 도구</text>
+
+<rect x="1050" y="290" width="180" height="110" rx="55" fill="#fff" stroke="#c8371e" stroke-width="3"/>
+<text x="1140" y="344" font-size="30" font-weight="900" fill="#c8371e">2030</text>
+<text x="1140" y="374" font-size="14" fill="#1d1d21">체험자</text>
+
+<g font-size="16" fill="#1d1d21">
+<line x1="230" y1="345" x2="298" y2="345" stroke="#1d1d21" stroke-width="2" marker-end="url(#a)"/><text x="264" y="328">모임</text>
+<line x1="480" y1="345" x2="548" y2="345" stroke="#1d1d21" stroke-width="2" marker-end="url(#a)"/><text x="514" y="328">운영</text>
+<line x1="730" y1="345" x2="798" y2="345" stroke="#1d1d21" stroke-width="2" marker-end="url(#a)"/><text x="764" y="328">사용</text>
+<line x1="980" y1="345" x2="1048" y2="345" stroke="#c8371e" stroke-width="2" marker-end="url(#r)"/><text x="1014" y="328" fill="#c8371e">알림</text>
+</g>
+
+<path d="M1140 400 V520 H140 V402" fill="none" stroke="#c8371e" stroke-width="2" marker-start="url(#r)" marker-end="url(#r)"/>
+<text x="640" y="508" font-size="20" font-weight="700" fill="#c8371e">원데이 클래스에서 직접 만남</text>
+</g>
+</svg>
