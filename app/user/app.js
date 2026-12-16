@@ -450,7 +450,9 @@
     const ul = (a, cls) => `<ul${cls ? ` class="${cls}"` : ''}>${a.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
     /* 단계 시간: '15~20' 처럼 범위로 적힌 값도 있어, 누적(0–15분) 대신 그 단계에 드는 시간(15~20분)을 그대로 보여 준다 */
     const plan = steps.map((s) => { const m = String(s.minutes || '').trim(); return `<li><span class="pl-t">${m ? `${esc(m)}분` : ''}</span><div><b>${esc(s.stage)}</b><p>${esc(s.content)}</p></div></li>`; }).join('');
-    const glance = [['시간', c.minutes && c.minutes + '분'], ['난이도', x && x.lvl && `<i class="lv lv${x.lvl}" aria-hidden="true"><b></b><b></b><b></b></i>${LVL[x.lvl]}`, true],
+    /* 난이도: 운영 매니저 웹에서 넣은 글(c.level, 예: 입문)을 먼저 쓰고, 없으면 종목 기본값(x.lvl) */
+    const lvText = String(c.level || '').trim(), lvN = lvText ? (/어려|고급|심화|상급/.test(lvText) ? 3 : /보통|중급|중간/.test(lvText) ? 2 : 1) : (x && x.lvl);
+    const glance = [['시간', c.minutes && c.minutes + '분'], ['난이도', lvN && `<i class="lv lv${lvN}" aria-hidden="true"><b></b><b></b><b></b></i>${esc(lvText || LVL[lvN])}`, true],
       ['대상', c.target], ['정원', c.capacity && (c.minPeople ? `${c.minPeople}~${c.capacity}명` : c.capacity + '명')], ['가져가는 것', c.takeaway]].filter((g) => g[1]);
     const sh = classShots(h);
     const faq = x ? [...x.faq, ...(D.faqAll || []).map(([q, a]) => (q.startsWith('장소') && c.place ? [q, `${c.place}에서 합니다. 자세한 길은 신청한 분께 따로 알려 드립니다.`] : [q, a]))] : [];
