@@ -4212,7 +4212,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
   else{W.err=wizValidate(t,W);if(W.err||W.missK.length){W.missFocus=true;render();return}}
   W.missK=[];W.step++;render();window.scrollTo(0,0)},
  wdemo(){const W=ui.wiz.class,el=S.elders.find(x=>heri(x.hid).name==='대고장');if(!W||!el)return toast('대고장 무형유산 보유자가 등록돼 있지 않아요');S.elderId=el.id;
-  Object.assign(W.d,{say:'미니 장구 만들기 체험을 젊은 사람들에게 알리고 싶다',cid:'',date:'2027-01-24'>today()?'2027-01-24':day(30),time:'14:00',place:'대구무형유산전수교육관 기능교육실 201호',address:'',directions:'',duration:'1시간 30분',cap:10,minPeople:3,price:40000,output:'미니 장구 1개',ready:'편한 옷',level:'입문',targetAge:'전 연령',deadline:'',contact:'',steps:'통에 가죽을 대고 줄을 꿰어 연결\n줄을 당겨 조이고 매듭 짓기(마지막 조이기는 강사가 확인)\n채 잡는 법을 배우고 기본 장단 쳐 보기',consent:true,
+  Object.assign(W.d,{say:'미니 장구 만들기 체험을 젊은 사람들에게 알리고 싶다',cid:'',date:'2027-01-24'>today()?'2027-01-24':day(30),time:'14:00',place:'대구무형유산전수교육관 기능교육실 201호',address:'',directions:'',duration:'1시간 30분',cap:6,minPeople:3,price:40000,output:'미니 장구 1개',ready:'편한 옷',level:'입문',targetAge:'전 연령',deadline:'',contact:'',steps:'통에 가죽을 대고 줄을 꿰어 연결\n줄을 당겨 조이고 매듭 짓기(마지막 조이기는 강사가 확인)\n채 잡는 법을 배우고 기본 장단 쳐 보기',consent:true,
    ans:{msg:'통에 가죽을 대고 줄을 조여 나만의 미니 장구를 만드는 하루',who:['처음 해 보는 분','친구·연인과'],story:'대고장은 가죽을 씌워 큰북을 만드는 사람이에요.',avoid:''}});
   W.err='';save();render();toast('시연 값을 넣었어요. ‘다음’만 누르면 돼요. 보유자 말씀은 연습 문장이에요')},
  fillex(){const W=ui.wiz.class,hid=heri(elder().hid).id,pl=CLASS_PLAN[hid]||{},s=seedOf(hid)||{},st=toMin(s.startTime),en=toMin(s.endTime),dm=st!=null&&en!=null&&en>st?en-st:120;
