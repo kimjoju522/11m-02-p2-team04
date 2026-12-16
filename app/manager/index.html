@@ -795,7 +795,7 @@ h1{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
 .calsec{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 4px}
 .calsec.late{color:var(--red)}
 .calday .li.done b{text-decoration:line-through;color:var(--muted)}
-.caladd{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.caladd{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.caladd .calsec{flex:1 1 100%;margin:0}
 .caladd input[name=text]{flex:1 1 160px;min-width:0}
 .caladd input[name=time]{width:120px}
 @media(max-width:1100px){.calwrap{grid-template-columns:minmax(0,1fr)}}
@@ -969,6 +969,9 @@ svg.ic2{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;strok
 .gchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
 .gchip small{font-weight:500;color:var(--muted);margin-left:2px}
 .gchip.on{background:var(--ink);border-color:var(--ink);color:#fff}.gchip.on small{color:#ddd}
+
+.smsed{width:100%;font:inherit;font-size:15px;line-height:1.6;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;resize:vertical;min-height:150px}
+.smsed:focus{border-color:var(--ink);outline:none}.smsed.big{font-size:17px}
 </style>
 </head>
 <body>
@@ -1349,7 +1352,7 @@ const SCREEN_HELP={
  home:'홈은 한 화면에 다 보여요.\n세 칸(카드뉴스·원데이 클래스·굿즈)은 모두 ‘지금 할 일 → 홍보가 어디까지 왔나 → 성과 → 버튼’ 순서예요. ‘여기부터’부터 누르면 돼요.\n처음이면 오른쪽 위 ‘사용 설명서’를 눌러 보세요.',
  class:'4단계예요.\n① 요청 기록: 무형유산 보유자가 하신 말씀 적기\n② 체험 정보 넣기\n③ 질문에 답하기\n④ ‘만들기 시작’: AI가 30초 안팎에 소개 페이지와 카드뉴스를 만들어요. 다 되면 ‘확인·게시’로 가요.',
  goods:'굿즈를 고르거나 새로 등록하고 홍보물을 만들어요.',
- carousel:'인스타 카드뉴스 주제를 골라요.\n① 위 ‘성과를 보고 고르기’에 신청이 적은 클래스·재고가 많은 굿즈가 먼저 나와요\n② 주제(원데이 클래스·굿즈·전생 테스트·기타 공지)를 누르면 AI가 카드뉴스 초안을 써요\n③ 만든 것은 ‘카드뉴스 확인·올리기’에 모여요',
+ carousel:'인스타 카드뉴스 주제를 골라요.\n① 위 ‘다음 홍보 추천’에 신청이 적은 클래스·재고가 많은 굿즈가 먼저 나와요\n② 주제(원데이 클래스·굿즈·전생 테스트·기타 공지)를 누르면 AI가 카드뉴스 초안을 써요\n③ 만든 것은 ‘카드뉴스 확인·올리기’에 모여요',
  notice:'기타 공지 카드뉴스예요.\n공지 제목·날짜·장소·내용을 넣으면 AI가 카드뉴스를 써요. 날짜·장소는 그대로 들어가요. 보유자 확인 없이 게시 승인만 해요.',
  stats:'성과·통계예요.\n클래스 신청·굿즈 주문·전생 테스트 참여 숫자와, 그 숫자로 고른 ‘다음 홍보’ 추천이 나와요. 추천을 누르면 바로 카드뉴스를 만들어요.',
  gpage:'굿즈샵 상세페이지를 만들어요.\n① 사진과 가격·구성·크기·배송 같은 정할 값을 넣어요\n② ‘AI 초안 쓰기’: AI가 양식대로 글 칸만 써요 (빈칸은 지어내지 않아요)\n③ 고치고, 붙일 규정을 골라요\n④ ‘굿즈샵에 올리기’: 사용자 웹 상세페이지에 바로 보여요',
@@ -2734,7 +2737,8 @@ function tourShow(){
    달력에는 클래스 날짜(황토)와 할 일 마감일(쪽빛)만 찍는다. 날짜를 누르면 오른쪽에 그날 일이 나온다. */
 function vCal(memo){
  const t=today(),sel=ui.calD||t,ym=ui.calM||sel.slice(0,7),[Y,M]=ym.split('-').map(Number);
- const tk=S.tasks.filter(x=>mine(taskHid(x))),cl=S.classes.filter(c=>c.date&&mine(c.hid));
+ /* 2026-12-16: 같은 날 같은 할 일이 여러 번 생긴 것(같은 제목의 초안이 여럿일 때)은 한 줄만 보인다. 체크하면 같은 것 모두 끝남 */
+ const tk=[...new Map(S.tasks.filter(x=>mine(taskHid(x))).map(x=>[x.text+'|'+x.due,x])).values()],cl=S.classes.filter(c=>c.date&&mine(c.hid));
  const evs=d=>[...cl.filter(c=>c.date===d).map(c=>({k:'c',t:c.name})),...tk.filter(x=>x.due===d).map(x=>({k:x.done?'d':x.due<t?'l':'t',t:x.text}))];
  const start=new Date(Y,M-1,1,12).getDay(),days=new Date(Y,M,0,12).getDate(),cells=[];
  for(let i=0;i<start;i++)cells.push('<div class="cd empty" aria-hidden="true"></div>');
@@ -2753,7 +2757,7 @@ function vCal(memo){
  ${dayC.length?`<div class="calsec">클래스</div>${dayC.map(c=>`<div class="li"><span class="cdot c" aria-hidden="true"></span><div class="tt"><b>${esc(c.name)}</b><span class="small muted">${c.time?esc(c.time)+' · ':''}신청 ${booked(c.id)}/${+c.cap||0}명</span></div>${B('보기','nav',{to:'classes'},'sm ghost')}</div>`).join('')}`:''}
  ${dayT.length?`<div class="calsec">할 일</div>${dayT.map(row).join('')}`:''}
  ${!late.length&&!dayC.length&&!dayT.length?'<div class="empty">이날은 잡힌 일정이 없어요.</div>':''}
- <form class="caladd" data-form="tadd"><input name="text" maxlength="120" placeholder="이날 할 일 더하기" aria-label="${sm}월 ${sd}일 할 일"><input name="time" type="time" aria-label="시간 (없어도 돼요)"><button class="btn sm">더하기</button></form></div>`;
+ <form class="caladd" data-form="tadd"><div class="calsec">${sm}월 ${sd}일에 할 일 적어 두기</div><input name="text" maxlength="120" placeholder="예: 조각장께 작품 사진 받기" aria-label="${sm}월 ${sd}일에 할 일"><input name="time" type="time" aria-label="시간 (없어도 돼요)"><button class="btn sm">추가</button></form></div>`;
  return `<div class="dhead"><div><h1>일정·할 일</h1><p class="sub">날짜를 누르면 그날 할 일이 보여요.</p></div></div><div class="calwrap">${cal}<div class="col">${side}${memo}</div></div>`;
 }
 function vHome(only){
@@ -3027,7 +3031,7 @@ function nextRecs(){
 const alertRows=()=>{const t=today(),a=ONLINE.alerts||[];return S.heritage.filter(h=>mine(h.id)).map(h=>({hid:h.id,name:h.name,n:+(a.find(x=>x.item_id===HIDDB[h.id])?.alerts||0),open:S.classes.some(c=>c.hid===h.id&&c.date>=t&&(c.published||c.live))})).sort((x,y)=>y.n-x.n)};
 const alertCard=()=>{if(!(SB&&SBS&&ONLINE.loaded))return '';const r=alertRows(),mx=Math.max(1,...r.map(x=>x.n));
  return `<div class="card mt"><h3>클래스 알림 신청 · 종목별 <span class="tag t-auto">사용자 웹</span></h3>${r.some(x=>x.n)?meters(r.map(x=>({name:x.name,pct:Math.round(x.n/mx*100),fig:`${x.n}명`,tip:x.open?'다가오는 클래스 있음':'열린 클래스 없음 — 열면 이분들께 알려 주세요',warn:x.n&&!x.open?'열린 클래스 없음':'',act:'alertopen',d:{h:x.hid}})),'var(--k-class)','',1):'<div class="empty">아직 알림 신청이 없어요.</div>'}<p class="note mt2">사용자 웹에서 ‘클래스 열리면 알림 받기’를 누른 사람 수예요. 자동으로 알림이 가지 않으니, 클래스를 연 뒤 신청한 분들께 직접 알려 주세요.</p></div>`};
-const recsHtml=()=>{const r=nextRecs();return `<div class="card"><h3>성과를 보고 고르기 <span class="tag t-auto">규칙</span></h3>${r.length?r.map(x=>`<div class="prow2"><span>${kchip(x.k)} ${esc(x.t)} <span class="muted small">${esc(x.v)}</span></span>${x.open?B('클래스 열기','alertopen',{h:x.hid},'sm ok'):B('이 주제로 만들기','recgo',{k:x.k,cid:x.cid||'',pid:x.pid||''},'sm ai')}</div>`).join(''):'<div class="empty">지금은 먼저 알릴 것이 없어요. 아래에서 주제를 골라요.</div>'}<p class="small muted mt2">신청이 정원의 절반보다 적은 다가오는 클래스, 재고가 10개 넘게 남은 굿즈, 알림 신청이 있는데 열린 클래스가 없는 종목을 먼저 보여 줘요.</p></div>`};
+const recsHtml=()=>{const r=nextRecs();return `<div class="card"><h3>다음 홍보 추천 <span class="tag t-auto">규칙</span></h3>${r.length?r.map(x=>`<div class="prow2"><span>${kchip(x.k)} ${esc(x.t)} <span class="muted small">${esc(x.v)}</span></span>${x.open?B('클래스 열기','alertopen',{h:x.hid},'sm ok'):B('이 주제로 만들기','recgo',{k:x.k,cid:x.cid||'',pid:x.pid||''},'sm ai')}</div>`).join(''):'<div class="empty">지금은 먼저 알릴 것이 없어요. 아래에서 주제를 골라요.</div>'}<p class="small muted mt2">신청이 정원의 절반보다 적은 다가오는 클래스, 재고가 10개 넘게 남은 굿즈, 알림 신청이 있는데 열린 클래스가 없는 종목을 먼저 보여 줘요.</p></div>`};
 function vCarousel(){
  const T=[['class','원데이 클래스','열려 있는 클래스의 날짜·장소·참가비를 그대로 가져와 신청을 모아요','보유자 확인까지'],['goods','굿즈','굿즈샵에 올린 상품의 가격·구성을 그대로 가져와 알려요','보유자 확인까지'],['quiz','전생 테스트','테스트 참여를 늘리는 카드뉴스와 결과 유형 공유 카드를 만들어요','매니저 확인만'],['notice','기타 공지','행사·소식처럼 원본 값이 없는 공지예요. 날짜·장소를 담당자가 직접 넣어요','매니저 확인만']];
  return ph('카드뉴스','주제 고르기·만들기','주제를 고르면 AI가 인스타 카드뉴스 여러 장·본문·해시태그 초안을 써요. 날짜·금액·정원은 사실 확인을 거치고, 사람이 확인한 뒤에 올려요.')+recsHtml()+
@@ -3930,7 +3934,7 @@ function vInbox(){
  else if(ui.itab==='asks')body=vAsks();
  else body=(SB&&!SBS?'':vOnlineOrders())+`<h3 class="mt">이 컴퓨터의 예시 주문</h3>`+(ords.length?`<div class="tw"><table><tr><th>상태</th><th>상품</th><th>주문자</th><th>연락처</th><th>수량</th><th>받은 날</th><th>지금 할 일 (순서대로)</th></tr>${ords.map(o=>`<tr><td style="min-width:140px">${sel('orders',o.id,o.status,O)}</td><td>${esc(prd(o.productId)?.name||'')}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${o.qty}개</td><td>${o.at}</td><td>${todoCell('o','orders',o)}</td></tr>`).join('')}</table></div>`:'<div class="card"><div class="empty">굿즈 주문이 아직 없어요.</div></div>');
  return ph('답하기','신청·주문·문의 답하기','새로 들어온 신청·주문·문의에 답해요. 사용자 웹에서 들어온 것들이에요. 상담 없이 신청·주문이 이뤄지고, 여기서 답하고, 들어온 신청 소식을 무형유산 보유자께 알려 드려요.')+
- `<div class="banner">사용자 웹의 클래스 신청과 굿즈 주문은 ‘온라인’ 칸에 들어와요. 결제 방식은 <b>아직 정하지 않았어요</b>. 답장 초안은 아직 정해 둔 예시 문구예요.</div>
+ `<div class="banner">손님이 보낸 클래스 신청·굿즈 주문·문의가 여기 모여요. 표의 <b>‘지금 할 일’ ①부터</b> 누르면 돼요. 답장 글은 연 뒤 바로 고칠 수 있어요.</div>
  <div class="tabs">${tb('apps','클래스 신청',apps.filter(a=>a.status==='new').length+appsNew().filter(appMine).length)}${tb('orders','굿즈 주문',ords.filter(o=>o.status==='new').length+onlineNew().filter(onlineMine).length)}${tb('asks','문의',asksOpen().length)}</div>${body}`;
 }
 
@@ -4157,7 +4161,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
  reply(d){
   const a=d.k==='a'?S.applications.find(x=>x.id===d.id):S.orders.find(x=>x.id===d.id);
   const txt=d.k==='a'?(()=>{const c=cls(a.classId)||{};return `${a.name}님, 안녕하세요. 공명입니다.\n‘${c.name}’ 신청이 접수됐어요.\n일정 ${mdk(c.date)} ${c.time} / 장소 ${c.place} / ${a.people}명\n자세한 안내는 선생님께 확인한 뒤 이틀 안에 다시 연락드릴게요.`})():(()=>{const p=prd(a.productId)||{};return `${a.name}님, 안녕하세요. 공명입니다.\n‘${p.name}’ ${a.qty}개 주문이 접수됐어요.\n결제·배송 안내는 확인한 뒤 이틀 안에 다시 연락드릴게요.`})();
-  tmp.t=txt;modal('답장 초안 (시안 문구)',`<div class="pre">${esc(txt)}</div><p class="small muted mt2">고쳐서 보내세요. 이 시안은 문자를 직접 보내지 않아요.</p>`,B('복사','copyt',{},'pri'))},
+  tmp.t=txt;modal('손님께 보낼 답장',`<textarea id="smstxt" class="smsed" rows="7" aria-label="보낼 글 (고칠 수 있어요)">${esc(txt)}</textarea><p class="small muted mt2">글을 바로 고칠 수 있어요. 다 고쳤으면 ‘복사’를 눌러 문자로 보내요. 이 화면이 문자를 대신 보내지는 않아요.</p>`,B('복사','copyt',{},'pri'))},
  /* 온라인 신청자에게 보낼 문자 문구. 상태에 맞춰 고르고, 직원이 복사해서 직접 보낸다 */
  cert(d){certModal(d)},certprint(){certPrint()},
  appmsg(d){
@@ -4167,14 +4171,14 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
    attended:`‘${t}’에 와 주셔서 고마워요.\n만든 작품 사진을 공명 인스타에 태그해 주시면 무형유산 보유자께 전해 드릴게요.`,
    canceled:`‘${t}’ 신청이 취소됐어요.\n다른 날짜가 열리면 사용자 웹 ‘원데이 클래스’에서 알려 드릴게요.`}[a.status]
    ||`‘${t}’ ${a.people}명 신청을 받았어요.\n무형유산 보유자께 확인한 뒤 자리를 확정해서 다시 연락드릴게요.`);
-  tmp.t=txt;modal('문자 문구 — '+esc(AST[a.status]||''),`<div class="pre">${esc(txt)}</div><p class="small muted mt2">복사해서 신청자 번호(${esc(a.phone)})로 보내요. 이 화면은 문자를 직접 보내지 않아요. 보냈으면 상태를 ‘연락함’으로 바꿔요.</p>`,B('복사','copyt',{},'pri'))},
+  tmp.t=txt;modal('신청자께 보낼 문자 — '+esc(AST[a.status]||''),`<textarea id="smstxt" class="smsed" rows="7" aria-label="보낼 글 (고칠 수 있어요)">${esc(txt)}</textarea><p class="small muted mt2">글을 바로 고칠 수 있어요. ‘복사’를 눌러 신청자 번호(${esc(a.phone)})로 보내요. 이 화면이 문자를 대신 보내지는 않아요. 보냈으면 표의 ‘연락했어요’를 눌러요.</p>`,B('복사','copyt',{},'pri'))},
  brief(d){
   const e=elder(),a=d.k==='a'?S.applications.find(x=>x.id===d.id):S.orders.find(x=>x.id===d.id);let txt;
   if(d.k==='a'){const c=cls(a.classId)||{};txt=`${e.name}, 새 신청이 하나 들어왔어요. ${c.name}에 ${a.name}님이 ${a.people}명 신청했어요. 날짜는 ${mdk(c.date)} ${c.time}이에요. 지금까지 신청은 모두 ${booked(c.id)}명, 남은 자리는 ${Math.max(0,c.cap-booked(c.id))}자리예요. 괜찮으시면 확인한다고 말씀해 주세요.`}
   else{const p=prd(a.productId)||{};txt=`${e.name}, 굿즈 주문이 하나 들어왔어요. ${p.name}을 ${a.name}님이 ${a.qty}개 주문했어요. 괜찮으시면 확인한다고 말씀해 주세요.`}
-  tmp.t=txt;modal(d.k==='o'?'보유자께 보낼 주문 소식':'보유자께 보낼 신청 소식',`<div class="big-read">${esc(txt)}</div>`,B('복사','copyt',{},'pri'))},
+  tmp.t=txt;modal(d.k==='o'?'보유자께 보낼 주문 소식':'보유자께 보낼 신청 소식',`<textarea id="smstxt" class="smsed big" rows="7" aria-label="보낼 글 (고칠 수 있어요)">${esc(txt)}</textarea><p class="small muted mt2">글을 바로 고칠 수 있어요. 다 고쳤으면 ‘복사’를 눌러 보내요.</p>`,B('복사','copyt',{},'pri'))},
  istep(d){const o=S[d.t].find(x=>x.id===d.id);o.status=d.to;save();render();toast('처리 상태를 바꿨어요')},
- copyt(){copy(tmp.t)}
+ copyt(){copy($('#smstxt')?.value??tmp.t)}
 };
 document.addEventListener('click',e=>{if(ui.aiOpen&&!e.composedPath().includes($('#dock'))){ui.aiOpen=false;renderDock()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.aiOpen){ui.aiOpen=false;renderDock()}if(e.key==='Escape'&&ui.navOpen){ui.navOpen=false;renderSide()}});
@@ -4210,7 +4214,7 @@ document.addEventListener('change',e=>{
  if(D.change==='gpid'){const f=$('form[data-form=gdet]'),cp=f&&prd(f.dataset.id);if(cp){gdetRead(f,cp);save()}ui.gpid=el.value;render();return}
  if(D.change==='gphoto'){const f=el.closest('form'),p=f&&prd(f.dataset.id);if(!p)return;gdetRead(f,p);gPhotos(p,el.files);return}
  if(D.change==='whosel'){ACT.who({h:el.value});return}
- if(D.change==='task'){const t=S.tasks.find(x=>x.id===D.id);t.done=el.checked;save();render();return}
+ if(D.change==='task'){const t=S.tasks.find(x=>x.id===D.id);S.tasks.filter(x=>x.text===t.text&&x.due===t.due).forEach(x=>x.done=el.checked);save();render();return}
  if(D.change==='flag'){const b=bk(D.id),f=b.flags.find(x=>x.id===D.fid);f.resolved=el.checked;save();render();return}
  if(D.t){const o=S[D.t].find(x=>x.id===D.id);let v=el.value;if(['cap','price','stock'].includes(D.f))v=Number(v);o[D.f]=v;save();if(D.t==='applications'||D.t==='orders'||D.f==='hid')render();else{renderSide();toast('저장했어요');if(D.t==='classes'&&o.published)S.contents.filter(b=>b.kind==='class'&&b.refId===o.id).forEach(b=>syncWeb(b.id))}}
 });
@@ -4222,7 +4226,7 @@ document.addEventListener('input',e=>{if(e.target.name==='msg'&&e.target.closest
 document.addEventListener('submit',e=>{
  const f=e.target;if(!f.dataset.form)return;e.preventDefault();const fd=new FormData(f);
  if(f.dataset.form==='help'){helpAsk(fd.get('msg'));return}
- if(f.dataset.form==='tadd'){const tx=String(fd.get('text')||'').trim();if(!tx){f.text.focus();return}S.tasks.push({id:uid('t'),text:tx.slice(0,120),due:ui.calD||today(),done:false,ref:'',hid:who()||'',time:String(fd.get('time')||'')});save();toast('할 일을 더했어요');render();return}
+ if(f.dataset.form==='tadd'){const tx=String(fd.get('text')||'').trim();if(!tx){f.text.focus();return}S.tasks.push({id:uid('t'),text:tx.slice(0,120),due:ui.calD||today(),done:false,ref:'',hid:who()||'',time:String(fd.get('time')||'')});save();toast('할 일에 추가했어요');render();return}
  if(f.dataset.form==='chcode'){chPw(fd);return}
  if(f.dataset.form==='addacct'){addAcct(fd);return}
  if(f.dataset.form==='addstaff'){addStaff(f,fd);return}
