@@ -1007,3 +1007,11 @@ a.cta{grid-auto-flow:column;justify-content:center}
 
 /* 첫 전경(집 전체)에서는 문이 눌리지 않는다: 아래 버튼으로 방 앞에 가야 창호지를 뚫을 수 있다 */
 .hx-85.g3-home .ch-rail{pointer-events:none}
+
+/* 마이페이지 아래: '내 정보 수정'·'문의하기'를 눈에 띄는 버튼으로 (흰 바탕 + 가는 먹선 + 굵은 글자 + →) */
+.mp-foot{flex-direction:column;align-items:stretch;gap:10px}
+.mp-idrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mp-idrow #mp-who{min-width:0;overflow-wrap:anywhere}
+.mp-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mp-acts a{display:flex;justify-content:center;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border:1px solid #000;background:#fff;color:#000;font-size:14.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.mp-acts a:hover,.mp-acts a:focus-visible{background:#000;color:#fff;outline:none}
