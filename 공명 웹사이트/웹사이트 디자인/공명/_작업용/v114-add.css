@@ -1,0 +1,73 @@
+  /* v94 — 휴대폰: '한지 새로 바르기'를 버튼 줄 위 오른쪽으로 올려 겹치지 않게 한다(v91) */
+  @media (max-width: 720px) {
+    .hx-114 .ch-cta { bottom: calc(clamp(64px, 10.5vh, 90px) + 10px); }
+    .hx-114 #ch-reset { left: auto; right: 12px; bottom: calc(100% + 66px); height: 36px; font-size: 13.5px; }
+  }
+  /* v94 — 제목 바로 아래 안내 한 줄. 컴퓨터 화면에서는 버튼 묶음을 그만큼 내린다 */
+  .hx-114 .ch-lintel .ch-sub { margin: 12px 0 0; font-size: clamp(15px, 1.15vw, 19px); line-height: 1.5; letter-spacing: 0; text-indent: 0; color: #000; text-shadow: 0 0 10px #fff, 0 0 4px #fff; }
+  .hx-114 .ch-cta { top: calc(clamp(28px, 9vh, 96px) + clamp(32px, 4.2vw, 68px) * 2.56 + clamp(18px, 3vh, 32px) + 42px); }
+  @media (max-width: 720px) { .hx-114 .ch-cta { top: auto; } .hx-114 .ch-lintel .ch-sub { margin-top: 8px; font-size: 14.5px; } }
+  /* v94 — 문 앞에 섰을 때 문 옆의 안내 */
+  .ch-poke { position: absolute; left: 0; top: 0; z-index: 4; margin: 0; padding: 8px 14px; white-space: nowrap; pointer-events: none;
+    background: rgba(255,255,255,.94); border: 1px solid #000; color: #000; font-size: clamp(14px, 1vw, 16px); line-height: 1.4;
+    opacity: 0; transition: opacity .45s; }
+  .ch-poke.on { opacity: 1; }
+  .hx-114.peeking .ch-poke, .hx-114.flying .ch-poke { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .ch-poke { transition: none; } }
+  /* v97 — 휴대폰 윗줄 메뉴가 네 칸이 되어 글자를 조금 줄인다 */
+  @media (max-width: 720px) { .topbar .menu a { font-size: 13px; letter-spacing: -.02em; white-space: nowrap; } }
+  /* v98 — 04 장인 소개 */
+  .jg-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 3vw, 48px) clamp(24px, 3vw, 56px); border-top: 1px solid #000; padding-top: clamp(24px, 3vw, 40px); }
+  .jg-card { display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: clamp(16px, 2vw, 28px); align-items: start; }
+  .jg-ph { display: block; padding: 0; border: 0; background: #f2f2f2; cursor: pointer; aspect-ratio: 4 / 5; overflow: hidden; }
+  .jg-ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; transition: transform .5s; }
+  .jg-ph:hover img { transform: scale(1.03); }
+  .jg-ph:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+  .jg-k { margin: 0; font-size: 13px; color: var(--muted); }
+  .jg-k span { margin-right: 10px; font-family: var(--serif); color: #000; }
+  .jg-tx h3 { margin: 8px 0 0; font-family: var(--serif); font-weight: 500; font-size: clamp(24px, 2vw, 32px); letter-spacing: -.02em; }
+  .jg-tx h3 small { margin-left: 10px; font-family: inherit; font-size: 15px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+  .jg-bio { margin: 12px 0 0; font-size: clamp(15px, 1.02vw, 16.5px); line-height: 1.75; }
+  .jg-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .jg-btns .cta { width: auto; min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: 500; display: inline-flex; align-items: center; text-decoration: none; }
+  @media (max-width: 900px) { .jg-list { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .jg-card { grid-template-columns: 1fr; } .jg-ph { aspect-ratio: 4 / 3; } }
+  /* v99 — 장인 소개(자세히 보기) 사진 벽: 세 장을 같은 크기 액자로 나란히, 장인 사진을 가운데 */
+  .room-gal { display: grid; grid-template-columns: repeat(3, minmax(0, clamp(180px, 21vw, 300px))); justify-content: center; align-items: start; gap: clamp(20px, 3vw, 48px); }
+  .gal-side { display: contents; }
+  .room-gal .gal-main { order: 2; }
+  .room-gal .gal-f:first-child { order: 1; margin-bottom: 0; }
+  .room-gal .gal-f:last-child { order: 3; }
+  .room-gal .gal-mat { aspect-ratio: 4 / 5; }
+  .room-gal .gal-mat img, .room-gal .gal-main img, .room-gal .gal-f img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: 50% 30%; }
+  .room-gal .gal-main img { object-position: 50% 18%; }
+  .room-gal figcaption, .room-gal .gal-main figcaption { max-width: none; }
+  @media (max-width: 860px) {
+    .room-gal { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-left: 14px; padding-right: 14px; }
+    .room-gal .gal-mat { padding: 5px; }
+    .room-gal figcaption { margin-top: 8px; font-size: 11px; line-height: 1.45; }
+    .room-gal figcaption b { font-size: 12.5px; }
+  }
+  /* v103 — 안내 문구를 아래 장인 탭(조각장·소목장…) 바로 위로 */
+  .hx-114 .ch-tabhint { position: absolute; left: clamp(12px, 5vw, 96px); bottom: calc(100% + 10px); margin: 0; font-size: clamp(14.5px, 1.05vw, 17px); line-height: 1.4; color: #000; text-shadow: 0 0 10px #fff, 0 0 4px #fff, 0 0 2px #fff; pointer-events: none; white-space: nowrap; transition: opacity .3s; }
+  .hx-114.peeking .ch-tabhint, .hx-114.flying .ch-tabhint { opacity: 0; }
+  @media (max-width: 720px) { .hx-114 .ch-tabhint { left: 12px; bottom: calc(100% + 8px); font-size: 13.5px; } }
+  @media (max-width: 720px) {
+    .hx-114 .ch-cta { bottom: calc(clamp(64px, 10.5vh, 90px) + 40px); }
+    .hx-114 #ch-reset { bottom: calc(100% + 96px); }
+  }
+  /* v106: 왼쪽은 제목 자리로 희게 비우되, 전경에서는 시안처럼 행각이 흰 바탕으로 옅어진다(--va, --vb 는 3D 쪽에서 정한다) */
+  @media (min-width: 721px) { .hero.hx.hx-114::after { background: linear-gradient(90deg, #fff 0, #fff var(--va, 5%), rgba(255,255,255,0) var(--vb, 30%)); } }
+  /* 안내 문구와 '한지 새로 바르기'가 겹치지 않게 */
+  .hx-114 .ch-tabhint { background: rgba(255,255,255,.94); box-shadow: 0 0 0 5px rgba(255,255,255,.94); text-shadow: none; }
+  @media (min-width: 721px) { .hx-114.touched .ch-tabhint { left: calc(clamp(12px, 5vw, 96px) + 164px); } }
+  .topbar .my .my-n[data-zero], body.in-hall .topbar .my .my-n[data-zero] { color: rgba(0,0,0,.65); border-color: rgba(0,0,0,.3); background: none; }
+  /* v107: 장면을 넘길 때 앞 장면 한 장을 덮어 겹쳐 사라지게 한다 */
+  .g3-shot { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; display: none; will-change: transform, opacity; }
+  /* v110: 한지 새로 바르기가 떠 있는 동안에는 방 안내 문구를 숨긴다 */
+  .hero.hx-114.touched .ch-tabhint { display: none; }
+  /* v113: 첫 화면 버튼. 휴대폰에서는 이름 줄을 옆으로 밀어도 왼쪽에 그대로 있다 */
+  .hx-114 .g3-nav button { white-space: nowrap; }
+  .hx-114 .g3-nav .g3-home { position: relative; margin-right: clamp(8px, 1.6vw, 28px); letter-spacing: .06em; text-indent: .06em; }
+  .hx-114 .g3-nav .g3-home::after { content: ""; position: absolute; right: calc(clamp(8px, 1.6vw, 28px) * -.5); top: 14px; bottom: 14px; width: 1px; background: rgba(0,0,0,.4); }
+  @media (max-width: 720px) { .hx-114 .g3-nav .g3-home { position: sticky; left: 0; z-index: 1; margin-right: 6px; background: #fff; } .hx-114 .g3-nav .g3-home::after { right: 0; } }
