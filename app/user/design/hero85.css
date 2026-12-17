@@ -209,3 +209,19 @@ body:not([data-view="home"]) .hero.hx.hx-85{ display: none; }
 }
 /* 넓은 화면: 왼쪽 아래 '한지 새로 바르기'가 장인 탭 위 안내 글과 겹치지 않게 한 줄 위로 올린다 */
 @media (min-width:721px){.hx-85 #ch-reset{bottom:calc(100% + 46px)}}
+
+/* 2026-12-17 킹 v114 에서 더함: 흑백 한옥(madang106) 전경의 흰 띠, 장면 겹침, 홈 버튼 */
+  /* v106: 왼쪽은 제목 자리로 희게 비우되, 전경에서는 시안처럼 행각이 흰 바탕으로 옅어진다(--va, --vb 는 3D 쪽에서 정한다) */
+  @media (min-width: 721px) { .hero.hx.hx-85::after { background: linear-gradient(90deg, #fff 0, #fff var(--va, 5%), rgba(255,255,255,0) var(--vb, 30%)); } }
+  /* 안내 문구와 '한지 새로 바르기'가 겹치지 않게 */
+  .hx-85 .ch-tabhint { background: rgba(255,255,255,.94); box-shadow: 0 0 0 5px rgba(255,255,255,.94); text-shadow: none; }
+  @media (min-width: 721px) { .hx-85.touched .ch-tabhint { left: calc(clamp(12px, 5vw, 96px) + 164px); } }
+  /* v107: 장면을 넘길 때 앞 장면 한 장을 덮어 겹쳐 사라지게 한다 */
+  .g3-shot { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; display: none; will-change: transform, opacity; }
+  /* v110: 한지 새로 바르기가 떠 있는 동안에는 방 안내 문구를 숨긴다 */
+  .hero.hx-85.touched .ch-tabhint { display: none; }
+  /* v113: 첫 화면 버튼. 휴대폰에서는 이름 줄을 옆으로 밀어도 왼쪽에 그대로 있다 */
+  .hx-85 .g3-nav button { white-space: nowrap; }
+  .hx-85 .g3-nav .g3-home { position: relative; margin-right: clamp(8px, 1.6vw, 28px); letter-spacing: .06em; text-indent: .06em; }
+  .hx-85 .g3-nav .g3-home::after { content: ""; position: absolute; right: calc(clamp(8px, 1.6vw, 28px) * -.5); top: 14px; bottom: 14px; width: 1px; background: rgba(0,0,0,.4); }
+  @media (max-width: 720px) { .hx-85 .g3-nav .g3-home { position: sticky; left: 0; z-index: 1; margin-right: 6px; background: #fff; } .hx-85 .g3-nav .g3-home::after { right: 0; } }
