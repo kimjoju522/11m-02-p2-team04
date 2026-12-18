@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공명 · 최종 피칭 흐름</title>
+<meta name="claude:search" content="20분 발표의 흐름을 Why, What, How, What if 네 단계로 나눈 피칭 구성표입니다. 맨 위 시간 배분 막대와 장표 카드마다 템플릿 레이아웃, 화면에 올릴 것, 말할 것, 근거 경로가 있고, 페인 포인트와 기능을 잇는 그림과 사용자 여정 그림이 들어 있습니다. 발표 큐시트이자 스토리보드입니다.">
+<style>
+:root{color-scheme:light;--ink:#141414;--sub:#5b5b5b;--line:#e2e2e2;--bg:#fafafa;
+--why:#e2f07c;--what:#f6c4e2;--how:#9adcf5;--whatif:#ececec;--acc:#d9a400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:44px 22px 80px}
+.eyebrow{font-size:13px;color:var(--sub)}
+h1{font-size:36px;margin:6px 0 10px;letter-spacing:-.02em;line-height:1.15}
+h2{font-size:22px;margin:40px 0 12px}
+.lead{color:var(--sub);margin:0 0 18px}
+.thread{background:var(--ink);color:#fff;border-radius:14px;padding:14px 20px;font-size:15px;margin:0 0 18px}
+.thread b{color:var(--why);margin-right:10px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 20px;margin:0 0 22px;font-size:14.5px}
+.box b.h{display:block;margin-bottom:6px;font-size:15px}
+.box ul{margin:0;padding-left:18px}.box li{margin:3px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+.bar{display:flex;height:74px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.bar div{padding:10px 12px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid rgba(0,0,0,.06)}
+.bar strong{font-size:20px;line-height:1.1}.bar span{font-size:12.5px}
+.barnote{font-size:13px;color:var(--sub);margin:8px 0 34px}
+section.stage{background:#fff;border:1px solid var(--line);border-radius:18px;margin:0 0 22px;overflow:hidden}
+.sh{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;padding:18px 22px}
+.sh .tag{font-weight:800;font-size:22px}
+.sh .min{font-size:14px;font-weight:700;background:rgba(0,0,0,.08);border-radius:999px;padding:2px 10px}
+.sh .q{font-size:17px;font-weight:700;margin-left:auto}
+.why .sh{background:var(--why)}.what .sh{background:var(--what)}.how .sh{background:var(--how)}.whatif .sh{background:var(--whatif)}
+.slide{border-top:1px solid var(--line);padding:18px 22px}
+.slide .top{display:flex;gap:12px;align-items:baseline}
+.slide .no{font-weight:800;color:#999;font-size:18px;width:28px;flex:none}
+.slide .ti{font-weight:800;font-size:18px;flex:1}
+.slide .tm{font-variant-numeric:tabular-nums;color:var(--sub);font-weight:700}
+.lay{font-size:12.5px;color:var(--sub);margin:4px 0 10px 40px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-left:40px}
+.cols>div{background:#f7f7f7;border-radius:10px;padding:10px 14px;font-size:14.5px}
+.cols h4{margin:0 0 6px;font-size:12.5px;color:var(--sub)}
+.cols ul{margin:0;padding-left:18px}.cols li{margin:3px 0}
+.say{font-style:normal}
+.mat{margin:10px 0 0 40px;font-size:13px}
+.mat summary{cursor:pointer;color:var(--sub);font-weight:600}
+.mat table{width:100%;border-collapse:collapse;margin-top:6px}
+.mat td{border-top:1px solid var(--line);padding:6px 8px;vertical-align:top}
+.mat td:last-child{color:var(--sub);width:42%;overflow-wrap:anywhere}
+.new{display:inline-block;background:var(--acc);color:#fff;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:2px}
+.warn{color:#b3261e;font-weight:700}
+/* 도형 미리보기 */
+.fig{margin:12px 0 0 40px;background:#fff;border:1px dashed #bbb;border-radius:12px;padding:14px}
+.fig .cap{font-size:12px;color:var(--sub);margin-bottom:8px}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:8px 6px;align-items:center}
+.pp,.fn{border-radius:10px;padding:10px 12px;font-size:13.5px}
+.pp{background:#fde8e8;border:1.5px solid #e9a3a3}.fn{background:#fdeaf6;border:1.5px solid #e59ccb}
+.pp b,.fn b{display:block;font-size:14px}
+.arr{text-align:center;font-weight:800;color:#888}
+.journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.journey div{background:#eef7fb;border:1.5px solid #7fc4de;border-radius:10px;padding:8px;font-size:12.5px;text-align:center}
+.journey div b{display:block;font-size:13px}
+.journey .ai{background:#fdeaf6;border-color:#e59ccb}
+.journey .ok{background:#fff6d1;border-color:var(--acc)}
+.journey em{display:inline-block;margin-top:4px;font-style:normal;font-size:11px;font-weight:800;color:#b3261e}
+.lane{font-size:12.5px;font-weight:700;color:var(--sub);margin:10px 0 4px}
+.how table{width:100%;border-collapse:collapse;font-size:15px}
+.how td,.how th{padding:11px 16px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.how th{font-size:12px;color:var(--sub);background:#fcfcfc}
+.how td.s{text-align:right;color:var(--sub);white-space:nowrap}
+.note{padding:12px 22px 0;font-size:14px;color:var(--sub)}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qa div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:14px}
+.qa b{display:block;margin-bottom:4px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:14px}
+.card h3{margin:0 0 8px;font-size:15.5px}.card ul{margin:0;padding-left:18px}.card li{margin:4px 0}
+.card.w{border-color:#f3b4b4;background:#fff7f7}
+.foot{margin-top:36px;font-size:12px;color:var(--sub)}
+@media(max-width:820px){.cols,.qa,.grid{grid-template-columns:1fr}.cols,.lay,.mat,.fig{margin-left:0}.journey{grid-template-columns:repeat(2,minmax(0,1fr))}.sh .q{margin-left:0;width:100%}}
+@media print{body{background:#fff}.slide,.card{break-inside:avoid}.mat details{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">팀 공명 · 실전 AX 프로젝트 · AX 크리에이티브 · 12/18(금) 최종 발표</div>
+  <h1>공명 최종 피칭 흐름 · 장표별 자료</h1>
+  <p class="lead">민주 님이 적은 흐름(전통이 사라진다 → 현장에 물었다 → 현황으로 페인 포인트 → 공명 → 기능 3개 → 연결 → 여정 → 시연 → What if)을 따랐습니다. 숫자·문장은 GitHub main(<code>kimjoju522/llm-02-p2-team04</code>, 1d5f6f4)에 있는 것만 썼습니다.</p>
+  <div class="thread"><b>한 줄 줄거리</b>전통이 사라지고 있다 → 현장도 그렇게 느끼는지 물었다 → 대구에서 페인 포인트 3개를 찾았다 → 공명이 셋을 하나씩 푼다 → 이제 알릴 사람이 생겼다</div>
+
+  <div class="box"><b class="h">이번에 바뀐 것</b>
+    <ul>
+      <li>Why를 민주 님 흐름대로 4장으로 다시 짰어요: <b>사라진다(기사) → 현장에 물었다(메일 캡처) → 현황 → 페인 포인트 3개</b>.</li>
+      <li>What을 5장으로 늘렸어요: <b>공명입니다 → 공명 소개 → 기능 3개 → 페인 포인트↔기능 연결 그림 → 사용자 여정</b>. 그래서 시간 배분을 Why 4:30 · What 5 · How 5 · What if 4:30 · 여유 1로 바꿨어요.</li>
+      <li>How 첫 줄의 흐름도는 What 9번 여정 장과 겹쳐서 "들어가는 말"로 바꿨어요. 시연 장면은 그대로예요.</li>
+      <li>AI 흐름 원페이지와 어긋났던 곳을 고쳤어요: 에이전트 수를 세지 않음, 규정은 환불·KC·성인 인증, 대조 칸은 날짜·장소·금액·정원 4칸, 보유자 확인은 클래스만, 카드뉴스는 클래스 8장·굿즈 6장.</li>
+      <li>하향주는 main 기준 문구 "다시 빚을 준비 중 · 2027년 재개 예고"를 씁니다.</li>
+    </ul>
+  </div>
+
+  <div class="chips">
+    <div class="chip"><b>발표</b> 20분 + 질의응답 10분</div>
+    <div class="chip"><b>발표자</b> 혼자 (오민주)</div>
+    <div class="chip"><b>주인공</b> 담당자</div>
+    <div class="chip"><b>장표</b> 16장 + 시연 영상</div>
+    <div class="chip"><b>양식</b> 03_디자인/발표양식/공명_발표양식.pptx</div>
+  </div>
+
+  <div class="bar">
+    <div style="flex:4.5;background:var(--why)"><strong>4:30</strong><span>Why · 1~4</span></div>
+    <div style="flex:5;background:var(--what)"><strong>5:00</strong><span>What · 5~9</span></div>
+    <div style="flex:5;background:var(--how)"><strong>5:00</strong><span>How · 10 시연</span></div>
+    <div style="flex:4.5;background:var(--whatif)"><strong>4:30</strong><span>What if · 11~16</span></div>
+    <div style="flex:1;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#f1f1f1 6px,#f1f1f1 12px)"><strong>1</strong><span>여유</span></div>
+  </div>
+  <p class="barnote">멘토 기준은 4·3·8·5분이에요. 우리는 What에 기능 연결과 여정을 보여 주려고 2분을 더 쓰고, 시연은 영상 5분으로 줄였어요.</p>
+
+  <div id="stages"></div>
+
+  <h2>예상 질문과 한 줄 답</h2>
+  <div class="qa" id="qa"></div>
+
+  <h2>준비할 것</h2>
+  <div class="grid">
+    <div class="card w"><h3>장표에 넣을 이미지 (main 밖)</h3><ul>
+      <li>1번: 기사 캡처 (매일신문 천왕메기 기사, 하향주 관련 화면)</li>
+      <li>2번: 연합회·전수교육관에 보낸 메일 발송 화면 캡처</li>
+      <li>12번: H3 캡처 3장 (Supabase Storage <code>measurements/h3/</code>에서 받기)</li>
+    </ul></div>
+    <div class="card"><h3>답을 기다리는 것</h3><ul>
+      <li>메일 답이 오면 2번 장에 "현장의 말" 한 줄 넣기</li>
+      <li>13번 사용 확인 결과 (12/15 뒤)</li>
+      <li>H1 손 실측 (지금은 팀 경험값)</li>
+    </ul></div>
+    <div class="card"><h3>혼자 발표할 때 역할</h3><ul>
+      <li>실시간 질의응답 글 답변: 발표하지 않는 팀원</li>
+      <li>시연 영상 재생·백업: 팀원 1명</li>
+      <li>기술 질문 → 원현희·신민지 / 근거 질문 → 이예진</li>
+    </ul></div>
+  </div>
+
+  <p class="foot">기준: 멘토 자료 「문제 정의와 4MAT 발표」 · 「실전 AX 프로젝트 가이드」 / 근거는 GitHub main(origin/main 1d5f6f4) 경로 / 구조는 「공명 매니저 웹 AI 흐름 점검」 원페이지와 맞춤</p>
+</div>
+
+<script>
+{
+const S=[
+{k:'why',tag:'Why',min:'4분 30초',q:'우리의 전통이 사라지고 있습니다',slides:[
+ {no:1,ti:'우리의 전통이 사라지고 있습니다',tm:'1:00',lay:'03 챕터 구분 (검은 화면) → 기사 캡처 2~3장을 겹쳐 띄움',
+  show:['큰 글씨: 우리의 전통이 사라지고 있습니다','기사·화면 캡처 ① 하향주: 2020년 봄 생산 중단 → 지금은 다시 빚을 준비 중 · 2027년 재개 예고','② 천왕메기 보유자: "지정해 놓고 끝" (매일신문 2024-11)','③ 조각장: 대구에 전승교육사 0명 (국가유산청, 2026-10-31 현재)','아래 한 줄: 저희는 여기서 문제를 처음 포착했습니다'],
+  say:'"4대째 이어 온 대구의 술, 하향주는 2020년에 멈췄고 지금 다시 빚을 준비하고 있습니다. 한 보유자는 \'지정해 놓고 끝\'이라고 말합니다. 대구의 조각장에는 다음을 이을 전승교육사가 한 명도 없습니다. 저희는 이 장면들에서 문제를 처음 포착했습니다."',
+  mat:[['하향주 팀 기준 문구 (2020년 봄 생산 중단 · 재개·판매 준비 중 · 2027년 재개 예고)','supabase/migrations/20261213110000_hahyang_story_preparing.sql'],['4대째','app/user/goods/detail.js (향 HYANG)'],['천왕메기 보유자 김수기 "지정해 놓고 끝", 지원이 열악','research/2030_전통문화예술_수요조사.md 7장 (매일신문 2024-11-03 링크)'],['조각장 대구 전승교육사 0명','supabase/migrations/20261213010100_research_a_why.sql r-a10'],['⚠ 대구 공개행사 지원 예산 감소(r-a08)는 main에 "미검증"이라 장표에 쓰지 않음','research_a_why.sql r-a08']]},
+ {no:2,ti:'현장에 계신 분들도 그렇게 느끼실까요',tm:'0:50',lay:'04 프로젝트 소개 (왼쪽 큰 캡처 + 오른쪽 3줄)',isNew:1,
+  show:['왼쪽: 연합회·전수교육관에 보낸 메일 발송 화면 캡처','오른쪽 우리가 물은 것: 체험 참여 인원과 연령 · 신청 방법 · 굿즈 유무 · 지금 겪는 어려움','오른쪽 물은 방식: 해결책보다 어려움을 먼저 듣고, 우리 가설과 다른 점을 확인','상태 딱지: 답을 기다리는 중 (답이 오면 "현장의 말" 한 줄로 바꿈)'],
+  say:'"기사만 보고 판단하고 싶지 않았습니다. 그래서 현장에 계신 분들께 직접 물었습니다. 지금 답을 기다리고 있고, 그동안은 공개된 현황으로 하나씩 확인했습니다."',
+  mat:[['메일 발송 캡처','민주 님 캡처 (main 밖)'],['물은 내용과 목적 (가설과 다른 어려움을 듣는 것)','공명_인터뷰요청_메일초안.md (로컬, main 밖)'],['담당자 인터뷰 결과','main에 없음 → "답을 기다리는 중"으로 표시']]},
+ {no:3,ti:'현황을 보니, 체험은 있는데 닿지 않습니다',tm:'1:10',lay:'05 배경 · 문제 정의 (숫자 3칸)',
+  show:['01 체험은 이미 있다: 전수교육관 주말 무료 체험 연 6회 · 정원 22명 · 공지는 약 2주 전','02 알리는 사람은 한 명: 기획·운영·홍보를 문화예술교육사 1명이 12종목','03 2030에겐 안 보인다: 20대 전통예술 관람률 0.5% · 19~39세 검색 지수 도자기 원데이 75.19 vs 조각장 0.09','아래 작은 줄: 교육관 인스타 990명 · 2026년 모집 글 8건 · 종목별 채널 없음'],
+  say:'"체험이 없는 게 아니었습니다. 전수교육관은 이미 무료 체험을 엽니다. 그런데 12종목의 기획부터 홍보까지 한 사람이 맡고, 20대의 전통예술 관람률은 0.5%입니다."',
+  mat:[['연 6회 · 정원 22명 · 0원 · 공지 약 2주 전 · 교육사 1명이 12종목','research/대구_장인_체험판매_현황.md 요약'],['관람률 20대 0.5% · 30대 1.1%','research_a_why.sql r-a03'],['검색 지수 도자기 원데이 75.19 · 조각장 0.090 등 (네이버 데이터랩, 19~39세)','research_a_why.sql r-a04'],['인스타 990명 · 모집 글 8건 · 종목별 채널 없음','research_a_why.sql r-a05'],['참고: 대구는 무형유산 뉴스의 2.9%, 17개 시·도 중 14위','research/대구_무형유산_선호도조사.md 요약']]},
+ {no:4,ti:'대구에서 찾은 페인 포인트 3가지',tm:'1:30',lay:'05 배경 · 문제 정의 (3칸) + 위에 D-01 한 문장',isNew:1,
+  show:['맨 위 한 문장 (D-01): 대구 무형유산이 있는데도 2030에게 닿지 않는다','P1 체험이 2030에게 보이지 않는다: 공지는 늦고 정보는 짧다','P2 2030이 가질 거리가 없다: 장인 상품은 이미 아는 사람 기준이고, 다른 지역도 출시 뒤 알리는 일이 약했다','P3 알리는 사람이 한 명뿐이다: 1명이 12종목, 한 건 만드는 데 160~190분 (팀 경험값)','아래 누가: 대구 무형유산 체험·홍보 담당자'],
+  say:'"그래서 저희는 문제를 이렇게 정리했습니다. 대구 무형유산이 있는데도 2030에게 닿지 않는다. 그 안에 페인 포인트가 세 개 있습니다."',
+  mat:[['D-01 문제 정의 한 문장','docs/결정_기록_2026-12-13.md'],['"체험은 적고, 공지는 늦고, 상품은 이미 아는 사람 기준이다"','research/대구_장인_체험판매_현황.md 요약 [해석]'],['고와예·통영 "출시 뒤 알리고 파는 일이 약했다"','research/부산통영_원인분석.md 5장'],['160~190분 (글 40 · 디자인 90~120 · 검토 30, 팀 경험값)','supabase/migrations/20261213060100_measurements_h_time.sql']]}
+]},
+{k:'what',tag:'What',min:'5분',q:'그래서 만든 것, 공명',slides:[
+ {no:5,ti:'이 페인 포인트를 풀기 위해 만든 것, 공명입니다',tm:'0:30',lay:'03 챕터 구분 (로고 크게)',isNew:1,
+  show:['로고 크게: 공명 共鳴','작은 줄: 팀 공명 6명 (오민주 · 김승희 · 원현희 · 양유현 · 이예진 · 신민지)'],
+  say:'"이 세 가지를 풀기 위해 저희가 만든 것, 공명입니다."',
+  mat:[['로고','03_디자인/로고/공명_共鳴_로고_투명배경.png'],['팀원','README (팀원별 역할)']]},
+ {no:6,ti:'공명은 담당자를 돕는 기획·마케팅 컨설턴트입니다',tm:'1:00',lay:'04 프로젝트 소개',
+  show:['큰 문장: 담당자가 사실만 넣으면, AI가 2030용 상세페이지와 카드뉴스 초안을 만들고, 사람이 확인해 올립니다','두 개의 웹: 담당자는 운영 매니저 웹 (AI는 여기에만) · 2030은 사용자 웹 (AI 없음)','원칙: 사실은 사람이, 글은 AI가, 규정은 자동으로','이름의 뜻: 보유자의 소리가 2030에게 울리고, 반응이 다시 보유자에게 돌아온다'],
+  say:'"공명은 담당자 대신 판단하지 않습니다. 담당자가 정한 사실을 2030의 언어로 바꿔 주는 컨설턴트입니다."',
+  mat:[['원칙 · 두 웹 구조','공명 AI 흐름 점검 원페이지 1장 / 기획안 5-1'],['7종목 한 줄 설명','app/manager/index.html HEASY'],['울림이 캐릭터','03_디자인/울림이 캐릭터/']]},
+ {no:7,ti:'고객에게 드리는 핵심 기능 3개',tm:'1:00',lay:'06 웹 · 서비스 소개 (3칸, 칸마다 결과물 이미지)',
+  show:['① 원데이 클래스: 개설 기획안 → 2030이 신청하는 상세페이지가 디자인까지 자동','② 굿즈 상세페이지: 양식의 \'AI 작성\' 칸만 AI가, 가격·재고는 담당자가','③ 마케팅 캐러셀: 인스타 카드뉴스 (클래스 8장 · 굿즈 6장) + 본문 + 해시태그','칸마다 예시 이미지 한 장'],
+  say:'"공명은 담당자에게 세 가지를 드립니다. 클래스를 열고, 굿즈를 소개하고, 그걸 인스타로 알리는 일입니다."',
+  mat:[['기능 3개와 맡는 일꾼 (발표에서는 수를 세지 않음, D-07)','agents/README.md'],['예시 ① 개설 기획안 7종목 완성본','one-day-class/plans/조각장-기획안.html 외 6개'],['예시 ② 굿즈 이미지','app/user/goods/*.webp · 03_디자인/굿즈 상품 이미지/'],['예시 ③ 카드뉴스 (캐러셀 양식 굿즈 6장 · 클래스 8장)','03_디자인/굿즈 인스타 마케팅/ · app/manager/index.html 805행']]},
+ {no:8,ti:'페인 포인트 하나에 기능 하나',tm:'1:00',lay:'05 배경 · 문제 정의 (왼쪽 P1~P3 → 오른쪽 기능 ①~③, 화살표로 연결)',isNew:1,fig:'map',
+  show:['P1 체험이 안 보인다 → ① 원데이 클래스: 2030이 보고 바로 신청하는 상세페이지','P2 가질 거리가 없다 → ② 굿즈 상세페이지: 대구 무형유산을 손에 쥐는 접점','P3 알리는 사람이 한 명 → ③ 마케팅 캐러셀: 확정된 값으로 카드뉴스를 바로','아래 공통 띠: 세 기능 모두 "사실은 사람이, 글은 AI가, 규정은 자동으로"'],
+  say:'"4번 장의 페인 포인트 세 개를 그대로 가져왔습니다. 하나에 기능 하나씩 답합니다."',
+  mat:[['기능 ↔ 원인 대응','기획안 3-1 (원인 → 해결방안 표)'],['원칙','공명 AI 흐름 점검 원페이지']]},
+ {no:9,ti:'담당자와 2030의 여정, 이렇게 함께 풉니다',tm:'1:30',lay:'07 과정 · 일정 (두 줄 여정, 위 담당자 · 아래 2030)',isNew:1,fig:'journey',
+  show:['담당자 여정: ① 사실 값 넣기 → ② AI 초안 → ③ 사실 값 대조 · 고치기 → ④ 보유자 확인 종이 (클래스만) → ⑤ 게시 승인 → ⑥ 손님 응대','2030 여정: 인스타 · 전생 테스트 → 홈 · 종목 → 클래스 신청 · 굿즈 → (신청이 담당자 손님 응대로)','여정 위에 P1·P2·P3 딱지: 어느 단계에서 어떤 페인 포인트가 풀리는지','되돌아오는 길: 성과·통계 → 다음 카드뉴스 주제와 클래스 기획'],
+  say:'"담당자가 사실만 넣으면, 2030이 보는 곳까지 한 흐름으로 이어집니다. 그리고 2030의 반응이 다시 담당자에게 돌아옵니다. 이것이 저희가 대구에서 포착한 문제를 푸는 방식입니다."',
+  mat:[['넣기 → AI 초안 → 확인·고치기 → 올리기 → 손님 응대, 되돌아오는 길','공명 AI 흐름 점검 원페이지 1·2장 / 기획안 6-1'],['대조 칸 날짜·장소·금액·정원 · 날짜·금액은 코드가 먼저','agents/README.md 4 사실 확인 · 자료조사 H3'],['규정 문구 환불·KC·성인 인증','supabase/migrations/20261213030500_research_policies_ulimi_values.sql · app/user/policy.js'],['보유자 확인은 클래스만 (굿즈 상세·테스트 캐러셀은 건너뜀)','공명 AI 흐름 점검 원페이지 2장'],['2030 쪽 흐름','기획안 6-2 · app/user/past-life/']]}
+]},
+{k:'how',tag:'How',min:'5분',q:'담당자가 조각장 은반지 클래스를 여는 날',how:1},
+{k:'whatif',tag:'What if',min:'4분 30초',q:'써 보니 이렇게 달라졌다',slides:[
+ {no:11,ti:'세 시간이 몇 분으로',tm:'0:50',lay:'03 챕터 (검은 화면 큰 숫자)',
+  show:['큰 숫자: 160~190분 → 4~7분 (팀 경험값)','작은 줄: AI 생성 자체는 실측 17.8~24.0초 (3회)','4번 장 P3과 같은 색으로 표시해 "그 페인 포인트가 줄었다"를 보여 줌'],
+  say:'"4번 장에서 말한 세 시간을 다시 봅니다. 사람이 다듬는 시간까지 넣어도 몇 분이고, AI가 만드는 시간만 재면 20초 안팎이었습니다."',
+  mat:[['H2 실측 24.0 · 21.6 · 17.8초','supabase/migrations/20261213060100_measurements_h_time.sql'],['H1·H2 팀 경험값, H1 손 실측은 비어 있음','같은 파일']]},
+ {no:12,ti:'잡은 것과 놓친 것',tm:'0:50',lay:'05 배경 (2칸: 전 / 후)',
+  show:['잡은 것: "1인 35,000원" → "1인 50,000원 (재료비 포함)", 입력한 값과 달라 표시됨','놓친 것: "대구시 무형문화재 소목장" → "국가무형유산 소목장 보유자(대구)", 지정 상태는 대조 칸에 없었음','고친 것: 다음 개선으로 지정 상태를 대조에 추가'],
+  say:'"사실을 AI에 맡기지 않는다는 원칙이 실제로 작동했는지 보여 드립니다. 잡은 것과 놓친 것을 같이 보여 드리고, 놓친 것에서 다음 규칙이 나왔습니다."',
+  mat:[['H3 두 건','measurements_h_time.sql (H3 행)'],['캡처 h3-price-before · after · somokjang-card3','Supabase Storage (레포 밖)'],['시연에서 가격 장면을 뺐기 때문에, 8·9번 장의 "사실은 사람이"를 증명하는 장은 이 장뿐임','—']]},
+ {no:13,ti:'써 본 사람들의 반응',tm:'0:50',lay:'05 배경 (2칸: 실제 사용자 / 동료 모의)',
+  show:['왼쪽 실제 사용자 확인 / 오른쪽 동료 모의 테스트 (칸을 나눠 표시)','담당자 쪽: 작업 시간 · 막힌 곳 · 수정 요청 수','2030 쪽: 신청 의향 · 사용 전·후 "7개 중 아는 종목 수"'],
+  say:'"실제 사용자와 동료 모의 테스트를 나눠서 말씀드리겠습니다."',
+  mat:[['사용 확인 결과','main에 아직 없음 (12/15 뒤 채움)'],['전생 테스트 결과·공유·아는 종목 수 기록','supabase/migrations/20261210153000_quiz_logs_result_type.sql · 20261212110100_share_logs_known_items.sql']]},
+ {no:14,ti:'바꾼 것과 아직 못 한 것',tm:'0:50',lay:'05 배경 (왼쪽 바꾼 것 / 오른쪽 못 한 것 → 다음에 할 일)',
+  show:['바꾼 것: 문서마다 달랐던 에이전트 구성을 기능 기준으로 통일 (주요 기능 3개 + 사실 값 확인 + 울림이) · "장인" → "무형유산 보유자" · 판매 화면 사진은 공공누리 제1유형만','못 한 것 → 다음: 실제 담당자 테스트 전 → 메일 답·사용 확인 / 시간은 팀 경험값 → 손 실측 / 가격·날짜는 시연용 가상 값, 결제 연결 전 → 실제 클래스와 확정 / 지정 상태 대조 없음 → 규칙 추가'],
+  say:'"만들면서 바꾼 것은 대부분 사실과 권리를 지키려는 것이었습니다. 아직 못 한 것도 다음에 할 일과 짝을 지어 두었습니다."',
+  mat:[['D-07 발표용 묶음','docs/결정_기록_2026-12-13.md · agents/README.md'],['용어·이름','supabase/migrations/20261213110500_holder_not_jangin.sql · 20261213110400_maker_no_holder_names.sql'],['시연용 가상 값 (D-15)','supabase/migrations/20261213080000_decisions_d22_demo_values.sql']]},
+ {no:15,ti:'만드는 것보다, 계속 알리는 것',tm:'0:30',lay:'07 과정 · 일정 (탐색 → 기획 → 구현 → 확장)',
+  show:['부산 고와예: 누적 1억 200만 원, 2025년 3,200만 원 (+63%), 그러나 SNS 중단','"상품을 만드는 일보다 출시 뒤 알리고 파는 일이 약했다" → 공명이 맡는 자리','다음 단계: 손 7종목에서 검증한 뒤 넓히기'],
+  say:'"고와예는 상품을 만들었지만 계속 알리는 체계가 약했습니다. 공명은 바로 그 자리를 맡습니다."',
+  mat:[['고와예 판정·숫자','research/부산통영_성공실패_판정.md'],['발표 문장과 쓰면 안 되는 말','research/부산통영_원인분석.md 5장'],['⚠ 수수료·지원사업 수익은 main에 없음 → 발표에서 뺌','—']]},
+ {no:16,ti:'함께 울리는, 공명',tm:'0:40',lay:'08 마무리 · Q&A',
+  show:['1번 장의 첫 문장을 다시: 우리의 전통이 사라지고 있습니다','"빚는 사람이 손을 놓으면 맛도 함께 사라집니다."','"보유자는 다시 빚을 준비하고 있습니다. 이제, 알릴 사람도 있습니다."','함께 울리는, 공명 · 팀 공명 · GitHub 주소'],
+  say:'"보유자의 소리가 2030에게 울리고, 그 반응이 다시 보유자에게 돌아오는 것. 그게 공명입니다. 감사합니다."',
+  mat:[['클로징 문장','app/user/goods/detail.js (향 HYANG 「멈췄다가, 다시」)'],['하향주 문구','20261213110000_hahyang_story_preparing.sql'],['마무리 레이아웃','03_디자인/발표양식/공명_발표양식.pptx 08']]}
+]}];
+
+const HOW=[['들어가는 말','"방금 본 여정을, 담당자 ○○씨의 하루로 보여 드리겠습니다" (9번 장과 이어짐)','0:20'],['① 사실 값 넣기','날짜·장소·정원·참가비만 칸에 넣는다','0:20'],['② 기획안 → 상세페이지 자동','기획안이 2030이 보는 상세페이지로 바로 디자인된다','1:10'],['③ 캐러셀 초안','같은 확정 값으로 카드뉴스가 나온다','0:30'],['④ 확인 종이 → 승인','보유자는 종이 한 장, 담당자는 버튼 한 번','0:40'],['⑤ 사용자 웹·인스타 반영','승인한 것만 올라간다 (인스타 버튼은 누르지 않고 위치만 보여 줌)','0:30'],['⑥ 2030 쪽','전생 테스트 → "클래스 신청하기" → 매니저 웹 손님 응대에 신청 도착','1:20'],['이어 주는 말','"세 시간 가까이 걸리던 일이 몇 분으로 줄었습니다"','0:10']];
+
+const QA=[['현장 담당자에게 직접 물어봤나요?','메일로 요청했고 답을 기다리는 중입니다 (2번 장). 그동안 교육관 공개 자료(1명이 12종목 담당)와 대리 사용자 테스트로 먼저 확인했습니다.'],['그냥 ChatGPT 쓰면 되지 않나요?','날짜·장소·금액·정원은 담당자가 넣은 값을 코드가 먼저 대조해 AI가 바꾸지 못하고, 규정 문구·보유자 확인·게시·손님 응대까지 한 흐름으로 이어집니다 (9번 장).'],['AI가 틀린 말을 쓰면요?','AI는 초안만 씁니다. 입력값과 다른 숫자는 표시되고, 담당자가 승인해야만 올라갑니다. 놓친 사례(소목장 지정 상태)도 공개하고 규칙을 더합니다 (12번 장).'],['사실 확인은 AI인가요, 규칙인가요?','날짜·금액은 코드(규칙)가 먼저 대조하고, 사실 확인 일꾼이 문장을 한 번 더 보고, 마지막은 담당자가 확인합니다.'],['하향주는 술인데 어떻게 다루나요?','지금은 술 빚기 클래스를 열지 않고, 굿즈 향 HYANG은 기획 예시로만 보여 줍니다. 팔게 되면 성인 인증과 국세청 고시를 따릅니다.'],['왜 손 7종목부터인가요?','결과물이 손에 남아 체험과 굿즈로 바꾸기 쉽고, 7종목 중 4개는 19~39세 검색 지수가 1에도 못 미쳐 알릴 필요가 가장 큽니다.']];
+
+const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const fig={
+ map:`<div class="fig"><div class="cap">그림 미리보기 (장표에서는 화살표 도형으로)</div><div class="map">
+  <div class="pp"><b>P1 체험이 안 보인다</b>공지는 늦고 정보는 짧다</div><div class="arr">→</div><div class="fn"><b>① 원데이 클래스</b>보고 바로 신청하는 상세페이지</div>
+  <div class="pp"><b>P2 가질 거리가 없다</b>상품은 아는 사람 기준</div><div class="arr">→</div><div class="fn"><b>② 굿즈 상세페이지</b>손에 쥐는 접점</div>
+  <div class="pp"><b>P3 알리는 사람이 한 명</b>1명이 12종목 · 한 건 3시간</div><div class="arr">→</div><div class="fn"><b>③ 마케팅 캐러셀</b>확정 값으로 카드뉴스 바로</div></div></div>`,
+ journey:`<div class="fig"><div class="cap">그림 미리보기 (분홍 = AI 초안, 노랑 = 담당자 승인, 빨간 글씨 = 풀리는 페인 포인트)</div>
+  <div class="lane">담당자 · 운영 매니저 웹</div><div class="journey">
+  <div><b>① 사실 값 넣기</b>날짜·장소·정원·참가비</div><div class="ai"><b>② AI 초안</b>기획안·상세·카드뉴스<br><em>P3</em></div><div><b>③ 대조·고치기</b>4칸 대조, 틀린 곳만</div><div><b>④ 보유자 확인</b>종이 한 장 (클래스만)</div><div class="ok"><b>⑤ 게시 승인</b>버튼 한 번</div><div><b>⑥ 손님 응대</b>신청·주문·문의</div></div>
+  <div class="lane">2030 · 사용자 웹</div><div class="journey">
+  <div><b>인스타</b>카드뉴스<br><em>P3</em></div><div><b>전생 테스트</b>결과 종목</div><div><b>홈 · 종목</b>7종목 소개</div><div><b>클래스 신청</b>상세페이지<br><em>P1</em></div><div><b>굿즈</b>굿즈 상세<br><em>P2</em></div><div><b>→ 담당자에게</b>손님 응대로 도착</div></div>
+  <div class="lane">되돌아오는 길: 성과·통계 → 다음 카드뉴스 주제와 클래스 기획</div></div>`};
+
+const slide=s=>`<div class="slide"><div class="top"><span class="no">${s.no}</span><span class="ti">${s.ti}${s.isNew?'<span class="new">새로</span>':''}</span><span class="tm">${s.tm}</span></div>
+ <div class="lay">템플릿 레이아웃 · ${s.lay}</div>
+ <div class="cols"><div><h4>화면에 올릴 것</h4>${li(s.show)}</div><div><h4>말할 것</h4><p class="say" style="margin:0">${s.say}</p></div></div>
+ ${s.fig?fig[s.fig]:''}
+ <div class="mat"><details><summary>자료 (main 경로)</summary><table>${s.mat.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td></tr>`).join('')}</table></details></div></div>`;
+
+const stage=g=>`<section class="stage ${g.k}"><div class="sh"><span class="tag">${g.tag}</span><span class="min">${g.min}</span><span class="q">${g.q}</span></div>`+
+ (g.how?`<p class="note">10번 · 편집한 시연 영상을 틀고 말로 설명합니다. 영상에 ①~⑥ 장면 번호 자막, 생성 대기는 잘라 배속. 시연 값(은반지 50,000원 · 120분 · 2027-01-17 14:00 · 정원 6명)은 D-15 시연용 가상 값입니다.</p><table><tr><th>장면</th><th>말할 것</th><th>시간</th></tr>${HOW.map(h=>`<tr><td><b>${h[0]}</b></td><td>${h[1]}</td><td class="s">${h[2]}</td></tr>`).join('')}</table>`:g.slides.map(slide).join(''))+'</section>';
+
+document.getElementById('stages').innerHTML=S.map(stage).join('');
+document.getElementById('qa').innerHTML=QA.map(q=>`<div><b>${q[0]}</b>${q[1]}</div>`).join('');
+}
+</script>
+</body>
+</html>

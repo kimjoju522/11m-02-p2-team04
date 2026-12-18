@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공명 · BM 한 장 (1차피칭 덱 스타일)</title>
+<style>
+/* 1차피칭.html 덱과 같은 토큰·글씨체 */
+:root{color-scheme:light;--ink:#111;--sub:#666;--line:#d9d9d9;--pale:#f4f4f2;
+--you:#ffe45c;--ai:#3b82f6;--rule:#9a9a9a;--hot:#e0322b;--ok:#1f9d55;
+--serif:"Noto Serif KR","AppleMyungjo","Nanum Myeongjo","Batang",serif;
+--sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#2a2a2a;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink);word-break:keep-all;line-break:strict;display:flex;align-items:center;justify-content:center}
+.slide{flex:none;width:1280px;height:720px;position:relative;background:#fff;padding:56px 72px 60px;overflow:hidden;transform-origin:center}
+.eb{font-size:11px;letter-spacing:.14em;color:#888;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px;display:flex;justify-content:space-between}
+.ft{position:absolute;left:72px;right:72px;bottom:22px;font-size:10.5px;color:#999;letter-spacing:.08em;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
+h2{font-family:var(--serif);font-weight:500;font-size:36px;line-height:1.3;letter-spacing:-.01em;margin-bottom:6px}
+.lede{font-size:15.5px;color:var(--sub);margin-bottom:16px;line-height:1.5}
+.lede .k{color:var(--hot);font-weight:700;margin-right:10px}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 11px;border:1.5px solid #111;background:#fff}
+.chip.p{background:#111;color:#fff}
+.chip.y{background:var(--you);border-color:#d7b900}
+.chip.g{background:#eee;border-color:var(--rule);color:#555}
+
+.main{display:grid;grid-template-columns:1.62fr 1fr;gap:22px}
+.pn{border-top:3px solid #111;padding-top:10px}
+.ph{font-size:14px;color:#666;margin-bottom:12px}.ph b{font-size:17px;color:#111;margin-right:8px}
+
+/* ① 돈의 흐름 */
+.fl{display:grid;grid-template-columns:150px 78px 136px 38px 1fr;grid-template-rows:repeat(4,46px);row-gap:7px;align-items:stretch}
+.n{border:1.5px solid #111;border-radius:6px;padding:5px 10px;font-size:12.5px;line-height:1.3;color:#555;background:#fff;display:flex;flex-direction:column;justify-content:center}
+.n b{font-size:15.5px;color:#111}
+.n.d{border-style:dashed}
+.ar{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;font-weight:700;color:#666;line-height:1.1}
+.ar i{font-style:normal;font-size:17px;color:#999;font-weight:700}
+.gm{grid-column:3;grid-row:1/5;background:#111;color:#fff;border-radius:10px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.gm .t{font-family:var(--serif);font-size:24px;font-weight:500}
+.gm .s{font-size:11px;letter-spacing:.1em;color:#999}
+.gm .v{font-size:14.5px;font-weight:700;line-height:1.35}
+.gm .v span{color:var(--you)}
+.gm hr{width:80%;border:0;border-top:1px dashed #555}
+.to{grid-column:4;grid-row:1/5;display:flex;flex-direction:column;justify-content:center;gap:58px;align-items:center;font-size:20px;font-weight:800;color:var(--hot)}
+.rv{grid-column:5;grid-row:1/5;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.rv .n{padding:10px 14px;font-size:14px}
+.rv .n b{font-size:19px}
+.rv .n.g{background:#fbe5e3;border-color:var(--hot);border-width:2px}.rv .n.g b{color:var(--hot)}
+.rv .n em{font-style:normal;font-weight:800;color:#111}
+.rv .n.g em{color:var(--hot)}
+.rv .nt{font-size:11.5px;color:#888;padding-left:2px}
+.loop{margin-top:10px;border:2px dashed #999;border-radius:10px;padding:6px 12px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.loop .lp{font-size:17px;font-weight:800;color:var(--hot)}
+
+.flsvg{width:100%;height:auto;display:block}
+/* ② 결제 한 건 */
+.br{display:grid;grid-template-columns:52px 1fr 92px;align-items:center;gap:8px;margin-bottom:7px;font-size:13.5px}
+.br .tr{height:24px;background:#e3e3df;border-radius:5px;position:relative;overflow:hidden}
+.br .tr i{position:absolute;left:0;top:0;bottom:0;background:#8f8f8a}
+.br em{font-style:normal;font-weight:800;text-align:right;font-size:14.5px}
+.br small{font-size:11px;color:#888;font-weight:400}
+.br.hot>span{color:var(--hot);font-weight:800}.br.hot .tr i{background:var(--hot)}.br.hot em{color:var(--hot)}
+.br.bk .tr i{background:#111}.br.gm2 .tr i{background:#555}
+.cl{margin-top:10px;background:#fdecea;outline:2px solid var(--hot);border-radius:10px;padding:10px 14px}
+.cl b{display:block;font-size:17px;line-height:1.4}.cl b span{color:var(--hot)}
+.cl p{font-size:12.5px;color:#555;margin-top:2px}
+
+/* ③ 수익 3단 */
+.rs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.rs>div{border:1.5px solid #111;border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.rs b{font-size:15.5px;display:block}
+.rs p{font-size:12.5px;color:#555;line-height:1.35}
+.rs .chip{flex:none}
+
+/* ④ 확산·재투자 */
+.sp{margin-top:14px;background:#111;color:#fff;border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:14px;font-size:13.5px}
+.sp span{color:var(--you);font-weight:700}
+.sp .dv{width:1px;height:16px;background:#444}
+</style>
+</head>
+<body>
+<section class="slide" id="slide">
+  <div class="eb"><span>BM · 돈의 흐름</span><span>공명 · 수익 구조 2026-12-17 기준</span></div>
+  <h2>결제 한 번이 장인의 맥을 잇습니다</h2>
+  <p class="lede"><span class="k">맥이 끊기면, 역사 하나가 사라집니다</span>공명은 대구시·국가 사업으로 운영하고, 거래에서는 작은 수수료만 받습니다</p>
+
+  <div class="main">
+    <!-- ① 돈의 흐름 -->
+    <div class="pn">
+      <p class="ph"><b>① 돈의 흐름</b>누가 내고, 누구에게 돌아가나</p>
+      <svg class="flsvg" viewBox="0 0 692 266" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard,'Apple SD Gothic Neo','Noto Sans KR',sans-serif" role="img" aria-label="돈의 흐름: 대구시·국가 사업비, 대구 광고주 광고비, 2030 클래스 참가비와 굿즈값이 공명을 거쳐 장인과 보존회로 나뉨">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#231d18"/></marker>
+          <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b8332a"/></marker>
+        </defs>
+        <rect x="16" y="2" width="164" height="52" rx="10" fill="#fbf1d8" stroke="#c9962e" stroke-width="2"/>
+        <rect x="16" y="64" width="164" height="52" rx="10" fill="#efe6f5" stroke="#8a5aa8" stroke-width="2"/>
+        <rect x="16" y="126" width="164" height="52" rx="10" fill="#e1f0e7" stroke="#3e8e63" stroke-width="2"/>
+        <rect x="16" y="188" width="164" height="52" rx="10" fill="#e1eaf7" stroke="#3b6fb6" stroke-width="2"/>
+        <g text-anchor="middle">
+          <text x="98" y="25" font-size="15.5" font-weight="800" fill="#231d18">대구시 · 국가</text>
+          <text x="98" y="44" font-size="11.5" fill="#8a6418">지원사업 · 공모 수주</text>
+          <text x="98" y="87" font-size="15.5" font-weight="800" fill="#231d18">대구 광고주</text>
+          <text x="98" y="106" font-size="11.5" fill="#6c4388">축제 · 관광 · 지역 가게</text>
+          <text x="98" y="149" font-size="15.5" font-weight="800" fill="#231d18">2030 · 클래스</text>
+          <text x="98" y="168" font-size="11.5" fill="#2f6e4c">무형유산 · 대구 로컬</text>
+          <text x="98" y="211" font-size="15.5" font-weight="800" fill="#231d18">2030 · 굿즈</text>
+          <text x="98" y="230" font-size="11.5" fill="#2d5690">굿즈샵 · 전국 온라인</text>
+        </g>
+        <g stroke="#231d18" stroke-width="1.8" fill="none" marker-end="url(#ah)">
+          <path d="M183 28 L262 28"/><path d="M183 90 L262 90"/><path d="M183 152 L262 152"/><path d="M183 214 L262 214"/>
+        </g>
+        <g font-size="12" font-weight="800" text-anchor="middle">
+          <text x="222" y="21" fill="#8a6418">사업비</text>
+          <text x="222" y="83" fill="#6c4388">광고비</text>
+          <text x="222" y="145" fill="#2f6e4c">참가비</text>
+          <text x="222" y="207" fill="#2d5690">굿즈값</text>
+        </g>
+        <rect x="266" y="2" width="160" height="238" rx="14" fill="#231d18"/>
+        <text x="346" y="34" text-anchor="middle" font-size="22" font-weight="800" fill="#f6f1e9">공명</text>
+        <rect x="278" y="48" width="136" height="180" rx="10" fill="#b8332a"/>
+        <g text-anchor="middle">
+          <text x="346" y="70" font-size="11.5" font-weight="700" fill="#ffd9d3">공명이 갖는 것</text>
+          <text x="346" y="96" font-size="15" font-weight="800" fill="#fff">사업비</text>
+          <text x="346" y="117" font-size="15" font-weight="800" fill="#fff">+ 광고비</text>
+          <line x1="292" y1="132" x2="400" y2="132" stroke="#e0756b" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text x="346" y="154" font-size="11.5" fill="#ffd9d3">수수료</text>
+          <text x="346" y="180" font-size="15" font-weight="800" fill="#fff">클래스 5%</text>
+          <text x="346" y="203" font-size="15" font-weight="800" fill="#fff">굿즈 5.5%</text>
+        </g>
+        <g stroke="#231d18" stroke-width="1.8" fill="none" marker-end="url(#ah)">
+          <path d="M429 72 L486 72"/><path d="M429 170 L486 170"/>
+        </g>
+        <rect x="490" y="30" width="200" height="84" rx="12" fill="#e1f0e7" stroke="#3e8e63" stroke-width="2.5"/>
+        <rect x="490" y="128" width="200" height="84" rx="12" fill="#e1eaf7" stroke="#3b6fb6" stroke-width="2.5"/>
+        <g text-anchor="middle">
+          <text x="590" y="66" font-size="21" font-weight="800" fill="#231d18">장인</text>
+          <text x="590" y="92" font-size="13" fill="#2f6e4c">클래스 <tspan font-weight="800">65%</tspan> · 굿즈 <tspan font-weight="800">70%</tspan></text>
+          <text x="590" y="164" font-size="21" font-weight="800" fill="#231d18">보존회</text>
+          <text x="590" y="190" font-size="13" fill="#2d5690">클래스 <tspan font-weight="800">35%</tspan> · 굿즈 <tspan font-weight="800">30%</tspan></text>
+          <text x="590" y="232" font-size="11" fill="#7a6f64">실비·원가와 수수료를 뺀 금액을 나눔</text>
+        </g>
+        <path d="M346 240 L346 254 L6 254 L6 28 L12 28" stroke="#b8332a" stroke-width="1.8" stroke-dasharray="6 4" fill="none" marker-end="url(#ahr)"/>
+        <rect x="56" y="243" width="252" height="22" rx="11" fill="#f6e1dd" stroke="#b8332a" stroke-width="1"/>
+        <text x="182" y="258" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b8332a">클래스·방문자 ↑ → 다음 사업·광고 근거</text>
+      </svg>
+    </div>
+
+    <!-- ② 결제 한 건 -->
+    <div class="pn">
+      <p class="ph"><b>② 결제 한 건</b>클래스 40,000원</p>
+      <div class="br hot"><span>장인</span><div class="tr"><i style="width:100%"></i></div><em>17,420원</em></div>
+      <div class="br gm2"><span>보존회</span><div class="tr"><i style="width:54%"></i></div><em>9,380원</em></div>
+      <div class="br"><span>실비</span><div class="tr"><i style="width:57%"></i></div><em>10,000원</em></div>
+      <div class="br bk"><span>공명</span><div class="tr"><i style="width:11.5%"></i></div><em>2,000원 <small>5%</small></em></div>
+      <div class="br"><span>PG</span><div class="tr"><i style="width:6.9%;background:#c4c4be"></i></div><em>1,200원 <small>약 3%</small></em></div>
+      <div class="cl">
+        <b>이 클래스로 장인께 <span>17,420원</span>이<br>전해집니다</b>
+        <p>참가비의 92%가 장인의 수업과 전승에 쓰입니다</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 공명은 이렇게 법니다 -->
+  <div class="rs">
+    <div><span class="chip p">주수익</span><div><b>대구시 · 국가 사업</b><p>지원사업·공모를 따내 공명을 운영</p></div></div>
+    <div><span class="chip y">보충</span><div><b>대구 로컬 클래스 · 광고</b><p>대구 체험·기술·크리에이터 클래스, 대구 관련 광고</p></div></div>
+    <div><span class="chip g">보조</span><div><b>거래 수수료</b><p>클래스 5% · 굿즈 5.5% · 무료 클래스 0%</p></div></div>
+  </div>
+
+  <!-- ④ 확산 · 재투자 -->
+  <div class="sp"><span>확산</span>손 7개 → 몸·목소리 12개 → 대구 로컬 클래스<i class="dv"></i><span>재투자 약속</span>공명 수익의 일부는 전통과 대구의 로컬 색을 잇는 데 다시 씁니다</div>
+
+  <div class="ft"><span>결제 한 건 금액은 가정 값 · 장인·보존회 비율은 실비·원가와 수수료를 뺀 금액 기준</span><span>BM</span></div>
+</section>
+<script>
+(function(){var s=document.getElementById('slide');function f(){var k=Math.min(innerWidth/1280,innerHeight/720);s.style.transform='scale('+k+')'}addEventListener('resize',f);f()})();
+</script>
+</body>
+</html>

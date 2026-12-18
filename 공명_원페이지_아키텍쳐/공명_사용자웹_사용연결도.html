@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공명 사용자 웹 사용 연결도</title>
+<meta name="claude:search" content="공명 사용자 웹을 사용자가 쓰는 순서대로 모든 화면을 한 장에 이어 그린 사용 연결도(유저 플로우, 사이트맵). 처음 화면에서 종목 소개, 원데이 클래스, 굿즈샵, 전생 테스트로 들어가 신청, 주문, 결제, 문의, 마이페이지까지 화살표로 연결했다. 흑백 바탕에 붉은 강조색, 아래에 대표 흐름과 화면 목록 표가 있다. 위쪽에 인스타그램으로 들어오는 사람과 웹 안에서 쓰는 사람의 길을 나눈 작은 흐름도 두 개가 있다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#666,#a3a3a3);--line:light-dark(#d9d9d9,#333);--soft:light-dark(#f4f4f2,#1b1b1b);--red:light-dark(#c8231b,#ff5c50);--redsoft:light-dark(#fbe9e7,#3a1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+.wrap{max-width:1500px;margin:0 auto;padding:0 20px}
+header{background:#000;color:#fff;padding:36px 0 30px}
+header .wrap{display:grid;gap:10px}
+h1,h2{font-family:"Noto Serif KR",serif;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}
+h2{font-size:clamp(22px,2.6vw,30px);margin:56px 0 8px}
+header p{margin:0;max-width:62ch;color:#dcdcdc;font-size:17px}
+header b{color:#ff6a5e}
+.meta{font-size:13px;color:#a8a8a8}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:22px 0 10px;font-size:14px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:26px;height:14px}
+.lg-gate{border:2px dashed var(--red);background:var(--redsoft)}
+.lg-ext{border:1.5px dashed var(--ink)}
+.lg-back{border-top:2px dashed var(--red);height:0!important}
+figure{margin:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:14px}
+.path{border:1px solid var(--line);border-top:4px solid var(--ink);padding:18px 18px 16px}
+.path h3{margin:0;font-size:20px}
+.who{margin:2px 0 16px;color:var(--mut);font-size:14px}
+.vf{list-style:none;margin:0;padding:0}
+.vf li{display:flex;gap:8px;position:relative}
+.vf li+li{margin-top:24px}
+.vf li+li::before{content:"↓";position:absolute;top:-23px;left:50%;transform:translateX(-50%);color:var(--mut);font-size:15px;line-height:22px}
+.vf b{flex:1;border:1px solid var(--ink);padding:8px 10px;font-size:15px;font-weight:600;background:var(--bg)}
+.vf b small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.vf b.g{border-color:var(--red);color:var(--red);background:var(--redsoft)}
+.vf b.e{border-style:dashed}
+.side{font-size:13.5px;color:var(--mut);margin:14px 0 0}
+.meet{margin:14px 0 0;font-size:15px}
+h2.top{margin-top:36px}
+.map{border:1px solid var(--line);background:var(--bg)}
+.map svg{display:block;width:100%;min-width:1360px;height:auto}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+.flows{display:grid;gap:14px;margin-top:14px}
+.flow{border-top:1px solid var(--line);padding-top:14px}
+.flow h3{margin:0 0 8px;font-size:17px}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.steps span{padding:5px 10px;border:1px solid var(--ink);font-size:14px;background:var(--bg)}
+.steps span.g{border-color:var(--red);color:var(--red);background:var(--redsoft)}
+.steps em{font-style:normal;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td:nth-child(2){color:var(--mut);white-space:nowrap}
+.need{color:var(--red);font-weight:700}
+.notes{margin:12px 0 64px;padding-left:20px}
+.notes li{margin:6px 0;max-width:80ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>공명 사용자 웹, 한 장으로 보는 사용 연결도</h1>
+    <p>사용자는 처음 화면으로도, 인스타 카드뉴스에서 전생 테스트로 바로도 들어옵니다. 둘러보기와 전생 테스트는 로그인 없이 끝까지 갈 수 있고, <b>신청 · 주문 · 문의 · 성인 인증</b> 네 곳에서만 로그인을 거칩니다. 로그인을 마치면 하던 화면으로 바로 돌아옵니다.</p>
+    <div class="meta">gongmyeong-web.vercel.app · 2026-12-14 기준</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2 class="top">사용자는 두 길로 들어옵니다</h2>
+  <div class="two">
+    <section class="path">
+      <h3>인스타그램으로 들어오는 사람</h3>
+      <p class="who">카드뉴스 · 릴스를 보다가, 또는 친구가 공유한 결과를 보고 들어옴. 처음 화면을 거치지 않음</p>
+      <ol class="vf">
+        <li><b class="e">인스타 카드뉴스 · 릴스<small>또는 공유받은 결과 링크</small></b></li>
+        <li><b>전생 테스트<small>내 전생 알아보기</small></b></li>
+        <li><b>6문항 고르기</b></li>
+        <li><b>결과: 나의 전생 장인<small>공유하기 · 다시 하기</small></b></li>
+        <li><b>종목 소개<small>그 장인 이야기 · 클래스 · 굿즈</small></b><b>상품 상세<small>그 장인의 굿즈</small></b></li>
+        <li><b>클래스 신청</b><b>굿즈 주문 · 결제</b></li>
+        <li><b class="g">로그인<small>신청 · 구매할 때만</small></b></li>
+        <li><b>마이페이지<small>신청 · 주문 확인</small></b></li>
+      </ol>
+      <p class="side">결과만 보고 나가도 로그인은 필요 없음. 로고를 누르면 처음 화면으로 가서 오른쪽 길과 합류</p>
+    </section>
+    <section class="path">
+      <h3>웹 안에서 쓰는 사람</h3>
+      <p class="who">주소나 검색, 인스타 프로필 링크로 처음 화면부터 들어와 둘러봄</p>
+      <ol class="vf">
+        <li><b>처음 화면<small>문살 너머 일곱 장인의 방</small></b></li>
+        <li><b>종목 소개<small>장인 방 고르기</small></b><b>원데이 클래스</b><b>굿즈샵</b></li>
+        <li><b>클래스 상세</b><b>상품 상세<small>구성 · 수량 고르기</small></b></li>
+        <li><b>클래스 신청 · 문의</b><b>주문서 · 결제<small>하향주는 성인 인증</small></b></li>
+        <li><b class="g">로그인<small>하던 화면으로 돌아옴</small></b></li>
+        <li><b>마이페이지<small>취소 · 후기 · 문의</small></b></li>
+      </ol>
+      <p class="side">상단 메뉴의 전생 테스트를 누르면 왼쪽 길의 테스트로 넘어감</p>
+    </section>
+  </div>
+  <p class="meet">두 길은 <b>종목 소개 · 상품 상세</b>에서 만나고, 그 뒤 신청 · 구매 · 로그인 · 마이는 똑같습니다. 화면마다 어디로 이어지는지는 아래 전체 연결도에 있습니다.</p>
+
+  <h2>전체 연결도</h2>
+  <div class="legend">
+    <span><i class="lg-gate"></i>로그인해야 들어가는 구역</span>
+    <span><i class="lg-ext"></i>사이트 밖에서 열리는 창 (결제 · 간편 로그인 · 메일)</span>
+    <span><i class="lg-back"></i>되돌아가는 길</span>
+  </div>
+
+  <figure>
+    <div class="map scroll"><svg id="map" viewBox="-240 0 1720 1000" role="img" aria-label="공명 사용자 웹 사용 연결도: 처음 화면에서 종목 소개, 원데이 클래스, 굿즈샵, 전생 테스트로 들어가 상세 화면을 거쳐, 로그인 구역의 클래스 신청, 문의, 주문서, 성인 인증으로 이어지고, 주문은 카드 결제와 주문 완료를 거쳐 마이페이지로, 신청은 바로 마이페이지로 모인다."></svg></div>
+    <figcaption>위 칸은 로그인 없이 쓰는 길, 아래 칸은 계정과 마이페이지입니다. 모든 상세 화면에는 목록으로 돌아가는 ‹ 링크가 있고, 하단(푸터)에서는 어느 화면에서나 약관 · 문의로 갈 수 있습니다. 화면이 좁으면 옆으로 밀어서 보세요.</figcaption>
+  </figure>
+
+  <h2>대표 흐름 다섯 가지</h2>
+  <div class="flows" id="flows"></div>
+
+  <h2>화면 목록</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>화면</th><th>주소</th><th>로그인</th><th>여기서 갈 수 있는 곳</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+
+  <h2>그리면서 알게 된 것</h2>
+  <ul class="notes">
+    <li>로그인 전 화면(처음 화면, 종목, 클래스, 굿즈, 전생 테스트, 로그인 · 가입)은 배포된 사이트를 직접 열어 버튼과 링크를 확인했습니다. 로그인 뒤 화면(신청 폼, 주문서, 결제, 마이페이지)은 실제로 로그인하거나 결제하지 않고 사이트 코드(shop.js)에 적힌 이동 경로로 그렸습니다.</li>
+    <li><b>인스타 모아 보기(#/news)</b> 화면은 주소는 있지만 메뉴나 버튼에서 이어지는 링크를 찾지 못했습니다. 처음 화면의 인스타 영역은 인스타그램(@gg_meon)으로 바로 나갑니다.</li>
+    <li><b>입구가 둘입니다.</b> 처음 화면으로 들어오는 사람 말고도, 인스타 카드뉴스 · 릴스나 친구가 공유한 결과 링크를 타고 전생 테스트로 바로 들어오는 사람이 있습니다. 이 사람들은 처음 화면을 보지 않고 결과 화면의 종목 · 굿즈 버튼으로 사이트에 처음 들어옵니다.</li>
+    <li>상단 메뉴의 <b>전생 테스트</b>는 사용자 웹 안의 별도 페이지(past-life/)로 넘어갑니다. 돌아올 때는 로고나 결과 화면 버튼을 눌러야 합니다.</li>
+    <li>굿즈는 상품 상세에서 <b>구성을 고르지 않고</b> 주문서로 가면 "구성을 먼저 골라 주세요" 화면이 나와 상품으로 돌려보냅니다.</li>
+    <li>결제창에서 취소하거나 실패하면 주문이 자동으로 취소되고 굿즈샵으로 돌아갑니다.</li>
+    <li>찜(♡)은 로그인 없이 이 브라우저에만 저장됩니다. 클래스 알림 받기는 로그인이 필요합니다.</li>
+  </ul>
+</main>
+
+<script>
+{
+const N = [
+  // [id, x, y, h, 제목, 주소, 덧붙임[], 종류]  종류: e = 사이트 밖 창
+  ['home',20,100,190,'처음 화면','#/',['일곱 장인의 방 고르기','클래스 · 굿즈 · 전생 버튼','인스타 @gg_meon ↗','위: 로그인 · 회원가입 · 마이']],
+  ['ext',-232,318,110,'밖에서 들어옴','처음 화면을 안 거침',['','인스타 카드뉴스 · 릴스','공유받은 결과 링크'],'e'],
+  ['past',20,330,60,'전생 테스트','past-life/ (별도 페이지)'],
+  ['quiz',20,430,76,'6문항 → 결과','결과에서 종목 · 굿즈로',['공유 · 다시 하기']],
+  ['policy',20,530,60,'약관 · 정책','#/policy/terms·privacy·refund'],
+  ['items',270,110,76,'종목 소개 (7개)','#/items/:종목',['클래스 · 굿즈가 같이 보임']],
+  ['classes',270,250,60,'원데이 클래스','#/classes · 종목 탭 · ♡찜'],
+  ['goods',270,390,60,'굿즈샵','#/goods · ♡찜'],
+  ['classD',520,250,60,'클래스 상세','#/classes/:id'],
+  ['goodsD',520,390,60,'상품 상세','#/goods/:id · 구성 · 수량'],
+  ['apply',770,160,76,'클래스 신청','#/apply/:id',['인원 · 이름 · 연락처']],
+  ['ask',770,290,60,'문의하기','#/ask/:종류/:대상'],
+  ['order',770,395,60,'주문서','#/order/:id · 배송지'],
+  ['adult',770,516,76,'성인 인증','#/adult/:id',['하향주만 · 1년 유지']],
+  ['pay',1020,395,60,'카드 결제','PortOne 결제창',[],'e'],
+  ['done',1270,395,60,'주문 완료','#/done/:id'],
+  ['signup',20,700,60,'회원가입','#/signup · 약관 동의'],
+  ['login',270,700,60,'로그인','#/login · 이메일'],
+  ['sso',520,700,60,'간편 로그인','카카오 · 네이버 · 구글',[],'e'],
+  ['welcome',770,700,60,'가입 마무리','#/welcome · 닉네임 · 연락처'],
+  ['forgot',270,820,60,'비밀번호 찾기','#/forgot'],
+  ['mail',520,820,60,'메일 속 링크','받은 편지함',[],'e'],
+  ['reset',770,820,60,'새 비밀번호','#/reset → 처음 화면'],
+  ['my',1020,700,270,'마이페이지','#/orders · 창으로 열림',['','신청한 클래스','들은 클래스','주문한 굿즈','','내가 이은 맥','(보유자께 전한 금액)','','로그아웃 → 처음 화면']],
+  ['profile',1270,700,60,'내 정보 고치기','#/profile · 주소 검색'],
+  ['review',1270,775,60,'후기 남기기','들은 클래스만'],
+  ['cancel',1270,850,60,'신청 · 주문 취소','접수 상태일 때'],
+  ['askO',1270,925,60,'이 주문 문의하기','→ 문의하기 (배송)']
+];
+// [경로, 이름표, x, y, 정렬, 종류]  종류: b = 되돌아감, 2 = 양쪽 화살표
+const E = [
+  ['M210,140 H270'],
+  ['M210,280 H270'],
+  ['M210,230 H250 V420 H270'],
+  ['M115,290 V330','로고 ↔ 메뉴',122,314,'start','d'],
+  ['M-42,360 H20','바로',-11,352,'middle'],
+  ['M115,390 V430'],
+  ['M210,446 H228 V160 H270'],
+  ['M210,478 H490 V440 H520','결과에서 굿즈로',350,471,'middle'],
+  ['M460,130 H490 V265 H520'],
+  ['M460,160 H505 V400 H520'],
+  ['M460,280 H520'],
+  ['M460,420 H520'],
+  ['M600,390 V310','직접 만들어 보기',607,355,'start'],
+  ['M710,265 H740 V196 H770','신청하기',734,238,'end'],
+  ['M710,295 H740 V315 H770'],
+  ['M710,400 H750 V328 H770'],
+  ['M710,425 H770','구매하기',740,418,'middle'],
+  ['M710,442 H735 V548 H770','술은 성인 인증',728,522,'end'],
+  ['M770,568 H615 V450','인증 끝 → 상품으로',692,586,'middle','b'],
+  ['M960,425 H1020','결제',990,418,'middle'],
+  ['M1210,425 H1270','완료',1240,418,'middle'],
+  ['M1115,455 V500 H365 V450','취소 · 실패 시',1108,492,'end','b'],
+  ['M960,196 H1470 V672 H1150 V700','신청 접수 → 마이 (담당자가 연락)',1215,189,'middle'],
+  ['M1365,455 V672','주문 내역',1372,560,'start','n'],
+  ['M865,606 V650 H365 V700','로그인 안 했으면 로그인으로 → 마치면 하던 화면으로',615,643,'middle','2'],
+  ['M210,730 H270','',0,0,'','2'],
+  ['M460,730 H520','간편',490,723,'middle'],
+  ['M710,730 H770','첫 가입',740,723,'middle'],
+  ['M960,730 H1020','저장',990,723,'middle'],
+  ['M365,760 V820','잊었어요',372,795,'start'],
+  ['M460,850 H520','링크 받기',490,843,'middle'],
+  ['M710,850 H770','열기',740,843,'middle'],
+  ['M1210,730 H1270'],['M1210,805 H1270'],['M1210,880 H1270'],['M1210,955 H1270']
+];
+const cols = [[-125,'밖에서'],[115,'들어오기'],[365,'둘러보기'],[615,'고르기'],[865,'신청 · 구매 · 문의'],[1115,'결제'],[1365,'완료']];
+
+const red = 'var(--red)', ink = 'currentColor';
+let s = `<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+</defs>
+<g font-size="13" fill="currentColor">
+<text x="-220" y="38" font-size="15" font-weight="700">둘러보기 — 로그인 없이</text>
+${cols.map(([x,t]) => `<text x="${x}" y="80" text-anchor="middle" fill="var(--mut)" font-size="12.5">${t}</text>`).join('')}
+<line x1="-240" y1="620" x2="1480" y2="620" stroke="var(--line)" stroke-width="1.5"/>
+<text x="-220" y="680" font-size="15" font-weight="700">계정 · 마이 — 로그인 후</text>
+<rect x="756" y="146" width="218" height="460" fill="var(--redsoft)" stroke="var(--red)" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="865" y="138" text-anchor="middle" fill="var(--red)" font-weight="700">로그인 필요</text>
+</g>`;
+
+s += '<g fill="none" stroke-linejoin="round">' + E.map(([d,,, ,,k]) => {
+  const back = k === 'b', col = back || k === '2' ? red : ink, m = back || k === '2' ? 'ar' : 'a';
+  return `<path d="${d}" stroke="var(--bg)" stroke-width="7"/><path d="${d}" stroke="${col}" stroke-width="1.6" ${back ? 'stroke-dasharray="6 4"' : ''} ${k === 'n' ? '' : `marker-end="url(#${m})"`} ${k === '2' || k === 'd' ? `marker-start="url(#${m})"` : ''}/>`;
+}).join('') + '</g>';
+
+s += N.map(([id,x,y,h,t,p,sub=[],k]) => {
+  const lines = sub.map((l,i) => `<text x="${x+12}" y="${y+65+i*19}" font-size="12.5" fill="var(--mut)">${l}</text>`).join('');
+  return `<g><rect x="${x}" y="${y}" width="190" height="${h}" fill="var(--bg)" stroke="currentColor" stroke-width="${k ? 1.4 : 1.6}" ${k ? 'stroke-dasharray="5 4"' : ''}/>
+  <text x="${x+12}" y="${y+25}" font-size="15" font-weight="700" fill="currentColor">${t}</text>
+  <text x="${x+12}" y="${y+45}" font-size="12" fill="var(--mut)">${p}</text>${lines}</g>`;
+}).join('');
+
+s += '<g font-size="12" paint-order="stroke" stroke="var(--bg)" stroke-width="5" stroke-linejoin="round">' + E.filter(e => e[1]).map(([,l,x,y,a,k]) => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${k === 'b' || k === '2' ? red : 'currentColor'}">${l}</text>`).join('') + '</g>';
+
+document.getElementById('map').innerHTML = s;
+
+const F = [
+  ['클래스 신청', ['처음 화면','원데이 클래스','클래스 상세','신청하기','!로그인','클래스 신청 (인원 · 이름 · 연락처)','마이 · 신청한 클래스','담당자 연락','참여 후 후기 남기기']],
+  ['굿즈 구매', ['굿즈샵','상품 상세 (구성 · 수량)','구매하기','!로그인','주문서 (배송지)','카드 결제','주문 완료','마이 · 주문한 굿즈']],
+  ['하향주(술) 구매', ['상품 상세','성인 인증하고 구매하기','!로그인','!성인 인증 (휴대폰 본인인증)','상품으로 돌아옴','구매하기','주문서','카드 결제','주문 완료']],
+  ['전생 테스트로 바로 들어오기', ['인스타 카드뉴스 · 릴스 · 공유 링크 (처음 화면을 안 거침)','전생 테스트','6문항','결과','종목 소개 (클래스 · 굿즈 같이 보임) 또는 상품 상세','신청 · 구매 흐름으로']],
+  ['문의', ['클래스 · 상품 · 주문 화면의 문의하기','!로그인','문의하기 (종류가 미리 골라짐)','답변은 문의 화면에서 확인']]
+];
+document.getElementById('flows').innerHTML = F.map(([t, st]) => `<div class="flow"><h3>${t}</h3><div class="steps">${st.map(x => x[0] === '!' ? `<span class="g">${x.slice(1)}</span>` : `<span>${x}</span>`).join('<em>→</em>')}</div></div>`).join('');
+
+const R = [
+  ['처음 화면','#/','','종목 소개, 원데이 클래스, 굿즈샵, 전생 테스트, 로그인 · 회원가입, 인스타(외부)'],
+  ['종목 소개','#/items/:종목','','클래스 상세, 상품 상세, 이전 · 다음 종목, 전생 테스트, 출처 기사(외부)'],
+  ['원데이 클래스','#/classes','','클래스 상세 (종목 탭으로 거르기, 찜)'],
+  ['클래스 상세','#/classes/:id','','클래스 신청, 이 클래스 문의, 종목 소개'],
+  ['굿즈샵','#/goods','','상품 상세 (찜)'],
+  ['상품 상세','#/goods/:id','','주문서, 성인 인증(하향주), 이 상품 문의, 직접 만들어 보기 → 클래스 상세'],
+  ['전생 테스트','past-life/','','밖에서 바로 들어오는 입구. 결과 → 종목 소개 · 상품 상세, 공유, 다시 하기'],
+  ['클래스 신청','#/apply/:id','y','마이 · 신청한 클래스 (마감 · 지난 클래스면 다른 클래스 보기 · 알림 받기)'],
+  ['문의하기','#/ask/:종류/:대상','y','답변을 같은 화면에서 확인'],
+  ['주문서','#/order/:id','y','카드 결제 (구성을 안 골랐으면 상품으로 돌려보냄)'],
+  ['성인 인증','#/adult/:id','y','휴대폰 본인인증 → 상품 상세'],
+  ['카드 결제','PortOne 창','y','주문 완료 / 취소 · 실패하면 주문 취소 후 굿즈샵'],
+  ['주문 완료','#/done/:id','y','마이 · 주문한 굿즈'],
+  ['로그인','#/login','','간편 로그인, 회원가입, 비밀번호 찾기, 하던 화면'],
+  ['회원가입','#/signup','','약관 보기, 로그인, 가입 마무리'],
+  ['비밀번호 찾기','#/forgot','','메일 링크 → 새 비밀번호(#/reset) → 처음 화면'],
+  ['가입 마무리','#/welcome','y','하던 화면'],
+  ['마이페이지','#/orders (창)','y','신청 · 주문 취소, 후기 남기기, 이 주문 문의, 내 정보 고치기, 로그아웃'],
+  ['내 정보 고치기','#/profile','y','저장'],
+  ['약관 · 정책','#/policy/terms · privacy · refund','','문의하기']
+];
+document.getElementById('rows').innerHTML = R.map(([a,b,c,d]) => `<tr><td>${a}</td><td>${b}</td><td>${c ? '<span class="need">필요</span>' : '없이'}</td><td>${d}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

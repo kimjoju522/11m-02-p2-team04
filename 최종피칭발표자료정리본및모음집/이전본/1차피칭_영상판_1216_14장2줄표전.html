@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1차피칭 · 공명</title>
+<meta name="claude:search" content="팀 공명 최종 발표의 1차 피칭 초안 슬라이드입니다. 16대9 장표를 방향키로 넘기고, N으로 발표 대본, O로 전체 보기를 열 수 있습니다. Why에서 문제와 페인 포인트, What에서 공명과 기능 3개, 시연에서 캡처 사진으로 막힘이 풀리는 효과, What if에서 결과와 다음 단계를 보여 줍니다.">
+<style>
+.tw{display:flex;flex-direction:column;gap:16px;margin-top:10px}
+.tw .ln{border-top:3px solid #111;padding-top:10px}
+.tw .lh{font-size:15px;color:#666;margin-bottom:10px}.tw .lh b{font-size:20px;color:#111;margin-right:10px}
+.tw .lr{display:grid;grid-template-columns:repeat(8,1fr);gap:22px;align-items:center}
+.tw .c{display:flex;flex-direction:column;gap:6px;position:relative}
+.tw .c.sp2{grid-column:span 2}
+.tw .c:not(:last-child):not(.x)::after{content:"→";position:absolute;right:-19px;top:50%;transform:translateY(-50%);font-size:18px;color:#999;font-weight:700}
+.tw .n{border:1.5px solid #111;border-radius:6px;padding:9px 11px;font-size:14px;line-height:1.35;color:#555;background:#fff}
+.tw .n b{display:block;font-size:17.5px;color:#111;margin-bottom:1px}
+.tw .n.d{border-style:dashed}
+.tw .n.g{background:#fbe5e3;border-color:var(--hot)}.tw .n.g b{color:var(--hot)}
+.tw .lf{font-size:12.5px;color:#777;margin-top:8px}
+.tw .lf2{font-size:14.5px;color:#777;line-height:1.5;border-left:3px solid #ddd;padding-left:10px}
+.tw-b{font-size:18px;margin-top:16px}
+.tw-h{display:inline-block;margin-left:8px;background:#fff3b0;border-radius:6px;padding:2px 9px;font-size:15px;font-weight:700}
+
+.sg-who{font-size:15px;color:#777;margin-top:6px}
+.sg{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:18px;margin-top:18px}
+.sg-p{background:var(--pale);border-radius:14px;padding:24px 24px 14px}
+.sg-h{font-size:19px;font-weight:800;margin-bottom:22px;display:flex;align-items:center;gap:8px}
+.sg-h span{width:24px;height:24px;border-radius:50%;background:#111;color:#fff;font-size:13px;display:grid;place-items:center}
+.sg-r{margin-bottom:26px}.sg-r>p{font-size:16.5px;margin-bottom:6px}
+.sg-b{display:flex;align-items:center;gap:12px}
+.sg-b .tr{flex:1;position:relative;height:44px;background:#e3e3df;border-radius:6px;overflow:hidden}
+.sg-b .tr i{position:absolute;left:0;top:0;bottom:0;background:#555}
+.sg-b em{font-style:normal;font-weight:800;font-size:30px;width:74px;text-align:right}
+.sg-r.hot .sg-b .tr i{background:var(--hot)}.sg-r.hot .sg-b em{color:var(--hot)}
+.sg-r.hot>p{color:var(--hot);font-weight:800}
+.sg-s{display:flex;height:44px;border-radius:6px;overflow:hidden}
+.sg-s i{display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:800;color:#fff}
+.sg-s .y{background:#111}.sg-s .m{background:#8f8f8a}.sg-s .n{background:var(--hot)}
+.sg-lg{font-size:14px;color:#666;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sg-lg i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-left:6px}
+.sg-lg i.y{background:#111}.sg-lg i.m{background:#8f8f8a}.sg-lg i.n{background:var(--hot)}
+.sg-r2{font-size:20px;font-weight:700;margin-top:24px}
+
+.sv{display:grid;grid-template-columns:1fr;gap:0;margin-top:16px}
+.sv-who{font-size:14px;font-weight:800;margin-bottom:8px}.sv-who small{font-weight:400;color:#888}
+.sv-big{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:8px;margin-bottom:24px}
+.sv-big>div:not(.sv-ar){background:var(--pale);border-radius:12px;padding:24px 30px}
+.sv-big .hot{background:#fdecea;outline:2px solid var(--hot)}
+.sv-n{font-size:84px;font-weight:800;line-height:1.05}.sv-big .hot .sv-n{color:var(--hot)}
+.sv-l{font-size:19px;margin-top:4px}.sv-l small{color:#888}
+.sv-ar{font-size:24px;text-align:center;color:#999}
+.sv-t{width:100%;font-size:18px}.sv-t td,.sv-t th{padding-top:11px;padding-bottom:11px}.sv-t td:first-child{white-space:nowrap;color:#666}
+.sv-r{font-size:19px;margin-top:20px;font-weight:700}
+.sv-cap{font-size:12.5px;font-weight:800;margin-bottom:6px}.sv-cap small{font-weight:400;color:#888}
+.sv-pie{width:100%;aspect-ratio:1520/720;height:auto;margin-bottom:8px;background:#fff}
+.sv-pie img{object-fit:contain}
+
+.nws .nimg{aspect-ratio:1.6;width:100%;border-radius:8px;overflow:hidden;background:#fff;margin-bottom:12px}
+.nws .nimg img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.nws h3{font-size:19px;margin-bottom:6px}
+.nws p{font-size:14px;line-height:1.55}
+.nws p.gr{font-size:11.5px;color:#8a8a8a;margin-top:6px;line-height:1.45}
+
+.rt{display:flex;flex-direction:column;gap:8px;height:100%}
+.rt-top{display:flex;align-items:flex-end;gap:10px;flex:1;min-height:0}
+.rt-top .pf{width:112px;flex:none;display:flex;flex-direction:column;gap:6px}
+.rt-top .pf .shot{width:100%;aspect-ratio:508/1100;height:auto}
+.rt-top .pf .shot img{object-fit:cover;object-position:top}
+.rt-top .to{align-self:center;font-size:24px;color:var(--hot);font-weight:800}
+.rt .pcap{align-self:flex-start;font-size:12px;font-weight:700;background:#111;color:#fff;border-radius:6px;padding:3px 9px;white-space:nowrap}
+.rt-note{flex:1;align-self:center;background:var(--pale);border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.55}
+.rt-note b{display:block;font-size:18px;margin-bottom:6px}
+.rt-note .g{font-size:12.5px;color:#888;margin-top:8px}
+.rt-down{font-size:15px;font-weight:800;color:var(--hot)}
+.rt-mgr{display:flex;flex-direction:column;gap:6px}
+.rt-mgr .shot{width:100%;aspect-ratio:1635/381;height:auto;border-color:var(--hot);border-width:2px}
+.rt-mgr .shot img{object-fit:contain}
+
+.mf-sub{font-size:15.5px;color:#444;margin-top:2px}.mf-sub .chip{margin:0 4px 0 8px}.mf-sub .chip:first-child{margin-left:0}
+.mf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr) 22px) minmax(0,1fr);margin-top:22px;align-items:stretch}
+.mf .c{position:relative;border:2px solid #111;border-radius:12px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:5px;background:#fff;min-height:300px}
+.mf .c.y{border-color:#d7b900;background:#fffbe3}.mf .c.b{border-color:var(--ai);background:#f1f6ff}.mf .c.w{border-color:#111;background:#f4f4f2}
+.mf .c i{font-style:normal;font-size:22px;font-weight:800;line-height:1}
+.mf .c b{font-size:18px}
+.mf .c u{text-decoration:none;font-size:12.5px;font-weight:700;color:#555;line-height:1.4}
+.mf .c p{font-size:14.5px;line-height:1.5;color:#333;flex:1}
+.mf .c .chip{align-self:flex-start;margin:0}
+.mf .a{align-self:center;text-align:center;font-size:20px;font-weight:800;color:var(--hot)}
+.mf-io{display:grid;grid-template-columns:repeat(6,1fr);gap:0 22px;margin-top:12px;font-size:13.5px;line-height:1.45}
+.mf-io>div{border-radius:10px;padding:9px 12px}
+.mf-io .stop{grid-column:2/4;border:2px dashed var(--hot);color:#b4231c;background:#fdf0ef}
+.mf-io .out{grid-column:4/6;background:#111;color:#fff}.mf-io .out span{color:#ffe45c;font-weight:700}
+.mf-io .in{grid-column:6/7;border:2px solid #111}.mf-io .in span{color:var(--hot);font-weight:700}
+.mf-loop{margin-top:12px;border:2px dashed #999;border-radius:10px;padding:9px 14px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.mf-loop .lp{font-size:20px;font-weight:800;color:var(--hot)}
+.mf-loop em{margin-left:auto;font-style:normal;font-size:12.5px;color:#777}
+.uf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 30px;margin-top:16px}
+.uf .ch{font-size:12px;font-weight:800;letter-spacing:.08em;color:#888;margin-bottom:6px}
+.uf .col{display:flex;flex-direction:column;gap:7px;position:relative}
+.uf .col:not(:last-child)::after{content:"→";position:absolute;right:-24px;top:50%;font-size:20px;font-weight:800;color:var(--hot)}
+.uf .n{border:1.5px solid #111;border-radius:10px;padding:9px 11px;background:#fff;font-size:13px;line-height:1.4;color:#555}
+.uf .n b{display:block;font-size:16px;color:#111}
+.uf .n.e{border-style:dashed}
+.uf .gate{background:#fbe9e7;border:2px dashed var(--hot);border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:7px}
+.uf .gate .gt{font-size:12px;font-weight:800;color:var(--hot)}
+.ufl{margin-top:20px;display:grid;gap:9px}
+.ufl .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px}
+.ufl .r>b{width:140px;font-size:13.5px}
+.ufl .r span{border:1px solid #111;border-radius:6px;padding:3px 8px;background:#fff}
+.ufl .r span.g{border-color:var(--hot);color:var(--hot);background:#fbe9e7;font-weight:700}
+.ufl .r span.h{background:#fffbe3;border-color:#d7b900;font-weight:700}
+.ufl .r em{font-style:normal;color:#999}
+
+.st4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.st4>div{position:relative;border:1.5px solid #bbb;border-radius:8px;padding:8px 8px 7px;font-size:11.5px;line-height:1.4;color:#555;background:#fafafa}
+.st4 i{position:absolute;top:-9px;left:8px;width:18px;height:18px;border-radius:50%;background:#111;color:#fff;font-style:normal;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.st4 b{display:block;font-size:13.5px;color:#111;margin:4px 0 2px}
+
+.w7{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;gap:10px 0;margin-top:16px;align-items:stretch}
+.w7c{border:2px solid #111;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.w7c.y{border-color:#d7b900;background:#fffbe3}.w7c.b{border-color:var(--ai);background:#f1f6ff}
+.w7h{display:flex;align-items:center;font-size:16px}
+.w7c .shot{height:250px}
+.w7p{font-size:14px;color:#333;font-weight:600}
+.w7a{align-self:center;text-align:center;font-size:24px;font-weight:800;color:var(--hot)}
+.w7w{border-top:3px solid #111;padding-top:6px;font-size:14px;color:#444;text-align:center}
+.w7r{margin-top:16px;background:var(--pale);border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:22px;font-size:16px;font-weight:600;flex-wrap:wrap}
+.w7r .lb{font-size:11px;letter-spacing:.14em;color:#888}
+.w7r .nm{font-size:13px;color:#666;font-weight:400;margin-left:auto}
+
+.mini.cmp td,.mini.cmp th{padding:6px 8px}
+:root{color-scheme:light;--ink:#111;--sub:#666;--line:#d9d9d9;--pale:#f4f4f2;
+--you:#ffe45c;--ai:#3b82f6;--rule:#9a9a9a;--hot:#e0322b;--ok:#1f9d55;
+--serif:"Noto Serif KR","AppleMyungjo","Nanum Myeongjo","Batang",serif;
+--sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#2a2a2a;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink);word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+h1,h2,h3,.big,.stat,.sum,.lede,.serif{text-wrap:balance}
+p,li,td,th,.box,.col,.bx{text-wrap:pretty}
+.nw{white-space:nowrap}
+.hl{position:absolute;background:rgba(255,228,92,.35);border:2.5px solid #d7b900;border-radius:6px}
+.cap1{font-size:14px;margin-top:8px;font-weight:700}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.deck{flex:none;width:1280px;height:720px;position:relative;transform-origin:center center}
+.slide{position:absolute;inset:0;background:#fff;padding:56px 72px 60px;display:none;overflow:hidden}
+.slide.on{display:block}
+.slide.dark{background:#111;color:#fff}
+.eb{font-size:11px;letter-spacing:.14em;color:#888;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:26px;display:flex;justify-content:space-between}
+.dark .eb{border-color:#333;color:#777}
+.ft{position:absolute;left:72px;right:72px;bottom:22px;font-size:10.5px;color:#999;letter-spacing:.08em;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
+.dark .ft{border-color:#333;color:#666}
+h1,h2,h3,.serif{font-family:var(--serif);font-weight:500}
+h2{font-size:36px;line-height:1.3;letter-spacing:-.01em;margin-bottom:10px}
+.lede{font-size:17px;color:var(--sub);margin-bottom:26px;line-height:1.6}
+.dark .lede{color:#aaa}
+.big{font-family:var(--serif);font-size:64px;line-height:1.2;letter-spacing:-.02em}
+.src{font-size:11px;color:#999;margin-top:6px}
+.dark .src{color:#777}
+.roof{position:absolute;right:60px;bottom:70px;width:420px;opacity:.9}
+.cols{display:grid;gap:28px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}
+.num{font-family:var(--serif);font-size:44px;border-bottom:1px solid #333;padding-bottom:8px;margin-bottom:14px}
+.col h3{font-size:21px;margin-bottom:8px}
+.col p,.col li{font-size:15px;line-height:1.6;color:#333}
+.dark .col p{color:#ccc}
+.stat{font-family:var(--serif);font-size:42px;line-height:1.1}
+.stat small{font-size:16px;font-family:var(--sans);color:var(--sub)}
+ul.l{padding-left:18px}ul.l li{margin:5px 0}
+.ph{border:2px dashed #b9b9b9;border-radius:10px;background:repeating-linear-gradient(45deg,#fafafa,#fafafa 10px,#f2f2f2 10px,#f2f2f2 20px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#777;font-size:14px;padding:16px;line-height:1.5}
+.ph b{color:#444;font-size:15px;margin-bottom:4px}
+.dark .ph{background:repeating-linear-gradient(45deg,#1b1b1b,#1b1b1b 10px,#222 10px,#222 20px);border-color:#444;color:#999}
+.dark .ph b{color:#ddd}
+.shot{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.shot.contain img{object-fit:contain;background:#f6f6f6}
+.ring{position:absolute;border:4px solid var(--hot);border-radius:14px;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.tagx{position:absolute;background:var(--hot);color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:3px 9px;white-space:nowrap}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 11px;margin-right:6px;border:1.5px solid #111}
+.chip.p{background:#111;color:#fff}
+.chip.y{background:var(--you);border-color:#d7b900}
+.chip.b{background:#e3edff;border-color:var(--ai);color:#1d4ed8}
+.chip.g{background:#eee;border-color:var(--rule);color:#555}
+/* demo */
+.demo .band{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.demo .band .k{font-size:12px;font-weight:800;letter-spacing:.12em;background:#111;color:#fff;border-radius:4px;padding:4px 10px}
+.demo .band .t{font-family:var(--serif);font-size:26px}
+.dgrid{display:grid;grid-template-columns:1fr 330px;gap:22px;height:540px}
+.eff{background:var(--pale);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.eff .lab{font-size:11px;letter-spacing:.14em;color:#888;font-weight:700}
+.eff .bf{font-size:15px;line-height:1.5;color:#555}
+.eff .bf s{color:#999}
+.eff .af{font-size:17px;line-height:1.5;font-weight:700}
+.eff .arrow{font-size:22px;color:var(--hot);line-height:1}
+.eff .kpi{margin-top:auto;border-top:1px solid #ddd;padding-top:12px}
+.eff .kpi .stat{font-size:34px}
+.say{font-size:13.5px;color:#444;line-height:1.55;border-left:3px solid #111;padding-left:10px}
+.flow{display:flex;align-items:center;gap:10px;height:100%}
+.flow .shot{flex:1;height:100%}
+.flow .pf{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.flow .pf .pcap{align-self:flex-start;font-size:12px;font-weight:700;background:#111;color:#fff;border-radius:6px;padding:3px 9px;white-space:nowrap}
+.flow .pf .shot{flex:none;width:100%;height:auto;aspect-ratio:508/1100}
+.flow .pf .shot img{object-fit:cover;object-position:top}
+.flow .to{font-size:26px;color:var(--hot);font-weight:800}
+/* map */
+.map{display:grid;grid-template-columns:1fr 70px 1fr;row-gap:16px;align-items:center}
+.pp,.fn{border-radius:12px;padding:16px 20px;font-size:15px;line-height:1.5;height:100%}
+.pp{border:2px solid #111}
+.fn{background:#111;color:#fff}
+.pp b,.fn b{display:block;font-family:var(--serif);font-size:21px;font-weight:500;margin-bottom:4px}
+.fn span{color:#bbb}
+.arr{text-align:center;font-size:30px}
+.band2{margin-top:18px;border-top:1px solid #111;padding-top:12px;font-family:var(--serif);font-size:19px;text-align:center}
+/* journey */
+.jr{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:8px}
+.jr div{border:1.5px solid #111;border-radius:10px;padding:10px;font-size:13px;line-height:1.45;min-height:88px;position:relative}
+.jr div b{display:block;font-size:15px;margin-bottom:3px}
+.jr .ai{background:#e3edff;border-color:var(--ai)}
+.jr .ok{background:var(--you);border-color:#d7b900}
+.jr em{position:absolute;right:8px;top:8px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--hot);border-radius:4px;padding:1px 6px}
+.lane{font-size:12px;font-weight:800;letter-spacing:.1em;color:#888;margin:14px 0 8px}
+.back{margin-top:14px;font-size:14px;border:1.5px dashed #111;border-radius:10px;padding:10px 14px}
+/* table */
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th{font-size:11.5px;letter-spacing:.1em;color:#888;text-align:left;padding:8px 12px;border-bottom:1px solid #111}
+table.t td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+table.t td.b{font-weight:700}
+table.t td.af{font-weight:700}
+/* ui */
+#hud{position:fixed;left:14px;bottom:12px;color:#aaa;font:12px var(--sans);z-index:5;user-select:none}
+#hud button{background:#3a3a3a;color:#ddd;border:0;border-radius:6px;padding:5px 10px;margin-right:4px;cursor:pointer;font:inherit}
+#notes{position:fixed;right:0;top:0;bottom:0;width:380px;background:#fff;border-left:1px solid #ccc;padding:20px 22px;font-size:15px;line-height:1.65;overflow:auto;display:none;z-index:6}
+#notes.on{display:block}
+#notes h4{font-size:12px;color:#888;letter-spacing:.1em;margin-bottom:8px}
+#notes .tm{font-weight:800;margin-bottom:8px}
+#notes .w{color:var(--hot);font-size:13.5px;margin-top:12px}
+#grid{position:fixed;inset:0;background:#222;overflow:auto;padding:24px;display:none;z-index:7;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-content:start}
+#grid.on{display:grid}#grid>div{min-width:0;overflow:hidden}#grid .th{width:100%}
+#grid .th{background:#fff;aspect-ratio:16/9;border-radius:6px;overflow:hidden;cursor:pointer;position:relative}
+#grid .th .in{width:1280px;height:720px;transform-origin:0 0;pointer-events:none;position:relative}
+#grid .th .in .slide{display:block}
+#grid .cap{color:#ccc;font-size:12px;margin-top:4px}
+@media print{
+ @page{size:1280px 720px;margin:0}
+ html,body{background:#fff;overflow:visible;height:auto}
+ #stage{position:static;display:block}
+ .deck{transform:none!important;width:1280px;height:auto}
+ .slide{display:block!important;position:relative;width:1280px;height:720px;page-break-after:always;break-after:page}
+ #hud,#notes,#grid{display:none!important}
+}
+
+/* 9장 고객 여정 흐름도 (공명_고객여정플로우 1장) */
+.jf{position:absolute;inset:0}
+.jf svg{position:absolute;inset:0}
+.jbx{position:absolute;width:192px;height:100px;border:1.5px solid #111;border-radius:12px;padding:10px 12px;background:#fff;font-size:12.5px;line-height:1.45}
+.jbx b{display:block;font-size:15px;margin-bottom:3px}
+.jbx.y{background:#fff6c2;border-color:#d7b900}
+.jbx.b{background:#e3edff;border-color:var(--ai)}
+.jbx.u{background:#f6f6f4}
+.jbx .jp{position:absolute;right:8px;top:8px}
+.jbx.sm{height:70px}
+.jlane{position:absolute;font-size:12px;font-weight:800;letter-spacing:.1em;color:#888}
+.jmotto{position:absolute;left:500px;top:336px;width:560px;text-align:center;font-family:var(--serif);font-size:24px;line-height:1.4}
+.jmotto small{display:block;font-family:var(--sans);font-size:12px;color:#888;margin-top:4px;letter-spacing:.04em}
+.jlg{position:absolute;left:72px;right:72px;top:604px;font-size:12px;color:#555;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.jchip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;border:1.5px solid #111;white-space:nowrap}
+.jchip.y{background:var(--you);border-color:#d7b900}
+.jchip.b{background:#e3edff;border-color:var(--ai);color:#1d4ed8}
+.jchip.g{background:#eee;border-color:var(--rule);color:#555}
+.jp{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--hot);border-radius:4px;padding:1px 6px}
+/* What if 밀도 */
+.box{border:1.5px solid #111;border-radius:10px;padding:18px 20px}
+.box.y{background:#fff6c2;border-color:#d7b900}
+.box.g{background:#f4f4f2;border-color:#e2e2de}
+.dark .box{border-color:#555}
+.k{font-size:13px;font-weight:800;letter-spacing:.1em;color:#888;margin-bottom:6px;text-transform:uppercase}
+.bar{display:flex;align-items:center;gap:10px;font-size:16px;margin:8px 0}
+.bar i{display:block;height:20px;border-radius:3px}
+.bar .lb{width:76px;color:#aaa}
+.bar .v{white-space:nowrap}
+.mini{width:100%;border-collapse:collapse;font-size:16px}
+.mini td,.mini th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.45}
+.mini th{font-size:12.5px;letter-spacing:.08em;color:#888;font-weight:700;border-bottom:1px solid #111}
+.dark .mini td{border-color:#333;color:#ddd}.dark .mini th{color:#888;border-color:#888}
+.mini.tall td{padding:13px 10px}
+.sum{font-family:var(--serif);font-size:22px;line-height:1.45}
+
+/* 장 전환 모션 */
+.slide.on{z-index:2;animation:sIn .6s cubic-bezier(.22,.7,.2,1) both}
+.slide.on.back{animation-name:sInB}
+.slide.out{display:block;z-index:1;pointer-events:none;animation:sOut .45s ease both}
+.slide.out.back{animation-name:sOutB}
+@keyframes sIn{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+@keyframes sInB{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
+@keyframes sOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-36px)}}
+@keyframes sOutB{from{opacity:1;transform:none}to{opacity:0;transform:translateX(36px)}}
+.slide.on>*{animation:cIn .65s cubic-bezier(.22,.7,.2,1) both}
+.slide.on>*:nth-child(1){animation-delay:.10s}.slide.on>*:nth-child(2){animation-delay:.18s}.slide.on>*:nth-child(3){animation-delay:.28s}.slide.on>*:nth-child(4){animation-delay:.38s}.slide.on>*:nth-child(5){animation-delay:.48s}.slide.on>*:nth-child(6){animation-delay:.56s}.slide.on>*:nth-child(n+7){animation-delay:.62s}
+.slide.on>.ft{animation-delay:.3s}
+@keyframes cIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.slide.on .sg-b .tr i,.slide.on .sg-s i{animation:grow 1s cubic-bezier(.22,.7,.2,1) .55s both}
+@keyframes grow{from{width:0}}
+#grid .slide,#grid .slide *{animation:none!important}
+@media print{.slide,.slide *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.slide,.slide *{animation:none!important}}
+.slide.vslide{background:#000;color:#fff;padding:0}
+.vslide .vd{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.vslide .vtag{position:absolute;left:28px;top:20px;z-index:2;font-size:13px;letter-spacing:.08em;color:#bbb;background:rgba(0,0,0,.55);padding:5px 10px;border-radius:4px;transition:opacity .4s}
+.vslide.playing .vtag{opacity:0}
+.vslide .vmiss{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.vslide.missing .vmiss{display:flex}.vslide.missing .vd{display:none}
+.vslide .vmiss b{font-size:34px;font-weight:600}.vslide .vmiss span{font-size:16px;color:#999;line-height:1.7}
+
+.bigbar .bar{font-size:20px;margin:12px 0}.bigbar .bar i{height:26px}.bigbar .bar .lb{width:100px}
+.mf .c p{font-size:17px}.mf .c b{font-size:19px}
+table.t.lg td{font-size:21px;padding:16px 14px}table.t.lg th{font-size:13px}
+
+.pp-tag{position:absolute;left:10px;bottom:10px;background:#111;color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
+.one12{border:1.5px solid #111;border-radius:10px;display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:1fr auto;align-items:center;gap:6px 14px;padding:16px 18px;background:#fafafa}
+.one12 .who{grid-row:1/3;text-align:center}.one12 .who span{display:block;font-size:52px;line-height:1}.one12 .who b{font-size:22px}
+.one12 .ar{grid-row:1/3;font-size:28px;font-weight:800;color:var(--hot)}
+.one12 .grid12{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.one12 .grid12 i{display:block;aspect-ratio:1;background:#111;border-radius:4px;opacity:.85}
+.one12 .n12{font-size:18px;text-align:center}
+
+.c4p{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.c4p .num{font-size:24px;padding-bottom:6px;margin-bottom:10px}.c4p h3{font-size:20px}.c4p p{font-size:15.5px}
+.pv{height:190px;margin-top:12px}
+.pv.wrong{border:1.5px solid #111;border-radius:10px;background:#fafafa;position:relative;padding:28px 20px;font-size:20px;line-height:2}
+.pv.wrong s{color:var(--hot);text-decoration-thickness:2px;margin-left:8px}.pv.wrong>b{position:absolute;right:16px;top:8px;font-size:64px;color:var(--hot);font-family:var(--serif)}
+.pv.combo{display:flex;flex-direction:column;gap:8px}.pv.combo .mini{border:1.5px solid #111;border-radius:10px;background:#fafafa;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;font-size:17px}.pv.combo .mini i{font-style:normal;font-weight:800;color:var(--hot);font-size:20px}.pv.combo .blk{flex:1;border-radius:10px;background:#111;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 16px}.pv.combo .blk b{font-family:var(--serif);font-size:44px;line-height:1;color:#ffe45c}.pv.combo .blk span{font-size:12.5px;color:#ddd;margin-top:6px;line-height:1.45}
+.pv.handoff{display:flex;flex-direction:column;justify-content:center;gap:4px}.pv.handoff .hb{border:1.5px solid #111;border-radius:10px;background:#fafafa;padding:8px 12px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center}.pv.handoff .hb span{font-size:11.5px;color:#888;grid-column:1/3}.pv.handoff .hb>b{font-size:16px}.pv.handoff .hb em{font-style:normal;font-size:14px;text-align:right}.pv.handoff .hb.nx{border-style:dashed}.pv.handoff .hb.nx em b{color:var(--hot)}.pv.handoff>i{font-style:normal;text-align:center;font-weight:800;color:var(--hot)}
+.pv.big90{border:1.5px solid #111;border-radius:10px;background:#111;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 20px}
+.pv.big90 b{font-family:var(--serif);font-size:64px;line-height:1;color:#ffe45c}.pv.big90 span{font-size:14px;margin-top:10px;color:#ddd;line-height:1.5}
+
+.agenda{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:70px}
+.agenda>div{border-top:3px solid #111;padding-top:18px}
+.agenda b{display:block;font-family:var(--serif);font-size:64px;font-weight:500;line-height:1}
+.agenda .tg{display:inline-block;margin:16px 0 8px;font-size:12px;font-weight:800;letter-spacing:.14em;color:#888}
+.agenda h3{font-size:28px;margin-bottom:10px}.agenda p{font-size:16px;color:#555;line-height:1.5}
+
+.sumbar{position:absolute;left:72px;right:72px;bottom:74px;background:#111;color:#fff;border-radius:10px;padding:18px 24px;font-family:var(--serif);font-size:25px;text-align:center}.sumbar b{color:#ffe45c;font-weight:700}
+
+.w2030{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:start;margin-top:34px}
+.w2030 .pl{font-size:40px;font-weight:300;color:#bbb;text-align:center;margin-top:120px}
+.w2030 h3{font-size:22px}.w2030 .stat{font-size:64px;margin-top:10px}.w2030 .stat small{font-size:22px}
+.w2030 .cap{font-size:16px;color:#444;margin-top:10px}.w2030 .cap span{color:#999}
+
+.w2030 .so{font-size:17px;font-weight:700;margin-top:14px;color:#111}.w2030 .so b{background:var(--you)}
+.w2030 .stat{white-space:nowrap}
+
+.pv.apply{border:1.5px solid #111;border-radius:10px;background:#fafafa;padding:16px 18px;font-size:17px;line-height:1.85}
+.pv.apply .ok{color:#1a7f37;font-weight:700}.pv.apply b{color:var(--hot);font-size:20px;margin-left:4px}
+
+.w7.big{margin-top:24px}.w7.big .shot{height:340px}
+.w7lead+.w7.big{margin-top:12px}
+.w7lead+.w7.big .shot{height:300px}.w7.big .w7h{font-size:18px}.w7.big .w7p{font-size:17px}.w7.big .w7w{font-size:16px}
+
+.cust{display:grid;grid-template-columns:1fr 170px 1fr;gap:0;margin-top:40px;align-items:stretch}
+.cu{border:2px solid #111;border-radius:14px;padding:26px 28px;display:flex;flex-direction:column;gap:12px}
+.cu.main{background:#fffbe3;border-color:#d7b900}.cu.out{background:#f4f4f2}
+.cu .tg{font-size:13px;font-weight:800;letter-spacing:.06em;color:#777}
+.cu h3{font-family:var(--serif);font-size:34px;font-weight:500}.cu p{font-size:18px;line-height:1.6;color:#333}
+.cu .fx{font-size:16px;background:#fff;border-radius:8px;padding:10px 12px}.cu .fx span{font-size:12px;font-weight:800;color:#888;margin-right:8px}
+.cu .wb{margin-top:auto;font-size:14px;font-weight:700;border-top:1px solid #ccc;padding-top:10px;color:#555}
+.cu-ar{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.cu-ar span{font-size:14px;color:#555;line-height:1.5}.cu-ar b{font-size:48px;color:var(--hot);line-height:1}
+
+.hmap .hm-l{font-size:15px;font-weight:800;margin-bottom:8px}.hmap .hm-l b{font-size:20px}.hmap .hm-l em{font-style:normal;font-weight:700;font-size:13px;color:#fff;background:#111;border-radius:999px;padding:2px 10px;margin-left:10px}
+.hmap .vc{display:flex;flex-wrap:wrap;gap:6px}.hmap .vc span{font-size:14px;border:1px solid #ccc;border-radius:999px;padding:3px 11px;color:#555;background:#fafafa}
+.hcs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.hc{border:2.5px solid #111;border-radius:12px;padding:14px 12px;min-height:200px;display:flex;flex-direction:column;gap:6px}
+.hc b{font-family:var(--serif);font-size:24px;font-weight:500}.hc .who{font-size:13px;color:#777}
+.hc .hd{margin-top:auto;font-size:15px;font-weight:800;color:#fff;background:var(--hot);border-radius:8px;padding:8px 9px;line-height:1.35}
+.hc .qt{margin-top:auto;font-size:13.5px;color:#555;background:#f2f2f2;border-radius:8px;padding:8px 9px;line-height:1.4}
+.w2030.two{grid-template-columns:1fr 40px 1fr}
+.w2030.one{grid-template-columns:1fr;max-width:760px;margin:40px auto 0;text-align:center}.w2030.one h3{font-size:30px}.w2030.one .stat{font-size:120px;line-height:1.05;margin-top:18px}.w2030.one .cap{font-size:19px}.w2030.one .so{font-size:21px;margin-top:18px}
+.voice{display:flex;align-items:center;gap:16px;margin-top:14px;border-left:4px solid var(--hot);background:#f6f6f4;padding:10px 16px;font-size:16.5px}.voice .vl{font-size:12px;letter-spacing:.1em;color:var(--hot);font-weight:700;white-space:nowrap}.voice small{margin-left:auto;color:#999;font-size:11.5px;white-space:nowrap}
+.w2030.two.tight{margin-top:16px}
+.w2030.two.big{margin-top:34px;text-align:center}.w2030.two.big h3{font-size:26px}.w2030.two.big .stat{font-size:104px;line-height:1.05}.w2030.two.big .cap{font-size:17px}.w2030.two.big .so{font-size:19px}.w2030.two.big .pl{margin-top:130px}.cust .heard{font-size:12.5px;color:#555;margin-top:8px;border-left:3px solid var(--hot);padding-left:8px}
+.sol{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:30px}
+.sc,.bc{border:2px solid #111;border-radius:14px;padding:22px 26px;display:flex;flex-direction:column;gap:8px}
+.sc .tg,.bc .tg{font-size:13px;font-weight:800;letter-spacing:.06em;color:#777}
+.sc .stat{font-size:72px}.sc .cap,.bc .cap{font-size:16px;color:#333;line-height:1.55}.sc .cap span{color:#888}
+.sc .to{margin-top:6px;font-size:22px;font-weight:700}.sc .to b{background:var(--you);padding:0 6px}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:24px}
+.bc .org{font-size:14px;color:#666}.bc .stat{font-size:52px}
+.bc ul{margin:4px 0 0 18px;font-size:16px;line-height:1.7}.bc ul span{color:#999}
+.pdef{background:#f4f4f2;border-radius:12px;padding:14px 20px;margin-bottom:14px}
+.pdef p{font-family:var(--serif);font-size:21px;line-height:1.6}
+.pdef .k1{background:#e9f59b}.pdef .k2{background:#f8cde4}.pdef .k3{background:#a8e0f5;font-family:var(--sans);font-size:12px;font-weight:800;padding:1px 8px;border-radius:4px;margin-right:6px}
+.pdef sup{font-family:var(--sans);font-size:11px;font-weight:800;color:var(--hot);margin-left:2px}
+.pdef .ev{font-family:var(--sans);font-size:13px;color:#555;margin-top:4px;line-height:1.4}
+.c4p.sm .pv{height:150px}.c4p.sm .num{font-size:20px}.c4p.sm h3{font-size:18px}
+.ag .al{font-size:15px;font-weight:800;margin-bottom:8px}
+.ag .ar5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ag .ar5 div{border:2px solid var(--ai);background:#f1f6ff;border-radius:10px;padding:12px;font-size:14px;line-height:1.5;color:#333}
+.ag .ar5 div b{display:block;font-size:17px;color:#111;margin-bottom:4px}
+.ag .ar5 .chk{border-color:var(--hot);background:#fdf0ef}
+.ag .hr{display:flex;align-items:stretch;gap:8px}.ag .hr>div{flex:1;border-radius:10px;padding:10px 12px;font-size:16px;font-weight:700}
+.ag .hr>div span{display:block;font-size:13px;font-weight:400;color:#555;margin-top:2px}
+.ag .hr .y{background:#fffbe3;border:2px solid #d7b900}.ag .hr .g{background:#eee;border:2px solid var(--rule)}
+.ag .hr i{align-self:center;font-style:normal;font-weight:800;color:var(--hot);font-size:20px}
+.ag .caught{margin-top:16px;background:#111;color:#fff;border-radius:10px;padding:14px 20px;font-size:18px}
+.ag .caught .tg{font-size:12px;font-weight:800;color:#ffe45c;margin-right:12px;letter-spacing:.06em}.ag .caught s{color:#ff8a80}.ag .caught b{color:#ffe45c}
+.est{font-size:11px;font-weight:800;color:#555;border:1px solid #999;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.lrn .box{min-height:330px}.lrn ol,.lrn ul{margin:6px 0 0 20px;font-size:17px;line-height:1.55}
+.lrn li{margin-bottom:12px}.lrn li span{display:block;font-size:14px;color:#666}.lrn .road li b{display:inline-block;width:62px}
+
+.hc .ul{width:100%;aspect-ratio:1;object-fit:contain;margin:-4px 0 2px}.hc .ul0{display:flex;align-items:center;justify-content:center;background:#f4f4f2;border-radius:10px;font-family:var(--serif);font-size:34px;color:#999}
+.hc{min-height:0}
+.ag .ar5 .ulb{position:relative;padding-right:64px}.ag .ar5 .ulb img{position:absolute;right:4px;bottom:4px;width:60px}
+.ulrow{display:flex;justify-content:center;gap:2px;margin-top:14px}.ulrow img{width:62px}
+
+.goal1{margin-top:60px;border-top:2px solid #111;padding-top:18px;font-family:var(--serif);font-size:26px}.goal1 span{display:block;font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:.08em;color:#888;margin-bottom:6px}
+.h7row{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:18px}.h7row>div{border:2px solid #111;border-radius:12px;padding:8px 6px 10px;text-align:center}.h7row img{width:100%;max-width:104px;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto}.h7row b{font-family:var(--serif);font-size:19px;font-weight:500}
+.h7why{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}.h7why>div{background:#f4f4f2;border-radius:14px;padding:16px 20px}.h7why .n{font-family:var(--serif);font-size:22px;color:var(--hot)}.h7why h3{font-size:21px;line-height:1.35;margin:4px 0 10px}.h7why .st{font-size:14.5px;color:#444;margin-top:4px}.h7why .st b{font-family:var(--serif);font-size:26px;font-weight:600;color:#111;margin-right:8px}.h7why .st small{display:block;color:#999;font-size:11.5px}.h7why .tx{font-size:15px;color:#444}.h7why .to{font-size:17px;font-weight:700;margin-top:10px}.h7why .to b{background:var(--you)}
+.why7{display:grid;grid-template-columns:150px repeat(3,1fr);gap:10px;margin-top:16px;align-items:stretch}
+.why7 .t{background:#111;color:#fff;border-radius:10px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;text-align:center}
+.why7>div{background:#f4f4f2;border-radius:10px;padding:10px 14px;font-size:13.5px;color:#555;line-height:1.45}.why7>div b{display:block;font-size:16px;color:#111;margin-bottom:2px}
+.pstrip{color:var(--hot);font-weight:800;letter-spacing:.02em;text-transform:none}
+.goal2{margin-top:14px;font-size:16px;font-weight:700;background:var(--you);display:inline-block;padding:4px 10px}
+.chat{display:flex;flex-direction:column;gap:5px;margin-top:8px;width:860px}
+.chat .b{max-width:640px;border-radius:12px;padding:5px 12px;font-size:14.5px;line-height:1.4}
+.chat .b i{font-style:normal;font-size:11px;font-weight:800;color:#777;margin-right:8px}
+.chat .b em{font-style:normal;font-size:11.5px;color:#888;margin-left:6px}
+.chat .g{align-self:flex-start;background:#f1f6ff;border:1.5px solid var(--ai)}
+.chat .g.chk{background:#fdf0ef;border-color:var(--hot)}
+.chat .m{align-self:flex-end;background:#fffbe3;border:1.5px solid #d7b900}
+.chat .m.ok{background:#111;color:#fff;border-color:#111;font-weight:800}.chat .m.ok i{color:#ffe45c}
+.ulhelp{position:absolute;right:72px;bottom:96px;width:250px;display:flex;gap:10px;align-items:flex-end}.ulhelp img{width:96px}
+.ulhelp p{font-size:13px;color:#555;line-height:1.45;background:#f4f4f2;border-radius:10px;padding:10px}.ulhelp b{display:block;color:#111;font-size:14px}
+.wi1 .box{min-height:300px}.wi1 .k span{font-size:11px;color:var(--hot);margin-left:6px}.wi1 .stat{font-size:52px;margin-top:6px}.wi1 .tgt{font-size:30px;color:#999}
+.wi1 .cap{font-size:15px;color:#555;margin-top:6px}.wi1 .cap span{color:#999}.wi1 .so{margin-top:18px;font-size:18px;font-weight:700;background:#fff6c2;padding:10px 12px;border-radius:8px}
+.ladder{display:flex;align-items:stretch;gap:8px;margin-top:34px}.ladder>div{flex:1;border:2px solid #111;border-radius:14px;padding:18px 16px}
+.ladder b{font-family:var(--serif);font-size:30px;font-weight:500}.ladder h3{font-size:22px;margin:6px 0}.ladder p{font-size:15.5px;color:#444;line-height:1.5}
+.ladder .ev{margin-top:12px;border-top:1px dashed #bbb;padding-top:10px;font-size:13.5px;line-height:1.45;color:#222}.ladder .ev em{font-style:normal;font-family:var(--serif);font-size:24px;font-weight:600;color:var(--hot);display:block;line-height:1.15}.ladder .ev small{display:block;color:#888;font-size:11.5px;margin-top:4px}.ladder .ev.tg em{color:#999;font-size:18px}
+.ladder>i{align-self:center;font-style:normal;font-size:26px;font-weight:800;color:var(--hot)}.ladder .far{border-style:dashed;color:#555}
+.learn1{position:absolute;left:72px;right:72px;bottom:74px;font-size:17px;border-left:4px solid #111;padding-left:14px}.learn1 span{font-size:12px;font-weight:800;color:#888;margin-right:10px}
+.heardrow{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:12px;align-items:stretch;margin-top:14px}
+.heardrow .hdl{font-size:12px;letter-spacing:.08em;color:#c0392b;font-weight:700;align-self:center;white-space:nowrap}
+.heardrow div{background:#f4f4f2;border-left:3px solid #c0392b;padding:9px 12px;font-size:14px;line-height:1.45}
+.heardrow div b{display:block;font-size:13px;margin-bottom:2px}
+.w7lead{font-size:18px;margin:6px 0 4px;color:#333}
+.keepbar{margin-top:10px;font-size:16px;color:#333;border-left:4px solid var(--red,#b3261e);padding:6px 12px;background:#fff7f6}.keepbar b{color:#b3261e;margin-right:10px}
+.h19r{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;margin-bottom:8px}
+.h19l{font-size:15px;font-weight:800;margin:0}.h19l b{font-size:20px}
+.h19l em{font-style:normal;font-weight:700;font-size:13px;color:#fff;background:#111;border-radius:999px;padding:2px 10px;margin-left:10px}
+.h19g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.h19c{border:1px solid #ccc;border-radius:10px;padding:7px 10px;background:#fafafa;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 6px}
+.h19c b{font-size:15px;font-weight:700;white-space:nowrap}
+.tg{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap;align-self:flex-start}
+.tg.ok{color:var(--ok);background:#e6f5ec}.tg.no{color:#fff;background:#888}
+.h19 .hcs{margin-top:8px}.h19 .hc{padding:10px 10px;gap:4px}.h19 .hc .ul{width:72%;align-self:center;margin:0}
+.h19 .hc b{font-size:21px}.h19 .hc .hd{font-size:13.5px;padding:6px 8px}.h19 .hc .qt{font-size:12.5px;padding:6px 8px}
+.h19s{margin-top:12px;font-size:16px;background:#111;color:#fff;border-radius:10px;padding:10px 16px}.h19s b{color:#ffe45c}
+.h19.v2 .h19r{grid-template-columns:96px 1fr;margin-bottom:16px}
+.h19.v2 .h19l{font-size:18px}.h19.v2 .h19l b{font-size:26px}
+.h19.v2 .h19g{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.h19.v2 .h19c{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;height:106px;padding:12px 14px;border:1.5px solid #111;border-radius:12px;background:#fff}
+.h19.v2 .h19c b{font-family:var(--serif);font-weight:500;font-size:22px;white-space:nowrap}
+.h19.v2 .h19c .tg{font-size:13px;padding:3px 10px;align-self:flex-start}
+.h19.v2 .h19c.no{background:#f2f2f2;border-color:#999}.h19.v2 .h19c.no b{color:#666}
+.h19.v2 .h19c.long b{font-size:16px;letter-spacing:-.05em}
+.h19k{font-size:13.5px;color:#666;margin:4px 0 0 106px}.h19k .tg{margin-right:4px}
+.h19.v2 + .h19s{margin-top:18px}
+
+.talk{display:grid;grid-template-columns:200px 1fr;gap:26px;margin-top:18px;align-items:center}
+.talk .who{text-align:center}
+.talk .who img{width:190px;height:190px;object-fit:contain;display:block;margin:0 auto 6px}
+.talk .who b{display:inline-block;background:#111;color:#fff;font-size:15px;padding:5px 12px;border-radius:6px}
+.talk .who span{display:block;font-size:12px;color:#888;margin-top:6px;letter-spacing:.06em}
+.bubs{display:flex;flex-direction:column;gap:11px}
+.bub{position:relative;display:flex;align-items:center;gap:16px;background:#73788b;color:#fff;border-radius:6px 40px 40px 40px;padding:13px 30px 13px 22px;width:86%}
+.bub.r{margin-left:auto;border-radius:40px 6px 40px 40px}
+.bub em{font-style:normal;font-size:12px;letter-spacing:.08em;opacity:.8;white-space:nowrap;width:86px;flex:none}
+.bub p{font-size:19px;line-height:1.4;flex:1}
+.bub p b{color:#fff;font-weight:800}
+.bub i{font-style:normal;font-size:12px;border:1px solid rgba(255,255,255,.6);border-radius:20px;padding:3px 10px;white-space:nowrap}
+.bub.hot{background:#111}
+.bub.hot i{background:var(--hot);border-color:var(--hot);font-weight:700}
+.seen{display:flex;align-items:center;gap:18px;margin-top:20px;border-left:5px solid var(--hot);background:#f6f2f0;padding:14px 22px;border-radius:0 10px 10px 0}
+.seen span{font-size:13px;font-weight:700;color:var(--hot);letter-spacing:.06em;white-space:nowrap}
+.seen p{font-family:var(--serif);font-size:21px;line-height:1.45}
+
+.syn{display:grid;grid-template-columns:1fr 40px 1fr;gap:14px;margin-top:22px;align-items:stretch}
+.sy-c{border:1.5px solid #111;border-radius:14px;padding:14px 20px 12px}
+.sy-c h3{font-family:var(--serif);font-size:26px;margin:6px 0 8px}
+.sy-c h3 small{font-family:inherit;font-size:14px;color:#888;font-weight:400;margin-left:8px}
+.sy-r{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.sy-r em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;white-space:nowrap;width:64px;flex:none;padding-top:3px}
+.sy-r.no em{color:#888}.sy-r.yes em{color:var(--hot)}
+.sy-r ul{list-style:none;margin:0;padding:0;font-size:18px;line-height:1.6}
+.sy-r ul li:before{content:'· ';color:#aaa}
+.sy-r ul li span{color:#999;font-size:13px}
+.sy-pl{font-size:40px;font-weight:300;text-align:center;align-self:center;color:#888}
+.sy-ar{text-align:center;font-size:24px;color:#888;margin:4px 0 2px;line-height:1}
+.sy-pill{background:#111;color:#fff;border-radius:999px;padding:16px 36px;text-align:center}
+.sy-pill b{display:block;font-family:var(--serif);font-size:25px;font-weight:700}
+.sy-pill span{display:block;font-size:16px;opacity:.75;margin-top:3px}
+
+.ch-k{text-align:center;font-size:20px;color:#aaa;letter-spacing:.1em;margin-top:6px}
+.ch3{display:flex;align-items:flex-start;justify-content:center;margin-top:22px}
+.ch-n{width:250px;text-align:center}
+.ch-o{width:150px;height:150px;border-radius:50%;border:2px solid #fff;margin:0 auto;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:34px;font-weight:700}
+.ch-o.main{background:#fff;color:#111}
+.ch-n p{font-size:17px;line-height:1.5;color:#ddd;margin-top:14px}
+.ch-n p span{font-size:13px;color:var(--hot);font-weight:700}
+.ch-l{display:block;width:90px;height:2px;background:#777;margin-top:74px}
+.ch-band{display:flex;align-items:center;justify-content:center;gap:12px;width:880px;margin:18px auto 0;border:2px solid var(--hot);border-top:none;border-radius:0 0 40px 40px;padding:14px 0 10px}
+.ch-band img{width:34px;background:#fff;border-radius:6px;padding:3px}
+.ch-band b{font-family:var(--serif);font-size:22px;letter-spacing:.2em}
+.ch-m{text-align:center;font-family:var(--serif);font-size:30px;line-height:1.45;margin-top:22px}
+.ch-m b{color:#fff;border-bottom:3px solid var(--hot)}
+
+.chw .ch-k{color:#888}
+.chw .ch-o{border-color:#111;color:#111}
+.chw .ch-o.main{background:#111;color:#fff}
+.ch-o.sm{font-size:25px;line-height:1.25;text-align:center}
+.chw .ch-n p{color:#444}
+.chw .ch-l{background:#bbb}
+.chw .ch-band img{background:none;padding:0}
+.chw .ch-m b{color:#111}
+.g3lead{font-size:20px;margin:8px 0 0;color:#333}
+.g3{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:stretch;margin-top:30px}
+.g3c{border:1.5px solid #111;border-radius:14px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.g3n{font-size:15px;color:#888}.g3c h3{font-family:var(--serif,serif);font-size:34px;font-weight:700;margin:0}
+.g3c p{font-size:19px;line-height:1.5;margin:0}.g3c .g3s{font-size:15px;color:#666;margin-top:auto}
+.g3w{align-self:flex-start;font-size:13px;padding:4px 10px;border-radius:999px}
+.g3w.y{background:var(--you,#ffe680)}.g3w.b{background:#e3edff}
+.g3a{align-self:center;font-size:28px;color:#999}
+.g3r{margin-top:26px;font-size:18px;padding:14px 22px}
+</style>
+</head>
+<body>
+<div id="stage"><div class="deck" id="deck">
+
+<!-- 0 표지 -->
+<section class="slide" data-sec="표지" data-tm="0:10" data-note="(인사) 안녕하세요, 팀 공명의 PM 오민주입니다. 바로 시작하겠습니다." data-warn="화면에서 뺀 소개 문장: 대구 무형유산 담당자가 사실만 넣으면 2030에게 닿는 클래스·굿즈·카드뉴스를 만드는 기획·마케팅 컨설팅 에이전트.">
+ <div class="eb"><span>GONGMYEONG / PROJECT PRESENTATION</span><span>1차 피칭</span></div>
+ <div style="display:grid;grid-template-columns:1fr 360px;gap:40px;align-items:center;height:520px">
+  <div>
+   <h1 style="font-size:72px;margin-bottom:14px">공명</h1>
+   <p class="serif" style="font-size:26px;margin-bottom:26px">함께 울리는, 공명</p>
+   <p style="font-size:22px;line-height:1.6">담당자가 사실만 넣으면,<br><b>2030에게 닿습니다</b></p>
+   <p style="font-size:13px;color:#888;margin-top:44px">팀 공명 · 발표 오민주 · CJ올리브네트웍스 LLM 아카데미 실전 AX 프로젝트 · 2026.12.14</p>
+  </div>
+  <img src="1차피칭_img/logo.png" alt="공명 로고" style="width:340px">
+ </div>
+ <div class="ft"><span>공명 / GONGMYEONG</span><span>00</span></div>
+</section>
+
+<section class="slide" data-sec="목차" data-tm="0:15" data-note="오늘 저희가 하고 싶은 이야기는 한 줄입니다. 대구의 로컬 무형유산이 2030에게 닿아, 잃지 않고 이어지게 하는 것입니다. 왜 이 문제를 골랐는지, 저희가 만든 공명, 시연 영상, 그리고 공명이 자리 잡으면 대구가 어떻게 달라지는지 순서로 말씀드리겠습니다.">
+ <div class="eb"><span>GONGMYEONG / CONTENTS</span><span>발표 순서</span></div>
+ <h2>발표 순서</h2>
+ <div class="agenda">
+  <div><b>01</b><span class="tg">WHY</span><h3>문제 포착</h3><p>전통이 사라지고, 2030에게 닿지 않는다</p></div>
+  <div><b>02</b><span class="tg">WHAT</span><h3>공명</h3><p>담당자를 돕는 기획·마케팅 컨설턴트</p></div>
+  <div><b>03</b><span class="tg">HOW</span><h3>시연</h3><p>담당자가 클래스를 여는 영상</p></div>
+  <div><b>04</b><span class="tg">WHAT IF</span><h3>효과와 다음</h3><p>대구가 달라지는 모습</p></div>
+ </div>
+ <div class="goal1"><span>우리가 하고 싶은 것</span>대구의 로컬 무형유산이 2030에게 닿아, 잃지 않고 이어지게 한다</div>
+ <div class="ft"><span>공명 / GONGMYEONG</span><span>01</span></div>
+</section>
+
+<section class="slide dark" data-sec="Why" data-tm="0:50" data-note="4대째 이어 온 대구의 술 하향주는 2020년에 생산이 멈췄고, 2022년에는 제조장까지 팔렸습니다. 2027년에 다시 빚겠다고 했지만 아직 살 수 없습니다. 올해 9월에는 살풀이춤 권명화 선생이 세상을 떠났습니다. 대구에서는 2019년 이후 새로 인정된 전승교육사가 한 명도 없고, 평균 나이는 64.5세입니다. 영제시조 박선애 선생은 어려워도 장구채를 놓지 않았고, 다음 세대가 많아지길 바란다고 말합니다. 저희는 이 장면들에서 문제를 처음 포착했습니다. 그렇다면 대구는 어떨까요?" data-warn="화면에서 뺀 근거: 하향주 2022년 제조장 매각·2027년 재개 예고(아직 판매 전). 전승교육사 0명은 2019년 이후 대구시 신규 인정 수, 대구시의회 조례 개정안 자료(2026.11). 박선애 인용 앞부분 &quot;현대의 장르가 아니다 보니 경제적 어려움이나 외로움이 따를 때가 있어도&quot;. / 하향주 자격은 반납 의사만 밝혔고 공식 해제는 안 됐어요(2026.12 기준). '자격 잃음'이라고 말하지 마세요. 대구 공개행사 지원 예산 감소(r-a08)는 main에 '미검증'이라 넣지 않았어요.">
+ <div class="eb"><span>01 / WHY · 문제 포착</span><span>기사로 본 대구</span></div>
+ <p class="big" style="margin-bottom:22px">우리의 전통이<br>사라지고 있습니다.</p>
+ <div class="cols c3 nws">
+  <div class="col"><div class="nimg"><img src="1차피칭_img/news_hahyang.jpg" alt="영남일보 2022-07-05 하향주 기사"></div><h3>이름만 남고 제조는 멈췄습니다</h3><p style="font-size:17px">하향주 · 2020년 생산 중단</p></div>
+  <div class="col"><div class="nimg"><img src="1차피칭_img/news_kwon.jpg" alt="연합뉴스 2026-09-07 권명화 선생 부고"></div><h3>이을 사람이 줄어듭니다</h3><p style="font-size:17px">새 전승교육사 <b>0명</b> · 평균 64.5세</p></div>
+  <div class="col"><div class="nimg"><img src="1차피칭_img/news_park.jpg" alt="영남일보 2026-12-01 영제시조 박선애 선생"></div><h3>지금 세대와 만날 자리가 없습니다</h3><p style="font-size:17px">"다음 세대가 많아지길 바란다"</p></div>
+ </div>
+ <div class="ft"><span>영남일보 2022.7.5 · 연합뉴스 2026.9.7 · 경북매일 2026.11.24 · 영남일보 2026.12.1</span><span>02</span></div>
+</section>
+
+<section class="slide" data-sec="Why" data-tm="0:45" data-note="대구의 무형유산은 모두 열아홉 종목입니다. 부르는 목소리가 여섯, 추고 두드리는 몸이 여섯, 그리고 만들고 빚는 손이 일곱입니다. 올해 전수교육관은 무료 행사를 여섯 번 열었습니다. 목소리와 몸 열두 종목은 모두 한 번씩 무대에 올랐습니다. 하지만 손 일곱 종목 가운데 체험이 열린 것은 다섯 종목, 그것도 한 해에 한 번씩입니다. 소목장과 하향주는 체험이 없었습니다. 그리고 손 종목은 사람도 부족합니다. 단청장은 앞선 보유자가 세상을 떠난 뒤 8년 동안 자리가 비어 있었습니다. 창호장은 뒤를 이을 전승교육사가 없습니다. 대고장 보유자는 아흔을 넘겼습니다. 결국 필요한 것은 다음 세대입니다." data-warn="종목 분류는 공명_기획안_최종 3-1(전체 19개 · 목소리 6 · 몸 6 · 손 7). 날짜는 대구_장인_체험판매_현황 &#39;회차별 종목&#39;(2026 전수교육관 무료 행사 6회, dgmh #1349). 판소리는 일정표에 흥보가(6/27) · 심청가(9/19)로 적혀 있어 판소리로 묶었어요. 기능 체험은 6회 중 5회(5/30 없음), 회당 1종목. 카드의 어려운 사정 근거: 하향주(data.js, 영남일보 2022.7.5) · 단청장(국가유산포털, data.js) · 창호장(dgmh 창호장 페이지, data.js) · 대고장(data.js) · 소목장(data.js) · 조각장(현황 문서: 2026 정규 전수교육에 조각장 없음) · 모필장 인용(보유자_공개발언_조사).">
+ <div class="eb"><span>01 / WHY · 대구의 무형유산</span><span>공명_기획안_최종 3-1 · 대구_장인_체험판매_현황</span></div>
+ <h2>대구의 무형유산 19종목, 지금은 이렇습니다</h2>
+ <div class="h19 v2" style="margin-top:26px">
+  <div class="h19r"><p class="h19l">목소리 <b>6</b></p><div class="h19g"><div class="h19c"><b>가곡</b><span class="tg ok">공연 4/25</span></div><div class="h19c"><b>판소리</b><span class="tg ok">공연 6/27 · 9/19</span></div><div class="h19c"><b>영제시조</b><span class="tg ok">공연 5/30</span></div><div class="h19c"><b>동부민요</b><span class="tg ok">공연 6/27</span></div><div class="h19c"><b>공산농요</b><span class="tg ok">공연 9/19</span></div><div class="h19c long"><b>달성하빈들소리</b><span class="tg ok">공연 4/25</span></div></div></div>
+  <div class="h19r"><p class="h19l">몸 <b>6</b></p><div class="h19g"><div class="h19c"><b>살풀이춤</b><span class="tg ok">공연 10/31</span></div><div class="h19c"><b>수건춤</b><span class="tg ok">공연 7/25</span></div><div class="h19c"><b>날뫼북춤</b><span class="tg ok">공연 5/30</span></div><div class="h19c"><b>고산농악</b><span class="tg ok">공연 5/30</span></div><div class="h19c"><b>욱수농악</b><span class="tg ok">공연 7/25</span></div><div class="h19c"><b>천왕메기</b><span class="tg ok">공연 10/31</span></div></div></div>
+  <div class="h19r"><p class="h19l">손 <b>7</b></p><div class="h19g"><div class="h19c"><b>조각장</b><span class="tg ok">체험 4/25</span></div><div class="h19c"><b>대고장</b><span class="tg ok">체험 6/27</span></div><div class="h19c"><b>창호장</b><span class="tg ok">체험 7/25</span></div><div class="h19c"><b>단청장</b><span class="tg ok">체험 9/19</span></div><div class="h19c"><b>모필장</b><span class="tg ok">체험 10/31</span></div><div class="h19c no"><b>소목장</b><span class="tg no">체험 없음</span></div><div class="h19c no"><b>하향주</b><span class="tg no">체험 없음</span></div></div></div>
+  <p class="h19k"><span class="tg ok">공연 · 체험 날짜</span> 2026 전수교육관 무료 행사에 나온 날 &nbsp; <span class="tg no">체험 없음</span> 올해 행사에 나오지 않음</p>
+ </div>
+ <div class="h19s">2026 교육관 무료 행사 6회 · 목소리 · 몸 <b>12종목은 모두 공연</b> · 손은 <b>7종목 중 5종목만 체험</b>, 한 해 한 번씩 · 소목장 · 하향주는 없음</div>
+ <div class="ft"><span>종목 분류: 공명 기획안 3-1 · 날짜: 2026 전수교육관 무료 행사 일정</span><span>03</span></div>
+</section>
+<section class="slide" data-sec="Why" data-tm="0:40" data-note="다음 세대는 누구일까요. 저희는 2030이라고 봤습니다. 2030은 직접 만들어 보는 세대입니다. 백화점 원데이 클래스 수강생 10명 중 8명이 2030입니다. 손으로 하는 체험에 가장 가까운 세대입니다. 그리고 2030은 전통을 사는 세대입니다. 국립중앙박물관 굿즈 뮷즈를 산 사람의 절반 이상이 2030이고, 뮷즈 매출은 6년 사이 열한 배가 됐습니다. 그래서 저희가 잡아야 하는 건 2030입니다. 그렇다면 2030에게 대구 무형유산의 무엇으로 다가갈까요?" data-warn="80%는 현대백화점 전 점포 원데이 클래스 수강생 중 2030(2025 실적, 메트로 2026.3.2, 근거 B). 문화센터 전체로는 56.2%라 섞지 마세요. 75.2세는 2024년 국가무형유산 보유자 평균(T7). 54.0%는 2024년 뮷즈 구매자 중 2030(더스쿠프), 매출 37.6억(2020) → 413.4억(2025)은 2030_전통굿즈_수요조사 근거 A. 11배는 매출 전체 값이라 2030만의 값이 아니에요. &quot;의미를 소비한다&quot;는 해석이라 말할 때 &quot;저희는 이렇게 봅니다&quot;로. 금지 문장: &quot;2030이 지역 무형유산 굿즈를 산다&quot;.. 현장의 말 띠는 12/15 통화를 따옴표 없이 요약한 것(녹음 텍스트 기준). 담당자가 &quot;말씀드린 범위 안에서&quot; 쓰라고 했으니 이 범위를 넘어 말하지 마세요. 따옴표 인용은 녹음 확인 뒤에만."> 
+ <div class="eb"><span>01 / WHY · 왜 2030인가</span><span>현대백화점 · 국립중앙박물관</span></div>
+ <h2>우리가 잡아야 하는 건 2030입니다</h2>
+ <div class="w2030 two big">
+  <div class="col"><h3>2030은 직접 만들어 보는 세대입니다</h3><p class="stat">80%</p><p class="cap">원데이 클래스 수강생 중 2030 비율<br><span>현대백화점 전 점포 · 2025</span></p><p class="so">→ 손으로 하는 체험에 가장 가까운 세대</p></div>
+  <p class="pl">+</p>
+  <div class="col"><h3>2030은 전통을 사는 세대입니다</h3><p class="stat">54%</p><p class="cap">국립중앙박물관 굿즈 '뮷즈' 구매자 중 2030 비율<br><span>2024 · 뮷즈 매출은 6년 새 11배 (37.6억 → 413.4억 원)</span></p><p class="so">→ 전통을 사서 곁에 두는 세대</p></div>
+ </div>
+ <div class="sumbar">다음 세대가 필요한 전통 + 직접 만들고, 전통을 사는 2030 → <b>그래서 2030을 잡아야 합니다</b></div>
+ <div class="ft"><span>현대백화점 2025(메트로 2026.3.2) · 뮷즈 구매자 연령 더스쿠프 2025.2.25 · 매출 2030_전통굿즈_수요조사</span><span>04</span></div>
+</section>
+
+<section class="slide" data-sec="Why" data-tm="0:30" data-note="저희는 손으로 만드는 일곱 종목을 골랐습니다. 이유는 세 가지입니다. 첫째, 2030은 전통 공연은 거의 보지 않습니다. 20대의 전통 공연 관람률은 0.5%입니다. 하지만 손으로 만드는 전통 공예는 직접 해 본 20대가 11.9%로, 다른 세대보다 많습니다. 둘째, 손은 가져가는 결과물이 있습니다. 만든 것을 들고 갈 수 있습니다. 셋째, 교육관에 이미 바탕이 있습니다. 공방 여섯 곳과 기능 체험 다섯 종목이 운영되고 있습니다. 그런데 2030은 대구 무형유산을 알고 있을까요?" data-warn="손 7종목 이유: 선정 이유를 적은 결정 기록은 main에 없어요. 근거는 2030_공방체험_수요조사.md(&quot;공연보다 손(공예)이 2030에게 닿는 입구가 될 수 있다&quot;, 공예 직접 경험 20대 11.9%·2024, 전통문화 경험자 중), r-a03(공연 관람률 20대 0.5%), 무형유산_콘텐츠화_레퍼런스 패턴 3(가져가는 결과물), 대구_장인_체험판매_현황(공방 6 · 기능 체험 5종목). 하향주: 손으로 빚는 술이고 2030 검색량이 7종목 중 가장 높아요(날뫼북춤 100 기준 246). 술 빚기 클래스는 열지 않고 굿즈만(D-04). 반박 대비: 2030 검색은 판소리·살풀이춤이 더 높고, 선호도조사는 대표 후보로 날뫼북춤을 꼽았어요 → &quot;검색은 공연이 많지만, 2030이 직접 하는 건 공예이고 결과물이 클래스·굿즈가 된다&quot;로 답해요.">
+ <div class="eb"><span>01 / WHY · 왜 손 7종목인가</span><span>2030_공방체험_수요조사 · r-a03 · 콘텐츠화 레퍼런스 · 체험판매 현황</span></div>
+ <h2>2030에게는 손으로 만드는 7종목으로 다가갑니다</h2>
+ <div class="h7row"><div><img src="1차피칭_img/ulimi_hahyang.png" alt="하향주 울림이"><b>하향주</b></div><div><img src="1차피칭_img/ulimi_dancheong.png" alt="단청장 울림이"><b>단청장</b></div><div><img src="1차피칭_img/ulimi_changho.png" alt="창호장 울림이"><b>창호장</b></div><div><img src="1차피칭_img/ulimi_daego.png" alt="대고장 울림이"><b>대고장</b></div><div><img src="1차피칭_img/ulimi_somok.png" alt="소목장 울림이"><b>소목장</b></div><div><img src="1차피칭_img/ulimi_jogak.png" alt="조각장 울림이"><b>조각장</b></div><div><img src="1차피칭_img/ulimi_mopil.png" alt="모필장 울림이"><b>모필장</b></div></div>
+ <div class="h7why">
+  <div><span class="n">01</span><h3>2030은 공연은 안 봐도,<br>손으로는 한다</h3><p class="st"><b>0.5%</b> 20대 전통 공연 관람률</p><p class="st"><b>11.9%</b> 20대 전통 공예 직접 경험<small>전통문화 경험자 중 · 2024</small></p></div>
+  <div><span class="n">02</span><h3>가져가는<br>결과물이 있다</h3><p class="tx" style="font-size:17px">만든 것을 들고 간다<br><span style="color:#888;font-size:14px">반지 · 붓 · 소반처럼 손에 남는 결과물</span></p></div>
+  <div><span class="n">03</span><h3>교육관에<br>바탕이 있다</h3><p class="st"><b>6곳</b> 공방</p><p class="st"><b>5종목</b> 기능 체험 운영 중</p></div>
+ </div>
+ <div class="sumbar">2030이 직접 해 보고, 가져가고, 이미 할 곳이 있다 → <b>그래서 손 7종목</b></div>
+ <div class="ft"><span>공연 관람률 r-a03 · 공예 직접 경험 2030_공방체험_수요조사(2024) · 공방·체험 대구_장인_체험판매_현황</span><span>05</span></div>
+</section>
+
+<section class="slide" data-sec="Why" data-tm="0:40" data-note="그래서 2030에게 직접 물었습니다. 구글폼 설문에 답한 20~30대 29명 가운데 93%가 무형유산을 알거나 들어 봤습니다. 그런데 90%는 대구에도 무형유산이 있다는 것을 몰랐습니다. 이 설문에서 가장 센 결과입니다. 전통 굿즈는 절반 넘게 사 봤지만, 전통 원데이 클래스를 들어 본 사람은 7%뿐입니다. 클래스를 안 하겠다는 사람도 7%이고, 79%는 고려 중이라고 답했습니다. 싫어서가 아니라 몰라서 못 오는 것입니다. 그렇다면 무형유산을 2030에게 알리려는 시도, 다른 지역은 어땠을까요?" data-warn="설문은 아직 열려 있어요. 29명은 응답 45개(12/13 20:21) 중 20~30대만 센 값이에요. 전 연령 구글폼 화면(82.6%)과 섞어 말하지 마세요. &#x27;몰라서 못 온다&#x27;는 해석이에요. / 강사님 피드백: 이 설문은 교육관 인스타와 무관해요. 인스타 990명 이야기와 붙여 말하지 마세요. 배포 채널과 질문 문구는 main에 없어 [확인 필요]로 두었어요. 5문항 목록은 계획 문서(민주 브랜치)에서 가져왔어요.">
+ <div class="eb"><span>01 / WHY · 2030에게 묻다</span><span>구글폼 설문 · 2026-12-13 20:21 기준 · 진행 중</span></div>
+ <h2>2030은 무형유산은 알아도,<br>대구에 있는 줄은 모릅니다</h2>
+ <p class="sg-who">조사 방법 · 구글폼 설문 · 배포 채널 <b style="color:var(--hot)">[확인 필요]</b> · 2026-12-13 20:21 기준 응답 45명 중 <b>20~30대 29명</b> · 5문항(나이·지역 / 들어 본 종목 / 원데이 클래스 경험 / 체험 의향 / 굿즈 구매 의향)</p>
+ <div class="sg">
+  <div class="sg-p">
+   <p class="sg-h"><span>1</span>알고 있나요</p>
+   <div class="sg-r"><p>무형유산을 알거나 들어 봤다</p><div class="sg-b"><span class="tr"><i style="width:93%"></i></span><em>93%</em></div></div>
+   <div class="sg-r hot"><p>대구에도 있다는 것은 몰랐다</p><div class="sg-b"><span class="tr"><i style="width:90%"></i></span><em>90%</em></div></div>
+  </div>
+  <div class="sg-p">
+   <p class="sg-h"><span>2</span>해 본 적 있나요</p>
+   <div class="sg-r"><p>전통 굿즈 구매</p><div class="sg-b"><span class="tr"><i style="width:55%"></i></span><em>55%</em></div></div>
+   <div class="sg-r hot"><p>전통 원데이 클래스 수강</p><div class="sg-b"><span class="tr"><i style="width:7%"></i></span><em>7%</em></div></div>
+  </div>
+  <div class="sg-p">
+   <p class="sg-h"><span>3</span>앞으로 할 생각이 있나요</p>
+   <div class="sg-r"><p>원데이 클래스</p><div class="sg-s"><i class="y" style="width:14%">14</i><i class="m" style="width:79%">고려 79%</i><i class="n" style="width:7%">7</i></div></div>
+   <div class="sg-r"><p>전통 굿즈</p><div class="sg-s"><i class="y" style="width:28%">28</i><i class="m" style="width:69%">고려 69%</i><i class="n" style="width:3%"></i></div></div>
+   <p class="sg-lg"><i class="y"></i>하겠다 <i class="m"></i>고려 중 <i class="n"></i>안 하겠다</p>
+  </div>
+ </div>
+ <p class="sg-r2" style="font-size:24px;text-align:center">싫어서가 아니라, <b style="background:var(--you)">몰라서</b> 못 옵니다</p>
+ <div class="ft"><span>구글폼 응답 45개 중 20~30대 29명 · 2026-12-13 20:21 기준 · 반올림</span><span>06</span></div>
+</section>
+
+
+<section class="slide" data-sec="Why" data-tm="0:50" data-note="다른 지역도 해 봤습니다. 부산의 고와예는 무형유산 상품을 만들어 4년 가까이 1억 200만 원어치를 팔았습니다. 하지만 인스타 팔로워는 72명, 구매평은 2건입니다. 통영도 26종을 개발했지만, 아직 판매망이 정해지지 않았고 수작업이라 비싸 구매가 무산된 사례도 있습니다. 결과가 조금 아쉽습니다. 두 곳 모두 상품을 만드는 일보다 출시 뒤 알리고 파는 일이 약했습니다. 그래서 저희는 만드는 것에서 멈추지 않고 계속 알리는 일까지 함께 가야 한다고 봤습니다. 그렇다면 대구에는 알릴 사람이 있을까요?" data-warn="&quot;실패&quot;라고 말하지 마세요. 팀 판정: 고와예 &quot;제한적 성과&quot;(2025년 1~11월 3,200만 원, +63%), 통영 &quot;판정 보류&quot;(매출 자료 없음). 원인 문장은 팀 승인 문장: &quot;상품을 만드는 일보다 출시 뒤 알리고 파는 일이 약했다.&quot; 출처: research/부산통영_성공실패_판정.md · 부산통영_원인분석.md · 전국_무형유산_수요조사 10-3(매일경제).">
+ <div class="eb"><span>01 / WHY · 다른 지역의 시도</span><span>부산통영_성공실패_판정 · 부산통영_원인분석</span></div>
+ <h2>다른 지역도 해 봤지만, 효과적으로 성공하진 못했습니다</h2>
+ <div class="bt">
+  <div class="bc"><span class="tg">부산 · 고와예</span><p class="org">부산시 · 부산무형문화재연합회 (2020 시범 → 운영 중)</p><p class="stat" style="color:var(--hot)">팔로워 72</p><p class="cap">인스타 게시물 4개 · 구매평 2건</p><ul><li>누적 매출 1억 200만 원 <span>(2022~2025.11)</span></li><li>외부 온라인 판매처를 찾지 못함</li></ul></div>
+  <div class="bc"><span class="tg">통영 · 12크래프트 · 통영메이드</span><p class="org">통영문화도시센터 (문화도시 사업 2025~2027)</p><p class="stat" style="color:var(--hot)">판매망 미정</p><p class="cap">26종 개발 · 2026.10 현재 판매망 미확정</p><ul><li>수작업이라 비싸 가격 조율 중 구매 무산</li><li>3년 한시 사업</li></ul></div>
+ </div>
+ <div class="sumbar">만드는 것보다 <b>출시 뒤 알리고 파는 일</b>이 약했습니다 → 그래서 <b>계속 알리기</b>까지</div>
+ <div class="ft"><span>인스타 수치 2026-12-09 직접 확인 · 고와예 "제한적 성과", 통영 "판정 보류"(팀 판정 문서)</span><span>07</span></div>
+</section>
+
+<section class="slide" data-sec="Why" data-tm="0:40" data-note="전수교육관은 이미 1년에 여섯 번, 무료로 체험을 엽니다. 문제는 그다음입니다. 교육관 공방과 예능교육실의 12종목, 그 기획부터 홍보까지 단 한 사람이 맡고 있습니다. 한 사람이 열두 종목을 알려야 하니, 종목 하나를 제대로 알릴 시간이 없습니다. 그 결과는 검색에서 보입니다. 2030이 도자기 원데이 클래스를 찾는 정도가 75라면, 조각장은 0.09, 거의 0입니다. 문은 열려 있는데 아무도 모르는 체험. 이것이 지금 대구의 상황입니다. 그래서 현장에도 직접 물었습니다." data-warn="화면에서 뺀 근거: 공지는 행사 약 2주 전. 19~39세 검색 지수 도자기 원데이 75.19 vs 조각장 0.09(r-a04, 네이버 데이터랩). 교육관 인스타 990명 · 2026년 모집 글 8건 · 종목별 채널 없음(r-a05).">
+ <div class="eb"><span>01 / WHY · 현황</span><span>대구 전수교육관</span></div>
+ <h2>실제 대구의 무형유산은 체험은 있는데, 닿지 않습니다</h2>
+ <div class="cols c3" style="margin-top:56px">
+  <div class="col"><div class="num">01</div><h3>체험은 이미 있습니다</h3><p class="stat" style="font-size:56px">연 6회</p><p style="font-size:17px;margin-top:8px">무료 · 정원 22명</p></div>
+  <div class="col"><div class="num">02</div><h3>알리는 사람은 한 명</h3><p class="stat" style="font-size:56px">1명</p><p style="font-size:17px;margin-top:8px">→ 12종목 <span style="color:#888">(공방 6 + 예능교육실 6)</span></p></div>
+  <div class="col"><div class="num">03</div><h3>2030은 찾지 않습니다</h3><p class="stat" style="font-size:56px">0.09</p><p style="font-size:17px;margin-top:8px">조각장 원데이 검색 지수 <span style="color:#888">(도자기 75.19)</span></p></div>
+ </div>
+ <div class="sumbar">문은 열려 있는데, 알릴 사람은 <b>1명</b>이고 2030은 <b>찾지 않습니다</b></div>
+ <div class="ft"><span>근거: 대구_장인_체험판매_현황 · research_a_why r-a04(네이버 데이터랩 19~39세) · r-a05(교육관 채널)</span><span>08</span></div>
+</section>
+
+<section class="slide" data-sec="Why" data-tm="0:55" data-note="숫자만 보고 판단하고 싶지 않았습니다. 그래서 12월 14일, 대구무형유산전수교육관 담당자님께 메일로 여쭸고, 답이 늦어 다음 날 전화로도 확인했습니다. 저희 가설은 '체험은 이미 있는데, 젊은 층에게 알릴 길이 부족한 것 아닐까'였습니다. 물어보니 맞은 것과 달랐던 것이 있었습니다. 담당자님은 2030에게 클래스와 상품을 알리도록 돕는 서비스를 너무 긍정적으로 생각한다고 하셨습니다. 원데이 클래스는 지금은 없지만 개발을 긍정적으로 검토하고 있고, 한두 명의 의지로는 어려워 제도와 지원, 협력이 필요하다고 하셨습니다. 대구만이 아니라 전국 전수교육관이 같은 문제를 보고 있다고도 하셨습니다. 그런데 달랐던 것도 있었습니다. 원데이 클래스는 아직 없었고, 공지와 홍보는 이미 시에서 파견된 문화예술교육사가 맡아 왔고, 앞으로도 그렇다고 하셨습니다. 그래서 저희는 문제를 하나 더 세웠습니다. 알리는 일이 파견 인력에 달려 있으니, 사람이 바뀌어도 기획과 반응이 남아야 한다는 것입니다. 그럼 이 문제를 가장 크게 겪는 사람은 누구일까요?" data-warn="말풍선은 12/15 전화(이예진, 약 9분 40초) 내용을 줄인 요약이에요 — 따옴표 인용이 아니에요. &quot;너무 긍정적&quot;만 담당자가 실제로 쓴 표현이에요. ④ 아래 띠는 통화 뒤 저희가 문제를 고친 내용(해석)이에요. 가설 → 물어봄 → 맞은 것(2030 반김) · 달랐던 것(원데이 없음, 홍보는 이미 파견 교육사) → 문제 4를 세움, 순서로 말하세요. 파견 교육사가 사업마다 바뀌는지는 확인 전이라 제목도 &quot;파견 인력에 달려 있다&quot;까지만 썼어요. 담당자는 &quot;파견이라 일관성·인수인계가 어렵다&quot;고 말하지 않았어요(들은 건 &quot;시 파견 문화예술교육사가 진행해 왔고 앞으로도 그렇다&quot;까지). &quot;저희는 ~를 봤습니다&quot;로 말하고, 담당자가 그렇게 말했다고 하지 마세요. 몇 년마다 바뀌는지는 듣지 않았어요. 담당자는 교육관 개편 때문에 구체적인 프로그램 답은 어렵다고 했고, 출처 사용은 &quot;말씀드린 범위 안에서&quot; 동의했어요. 홍보가 어렵다고 말하지는 않았어요 — 통화를 &quot;홍보가 힘들다&quot;의 근거로 쓰지 마세요. &quot;대구도 원데이를 하고 있다&quot;고 말하지 마세요. 지원 정책·방향은 대구시 협의가 필요하다고 했어요. 캐릭터는 소목장 울림이지만 이름표로 담당자를 나타내요. 보낸 메일 캡처는 부록 29쪽으로 옮겼어요.">
+ <div class="eb"><span>01 / WHY · 현장에 묻다</span><span>대구무형유산전수교육관 · 12-14 메일 · 12-15 전화</span></div>
+ <h2>현장은 2030을 반깁니다.<br>다만, 알리는 일은 파견 인력에 달려 있습니다</h2>
+ <div class="talk">
+  <div class="who"><img src="1차피칭_img/ulimi_somok.png" alt=""><b>전수교육관 담당자</b><span>12/15 전화</span></div>
+  <div class="bubs">
+   <div class="bub"><em>2030 서비스</em><p>2030에게 클래스 · 상품을 알리도록 돕는 서비스, <b>너무 긍정적</b>으로 생각합니다</p><i>긍정</i></div>
+   <div class="bub r"><em>원데이 클래스</em><p>지금은 없지만, 개발을 <b>긍정적으로 검토</b>하고 있습니다</p><i>원하는 방향</i></div>
+   <div class="bub"><em>필요한 것</em><p>한두 명의 의지로는 어렵습니다. <b>제도 · 지원 · 협력</b>이 필요합니다</p><i>원하는 방향</i></div>
+   <div class="bub r hot"><em>알리는 사람</em><p>공지 · 홍보는 <b>시에서 파견된 문화예술교육사</b>가 맡아 왔고, 앞으로도 그렇습니다</p><i>↓ 문제 4</i></div>
+  </div>
+ </div>
+ <div class="seen"><span>그래서 바꾼 것</span><p><b>문제 4</b>를 세웠습니다 · 알리는 일이 파견 인력에 달려 있어, <b>사람이 바뀌어도 기획과 반응이 남아야 합니다</b></p></div>
+ <div class="ft"><span>12/15 전화 내용 요약 · 담당자가 말한 범위 안에서만 씁니다 · 보낸 메일은 부록 29쪽</span><span>09</span></div>
+</section>
+
+<section class="slide" data-sec="Why" data-tm="0:55" data-note="그럼 이 문제는 누구의 문제일까요. 한쪽은 무형유산입니다. 대구무형유산전수교육관에서 체험과 교육을 기획하고 알리는 문화예술교육사, 지금부터 담당자라고 부르겠습니다. 담당자가 공명을 직접 쓰는 주 고객입니다. 담당자는 혼자 12종목을 맡고, 신청한 2030과 바로 주고받기 어렵고, 사람이 바뀌면 기획이 이어지지 않을 수 있습니다. 그래도 바라는 것은 분명합니다. 보유자는 다음 세대가 많아지길 바라고, 담당자도 2030의 참여를 대단히 긍정적으로 봅니다. 다른 한쪽은 2030, 결과를 받는 최종 고객입니다. 열 명 중 아홉은 대구에 무형유산이 있는 줄 모르고, 만나는 콘텐츠와 상품도 2030 눈높이가 아닙니다. 그래도 2030은 앞에서 본 것처럼 직접 만들어 보고, 전통을 사는 세대입니다. 양쪽 모두 서로를 원하는데, 닿지 못하고 있습니다. 공명은 이 둘을 잇습니다. 담당자가 사실만 넣으면 2030 눈높이로 닿고, 반응이 남아 이어지게 합니다. 그럼 막힌 곳을 하나씩 정리해 보겠습니다." data-warn="07쪽(해 볼 것·가질 것)과 11쪽(누구의 문제)을 합친 장이에요. 주 고객 근거: &quot;이 체험의 기획·운영·홍보는 문화예술교육사 1명이 12종목을 함께 맡는다&quot;(대구_장인_체험판매_현황.md, 대구시 시행계획). 바라는 것: 보유자 = 02쪽 영제시조 박선애 기사, 담당자 = 12/15 전화(&quot;2030 참여 대단히 긍정적&quot;, 따옴표 없이 요약). 80%·54%는 04쪽 근거와 같아요(현대백화점 2025 · 더스쿠프). 90%·7%·79%는 06쪽 설문(29명). '사람이 바뀌면 이어지지 않을 수 있음'은 저희 해석이에요 — 담당자가 그렇게 말하지 않았어요. 금지 문장: &quot;2030이 지역 무형유산 굿즈를 산다&quot;. 54%는 국립박물관 브랜드 근거예요. &quot;대구도 원데이를 하고 있다&quot;고 말하지 마세요. 07쪽에 있던 48초(서울공예박물관, 근거 C)는 부록 근거 장에만 남아요.">
+ <div class="eb"><span>01 / WHY · 누구의 문제인가</span><span>무형유산 + 2030</span></div>
+ <h2>무형유산도, 2030도 서로를 원하지만 닿지 못합니다</h2>
+ <div class="syn">
+  <div class="sy-c"><span class="tg">주 고객 · 공명을 직접 쓰는 사람</span><h3>무형유산 <small>전수교육관 담당자 · 보유자</small></h3>
+   <div class="sy-r no"><em>막힌 것</em><ul><li>담당자 <b>1명</b>이 12종목을 맡음</li><li>신청한 2030과 바로 주고받기 어려움</li><li>사람이 바뀌면 기획이 이어지지 않을 수 있음</li></ul></div>
+   <div class="sy-r yes"><em>바라는 것</em><ul><li>보유자: 다음 세대가 <b>많아지길</b></li><li>담당자: 2030 참여, <b>대단히 긍정적</b> <span>(12/15 전화)</span></li></ul></div>
+  </div>
+  <p class="sy-pl">+</p>
+  <div class="sy-c"><span class="tg">최종 고객 · 결과를 받는 사람</span><h3>2030 <small>20~30대 · 공명이 닿게 할 사람</small></h3>
+   <div class="sy-r no"><em>막힌 것</em><ul><li>대구에 있는 줄 몰랐다 <b>90%</b></li><li>전통 원데이 클래스 들어 본 <b>7%</b></li><li>만나는 콘텐츠·상품·웹이 2030 눈높이가 아님</li></ul></div>
+   <div class="sy-r yes"><em>바라는 것</em><ul><li>직접 만들어 본다 <b>80%</b> · 전통을 산다 <b>54%</b></li><li>원데이 클래스, 고려 중 <b>79%</b></li></ul></div>
+  </div>
+ </div>
+ <p class="sy-ar">↓</p>
+ <div class="sy-pill"><b>공명은 무형유산의 '이어지길'과 2030의 '해 보고 싶다'를 잇습니다</b><span>담당자가 사실만 넣으면 → 2030 눈높이로 닿고 → 반응이 남아 이어집니다</span></div>
+ <div class="ft"><span>대구시 시행계획(1명 · 12종목) · 02쪽 보유자 기사 · 12/15 전화 · 2030 설문 29명 · 현대백화점 2025 · 더스쿠프 2025.2.25</span><span>10</span></div>
+</section>
+
+<section class="slide" data-sec="Why" data-tm="1:00" data-warn="문제 2의 정원·승인 예시는 설명용 예시예요(실측 아님). main 근거: 신청은 통합예약 또는 전화로 따로, 남은 자리는 안 보임(교육관 게시글). 인스타 990명 · 2026년 모집 글 8건 · 종목별 채널 없음(r-a05). 시연 영상 속 문제 2·3 제목(AI가 틀리게 쓸까 걱정 / 배울 곳에 다가가기 어려움)은 이 장과 달라요. 통화에서 담당자도 &quot;대구시 통합예약 시스템을 쓰는 경우도 있다&quot;고 했어요 — &quot;신청을 못 받는다&quot;가 아니라 &quot;신청 뒤 바로 주고받기 어렵다&quot;로 말하세요. 문제 4: 전화에서 들은 건 &quot;활성화 사업은 시 파견 문화예술교육사가 진행해 왔고 앞으로도 그렇다&quot;까지예요. 몇 년마다 바뀌는지, 인수인계가 어렵다는 말은 듣지 않았어요 — &quot;바뀌면 이어지지 않을 수 있다&quot;로만 말하고, 담당자가 그렇게 말했다고 하지 마세요. 근거 파일: 대구_장인_체험판매_현황.md 요약 · 부산통영_원인분석.md 5장 · measurements_h_time.sql. P2 다른 지역 인용 &quot;출시 뒤 알리고 파는 일이 약했다&quot;." data-note="그래서 저희는 문제를 이렇게 정리했습니다. 대구무형유산전수교육관 담당자는 체험과 굿즈를 2030에게 알려야 할 때, 혼자 12종목을 맡고, 신청한 2030과 바로 주고받기 어렵고, 2030 눈높이로 만들기 어려우며, 사람이 바뀌면 기획이 이어지지 않을 수 있어, 2030의 90%에게 닿지 못하고, 그래서 대구 무형유산이 이어지지 못합니다. 막힌 곳은 네 군데입니다. 첫째, 홍보는 힘들고, 2030은 모릅니다. 홍보와 관리를 맡은 사람은 한 명인데 그 한 명이 12종목을 맡고, 교육관 인스타 팔로워는 990명입니다. 그 결과 저희 설문에서 2030 29명 중 26명이 대구에 무형유산이 있는 줄 몰랐습니다. 둘째, 담당자는 고객과 상호작용이 힘듭니다. 신청은 대구시 통합예약이나 전화로 받지만, 신청한 사람은 승인됐는지, 남은 자리가 있는지, 마감됐는지를 바로 알 수 없습니다. 신청은 받지만, 신청한 2030과 바로 주고받기 어려운 것입니다. 셋째, 2030에게 올드합니다. 콘텐츠도, 상품도, 웹도 2030의 눈높이가 아닙니다. 넷째, 사람이 바뀌면 기획이 이어지지 않을 수 있습니다. 체험을 여는 활성화 사업은 시에서 파견된 문화예술교육사가 진행합니다. 운영이 파견 인력에 달려 있어서, 사람이 바뀌면 그동안의 기획과 반응이 남지 않을 수 있습니다. 장인과 교육관이 원하는 방향을 꾸준히 이어 가기 어렵습니다. 이대로라면 만드는 사람이 있어도, 2030에게 닿지 못해 이어지지 못합니다.">
+ <div class="eb"><span>01 / WHY · 문제 정의</span><span>대구 현황에서 찾은 네 가지</span></div>
+ <div class="pdef"><p><span class="k1">대구무형유산전수교육관 담당자</span>는 <span class="k1">체험과 굿즈를 2030에게 알려야 할 때</span>, <span class="k2">혼자 12종목을 맡고<sup>1</sup></span>, <span class="k2">신청한 2030과 바로 주고받기 어렵고<sup>2</sup></span>, <span class="k2">2030 눈높이로 만들기 어려우며<sup>3</sup></span>, <span class="k2">사람이 바뀌면 기획이 이어지지 않을 수 있어<sup>4</sup></span>, <span class="k2">2030의 90%에게 닿지 못하고</span>, <span class="k2">그래서 대구 무형유산이 이어지지 못합니다.</span></p><p class="ev"><span class="k3">근거</span> 대구시 시행계획(1명 · 12종목) · 2030 설문 29명(90%) · 교육관 게시글 · 12/15 전화(시 파견 교육사) · 팀 경험값(홍보물 한 건 160~190분)</p></div>
+ <div class="cols c4p sm">
+  <div class="col"><div class="num">문제 1</div><h3>홍보는 힘들고, 2030은 모른다</h3><p>홍보·관리 <b>1명</b>이 12종목 · 교육관 인스타 990명</p><div class="pv combo"><div class="mini"><span>👤 <b>1명</b></span><i>→</i><span><b>12종목</b></span></div><div class="blk"><b>90%</b><span>2030 설문 29명 중 26명이<br>대구에 있는 줄 몰랐다</span></div></div></div>
+  <div class="col"><div class="num">문제 2</div><h3>담당자는 고객과 상호작용이 힘들다</h3><p>신청은 받지만, 신청한 2030과 바로 주고받기 어렵다</p><div class="pv apply"><p class="ok">✓ 신청서 제출</p><p>승인됐나요? <b>?</b></p><p>남은 자리는? <b>?</b></p><p>마감됐나요? <b>?</b></p></div></div>
+  <div class="col"><div class="num">문제 3</div><h3>2030에게 올드하다</h3><p>콘텐츠·상품·웹이 2030 눈높이가 아니다</p><div class="shot pv"><img src="1차피칭_img/edu_post_2610.jpg" alt="교육관 10월 체험 모집 게시글 (2026.10.14)" style="object-position:center 62%"><span class="pp-tag">교육관 게시글</span></div></div>
+  <div class="col"><div class="num">문제 4</div><h3>사람이 바뀌면, 기획이 이어지지 않을 수 있다</h3><p>활성화 사업은 시에서 파견된 문화예술교육사가 진행 <span style="color:#999">(12/15 전화)</span></p><div class="pv handoff"><div class="hb"><span>이번 사업</span><b>교육사 A</b><em>기획 · 반응 ✓</em></div><i>↓</i><div class="hb nx"><span>다음 사업</span><b>교육사 B</b><em>지난 기획은? <b>?</b></em></div></div></div>
+ </div>
+ <div class="ft"><span>누가: 대구 무형유산 체험·홍보 담당자 · 160~190분은 팀 경험값 · 설문 2026-12-13 기준</span><span>11</span></div>
+</section>
+
+<section class="slide chw" data-sec="What" data-tm="0:20" data-note="이 네 가지 문제를 풀기 위해, 공명은 장인과 전수교육관 담당자, 2030을 하나로 묶어 무형유산이 2030에게 닿게 합니다. 장인은 기술과 이야기를 가진 사람, 전수교육관 담당자는 사실을 넣고 승인하는 사람, 2030은 보고 신청하고 사는 사람입니다. 저희가 만든 서비스, 공명입니다." data-warn="장인 = 보유자 · 전승교육사. 공명을 직접 쓰는 주 고객은 담당자이고, 장인은 공명을 직접 쓰지 않아요(담당자를 통해 기술과 이야기가 들어감). 미리캔버스 23번과 같은 장이에요.">
+ <div class="eb"><span>GONGMYEONG / CHAPTER</span><span>02 / WHAT</span></div>
+ <p class="ch-k">그래서 공명은</p>
+ <div class="ch3">
+  <div class="ch-n"><div class="ch-o">장인</div><p>기술과 이야기를<br>가진 사람</p></div>
+  <i class="ch-l"></i>
+  <div class="ch-n"><div class="ch-o main sm">전수교육관<br>담당자</div><p>사실을 넣고 승인하는 사람<br><span>공명을 직접 쓰는 사람</span></p></div>
+  <i class="ch-l"></i>
+  <div class="ch-n"><div class="ch-o">2030</div><p>보고, 신청하고,<br>사는 사람</p></div>
+ </div>
+ <div class="ch-band"><img src="1차피칭_img/logo.png" alt="공명 로고"><b>공명</b></div>
+ <p class="ch-m">장인 · 전수교육관 담당자 · 2030을 하나로 묶어,<br><b>무형유산이 2030에게 닿게 합니다.</b></p>
+ <div class="ft"><span>팀 공명 6명 · 오민주 · 김승희 · 원현희 · 양유현 · 이예진 · 신민지</span><span>12</span></div>
+</section>
+
+
+<section class="slide" data-sec="What" data-tm="0:45" data-note="공명은 담당자를 돕는 기획·마케팅 컨설턴트입니다. 제안은 공명이 하고, 결정은 담당자가 합니다. 공명이 하는 일은 세 가지입니다. 첫째, 바꿉니다. 무형유산을 2030이 즐길 원데이 클래스와 굿즈로 바꾸는 기획안과 상세페이지를 제안합니다. 둘째, 알립니다. 카드뉴스로 알리고, 2030은 전생 테스트로 들어와 사용자 웹에서 바로 신청하고 삽니다. 셋째, 돌아옵니다. 2030의 신청과 주문, 문의가 담당자에게 모이고, 그 숫자는 다음 기획에 씁니다. 공명이라는 이름처럼, 보유자의 소리가 2030에게 울리고 반응이 돌아옵니다. 원칙은 하나입니다. 사실은 사람이, 글은 AI가, 규정은 자동으로.">
+ <div class="eb"><span>02 / WHAT · 공명 소개</span><span class="pstrip">문제 · 대구 무형유산이 2030에게 닿지 않아 이어지지 못한다</span></div>
+ <h2>공명은 담당자를 돕는 기획·마케팅 컨설턴트입니다</h2>
+ <p class="g3lead">제안은 공명이, 결정은 담당자가 합니다</p>
+ <div class="g3">
+  <div class="g3c"><span class="g3n">①</span><h3>바꿉니다</h3><p>무형유산을 2030이 즐길<br><b>원데이 클래스 · 굿즈</b>로</p><p class="g3s">기획안 · 상세페이지를 제안</p><span class="g3w y">담당자 · 운영 매니저 웹</span></div>
+  <span class="g3a">→</span>
+  <div class="g3c"><span class="g3n">②</span><h3>알립니다</h3><p><b>카드뉴스</b>로 알리고,<br><b>전생 테스트</b>로 들어와</p><p class="g3s">사용자 웹에서 바로 신청 · 구매</p><span class="g3w b">2030 · 사용자 웹</span></div>
+  <span class="g3a">→</span>
+  <div class="g3c"><span class="g3n">③</span><h3>돌아옵니다</h3><p>2030의 <b>신청 · 주문 · 문의</b>가<br>담당자에게 모입니다</p><p class="g3s">숫자는 다음 기획에 씁니다</p><span class="g3w y">담당자 · 운영 매니저 웹</span></div>
+ </div>
+ <div class="w7r g3r"><span class="lb">원칙</span><span><span class="chip y">사람</span>사실은 사람이</span><span><span class="chip b">AI</span>글은 AI가</span><span><span class="chip g">규칙</span>규정<span class="nw">(KC·환불)</span>은 자동으로</span></div>
+ <div class="ft"><span>공명 / GONGMYEONG</span><span>13</span></div>
+</section>
+
+<section class="slide" data-sec="What" data-tm="0:40" data-note="앞에서 2030은 해 볼 것과 가질 것으로 전통을 만나고, 만든 뒤에는 계속 알려야 한다고 말씀드렸습니다. 그래서 공명이 담당자에게 해 드리는 일은 세 가지입니다. 첫째, 수업 기획서를 대신 써 드리고, 담당자가 확인해 승인 한 번만 하면 2030이 신청하는 페이지가 열립니다. 둘째, 굿즈 상세페이지를 대신 만들고, 팔 때 필요한 규정 문구까지 챙깁니다. 가격과 재고는 담당자가 정합니다. 그리고 이렇게 열린 클래스와 굿즈를, 공명이 인스타 카드뉴스로 알립니다. 이 과정에서 만든 기획안과 담당자의 답, 고친 이유는 공명에 남습니다. 담당자가 바뀌어도 다음 사람이 이어받을 수 있습니다." data-warn="마지막 줄(기록이 남음)은 DB 설계 기준이에요(requests · request_answers · contents 버전 · revisions). 실제 저장과 비교 화면은 개발 팀원 확인이 필요해요. 확인 전이면 &quot;남도록 설계했습니다&quot;로 말해요.">
+ <div class="eb"><span>02 / WHAT · 핵심 기능</span><span class="pstrip">문제 · 대구 무형유산이 2030에게 닿지 않아 이어지지 못한다</span></div>
+ <h2>공명이 담당자에게 해 드리는 일</h2>
+ <div class="cols c2" style="margin-top:16px;gap:22px">
+  <div class="col" style="display:flex;gap:16px;align-items:flex-start"><div class="shot" style="width:230px;height:240px;flex:none"><img src="1차피칭_img/class_jogak.jpg" alt="조각장 은반지 클래스 사진"></div><div><div class="num" style="font-size:28px">01</div><h3>클래스를 열어 드립니다</h3><p style="font-size:17px">기획서를 대신 쓰고,<br><b>승인 한 번</b>이면 열립니다</p><p style="margin-top:8px"><span class="chip y">날짜·장소·금액·정원은 담당자</span></p></div></div>
+  <div class="col" style="display:flex;gap:16px;align-items:flex-start"><div class="shot" style="width:230px;height:240px;flex:none"><img src="1차피칭_img/goods_jogak.jpg" alt="조각장 매죽문 명함 케이스"></div><div><div class="num" style="font-size:28px">02</div><h3>굿즈를 팔 수 있게 해 드립니다</h3><p style="font-size:17px">상세페이지를 대신 만들고,<br><b>규정 문구</b>까지 챙깁니다</p><p style="margin-top:8px"><span class="chip y">가격·재고는 담당자</span></p></div></div>
+ </div>
+ <div style="display:flex;justify-content:space-around;font-size:22px;color:#999;line-height:1;margin:10px 0 6px"><span>↓</span><span>↓</span></div>
+ <div style="display:flex;gap:20px;align-items:center;border:1.5px solid #111;border-radius:10px;padding:14px 18px;background:#fafafa">
+  <div class="shot contain" style="width:340px;height:140px;flex:none"><img src="1차피칭_img/car_class.jpg" alt="원데이 클래스 캐러셀"></div>
+  <div><div style="font-family:var(--serif);font-size:22px;margin-bottom:4px">03 &nbsp;그리고 두 가지를 모두 알려 드립니다</div><p style="font-size:17px;line-height:1.6;color:#333">인스타 카드뉴스 · 클래스 8장 · 굿즈 6장</p></div>
+ </div>
+ <div class="keepbar"><b>남는 것</b>기획안 · 담당자의 답 · 고친 이유가 공명에 남아, 담당자가 바뀌어도 이어받습니다</div>
+ <div class="ft"><span>이미지: 03_디자인 원데이클래스 · 굿즈 상품 · 굿즈 인스타 마케팅 <span class="nw">(양식 예시)</span></span><span>14</span></div>
+</section>
+
+
+<section class="slide" data-sec="What" data-tm="1:00" data-note="공명이 AI를 어떻게 쓰는지 보여 드리겠습니다. 원데이 클래스는 개설 기획안과 신청 상세페이지, 홍보 글을 씁니다. 굿즈는 상세페이지에서 AI가 써도 되는 칸만 씁니다. 마케팅은 카드뉴스를 클래스 8장, 굿즈 6장으로 만들고 심사합니다. 그리고 사실 값 확인이 AI 글의 날짜, 장소, 금액, 정원을 담당자가 넣은 값과 대조합니다. 다르면 거기서 멈춥니다. 실제로 잡은 장면은 곧 영상에서 보여 드리겠습니다. 마지막 승인은 언제나 담당자가 합니다." data-warn="근거: agents/README.md &quot;에이전트 일꾼 → 기획안의 기능 3개(D-07)&quot;. D-07: 발표에서는 &quot;주요 기능 3개 + 사실 값 확인 + 울림이&quot;로 말하고 일꾼 수(9개)는 세지 않아요. 지휘하는 에이전트는 두지 않아요. 가격 사례: measurements H3, c-jogak 카드 5장. 소목장 지정 상태 건은 main에 해제 기록이 없어 쓰지 않았어요.">
+ <div class="eb"><span>02 / WHAT · AI 활용</span><span class="pstrip">문제 · 대구 무형유산이 2030에게 닿지 않아 이어지지 못한다</span></div>
+ <h2>공명 에이전트가 하는 일, 사람이 확인하는 일</h2>
+ <div class="ag">
+  <p class="al"><span class="chip b">AI</span> 공명 에이전트</p>
+  <div class="ar5">
+   <div><b>원데이 클래스</b>개설 기획안 · 신청 상세페이지 · 클래스 홍보 글</div>
+   <div><b>굿즈</b>상세페이지의 'AI 작성' 칸</div>
+   <div><b>마케팅</b>인스타 카드뉴스 클래스 8장 · 굿즈 6장 + 심사</div>
+   <div class="chk"><b>사실 값 확인</b>AI 글의 날짜·장소·금액·정원을 입력값과 대조, 다르면 멈춤</div>
+   <div class="ulb"><img src="1차피칭_img/ulimi_jogak.png" alt="챗봇 캐릭터 울림이"><b>울림이</b>쓰는 법을 알려 주는 챗봇</div>
+  </div>
+  <p class="al" style="margin-top:16px"><span class="chip y">사람</span> 담당자 <span class="chip g" style="margin-left:14px">규칙</span> 자동</p>
+  <div class="hr">
+   <div class="y">사실 값 넣기<span>날짜 · 장소 · 금액 · 정원</span></div><i>→</i>
+   <div class="y">보유자 확인<span>클래스만, 종이 한 장</span></div><i>→</i>
+   <div class="y">게시 승인<span>승인한 것만 사용자 웹에</span></div><i>+</i>
+   <div class="g">규정 문구<span>환불 · KC · 성인 인증 자동</span></div>
+  </div>
+ </div>
+ <div class="ft"><span>발표에서는 에이전트 수를 세지 않습니다(D-07) · AI 생성 실측 17.8~24.0초(3회)</span><span>15</span></div>
+</section>
+
+
+<section class="slide vslide" data-sec="시연" data-tm="영상" data-note="(영상) 담당자가 조각장 김용운 보유자님의 은반지 클래스를 2030에게 여는 과정을 영상으로 보여 드리겠습니다. 앞에서 말씀드린 네 가지 문제를 공명이 어떻게 푸는지 보시겠습니다. (재생, 끝나면) 정리하면 이렇습니다." data-warn="시연 값(2027-01-17 14:00 · 50,000원 · 정원 6명)은 가상 값이에요. 이 장에 오면 영상이 바로 재생돼요. 스페이스 = 재생/멈춤, → = 다음 장. 영상 파일은 1차피칭_video/시연영상.mp4 자리에 넣어 주세요.">
+ <video class="vd" src="1차피칭_video/시연영상.mp4" controls playsinline preload="auto"></video>
+ <div class="vtag">DEMO · 시연 영상</div>
+ <div class="vmiss"><b>시연 영상 자리</b><span>1차피칭_video/시연영상.mp4 파일을 넣으면 여기서 재생됩니다<br>스페이스 = 재생/멈춤 · → = 다음 장</span></div>
+</section>
+
+<section class="slide" data-sec="시연" data-tm="0:20" data-note="담당자가 한 일은 넣고, 확인하고, 승인한 것뿐입니다. 네 가지 문제를 공명이 이렇게 풀었습니다. 그렇다면 이 네 가지가 풀리면 무엇이 달라질까요?" data-warn="화면에서 뺀 것: ③ 전 &quot;남은 자리는 안 보임&quot;, ④ 전 &quot;모집 글 연 8건&quot;, ① AI 생성 약 20초, ② 승인한 것만 올라감.">
+ <div class="eb"><span>03 / HOW · 시연 정리</span><span class="pstrip">문제 · 대구 무형유산이 2030에게 닿지 않아 이어지지 못한다</span></div>
+ <h2>네 가지 문제가 이렇게 풀렸습니다</h2>
+ <table class="t lg" style="margin-top:30px">
+  <tr><th>문제</th><th>AS-IS</th><th>TO-BE</th></tr>
+  <tr><td class="b">1 홍보는 힘들고, 2030은 모른다</td><td>한 건 160~190분 <span class="est">경험값</span> · 인스타 990명</td><td class="af"><b>4~7분</b> <span class="est">추정</span> · 카드뉴스 → 테스트 → 신청</td></tr>
+  <tr><td class="b">2 고객과 상호작용이 힘들다</td><td>남은 자리가 안 보임</td><td class="af">남은 자리 · 신청 버튼 · 바로 도착</td></tr>
+  <tr><td class="b">3 2030에게 올드하다</td><td>이미지 공지 한 장</td><td class="af">2030 말투 페이지 · 굿즈</td></tr>
+  <tr><td class="b">4 사람이 바뀌면, 기획이 이어지지 않을 수 있다</td><td>기획이 사람에게 남음</td><td class="af">기획안 · 문답 · 수정 이유가 공명에 남음</td></tr>
+ </table>
+ <div class="ft"><span>160~190분은 팀 경험값 · 4~7분은 단계별 추정 · 실측은 AI 생성 17.8~24.0초 · 시연 값은 가상 값</span><span>17</span></div>
+</section>
+
+
+<section class="slide" data-sec="What if" data-tm="1:10" data-note="처음의 네 가지 문제가 풀리면, 담당자는 2030 눈높이의 홍보물을 몇 분 만에 만들고, 신청한 2030과 바로 주고받고, 사람이 바뀌어도 기획이 남습니다. 2030은 보고 바로 신청하고, 보유자는 2030의 반응을 만납니다. 그러면 대구가 달라집니다. 첫째, 대구의 로컬 무형유산을 잃지 않고 이어 갑니다. 체험으로 처음 만난 2030 가운데 더 배우려는 사람이 생기는 것이 목표입니다. 전수교육관의 기본 목적도 전승이라고 담당자님께 확인했습니다. 둘째, 2030이 대구로 체험하러 오고 굿즈를 사 갑니다. 이 두 단계의 목표 수치는 실제 클래스를 열어 세우겠습니다. 셋째, 그 발걸음이 대구 관광과 상권으로 이어집니다. 지금 대구는 외국인 관광객이 부산의 약 16분의 1이고, 머무는 기간도 2.3일로 짧습니다. 머물면서 해 볼 체험이 부족하다는 뜻입니다. 그리고 넷째, 외국인 관광객입니다. 한국관광공사 분석을 보면 외국인의 39.8%가 전통문화 체험을 원했지만 실제로 해 본 사람은 15.1%였고, 해 본 사람의 95.9%는 만족했습니다. 원하는데 예약하기 어렵고 안내가 부족해서 못 한 것입니다. 대구 무형유산 체험이 바로 그 빈자리를 채울 수 있습니다. 대구의 로컬 무형유산이 2030에게 닿아, 잃지 않고 이어지게 하는 것. 그것이 공명이 하려는 일이고, 관광은 그 뒤에 따라오는 기대효과입니다." data-warn="이 장은 기대효과(목표)예요. 3·4단계 숫자는 main 자료가 아니라 이번에 확인한 외부 기사예요(매일신문 2026.8.4 · 여행신문 2026.7.10). 대구 외국인 관광객 수는 매체마다 달라요(경북도민일보는 한국관광데이터랩 추산 60만 명). 물으면 &quot;대구시 자료 기준&quot;이라고 답해요. 체험이 관광객을 늘린다는 인과 숫자는 없으니 &quot;늘린다&quot;고 단정하지 말고 &quot;빈자리를 채울 수 있다&quot;로 말해요. 1·2단계 목표 수치는 [ 수치 기입 ]으로 남겨 뒀어요. 외국인 대상은 기획안(민주 브랜치) 470행에 &quot;범위 밖 · 후속 확장&quot;으로 적혀 있어요.">
+ <div class="eb"><span>04 / WHAT IF · 기대효과</span><span class="pstrip">문제 · 대구 무형유산이 2030에게 닿지 않아 이어지지 못한다</span></div>
+ <h2>그러면 대구가 달라집니다</h2>
+ <div class="ladder">
+  <div><b>1</b><h3>잃지 않는다</h3><p>2030에게 닿고, 체험한 2030 중에서 더 배우려는 사람이 생긴다</p><div class="ev tg"><em>[ 수치 기입 ]</em>목표 · 체험 신청 2030 비율</div></div><i>→</i>
+  <div><b>2</b><h3>찾아온다</h3><p>2030이 대구로 체험하러 오고, 굿즈를 사 간다</p><div class="ev tg"><em>[ 수치 기입 ]</em>목표 · 클래스 마감 · 굿즈 판매</div></div><i>→</i>
+  <div><b>3</b><h3>지역이 산다</h3><p>체험과 구매가 대구 관광과 상권으로 이어진다</p><div class="ev"><em>부산의 약 1/16</em>2025 대구 외국인 관광객 22만7천여 명 · 체류 2.3일 → 머물 체험이 필요하다<small>매일신문 2026.8.4 (대구시 자료)</small></div></div><i>→</i>
+  <div class="far"><b>4</b><h3>세계가 온다</h3><p>외국인 관광객도 대구의 로컬 문화를 즐기러 온다</p><div class="ev"><em>39.8% → 15.1%</em>전통문화 체험을 원한 외국인 중 실제로 해 본 비율 · 해 본 사람 만족 95.9%<small>한국관광공사 방한 관광 장애요인 분석 (여행신문 2026.7.10)</small></div></div>
+ </div>
+ <div class="ft"><span>1·2단계는 목표(수치 기입 예정) · 3·4단계 숫자는 현재 상황 근거이며 공명의 효과 예측이 아닙니다 · 외국인 대상은 후속 확장</span><span>18</span></div>
+</section>
+
+<section class="slide" data-sec="What if" data-tm="0:40" data-note="아직 못 한 것도 있습니다. 현장 의견은 전화로 일부만 확인했고 실제 담당자가 써 보는 확인은 아직이며, 시간은 경험값과 추정이며, 가격과 날짜는 시연용 값입니다. 다음은 실제 클래스 한 번을 여는 것입니다. 그리고 대구의 소리와 춤 열두 종목, 다른 지역으로 넓히겠습니다. 만들면서 배운 것은, 만드는 것보다 계속 알리는 것이 어렵고, 문제는 현장에 물어야 한다는 것입니다." data-warn="사용 확인 결과(실제 담당자 · 동료 모의 테스트)는 아직 없어요. 결과가 나오면 &quot;아직 못 한 것&quot; 첫 줄을 결과로 바꿔요. 실제 사용자와 동료 테스트는 섞지 않아요(멘토 가이드).">
+ <div class="eb"><span>04 / WHAT IF · 다음</span><span class="pstrip">문제 · 대구 무형유산이 2030에게 닿지 않아 이어지지 못한다</span></div>
+ <h2>아직 못 한 것과 다음 계획</h2>
+ <div class="cols c2 lrn" style="margin-top:26px;gap:22px">
+  <div class="box g"><div class="k">아직 못 한 것</div><ul><li>실제 담당자 사용 확인 전 <span>(12/15 전화로 일부만 확인 · 홍보 어려움 · 인원 · 연령은 미확인)</span></li><li>시간은 경험값 · 추정</li><li>가격 · 날짜는 시연용 가상 값</li><li>인스타는 게시 전 단계까지</li></ul></div>
+  <div class="box y"><div class="k">다음</div><ol class="road"><li><b>지금</b> 대구 손 7종목</li><li><b>다음</b> 실제 클래스 1회</li><li><b>넓히기</b> 소리 · 춤 12종목</li><li><b>그다음</b> 다른 지역</li></ol></div>
+ </div>
+ <div class="learn1"><span>배운 점</span>만드는 것보다 계속 알리는 것이 어렵고, 문제는 현장에 물어야 한다</div>
+ <div class="ft"><span>공명 / GONGMYEONG</span><span>19</span></div>
+</section>
+
+<section class="slide" data-sec="What if" data-tm="0:30" data-note="우리의 전통이 사라지고 있다고 말씀드리며 시작했습니다. 하향주 보유자는 다시 빚을 준비하고 있고, 영제시조 박선애 선생은 다음 세대가 많아지길 바란다고 했습니다. 이제 그 바람이 2030에게 닿을 길이 생겼습니다. 보유자의 소리가 2030에게 울리고, 그 반응이 다시 보유자에게 돌아오는 것. 그게 공명입니다. 감사합니다." data-warn="화면에서 뺀 것: 틀린 정보는 4칸 대조로 멈춤(2건 중 1건, 다음 칸 추가). github.com/kimjoju522/llm-02-p2-team04">
+ <div class="eb"><span>GONGMYEONG / THANK YOU</span><span>Q&amp;A</span></div>
+ <div style="display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center;margin-top:20px">
+  <div style="text-align:center">
+   <img src="1차피칭_img/logo.png" alt="공명 로고" style="width:240px">
+   <p class="serif" style="font-size:38px;margin-top:22px">함께 울리는, 공명</p>
+   <div class="ulrow"><img src="1차피칭_img/ulimi_hahyang.png" alt="울림이"><img src="1차피칭_img/ulimi_jogak.png" alt="울림이"><img src="1차피칭_img/ulimi_somok.png" alt="울림이"><img src="1차피칭_img/ulimi_changho.png" alt="울림이"><img src="1차피칭_img/ulimi_dancheong.png" alt="울림이"><img src="1차피칭_img/ulimi_daego.png" alt="울림이"><img src="1차피칭_img/ulimi_mopil.png" alt="울림이"></div>
+  </div>
+  <div>
+   <p class="serif" style="font-size:30px;line-height:1.6">“다음 세대가 많아지길 바란다”는 말에,<br><b>이제 2030이 답할 수 있습니다.</b></p><p class="goal2">대구의 로컬 무형유산이 2030에게 닿아, 잃지 않고 이어지게 한다</p>
+   <p style="font-size:14px;color:#888;margin-top:24px">감사합니다 · 팀 공명 · 발표 오민주</p>
+  </div>
+ </div>
+ <div class="ft"><span>공명 / GONGMYEONG</span><span>20</span></div>
+</section>
+
+<section class="slide dark" data-sec="부록" data-tm="부록" data-note="여기부터는 질문 대비 부록입니다. 발표 때는 넘기지 않아요.">
+ <div class="eb"><span>APPENDIX</span><span>질문 대비</span></div>
+ <div style="display:flex;flex-direction:column;justify-content:center;height:520px"><p class="big">부록</p><p class="lede" style="margin-top:16px">담당자 흐름 · 2030 흐름 · 잡은 것과 놓친 것 · 바꾼 것 · 세 사람 · 사례 표 · 보낸 메일</p></div>
+ <div class="ft"><span>발표 시간에 넣지 않습니다</span><span>21</span></div>
+</section>
+
+<section class="slide dark" data-sec="부록" data-tm="부록" data-note="첫 번째 문제, 만들 사람이 없던 일을 다시 봅니다. 홍보물 한 건에 세 시간 가까이 걸리던 일이, 사람이 다듬는 시간까지 넣어도 몇 분이 됐습니다. 가장 크게 줄어든 건 디자인입니다. 90분에서 120분 걸리던 일이 1~2분이 됩니다. 12종목을 한 번씩만 알려도 예전엔 32시간이 넘었고, 이제는 한 시간 남짓입니다." data-warn="화면에서 뺀 것: 사람이 넣고 다듬는 시간까지 넣어 중간값 175분 → 약 6분. AI 생성 실측 3회(2026-12-13): 24.0초·21.6초·17.8초(소개 페이지 1 + 카드뉴스 8장 + 본문·해시태그, 대상 c-jogak). 12종목 = 한 건 시간 × 12.">
+ <div class="eb"><span>04 / WHAT IF · 결과</span><span>measurements_h_time.sql <span class="nw">(H1 팀 경험값 · H2 실측 3회)</span></span></div>
+ <div style="display:grid;grid-template-columns:1.05fr 1fr;gap:40px">
+  <div>
+   <p class="lede" style="margin-bottom:10px">문제 1 · 만들 사람이 없다: 한 건에 드는 시간</p>
+   <p class="big" style="font-size:96px;line-height:1.1">160~190분<br>→ 4~7분</p><p style="font-size:15px;color:#bbb;margin-top:8px">왼쪽은 팀 경험값, 오른쪽은 단계별 추정 · 실측은 AI 생성 17.8~24.0초</p>
+   <div class="box" style="margin-top:28px">
+    <div class="k">12종목을 한 건씩 알린다면 <span class="nw">(계산값)</span></div>
+    <p class="serif" style="font-size:32px">32~38시간 → 48~84분</p>
+   </div>
+  </div>
+  <div>
+   <div class="k" style="margin-top:40px">단계별 <span class="nw">(분)</span>: 손으로 / 공명</div><div class="bigbar">
+   <div class="bar"><span class="lb">① 글</span><i style="width:80px;background:#777"></i><span class="v">40</span></div>
+   <div class="bar"><span class="lb"></span><i style="width:7px;background:#ffe45c"></i><span class="v" style="color:#ffe45c">3~4</span></div>
+   <div class="bar"><span class="lb">② 디자인</span><i style="width:240px;background:#777"></i><span class="v">90~120</span></div>
+   <div class="bar"><span class="lb"></span><i style="width:4px;background:#ffe45c"></i><span class="v" style="color:#ffe45c">1~2</span></div>
+   <div class="bar"><span class="lb">③ 검토</span><i style="width:60px;background:#777"></i><span class="v">30</span></div>
+   <div class="bar"><span class="lb"></span><i style="width:2px;background:#ffe45c"></i><span class="v" style="color:#ffe45c">1 이하</span></div></div>
+  </div>
+ </div>
+ <div class="ft"><span>공명 / GONGMYEONG</span><span>22</span></div>
+</section>
+
+<section class="slide" data-sec="부록" data-tm="부록" data-note="먼저 담당자 쪽입니다. 담당자는 날짜, 장소, 금액, 정원 같은 사실만 넣고 보유자 말씀을 네 문항에 옮깁니다. 그러면 AI가 기획안, 상세페이지, 카드뉴스 초안을 씁니다. 담당자는 초안의 네 칸을 입력값과 맞춰 보고, 다르면 거기서 멈추고 고칩니다. 클래스는 보유자께 종이 한 장으로 확인받고, 마지막에 승인 버튼을 누른 것만 사용자 웹에 올라갑니다. 들어온 신청과 주문은 다시 담당자 화면에 모이고, 성과가 다음 기획으로 이어집니다.">
+ <div class="eb"><span>02 / WHAT · 고객 여정 플로우 ① 담당자</span><span>운영 매니저 웹 · 기획안 6-1 · AI 흐름 원페이지</span></div>
+ <h2>담당자는 사실을 넣고, 확인하고, 승인합니다</h2>
+ <div class="mf">
+  <div class="c y"><i>①</i><b>사실 넣기</b><p>날짜·장소·금액·정원</p><span class="chip y">사람</span></div>
+  <span class="a">→</span>
+  <div class="c b"><i>②</i><b>AI 초안</b><p>약 20초</p><span class="chip b">AI</span></div>
+  <span class="a">→</span>
+  <div class="c y"><i>③</i><b>대조·고치기</b><p>4칸이 다르면 멈춤</p><span class="chip y">사람</span><span class="chip g">규칙</span></div>
+  <span class="a">→</span>
+  <div class="c y"><i>④</i><b>보유자 확인</b><p>클래스만</p><span class="chip y">사람</span></div>
+  <span class="a">→</span>
+  <div class="c y"><i>⑤</i><b>게시 승인</b><p>규정 문구 자동</p><span class="chip y">사람</span><span class="chip g">규칙</span></div>
+  <span class="a">→</span>
+  <div class="c w"><i>⑥</i><b>손님 응대</b><p>신청·주문이 모임</p><span class="chip y">사람</span></div>
+ </div>
+ <div class="mf-io">
+  <div class="stop">다르면 <b>게시 전에 멈춤</b></div>
+  <div class="out"><b>승인한 것만</b> 사용자 웹에</div>
+  <div class="in">신청이 <b>⑥으로</b></div>
+ </div>
+ <div class="mf-loop"><span class="lp">↺</span><span><b>성과·통계</b> → 다음 기획 <span class="nw">(①)</span></span><em>굿즈는 ④ 없음</em></div>
+ <div class="ft"><span>초안 시간 실측 17.8~24.0초 <span class="nw">(3회)</span></span><span>23</span></div>
+</section>
+
+<section class="slide" data-sec="부록" data-tm="부록" data-note="이번에는 2030 쪽입니다. 2030은 두 길로 들어옵니다. 첫째는 인스타그램입니다. 카드뉴스나 릴스를 보다가, 또는 친구가 공유한 결과를 보고 처음 화면을 거치지 않고 전생 테스트로 바로 들어옵니다. 결과에서 그 장인의 종목 소개나 굿즈로 넘어갑니다. 둘째는 웹 안에서 쓰는 사람입니다. 주소나 검색, 인스타 프로필 링크로 처음 화면부터 들어와 둘러봅니다. 두 길은 종목 소개와 상품 상세에서 만나고, 그 뒤 신청, 구매, 로그인, 마이페이지는 똑같습니다. 로그인은 신청하거나 살 때만 묻고, 마치면 하던 화면으로 돌아옵니다. 신청과 주문은 담당자의 손님 응대 화면으로 도착합니다. 결과만 보고 나가도 로그인은 필요 없고, 로고를 누르면 처음 화면으로 가서 두 번째 길과 만납니다. 사용자 웹에는 AI가 없고, 담당자가 승인한 클래스와 굿즈만 보입니다.">
+ <div class="eb"><span>02 / WHAT · 고객 여정 플로우 ② 2030</span><span>사용자 웹 · 사용 연결도 2026-12-14 기준</span></div>
+ <h2>2030은 두 길로 들어옵니다</h2>
+ <div class="tw">
+  <div class="ln">
+   <p class="lh"><b>① 인스타그램으로 들어오는 사람</b></p>
+   <div class="lr">
+    <div class="c"><div class="n d"><b>인스타 카드뉴스</b></div></div>
+    <div class="c"><div class="n"><b>전생 테스트</b></div></div>
+    <div class="c"><div class="n"><b>6문항 고르기</b></div></div>
+    <div class="c"><div class="n"><b>결과: 나의 전생 장인</b></div></div>
+    <div class="c mt"><div class="n"><b>종목 소개</b></div><div class="n"><b>상품 상세</b></div></div>
+    <div class="c"><div class="n"><b>클래스 신청</b></div><div class="n"><b>굿즈 주문·결제</b></div></div>
+    <div class="c"><div class="n g"><b>로그인</b>살 때만</div></div>
+    <div class="c"><div class="n"><b>마이페이지</b></div></div>
+   </div>
+  </div>
+  <div class="ln">
+   <p class="lh"><b>② 웹에서 둘러보는 사람</b></p>
+   <div class="lr">
+    <div class="c x sp2"><p class="lf2">메뉴의 전생 테스트 → ① 길로</p></div>
+    <div class="c"><div class="n"><b>처음 화면</b></div></div>
+    <div class="c mt"><div class="n"><b>종목 소개</b></div><div class="n"><b>원데이 클래스</b></div><div class="n"><b>굿즈샵</b></div></div>
+    <div class="c mt"><div class="n"><b>클래스 상세</b></div><div class="n"><b>상품 상세</b></div></div>
+    <div class="c"><div class="n"><b>클래스 신청·문의</b></div><div class="n"><b>주문서·결제</b></div></div>
+    <div class="c"><div class="n g"><b>로그인</b></div></div>
+    <div class="c"><div class="n"><b>마이페이지</b></div></div>
+   </div>
+  </div>
+ </div>
+ <p class="tw-b">두 길은 <b>종목 소개·상품 상세</b>에서 만납니다 <span class="tw-h">신청·주문 → 담당자 ⑥</span></p>
+ <div class="ft"><span>로그인 뒤 화면은 사이트 코드로 확인</span><span>24</span></div>
+</section>
+
+<section class="slide" data-sec="부록" data-tm="부록" data-note="사실 확인을 두 건 기록했습니다. 가격은 잡았고, 소목장 지정 상태는 놓쳤습니다. 소목장은 2015년에 대구 지정이 해제됐는데, 대조 칸에 지정 상태가 없어서 지나갔습니다. AI를 믿지 않고 칸으로 대조하기 때문에, 놓친 것도 칸 하나를 더하면 고쳐집니다." data-warn="화면에서 뺀 것: 금액은 c-jogak 카드 5장 본문, &quot;입력한 값에 없는 숫자&quot;로 멈추고 고친 뒤 표시가 사라짐. 소목장은 카드 3장, 대구 지정 2015.09.16 해제, 대조 값에 지정 상태가 없어 놓침.">
+ <div class="eb"><span>04 / WHAT IF · 수정 전·후</span><span>measurements H3 · 자료조사 H3</span></div>
+ <h2>잡은 것과 놓친 것 <span style="font-size:20px;color:#888;font-family:var(--sans)">사실 확인 2건 중 1건</span></h2>
+ <div style="display:grid;grid-template-columns:1fr 300px;gap:28px;margin-top:10px">
+  <div>
+   <div class="cols c2" style="gap:18px">
+    <div class="box"><div class="k" style="color:var(--ok)">잡은 것 · 금액 <span class="nw">(price)</span></div><p style="font-size:17.5px;margin-top:6px"><s style="color:#999">"은반지 만들기 원데이 클래스, 1인 35,000원"</s></p><p style="font-size:19px;margin-top:4px"><b>→ "1인 50,000원 <span class="nw">(재료비 포함)</span>"</b></p></div>
+    <div class="box"><div class="k" style="color:var(--hot)">놓친 것 · 지정 상태 <span class="nw">(holder_status)</span></div><p style="font-size:17.5px;margin-top:6px"><s style="color:#999">"대구시 무형문화재 소목장"</s></p><p style="font-size:19px;margin-top:4px"><b>→ "국가무형유산 소목장 보유자<span class="nw">(대구)</span>"</b></p></div>
+   </div>
+   <table class="mini" style="margin-top:16px;font-size:16.5px">
+    <tr><th>대조 칸</th><th>날짜</th><th>장소</th><th>금액</th><th>정원</th><th style="color:var(--hot)">지정 상태</th></tr>
+    <tr><td>지금</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td style="color:#bbb">없음</td></tr>
+    <tr><td>다음 규칙</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td><b style="color:var(--hot)">추가</b></td></tr>
+   </table>
+   <div class="box y" style="margin-top:16px"><p class="sum" style="font-size:23px">놓친 것도 <b>대조 칸 하나</b>로 고칩니다</p></div>
+  </div>
+  <div class="shot" style="height:470px;aspect-ratio:922/1400;justify-self:center"><img src="1차피칭_img/h3-somokjang-card3.jpg" alt="소목장 카드 3 지정 상태 오류"><div class="ring" style="left:7%;top:45%;width:86%;height:10%"></div><div class="tagx" style="left:7%;top:56%">놓친 지정 상태</div></div>
+ </div>
+ <div class="ft"><span>공명 / GONGMYEONG</span><span>25</span></div>
+</section>
+
+<section class="slide" data-sec="부록" data-tm="부록" data-note="만들면서 바꾼 것은 대부분 사실과 권리를 지키려는 것이었습니다. 아직 못 한 것도 다음에 할 일과 짝을 지어 두었습니다." data-warn="화면에서 뺀 이유 칸: 기능 기준=발표·기획 일치, 보유자=정확한 호칭, 공공누리=사진 권리, 사람/자동=틀린 정보·규정, 신청 막음=초과 신청. 결제 연결 전. 바꾼 다섯 가지는 모두 &quot;사실은 사람이, 글은 AI가, 규정은 자동으로&quot;에서 나왔어요.">
+ <div class="eb"><span>04 / WHAT IF · 바꾼 것과 못 한 것</span><span>결정 기록</span></div>
+ <h2>바꾼 것과 아직 못 한 것</h2>
+ <div class="cols c2" style="margin-top:18px;gap:40px">
+  <div><div class="k">기획에서 바꾼 것</div>
+   <table class="mini tall" style="font-size:18px">
+    <tr><th>전</th><th>후</th></tr>
+    <tr><td>문서마다 다른 구성</td><td><b>기능 3개 기준</b></td></tr>
+    <tr><td>"장인"</td><td><b>"무형유산 보유자"</b></td></tr>
+    <tr><td>아무 사진</td><td><b>공공누리 1유형</b>만</td></tr>
+    <tr><td>AI가 모든 글</td><td>사실은 <b>사람</b>, 규정은 <b>자동</b></td></tr>
+    <tr><td>정원 수동</td><td>넘으면 <b>신청 막음</b></td></tr>
+   </table></div>
+  <div><div class="k">아직 못 한 것 → 다음</div>
+   <table class="mini tall" style="font-size:18px">
+    <tr><th>지금</th><th>다음</th></tr>
+    <tr><td>실제 담당자 테스트 전</td><td><b>메일 답 · 사용 확인</b></td></tr>
+    <tr><td>시간은 팀 경험값</td><td><b>담당자 손 실측</b></td></tr>
+    <tr><td>가격·날짜는 가상 값</td><td><b>실제 클래스로</b></td></tr>
+    <tr><td>지정 상태 대조 없음</td><td><b>대조 칸 추가</b></td></tr>
+    <tr><td>인스타 게시 전 단계</td><td><b>계정 연결</b></td></tr>
+   </table></div>
+ </div>
+ <div class="ft"><span>D-07 · D-15 · migrations</span><span>26</span></div>
+</section>
+
+<section class="slide" data-sec="부록" data-tm="부록" data-note="만약 공명이 자리 잡으면 세 사람이 달라집니다. 담당자는 12종목을 한 시간 남짓에 알립니다. 2030은 '배우기'가 아니라 '만들기'로 전통을 만납니다. 2030은 전통예술 배우기는 원하지 않지만, 손으로 만드는 활동은 다른 연령보다 많이 합니다. 그리고 보유자에게는 시간이 많지 않습니다. 평균 75.2세입니다. 2030의 반응이 보유자에게 돌아오는 길, 그것이 공명이 만드는 것입니다." data-warn="화면에서 뺀 근거: 담당자 지금=1명이 12종목·공지 약 2주 전. 생활공예 참여 20대 3.4%·30대 3.3% vs 70세 이상 1.1%(2025). 네이버 예약 중 2030 62%(W2, 2025.9). 보유자 70·80대 70.3%(172명 중 121명, 2025, T8). 조각장 대구 전승교육사 0명(2026-10-31).">
+ <div class="eb"><span>04 / WHAT IF · 만약 공명이 자리 잡으면</span><span>수요조사 · KOSIS</span></div>
+ <h2>만약 공명이 자리 잡으면, 세 사람이 달라집니다</h2>
+ <div class="cols c3" style="margin-top:26px;gap:22px">
+  <div class="box"><div class="k">담당자</div><p class="stat" style="font-size:52px">48~84분</p><p style="font-size:16px;color:#555;margin:6px 0 18px">12종목을 한 번씩 알리는 시간<br><span style="color:#999">예전 32~38시간 · 계산값</span></p><div class="box y" style="font-size:18px;font-weight:700;padding:12px 14px">남는 시간은 기획과 응대에</div></div>
+  <div class="box"><div class="k">2030 · 20대</div><p class="stat" style="font-size:46px;white-space:nowrap">1.8% <small style="font-size:20px">vs</small> 11.9%</p><p style="font-size:16px;color:#555;margin:6px 0 18px">배우고 싶다 vs 직접 만들어 봤다<br><span style="color:#999">전통예술 희망 · 전통 공예 경험자 중</span></p><div class="box y" style="font-size:18px;font-weight:700;padding:12px 14px">'배우기'보다 '만들기'로</div></div>
+  <div class="box"><div class="k">보유자</div><p class="stat" style="font-size:52px">75.2세</p><p style="font-size:16px;color:#555;margin:6px 0 18px">국가무형유산 보유자 평균 나이<br><span style="color:#999">2024</span></p><div class="box y" style="font-size:18px;font-weight:700;padding:12px 14px">2030의 반응이 보유자에게</div></div>
+ </div>
+ <div class="ft"><span>희망률 2023 · 경험률 2024 (KOSIS, 문항이 달라 비율로 잇지 않음) · 보유자 T7 · 12종목 시간은 계산값</span><span>27</span></div>
+</section>
+
+<section class="slide" data-sec="부록" data-tm="부록" data-note="장벽을 낮추고 제대로 알린 곳은 수요가 넘쳤습니다. 서울공예박물관은 48초, 궁중문화축전은 10분 안에 마감됐습니다. 잘된 곳에는 공통 패턴이 있고, 공명이 그 패턴을 담당자 대신 채웁니다. 대구 전수교육관도 형식은 같습니다. 다른 건 알리는 일입니다." data-warn="화면에서 뺀 것: 잘된 곳의 패턴(짧은 시간·소정원 예약 / 가져가는 결과물 / 한 장면 콘텐츠 / 바로 신청 통로 / 중간자)을 공명이 채워요. 대구가 가진 것: 인스타 990명·모집 글 8건·종목별 채널 없음·공지 약 2주 전. 사례 대부분 무료~1만 원이라 유료(2~3만 원)는 시범 회차로 확인할 가설. 확인은 신청 수와 마감 속도로.">
+ <div class="eb"><span>04 / WHAT IF · 근거</span><span>잘 알린 곳의 결과</span></div>
+ <h2>형식은 같은데, 결과가 다릅니다</h2>
+ <table class="mini tall" style="font-size:20px;margin-top:22px">
+  <tr><th>사례</th><th>형식</th><th>결과</th></tr>
+  <tr><td>서울공예박물관 체험</td><td>무료 · 소정원 예약</td><td><b>48초</b> 마감</td></tr>
+  <tr><td>궁중문화축전 <span class="nw">(2026 봄)</span></td><td>사전예약</td><td><b>10분 안</b> 약 90% 마감</td></tr>
+  <tr><td>국립국악원 「연희판판」</td><td>전석 1만 원</td><td><b>2~3일</b> 매진</td></tr>
+  <tr style="background:#fff6c2"><td><b>대구 전수교육관</b></td><td>무료 · 정원 22명</td><td><b>알 수 없음</b></td></tr>
+ </table>
+ <div class="box y" style="margin-top:24px;font-size:23px;text-align:center"><b>What if</b> · 공명이 알리면, 대구도 이렇게 마감될까?</div>
+ <div class="ft"><span>research/무형유산_콘텐츠화_레퍼런스.md R1~R3 · 대구는 자료 없음</span><span>28</span></div>
+</section>
+<section class="slide" data-sec="부록" data-tm="부록" data-note="12월 14일 담당자님께 보낸 메일입니다. 가설은 '체험은 이미 있는데, 젊은 층에게 알릴 길이 부족한 것 아닐까'였습니다." data-warn="메일 주소는 흐리게 가렸어요. 메일 회신이 없어 12/15 전화로 확인했어요(본편 09쪽).">
+ <div class="eb"><span>01 / WHY · 현장에 묻다 · 보낸 메일</span><span>대구무형유산전수교육관 · 12-14 메일</span></div>
+ <h2>12월 14일, 담당자님께 보낸 메일</h2>
+ <div class="shot" style="width:84%;margin-left:auto;margin-right:auto;aspect-ratio:1000/366;height:auto;margin-top:10px"><img src="1차피칭_img/mail_sent_top.png?v=2" alt="대구무형유산전수교육관 담당자께 보낸 문의 메일 (2026-12-14)" style="object-fit:contain"><div class="ring" style="left:1.5%;top:53%;width:56.5%;height:7.5%"></div><div class="ring" style="left:1.5%;top:76%;width:72%;height:23%"></div></div>
+ <div style="display:flex;align-items:center;gap:18px;margin-top:14px;font-size:16px"><span style="font-size:12px;letter-spacing:.12em;color:#888;white-space:nowrap">우리의 가설</span><span>"체험은 이미 있는데, 젊은 층에게 <b>알릴 길</b>이 부족하지는 않을까?"</span></div>
+ <div class="ft"><span>메일 주소는 가렸습니다. 비영리 교육 프로젝트로 문의했습니다</span><span>29</span></div>
+</section>
+
+
+</div></div>
+
+<div id="hud"><button onclick="go(-1)">◀</button><button onclick="go(1)">▶</button><button onclick="tog('notes')">대본 N</button><button onclick="tog('grid')">전체 O</button><button onclick="fs()">전체화면 F</button><span id="pg"></span></div>
+<aside id="notes"><h4>발표 대본</h4><div id="nb"></div></aside>
+<div id="grid"></div>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+const deck=document.getElementById('deck');
+function fit(){const n=document.getElementById('notes').classList.contains('on')?380:0;const w=innerWidth-n,h=innerHeight-40;const s=Math.min(w/1280,h/720);deck.style.transform=`scale(${s})`;document.getElementById('stage').style.right=n+'px'}
+let outT;
+function show(k){const p=i;i=Math.max(0,Math.min(S.length-1,k));const back=i<p;clearTimeout(outT);S.forEach((s,j)=>{s.classList.remove('out','back');s.classList.toggle('on',j===i)});if(p!==i&&S[p]){S[p].classList.add('out');if(back)S[p].classList.add('back');outT=setTimeout(()=>S[p].classList.remove('out','back'),480)}if(back)S[i].classList.add('back');const s=S[i];
+ document.getElementById('pg').textContent=`${i+1} / ${S.length} · ${s.dataset.sec} · ${s.dataset.tm||''}`;
+ document.getElementById('nb').innerHTML=`<p class="tm">${s.dataset.sec} · ${s.dataset.tm||''}</p><p>${s.dataset.note||''}</p>${s.dataset.warn?`<p class="w">⚠ ${s.dataset.warn}</p>`:''}`;
+ S.forEach((x,j)=>{const v=x.querySelector('video');if(v&&j!==i)v.pause()});const cv=s.querySelector('video');if(cv&&!s.classList.contains('missing'))cv.play().catch(()=>{});
+ history.replaceState(null,'','#'+(i+1))}
+function go(d){show(i+d)}
+function tog(id){const e=document.getElementById(id);e.classList.toggle('on');if(id==='grid'&&e.classList.contains('on'))buildGrid();fit()}
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+function buildGrid(){const g=document.getElementById('grid');g.innerHTML='';S.forEach((s,j)=>{const w=document.createElement('div');w.innerHTML=`<div class="th"><div class="in"></div></div><div class="cap">${j+1} · ${s.dataset.sec} · ${s.dataset.tm||''}</div>`;const c=s.cloneNode(true);c.classList.remove('out','back');c.classList.add('on');w.querySelector('.in').appendChild(c);g.appendChild(w);requestAnimationFrame(()=>{const th=w.querySelector('.th');w.querySelector('.in').style.transform=`scale(${th.clientWidth/1280})`});w.onclick=()=>{show(j);tog('grid')}})}
+addEventListener('keydown',e=>{const cv=S[i]&&S[i].querySelector('video');if(cv&&e.key===' '){e.preventDefault();cv.paused?cv.play():cv.pause();return}if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}else if(['ArrowLeft','PageUp'].includes(e.key))go(-1);else if(e.key==='n'||e.key==='N')tog('notes');else if(e.key==='o'||e.key==='O')tog('grid');else if(e.key==='f'||e.key==='F')fs();else if(e.key==='Escape')document.getElementById('grid').classList.remove('on')});
+deck.addEventListener('click',e=>{if(e.target.closest('video'))return;const r=deck.getBoundingClientRect();go(e.clientX<r.left+r.width/3?-1:1)});
+addEventListener('resize',fit);
+document.querySelectorAll('.vslide').forEach(s=>{const v=s.querySelector('video');if(v.error)s.classList.add('missing');v.addEventListener('error',()=>s.classList.add('missing'));v.addEventListener('play',()=>s.classList.add('playing'));v.addEventListener('pause',()=>s.classList.remove('playing'))});
+fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공명 · 고객 여정 플로우</title>
+<meta name="claude:search" content="공명 서비스의 고객 여정 플로우. 담당자(운영 매니저 웹)와 2030(사용자 웹)이 어떻게 이어지고 다시 담당자에게 돌아오는지 한 장의 흐름도로 보여 주고, 단계마다 예전의 막힘과 공명으로 바뀐 점을 여정 지도 두 장으로 정리했다. 1차피칭 덱과 같은 양식.">
+<style>
+:root{color-scheme:light;--ink:#111;--sub:#666;--line:#d9d9d9;
+--you:#ffe45c;--ai:#3b82f6;--rule:#9a9a9a;--hot:#e0322b;
+--serif:"Noto Serif KR","AppleMyungjo","Nanum Myeongjo","Batang",serif;
+--sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#2a2a2a;font-family:var(--sans);color:var(--ink);padding:28px 0 60px}
+.wrap{width:1280px;margin:0 auto}
+.slide{position:relative;width:1280px;height:720px;background:#fff;padding:40px 72px;overflow:hidden;margin-bottom:28px}
+.eb{font-size:11px;letter-spacing:.14em;color:#888;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px;display:flex;justify-content:space-between}
+h2{font-family:var(--serif);font-weight:500;font-size:34px;letter-spacing:-.01em;line-height:1.25}
+.ft{position:absolute;left:72px;right:72px;bottom:22px;font-size:10.5px;color:#999;letter-spacing:.08em;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;border:1.5px solid #111;white-space:nowrap}
+.chip.y{background:var(--you);border-color:#d7b900}
+.chip.b{background:#e3edff;border-color:var(--ai);color:#1d4ed8}
+.chip.g{background:#eee;border-color:var(--rule);color:#555}
+.p{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--hot);border-radius:4px;padding:1px 6px}
+
+/* 흐름도 */
+.flow{position:absolute;inset:0}
+.flow svg{position:absolute;inset:0}
+.bx{position:absolute;width:192px;height:100px;border:1.5px solid #111;border-radius:12px;padding:10px 12px;background:#fff;font-size:12.5px;line-height:1.45}
+.bx b{display:block;font-size:15px;margin-bottom:3px}
+.bx.y{background:#fff6c2;border-color:#d7b900}
+.bx.b{background:#e3edff;border-color:var(--ai)}
+.bx.u{background:#f6f6f4}
+.bx .p{position:absolute;right:8px;top:8px}
+.bx.sm{height:70px}
+.lane{position:absolute;font-size:12px;font-weight:800;letter-spacing:.1em;color:#888}
+.motto{position:absolute;left:500px;top:336px;width:560px;text-align:center;font-family:var(--serif);font-size:24px;line-height:1.4}
+.motto small{display:block;font-family:var(--sans);font-size:12px;color:#888;margin-top:4px;letter-spacing:.04em}
+.lg{position:absolute;left:72px;right:72px;top:604px;font-size:12px;color:#555;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+
+/* 여정 지도 */
+.map{display:grid;grid-template-columns:96px repeat(6,minmax(0,1fr));gap:8px;margin-top:26px}
+.map>div{font-size:14.5px;line-height:1.55;border-radius:8px;padding:12px 12px}
+.map .rh{font-size:12px;font-weight:800;letter-spacing:.08em;color:#888;padding:8px 0;display:flex;align-items:flex-start}
+.map .st{background:#111;color:#fff;font-weight:700;font-size:16px;position:relative}
+.map .st .p{position:absolute;right:6px;top:7px}
+.map .do{border:1px solid var(--line)}
+.map .who{padding:4px 0}
+.map .bf{background:#f3f3f3;color:#555;min-height:96px}
+.map .af{background:#fff6c2;border:1px solid #e9d25a;min-height:96px}
+.map .af b,.map .bf b{font-weight:800;color:#111}
+.map .na{color:#bbb}
+.note{margin-top:16px;font-size:12.5px;color:#777;line-height:1.6}
+.src{font-size:11px;color:#999}
+
+/* 사용자 웹 흐름 */
+.uf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 30px;margin-top:20px;position:relative}
+.uf .ch{font-size:12px;font-weight:800;letter-spacing:.08em;color:#888;margin-bottom:8px}
+.uf .col{display:flex;flex-direction:column;gap:8px;position:relative}
+.uf .col:not(:last-child)::after{content:"→";position:absolute;right:-24px;top:50%;font-size:20px;font-weight:800;color:var(--hot)}
+.uf .n{border:1.5px solid #111;border-radius:10px;padding:8px 11px;background:#fff;font-size:12px;line-height:1.4;color:#555}
+.uf .n b{display:block;font-size:14.5px;color:#111}
+.uf .n.e{border-style:dashed}
+.uf .gate{background:#fbe9e7;border:2px dashed var(--hot);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.uf .gate .gt{font-size:12px;font-weight:800;color:var(--hot)}
+.ufl{margin-top:16px;display:grid;gap:7px}
+.ufl .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.ufl .r>b{width:150px;font-size:13.5px}
+.ufl .r span{border:1px solid #111;border-radius:6px;padding:3px 8px;background:#fff}
+.ufl .r span.g{border-color:var(--hot);color:var(--hot);background:#fbe9e7;font-weight:700}
+.ufl .r em{font-style:normal;color:#999}
+.ufk{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ufk div{background:#f4f4f2;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;color:#444}
+.ufk b{color:#111}
+
+@media screen and (max-width:1320px){.wrap{zoom:calc(100vw / 1340px)}}
+@media print{@page{size:1280px 720px;margin:0}body{background:#fff;padding:0}.slide{margin:0;break-after:page}.wrap{zoom:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1. 흐름도 -->
+<section class="slide">
+ <div class="eb"><span>공명 · 고객 여정 플로우</span><span>기획안 6-1 · 6-2 · AI 흐름 원페이지</span></div>
+ <h2>담당자가 사실을 넣으면, 2030에게 닿고, 다시 담당자에게 돌아옵니다</h2>
+ <div class="flow">
+  <svg viewBox="0 0 1280 720" width="1280" height="720" aria-hidden="true">
+   <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#111"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#e0322b"/></marker>
+   </defs>
+   <g stroke="#111" stroke-width="1.6" fill="none" marker-end="url(#ah)">
+    <!-- 담당자 줄: 왼→오 -->
+    <line x1="266" y1="230" x2="306" y2="230"/>
+    <line x1="502" y1="230" x2="542" y2="230"/>
+    <line x1="738" y1="230" x2="778" y2="230"/>
+    <line x1="974" y1="230" x2="1014" y2="230"/>
+    <!-- 2030 줄: 오→왼 -->
+    <line x1="1014" y1="530" x2="974" y2="530"/>
+    <line x1="778" y1="530" x2="738" y2="530"/>
+    <line x1="542" y1="530" x2="502" y2="530"/>
+    <line x1="306" y1="530" x2="266" y2="530"/>
+    <!-- ⑥ → 성과 -->
+    <line x1="266" y1="375" x2="306" y2="375"/>
+   </g>
+   <!-- ⑤ 게시 → 2030 쪽으로 -->
+   <path d="M1110,280 L1110,476" stroke="#111" stroke-width="2.4" fill="none" marker-end="url(#ah)"/>
+   <text x="1122" y="372" font-size="12" fill="#111" font-weight="700">승인한 것만</text>
+   <text x="1122" y="388" font-size="12" fill="#111" font-weight="700">올라감</text>
+   <!-- 신청 → ⑥ -->
+   <path d="M168,480 L168,414" stroke="#e0322b" stroke-width="2.4" fill="none" marker-end="url(#ahr)"/>
+   <text x="178" y="452" font-size="12" fill="#e0322b" font-weight="700">신청·주문이 도착</text>
+   <!-- 성과 → ① 되돌아오는 길 -->
+   <path d="M402,340 L402,306 L190,306 L190,284" stroke="#111" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#ah)"/>
+   <text x="226" y="300" font-size="12" fill="#555">다음 기획으로</text>
+  </svg>
+
+  <div class="lane" style="left:72px;top:156px">담당자 · 운영 매니저 웹 (AI 있음)</div>
+  <div class="bx y" style="left:72px;top:180px"><b>① 사실 값 넣기</b>날짜 · 장소 · 금액 · 정원<br><span class="chip y">사람</span></div>
+  <div class="bx b" style="left:308px;top:180px"><span class="p">P3</span><b>② AI 초안</b>기획안 · 상세페이지 · 카드뉴스<br><span class="chip b">AI</span></div>
+  <div class="bx" style="left:544px;top:180px"><b>③ 대조 · 고치기</b>4칸이 입력값과 같아야 다음으로<br><span class="chip y">사람</span> <span class="chip g">규칙</span></div>
+  <div class="bx" style="left:780px;top:180px"><b>④ 보유자 확인</b>종이 한 장 (클래스만)<br><span class="chip y">사람</span></div>
+  <div class="bx y" style="left:1016px;top:180px"><b>⑤ 게시 승인</b>버튼 한 번 · 환불·KC·성인 인증은 자동<br><span class="chip y">사람</span> <span class="chip g">규칙</span></div>
+
+  <div class="bx y sm" style="left:72px;top:340px"><b>⑥ 손님 응대</b>신청 · 주문 · 문의</div>
+  <div class="bx sm" style="left:308px;top:340px;border-style:dashed"><b>성과 · 통계</b>다음 카드뉴스 주제 · 클래스 기획</div>
+  <div class="motto">사실은 사람이, 글은 AI가, 규정은 자동으로<small>두 웹은 같은 Supabase를 씁니다 · AI는 매니저 웹에만</small></div>
+
+  <div class="lane" style="left:308px;top:458px">2030 · 사용자 웹 (AI 없음) &nbsp;←</div>
+  <div class="bx u" style="left:72px;top:480px"><b>신청 · 주문</b>클래스 신청서 · 굿즈 주문</div>
+  <div class="bx u" style="left:308px;top:480px"><span class="p">P1·P2</span><b>클래스 · 굿즈 상세</b>언제·얼마·몇 명이 한 페이지에</div>
+  <div class="bx u" style="left:544px;top:480px"><b>결과 · 추천</b>조각장 → 작은 은반지 → 열린 클래스</div>
+  <div class="bx u" style="left:780px;top:480px"><b>전생 테스트</b>답하면 나와 닿는 종목이 나옴</div>
+  <div class="bx u" style="left:1016px;top:480px"><span class="p">P3</span><b>인스타 카드뉴스</b>클래스 8장 · 굿즈 6장</div>
+
+  <div class="lg"><span class="chip y">사람</span>담당자가 정하는 것 <span class="chip b">AI</span>AI가 쓰는 초안 <span class="chip g">규칙</span>자동으로 붙는 규정 <span class="p">P1</span>여기서 풀리는 페인 포인트 (P1 체험이 안 보인다 · P2 가질 거리가 없다 · P3 알리는 사람이 한 명)</div>
+ </div>
+ <div class="ft"><span>공명 / GONGMYEONG</span><span>01 / 04</span></div>
+</section>
+
+<!-- 2. 담당자 여정 지도 -->
+<section class="slide">
+ <div class="eb"><span>고객 여정 지도 ① · 담당자 (운영 매니저 웹)</span><span>research/대구_장인_체험판매_현황.md · measurements_h_time.sql</span></div>
+ <h2>담당자: 한 명이 12종목을 알리던 일이 이렇게 바뀝니다</h2>
+ <div class="map">
+  <div class="rh"></div>
+  <div class="st">① 사실 값 넣기</div><div class="st">② AI 초안<span class="p">P3</span></div><div class="st">③ 대조 · 고치기</div><div class="st">④ 보유자 확인</div><div class="st">⑤ 게시 승인</div><div class="st">⑥ 손님 응대</div>
+
+  <div class="rh">하는 일</div>
+  <div class="do">날짜 · 장소 · 금액 · 정원을 칸에 넣는다</div>
+  <div class="do">기획안 · 상세페이지 · 카드뉴스 초안이 나온다</div>
+  <div class="do">초안의 4칸을 입력값과 맞춰 보고 고친다</div>
+  <div class="do">보유자에게 종이 한 장으로 확인받는다 (클래스만)</div>
+  <div class="do">버튼 한 번으로 사용자 웹에 올린다</div>
+  <div class="do">신청 · 주문 · 문의를 받는다</div>
+
+  <div class="rh">누가</div>
+  <div class="who"><span class="chip y">사람</span></div>
+  <div class="who"><span class="chip b">AI</span></div>
+  <div class="who"><span class="chip y">사람</span> <span class="chip g">규칙</span></div>
+  <div class="who"><span class="chip y">사람</span></div>
+  <div class="who"><span class="chip y">사람</span> <span class="chip g">규칙</span></div>
+  <div class="who"><span class="chip y">사람</span></div>
+
+  <div class="rh">예전엔</div>
+  <div class="bf">기획 · 운영 · 홍보를 <b>1명이 12종목</b> 맡는다</div>
+  <div class="bf">홍보물 한 건에 <b>160~190분</b> <span style="color:#999">(팀 경험값)</span></div>
+  <div class="bf">새로 쓴 글에 숫자가 틀려도 걸러 줄 장치가 없다</div>
+  <div class="bf na">—</div>
+  <div class="bf">공지는 행사 <b>약 2주 전</b></div>
+  <div class="bf">2030의 반응이 담당자에게 <b>돌아오는 길이 없었다</b></div>
+
+  <div class="rh">공명으로</div>
+  <div class="af">사실 값 몇 칸만 넣으면 된다</div>
+  <div class="af">한 건이 <b>4~7분</b>으로 (초안 생성 실측 17.8~24.0초)</div>
+  <div class="af">입력값과 다르면 <b>멈춘다</b>. 고친 뒤에만 다음 단계</div>
+  <div class="af">보유자가 사실을 확인한 것만 나간다</div>
+  <div class="af">환불 · KC · 성인 인증 문구가 <b>자동</b>으로 붙는다</div>
+  <div class="af">신청이 매니저 웹에 도착하고, 성과 · 통계가 <b>다음 기획</b>으로 이어진다</div>
+ </div>
+ <p class="note">시간 값: 160~190분은 팀 경험값, 4~7분은 시연 기준 측정값입니다. 보유자 확인 종이는 클래스에만 쓰고 굿즈에는 쓰지 않습니다.</p>
+ <div class="ft"><span>공명 / GONGMYEONG</span><span>02 / 04</span></div>
+</section>
+
+<!-- 3. 사용자 웹 사용 흐름 -->
+<section class="slide">
+ <div class="eb"><span>사용자 웹 사용 흐름 · 2030 (사용자 웹)</span><span>gongmyeong-web.vercel.app · 2026-12-14 기준</span></div>
+ <h2>2030은 로그인 없이 둘러보고, 신청할 때만 로그인합니다</h2>
+ <div class="uf">
+  <div class="col"><p class="ch">들어오기</p>
+   <div class="n"><b>처음 화면</b>일곱 장인의 방 · 클래스 · 굿즈 · 전생 버튼</div>
+   <div class="n e"><b>전생 테스트</b>인스타 카드뉴스나 공유 링크로 바로 들어옵니다</div>
+   <div class="n"><b>6문항 → 결과</b>결과에서 종목과 굿즈로 넘어갑니다</div>
+  </div>
+  <div class="col"><p class="ch">둘러보기</p>
+   <div class="n"><b>종목 소개 (7개)</b>클래스와 굿즈가 같이 보입니다</div>
+   <div class="n"><b>원데이 클래스</b>종목 탭으로 거르기 · ♡찜</div>
+   <div class="n"><b>굿즈샵</b>♡찜은 로그인 없이 저장</div>
+  </div>
+  <div class="col"><p class="ch">고르기</p>
+   <div class="n"><b>클래스 상세</b>날짜 · 장소 · 금액 · 남은 자리</div>
+   <div class="n"><b>상품 상세</b>구성과 수량 고르기</div>
+  </div>
+  <div class="col"><p class="ch">신청 · 구매 · 문의</p>
+   <div class="gate"><span class="gt">로그인 필요 · 마치면 하던 화면으로</span>
+    <div class="n"><b>클래스 신청</b>인원 · 이름 · 연락처</div>
+    <div class="n"><b>주문서</b>배송지</div>
+    <div class="n"><b>성인 인증</b>하향주만 · 1년 유지</div>
+    <div class="n"><b>문의하기</b>클래스 · 상품 · 주문</div>
+   </div>
+  </div>
+  <div class="col"><p class="ch">결제 · 완료</p>
+   <div class="n e"><b>카드 결제</b>PortOne 결제창</div>
+   <div class="n"><b>주문 완료</b>마이페이지로 모입니다</div>
+   <div class="n"><b>마이페이지</b>신청 · 주문 내역, 취소, 후기, 이 주문 문의</div>
+  </div>
+ </div>
+ <div class="ufl">
+  <div class="r"><b>클래스 신청</b><span>원데이 클래스</span><em>→</em><span>클래스 상세</span><em>→</em><span class="g">로그인</span><em>→</em><span>신청서</span><em>→</em><span>마이 · 신청한 클래스</span><em>→</em><span>담당자 연락</span></div>
+  <div class="r"><b>굿즈 구매</b><span>굿즈샵</span><em>→</em><span>상품 상세</span><em>→</em><span class="g">로그인</span><em>→</em><span>주문서</span><em>→</em><span>카드 결제</span><em>→</em><span>주문 완료</span></div>
+  <div class="r"><b>전생 테스트로 바로</b><span>인스타 · 공유 링크</span><em>→</em><span>전생 테스트</span><em>→</em><span>결과</span><em>→</em><span>종목 소개 또는 상품 상세</span><em>→</em><span>신청 · 구매 흐름</span></div>
+ </div>
+ <div class="ufk">
+  <div><b>입구가 둘입니다.</b> 처음 화면 말고도 카드뉴스와 공유 링크를 타고 전생 테스트로 바로 들어옵니다.</div>
+  <div><b>로그인은 네 곳뿐입니다.</b> 신청, 주문, 문의, 성인 인증에서만 묻고, 마치면 하던 화면으로 돌아갑니다.</div>
+  <div><b>결제를 취소하거나 실패하면</b> 주문이 자동으로 취소되고 굿즈샵으로 돌아갑니다.</div>
+ </div>
+ <div class="ft"><span>로그인 뒤 화면(신청서 · 주문서 · 결제 · 마이)은 로그인하지 않고 사이트 코드의 이동 경로로 확인 · 출처: 공명 사용자 웹 사용 연결도</span><span>03 / 04</span></div>
+</section>
+
+<!-- 4. 2030 여정 지도 -->
+<section class="slide">
+ <div class="eb"><span>고객 여정 지도 ② · 2030 (사용자 웹)</span><span>research_a_why.sql r-a03 · r-a04 · r-a05</span></div>
+ <h2>2030: 몰랐던 무형유산이 신청 한 번까지 이어집니다</h2>
+ <div class="map">
+  <div class="rh"></div>
+  <div class="st">인스타 카드뉴스<span class="p">P3</span></div><div class="st">전생 테스트</div><div class="st">결과 · 추천</div><div class="st">클래스 상세<span class="p">P1</span></div><div class="st">굿즈 상세<span class="p">P2</span></div><div class="st">신청 · 주문</div>
+
+  <div class="rh">하는 일</div>
+  <div class="do">피드에서 카드뉴스를 본다</div>
+  <div class="do">질문에 답한다</div>
+  <div class="do">결과 종목(조각장)과 어울리는 물건(작은 은반지)을 본다</div>
+  <div class="do">열린 클래스의 날짜 · 금액 · 정원을 본다</div>
+  <div class="do">장인 굿즈를 본다</div>
+  <div class="do">신청서를 낸다 · 주문한다</div>
+
+  <div class="rh">닿는 곳</div>
+  <div class="who"><span class="chip">인스타</span></div>
+  <div class="who"><span class="chip">사용자 웹</span></div>
+  <div class="who"><span class="chip">사용자 웹</span></div>
+  <div class="who"><span class="chip">사용자 웹</span></div>
+  <div class="who"><span class="chip">사용자 웹</span></div>
+  <div class="who"><span class="chip">사용자 웹 → 매니저 웹</span></div>
+
+  <div class="rh">예전엔</div>
+  <div class="bf">교육관 인스타 990명 · 2026년 모집 글 8건 · <b>종목별 채널 없음</b></div>
+  <div class="bf">19~39세 검색 지수 조각장 <b>0.09</b> (도자기 원데이 75.19)</div>
+  <div class="bf">20대 전통예술 관람률 <b>0.5%</b></div>
+  <div class="bf">언제 · 얼마 · 몇 명인지 <b>한눈에 없다</b>. 체험은 연 6회 · 정원 22명</div>
+  <div class="bf">장인 상품은 <b>이미 아는 사람</b> 기준</div>
+  <div class="bf">신청해도 담당자에게 따로 닿는 길이 없었다</div>
+
+  <div class="rh">공명으로</div>
+  <div class="af">클래스 8장 · 굿즈 6장 카드뉴스로 <b>종목마다</b> 알린다</div>
+  <div class="af">몰라도 테스트로 <b>나와 닿는 종목</b>을 만난다</div>
+  <div class="af">결과에서 물건 · 클래스로 <b>바로</b> 넘어간다</div>
+  <div class="af">2027-01-17 14:00 · 120분 · 50,000원 · 6명이 <b>한 페이지</b>에 <span style="color:#999">(시연 가상 값)</span></div>
+  <div class="af">2030의 말로 쓴 상세페이지에서 <b>가질 거리</b>를 만난다</div>
+  <div class="af">신청이 <b>담당자 손님 응대</b>로 바로 도착한다</div>
+ </div>
+ <p class="note">숫자 출처: 관람률 r-a03 · 검색 지수 r-a04 (네이버 데이터랩) · 교육관 채널 r-a05 · 체험 횟수 대구_장인_체험판매_현황.md. 클래스 값은 시연용 가상 값(D-15)입니다.</p>
+ <div class="ft"><span>공명 / GONGMYEONG</span><span>04 / 04</span></div>
+</section>
+
+</div>
+</body>
+</html>
