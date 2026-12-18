@@ -22,7 +22,7 @@ on conflict (id) do update set
   takeaway = excluded.takeaway,
   title = excluded.title;
 insert into public.classes (activity, capacity, duration_min, id, item_id, note, place, price, seed_count, source_url, starts_at, status, takeaway, title)
-values ('단청 문양 안에 안료로 색을 하나씩 칠해 컵받침을 완성해요.', null, null, 'ex-dancheongjang', 'dancheongjang', '대상: 전 연령. 이름·하는 일·가져가는 것은 HYUNHEE 브랜치 one-day-class 기획 입력(seeds) 기준이고 보유자 확인 전이다. 일시·장소·가격·정원은 보유자·교육관과 정한 뒤 채운다', null, null, 0, null, null, 'draft', '단청 문양 컵받침 1개', '단청 문양 컵받침 채색')
+values ('단청 문양 안에 안료로 색을 하나씩 칠해 나무판 오브제를 완성해요.', null, null, 'ex-dancheongjang', 'dancheongjang', '대상: 전 연령. 이름·하는 일·가져가는 것은 HYUNHEE 브랜치 one-day-class 기획 입력(seeds) 기준이고 보유자 확인 전이다. 일시·장소·가격·정원은 보유자·교육관과 정한 뒤 채운다', null, null, 0, null, null, 'draft', '단청 문양 나무판 오브제 1개', '단청 문양 나무판 채색')
 on conflict (id) do update set
   activity = excluded.activity,
   capacity = excluded.capacity,
