@@ -1,0 +1,6629 @@
+{
+ "tables": [
+  {
+   "t": "activity_log",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "262"
+  },
+  {
+   "t": "adult_verifications",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "0"
+  },
+  {
+   "t": "applications",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "6"
+  },
+  {
+   "t": "artisans",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "16"
+  },
+  {
+   "t": "chatbot_glossary",
+   "kind": "r",
+   "rls": true,
+   "comment": "챗봇 용어 통일표. old_terms는 알아듣기만 하고 답변은 standard_term으로 한다.",
+   "rows": "5"
+  },
+  {
+   "t": "class_alerts",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "0"
+  },
+  {
+   "t": "classes",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "19"
+  },
+  {
+   "t": "contents",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "9"
+  },
+  {
+   "t": "decisions",
+   "kind": "r",
+   "rls": true,
+   "comment": "공명 팀 결정 기록. 원본은 깃 00_결정기록.md, 넘김 정리는 결정정리/결정정리.md",
+   "rows": "22"
+  },
+  {
+   "t": "fundings",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "0"
+  },
+  {
+   "t": "game_logs",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "0"
+  },
+  {
+   "t": "h_check_results",
+   "kind": "v",
+   "rls": false,
+   "comment": null,
+   "rows": null
+  },
+  {
+   "t": "h_time_ratio",
+   "kind": "v",
+   "rls": false,
+   "comment": null,
+   "rows": null
+  },
+  {
+   "t": "h_time_summary",
+   "kind": "v",
+   "rls": false,
+   "comment": null,
+   "rows": null
+  },
+  {
+   "t": "heritage_items",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "7"
+  },
+  {
+   "t": "heritage_steps",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "32"
+  },
+  {
+   "t": "holder_calls",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "0"
+  },
+  {
+   "t": "holder_quotes",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "33"
+  },
+  {
+   "t": "inquiries",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "1"
+  },
+  {
+   "t": "manager_items",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "26"
+  },
+  {
+   "t": "measurements",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "8"
+  },
+  {
+   "t": "oneday_costs",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "34"
+  },
+  {
+   "t": "oneday_settings",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "8"
+  },
+  {
+   "t": "oneday_template_notes",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "224"
+  },
+  {
+   "t": "oneday_template_steps",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "41"
+  },
+  {
+   "t": "oneday_templates",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "7"
+  },
+  {
+   "t": "orders",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "0"
+  },
+  {
+   "t": "page_templates",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "2"
+  },
+  {
+   "t": "pledges",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "0"
+  },
+  {
+   "t": "policies",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "8"
+  },
+  {
+   "t": "products",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "8"
+  },
+  {
+   "t": "profiles",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "5"
+  },
+  {
+   "t": "quiz_logs",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "41"
+  },
+  {
+   "t": "quiz_questions",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "6"
+  },
+  {
+   "t": "quiz_types",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "7"
+  },
+  {
+   "t": "ref_benchmarks",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "302"
+  },
+  {
+   "t": "ref_cases",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "15"
+  },
+  {
+   "t": "requests",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "0"
+  },
+  {
+   "t": "research_sources",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "0"
+  },
+  {
+   "t": "reviews",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "0"
+  },
+  {
+   "t": "share_logs",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "3"
+  },
+  {
+   "t": "sns_account",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "1"
+  },
+  {
+   "t": "staff",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "8"
+  },
+  {
+   "t": "tasks",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "0"
+  },
+  {
+   "t": "ulimi_guides",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "15"
+  },
+  {
+   "t": "ulimi_messages",
+   "kind": "r",
+   "rls": true,
+   "comment": null,
+   "rows": "18"
+  }
+ ],
+ "columns": [
+  {
+   "t": "activity_log",
+   "c": "id",
+   "type": "bigint",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "activity_log",
+   "c": "user_id",
+   "type": "uuid",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "activity_log",
+   "c": "name",
+   "type": "text",
+   "req": true,
+   "def": "''::text",
+   "comment": null
+  },
+  {
+   "t": "activity_log",
+   "c": "role",
+   "type": "text",
+   "req": true,
+   "def": "''::text",
+   "comment": null
+  },
+  {
+   "t": "activity_log",
+   "c": "kind",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "activity_log",
+   "c": "ref",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "activity_log",
+   "c": "summary",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "activity_log",
+   "c": "cid",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "activity_log",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "adult_verifications",
+   "c": "user_id",
+   "type": "uuid",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "adult_verifications",
+   "c": "verification_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "adult_verifications",
+   "c": "verified_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "applications",
+   "c": "id",
+   "type": "uuid",
+   "req": true,
+   "def": "gen_random_uuid()",
+   "comment": null
+  },
+  {
+   "t": "applications",
+   "c": "class_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "applications",
+   "c": "user_id",
+   "type": "uuid",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "applications",
+   "c": "name",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "applications",
+   "c": "phone",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "applications",
+   "c": "people",
+   "type": "integer",
+   "req": true,
+   "def": "1",
+   "comment": null
+  },
+  {
+   "t": "applications",
+   "c": "message",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "applications",
+   "c": "status",
+   "type": "text",
+   "req": true,
+   "def": "'applied'::text",
+   "comment": null
+  },
+  {
+   "t": "applications",
+   "c": "is_demo",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "applications",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "applications",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "artisans",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "artisans",
+   "c": "name",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "artisans",
+   "c": "role_title",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "artisans",
+   "c": "is_holder",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "artisans",
+   "c": "on_site",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "artisans",
+   "c": "public_consent",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "artisans",
+   "c": "sort_order",
+   "type": "integer",
+   "req": true,
+   "def": "0",
+   "comment": null
+  },
+  {
+   "t": "artisans",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "artisans",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "artisans",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "chatbot_glossary",
+   "c": "id",
+   "type": "bigint",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "chatbot_glossary",
+   "c": "standard_term",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "chatbot_glossary",
+   "c": "old_terms",
+   "type": "text[]",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "chatbot_glossary",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "chatbot_glossary",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "chatbot_glossary",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "class_alerts",
+   "c": "id",
+   "type": "uuid",
+   "req": true,
+   "def": "gen_random_uuid()",
+   "comment": null
+  },
+  {
+   "t": "class_alerts",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "class_alerts",
+   "c": "user_id",
+   "type": "uuid",
+   "req": true,
+   "def": "auth.uid()",
+   "comment": null
+  },
+  {
+   "t": "class_alerts",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": "('c-'::text || substr((gen_random_uuid())::text, 1, 8))",
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "title",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "activity",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "takeaway",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "starts_at",
+   "type": "timestamp with time zone",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "duration_min",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "place",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "price",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "capacity",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "seed_count",
+   "type": "integer",
+   "req": true,
+   "def": "0",
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "status",
+   "type": "text",
+   "req": true,
+   "def": "'draft'::text",
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "published_at",
+   "type": "timestamp with time zone",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "level",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "target",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "min_people",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "steps",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "tools",
+   "type": "text[]",
+   "req": true,
+   "def": "'{}'::text[]",
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "materials",
+   "type": "text[]",
+   "req": true,
+   "def": "'{}'::text[]",
+   "comment": null
+  },
+  {
+   "t": "classes",
+   "c": "detail",
+   "type": "jsonb",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "contents",
+   "c": "id",
+   "type": "uuid",
+   "req": true,
+   "def": "gen_random_uuid()",
+   "comment": null
+  },
+  {
+   "t": "contents",
+   "c": "request_id",
+   "type": "uuid",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "contents",
+   "c": "kind",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "contents",
+   "c": "body",
+   "type": "jsonb",
+   "req": true,
+   "def": "'{}'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "contents",
+   "c": "checks",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "contents",
+   "c": "status",
+   "type": "text",
+   "req": true,
+   "def": "'draft'::text",
+   "comment": null
+  },
+  {
+   "t": "contents",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "contents",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "decisions",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "decisions",
+   "c": "decided_on",
+   "type": "date",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "decisions",
+   "c": "topic",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "decisions",
+   "c": "recommendation",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "decisions",
+   "c": "status",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "decisions",
+   "c": "status_note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "decisions",
+   "c": "decision",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "decisions",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": "('g-'::text || substr((gen_random_uuid())::text, 1, 8))",
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "title",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "description",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "price",
+   "type": "integer",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "goal",
+   "type": "integer",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "ends_at",
+   "type": "date",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "seed_count",
+   "type": "integer",
+   "req": true,
+   "def": "0",
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "status",
+   "type": "text",
+   "req": true,
+   "def": "'draft'::text",
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "published_at",
+   "type": "timestamp with time zone",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "fundings",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "game_logs",
+   "c": "id",
+   "type": "bigint",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "game_logs",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "game_logs",
+   "c": "completed",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "game_logs",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "name",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "level",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "daegu_no",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "national_no",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "designated_year",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "district",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "summary",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "image_path",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "image_license",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "sort_order",
+   "type": "integer",
+   "req": true,
+   "def": "0",
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "detail_title",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "description",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "image_caption",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "image_credit",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "image_source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "motif_image_path",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "motif_image_caption",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "motif_image_credit",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "motif_image_source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "motif_image_license",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "holder_name",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "holder_story",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "work_example",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "work_example_image_path",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "work_example_image_caption",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "work_example_image_credit",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "work_example_image_source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "work_example_image_license",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "source_links",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "video_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "video_label",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "image_alt",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "motif_name",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "motif_meaning",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "motif_source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "status_note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_items",
+   "c": "is_sellable",
+   "type": "boolean",
+   "req": false,
+   "def": "true",
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "step_no",
+   "type": "integer",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "easy_title",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "term",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "body",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "image_path",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "image_alt",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "image_credit",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "image_source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "image_license",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "video_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "heritage_steps",
+   "c": "video_label",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_calls",
+   "c": "id",
+   "type": "uuid",
+   "req": true,
+   "def": "gen_random_uuid()",
+   "comment": null
+  },
+  {
+   "t": "holder_calls",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_calls",
+   "c": "called_on",
+   "type": "date",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_calls",
+   "c": "memo",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_calls",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "holder_name",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "quote",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "quote_type",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "topic",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "media",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "published",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "holder_confirmed",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "holder_quotes",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "inquiries",
+   "c": "id",
+   "type": "uuid",
+   "req": true,
+   "def": "gen_random_uuid()",
+   "comment": null
+  },
+  {
+   "t": "inquiries",
+   "c": "user_id",
+   "type": "uuid",
+   "req": false,
+   "def": "auth.uid()",
+   "comment": null
+  },
+  {
+   "t": "inquiries",
+   "c": "order_id",
+   "type": "uuid",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "inquiries",
+   "c": "category",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "inquiries",
+   "c": "body",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "inquiries",
+   "c": "answer",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "inquiries",
+   "c": "answered_at",
+   "type": "timestamp with time zone",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "inquiries",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "manager_items",
+   "c": "kind",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "manager_items",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "manager_items",
+   "c": "body",
+   "type": "jsonb",
+   "req": true,
+   "def": "'{}'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "manager_items",
+   "c": "deleted",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "manager_items",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "manager_items",
+   "c": "updated_by",
+   "type": "uuid",
+   "req": false,
+   "def": "auth.uid()",
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "id",
+   "type": "bigint",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "code",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "method",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "target",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "duration_sec",
+   "type": "numeric(10,1)",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "before_text",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "after_text",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "caught_field",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "capture_path",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "measured_by",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "measured_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "run_no",
+   "type": "integer",
+   "req": true,
+   "def": "1",
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "review_sec",
+   "type": "numeric(10,1)",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "caught",
+   "type": "boolean",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "measurements",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "item_id",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "template_id",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "scope",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "name",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "amount",
+   "type": "integer",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "amount_low",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "amount_high",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "qty_note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "vendor",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "is_estimate",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "basis",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "check_status",
+   "type": "text",
+   "req": true,
+   "def": "'미검증'::text",
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_costs",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "oneday_settings",
+   "c": "key",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_settings",
+   "c": "value",
+   "type": "jsonb",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_settings",
+   "c": "label",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_settings",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_settings",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "c": "template_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "c": "kind",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "c": "body",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "c": "needs_holder_check",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "c": "sort_order",
+   "type": "integer",
+   "req": true,
+   "def": "0",
+   "comment": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "c": "basis",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "c": "check_status",
+   "type": "text",
+   "req": true,
+   "def": "'미검증'::text",
+   "comment": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "c": "template_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "c": "step_no",
+   "type": "integer",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "c": "stage",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "c": "content",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "c": "minutes",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "c": "basis",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "c": "check_status",
+   "type": "text",
+   "req": true,
+   "def": "'미검증'::text",
+   "comment": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "c": "minutes_text",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "product",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "level",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "target_age",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "tools_method",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "sort_order",
+   "type": "integer",
+   "req": true,
+   "def": "0",
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "basis",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "check_status",
+   "type": "text",
+   "req": true,
+   "def": "'미검증'::text",
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "title",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "place_room",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "timetable_basis",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "positioning_basis",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "story_basis",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "duration_min",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "max_people",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "fee_amount",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "oneday_templates",
+   "c": "decision_note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "id",
+   "type": "uuid",
+   "req": true,
+   "def": "gen_random_uuid()",
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "user_id",
+   "type": "uuid",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "product_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "qty",
+   "type": "integer",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "unit_price",
+   "type": "integer",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "amount",
+   "type": "integer",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "receiver",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "phone",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "zipcode",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "address",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "memo",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "status",
+   "type": "text",
+   "req": true,
+   "def": "'ordered'::text",
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "payment_ref",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "paid_at",
+   "type": "timestamp with time zone",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "courier",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "tracking_no",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "option_label",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "engrave_text",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "option_agreed",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "orders",
+   "c": "option_extra",
+   "type": "integer",
+   "req": true,
+   "def": "0",
+   "comment": null
+  },
+  {
+   "t": "page_templates",
+   "c": "kind",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "page_templates",
+   "c": "body",
+   "type": "text",
+   "req": true,
+   "def": "''::text",
+   "comment": null
+  },
+  {
+   "t": "page_templates",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "page_templates",
+   "c": "updated_by",
+   "type": "uuid",
+   "req": false,
+   "def": "auth.uid()",
+   "comment": null
+  },
+  {
+   "t": "pledges",
+   "c": "id",
+   "type": "uuid",
+   "req": true,
+   "def": "gen_random_uuid()",
+   "comment": null
+  },
+  {
+   "t": "pledges",
+   "c": "funding_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "pledges",
+   "c": "user_id",
+   "type": "uuid",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "pledges",
+   "c": "name",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "pledges",
+   "c": "phone",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "pledges",
+   "c": "qty",
+   "type": "integer",
+   "req": true,
+   "def": "1",
+   "comment": null
+  },
+  {
+   "t": "pledges",
+   "c": "message",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "pledges",
+   "c": "status",
+   "type": "text",
+   "req": true,
+   "def": "'pledged'::text",
+   "comment": null
+  },
+  {
+   "t": "pledges",
+   "c": "is_demo",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "pledges",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "pledges",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "policies",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "policies",
+   "c": "title",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "policies",
+   "c": "screen_text",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "policies",
+   "c": "conclusion",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "policies",
+   "c": "legal_basis",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "policies",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "policies",
+   "c": "checked_at",
+   "type": "date",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "policies",
+   "c": "check_status",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "policies",
+   "c": "applies_to",
+   "type": "text[]",
+   "req": false,
+   "def": "'{}'::text[]",
+   "comment": null
+  },
+  {
+   "t": "policies",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": "(gen_random_uuid())::text",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "title",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "description",
+   "type": "text",
+   "req": true,
+   "def": "''::text",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "price",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "images",
+   "type": "text[]",
+   "req": true,
+   "def": "'{}'::text[]",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "is_sample",
+   "type": "boolean",
+   "req": true,
+   "def": "true",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "status",
+   "type": "text",
+   "req": true,
+   "def": "'draft'::text",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "published_at",
+   "type": "timestamp with time zone",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "subtitle",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "hook",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "product_type",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "list_price",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "options",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "stock_limit",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "ship_fee",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "ship_type",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "lead_days",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "size_image",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "intro_scene",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "story_tradition",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "story_maker",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "motifs",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "selling_points",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "process_steps",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "use_scenes",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "recommend_for",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "faq",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "product_details",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "size",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "weight_g",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "materials",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "package_items",
+   "type": "text[]",
+   "req": true,
+   "def": "'{}'::text[]",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "install_steps",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "care",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "maker",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "origin_country",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "warranty",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "shipping_info",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "notice",
+   "type": "text[]",
+   "req": true,
+   "def": "'{}'::text[]",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "specs",
+   "type": "jsonb",
+   "req": true,
+   "def": "'{}'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "stock",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "maker_photo",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "maker_photo_credit",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "full_name",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "box_contents",
+   "type": "jsonb",
+   "req": true,
+   "def": "'[]'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "products",
+   "c": "page_extra",
+   "type": "jsonb",
+   "req": true,
+   "def": "'{}'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "profiles",
+   "c": "user_id",
+   "type": "uuid",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "profiles",
+   "c": "nickname",
+   "type": "text",
+   "req": true,
+   "def": "'공명 회원'::text",
+   "comment": null
+  },
+  {
+   "t": "profiles",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "profiles",
+   "c": "phone",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "profiles",
+   "c": "zipcode",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "profiles",
+   "c": "address",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "profiles",
+   "c": "address_detail",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "profiles",
+   "c": "agreed_at",
+   "type": "timestamp with time zone",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "profiles",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "quiz_logs",
+   "c": "id",
+   "type": "bigint",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_logs",
+   "c": "result_type",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_logs",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "quiz_logs",
+   "c": "known_items",
+   "type": "text[]",
+   "req": true,
+   "def": "'{}'::text[]",
+   "comment": null
+  },
+  {
+   "t": "quiz_questions",
+   "c": "ord",
+   "type": "integer",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_questions",
+   "c": "question",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_questions",
+   "c": "mid",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_questions",
+   "c": "options",
+   "type": "jsonb",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_questions",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "ord",
+   "type": "integer",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "craft",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "level_name",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "modifier",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "image",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "description",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "lucky_color",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "lucky_item",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "story",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "hook",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "holders",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "holder_label",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "holders_source",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "intro_only",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "goods_story",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "quiz_types",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "kind",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "name",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "field",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "region",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "price_min",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "price_max",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "duration_min",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "capacity",
+   "type": "integer",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "fee_rate",
+   "type": "numeric(5,2)",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "takeaway",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "basis",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "check_status",
+   "type": "text",
+   "req": true,
+   "def": "'미검증'::text",
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "item_id",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "tier",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "org",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "instructor",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "format",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "target_age",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "use_for",
+   "type": "text[]",
+   "req": true,
+   "def": "'{}'::text[]",
+   "comment": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "c": "unverified",
+   "type": "text[]",
+   "req": true,
+   "def": "'{}'::text[]",
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "case_code",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "name",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "scope",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "region",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "form",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "what",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "result",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "pattern",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "year",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "check_status",
+   "type": "text",
+   "req": true,
+   "def": "'미검증'::text",
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ref_cases",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "requests",
+   "c": "id",
+   "type": "uuid",
+   "req": true,
+   "def": "gen_random_uuid()",
+   "comment": null
+  },
+  {
+   "t": "requests",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "requests",
+   "c": "kind",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "requests",
+   "c": "said",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "requests",
+   "c": "answers",
+   "type": "jsonb",
+   "req": true,
+   "def": "'{}'::jsonb",
+   "comment": null
+  },
+  {
+   "t": "requests",
+   "c": "class_id",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "requests",
+   "c": "funding_id",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "requests",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "research_sources",
+   "c": "id",
+   "type": "bigint",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "research_sources",
+   "c": "item_code",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "research_sources",
+   "c": "target_table",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "research_sources",
+   "c": "target_id",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "research_sources",
+   "c": "target_column",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "research_sources",
+   "c": "value",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "research_sources",
+   "c": "source_url",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "research_sources",
+   "c": "checked_at",
+   "type": "date",
+   "req": true,
+   "def": "CURRENT_DATE",
+   "comment": null
+  },
+  {
+   "t": "research_sources",
+   "c": "check_status",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "research_sources",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "research_sources",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "reviews",
+   "c": "id",
+   "type": "uuid",
+   "req": true,
+   "def": "gen_random_uuid()",
+   "comment": null
+  },
+  {
+   "t": "reviews",
+   "c": "application_id",
+   "type": "uuid",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "reviews",
+   "c": "user_id",
+   "type": "uuid",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "reviews",
+   "c": "body",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "reviews",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "share_logs",
+   "c": "id",
+   "type": "bigint",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "share_logs",
+   "c": "kind",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "share_logs",
+   "c": "item_id",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "share_logs",
+   "c": "product_id",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "share_logs",
+   "c": "channel",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "share_logs",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "sns_account",
+   "c": "id",
+   "type": "integer",
+   "req": true,
+   "def": "1",
+   "comment": null
+  },
+  {
+   "t": "sns_account",
+   "c": "mode",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "sns_account",
+   "c": "account_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "sns_account",
+   "c": "username",
+   "type": "text",
+   "req": true,
+   "def": "''::text",
+   "comment": null
+  },
+  {
+   "t": "sns_account",
+   "c": "token",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "sns_account",
+   "c": "expires_at",
+   "type": "bigint",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "sns_account",
+   "c": "refreshed_at",
+   "type": "bigint",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "sns_account",
+   "c": "needs_reconnect",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "sns_account",
+   "c": "connected_by",
+   "type": "text",
+   "req": true,
+   "def": "''::text",
+   "comment": null
+  },
+  {
+   "t": "sns_account",
+   "c": "updated_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "staff",
+   "c": "user_id",
+   "type": "uuid",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "staff",
+   "c": "name",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "staff",
+   "c": "role",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "staff",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "tasks",
+   "c": "id",
+   "type": "uuid",
+   "req": true,
+   "def": "gen_random_uuid()",
+   "comment": null
+  },
+  {
+   "t": "tasks",
+   "c": "due_on",
+   "type": "date",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "tasks",
+   "c": "item_id",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "tasks",
+   "c": "kind",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "tasks",
+   "c": "title",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "tasks",
+   "c": "step",
+   "type": "text",
+   "req": true,
+   "def": "'직접 추가'::text",
+   "comment": null
+  },
+  {
+   "t": "tasks",
+   "c": "note",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "tasks",
+   "c": "done",
+   "type": "boolean",
+   "req": true,
+   "def": "false",
+   "comment": null
+  },
+  {
+   "t": "tasks",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "id",
+   "type": "bigint",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "kind",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "category",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "question",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "answer",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "screen",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "button",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "status_value",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "policy_id",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "sort_order",
+   "type": "integer",
+   "req": false,
+   "def": "0",
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "is_active",
+   "type": "boolean",
+   "req": true,
+   "def": "true",
+   "comment": null
+  },
+  {
+   "t": "ulimi_guides",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  },
+  {
+   "t": "ulimi_messages",
+   "c": "id",
+   "type": "bigint",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_messages",
+   "c": "user_id",
+   "type": "uuid",
+   "req": true,
+   "def": "auth.uid()",
+   "comment": null
+  },
+  {
+   "t": "ulimi_messages",
+   "c": "thread_id",
+   "type": "uuid",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_messages",
+   "c": "role",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_messages",
+   "c": "text",
+   "type": "text",
+   "req": true,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_messages",
+   "c": "screen",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_messages",
+   "c": "go",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_messages",
+   "c": "via",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_messages",
+   "c": "helpful",
+   "type": "boolean",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_messages",
+   "c": "feedback",
+   "type": "text",
+   "req": false,
+   "def": null,
+   "comment": null
+  },
+  {
+   "t": "ulimi_messages",
+   "c": "created_at",
+   "type": "timestamp with time zone",
+   "req": true,
+   "def": "now()",
+   "comment": null
+  }
+ ],
+ "keys": [
+  {
+   "t": "activity_log",
+   "type": "c",
+   "name": "activity_log_ref_check",
+   "rule": "CHECK ((length(ref) <= 80))"
+  },
+  {
+   "t": "activity_log",
+   "type": "c",
+   "name": "activity_log_kind_check",
+   "rule": "CHECK ((kind = ANY (ARRAY['login'::text, 'logout'::text, 'change'::text, 'conflict'::text, 'error'::text])))"
+  },
+  {
+   "t": "activity_log",
+   "type": "c",
+   "name": "activity_log_cid_check",
+   "rule": "CHECK ((length(cid) <= 40))"
+  },
+  {
+   "t": "activity_log",
+   "type": "c",
+   "name": "activity_log_summary_check",
+   "rule": "CHECK (((length(summary) >= 1) AND (length(summary) <= 200)))"
+  },
+  {
+   "t": "activity_log",
+   "type": "f",
+   "name": "activity_log_user_id_fkey",
+   "rule": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "activity_log",
+   "type": "p",
+   "name": "activity_log_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "adult_verifications",
+   "type": "c",
+   "name": "adult_verifications_verification_id_check",
+   "rule": "CHECK ((verification_id ~ '^iv-[0-9a-f-]{36}$'::text))"
+  },
+  {
+   "t": "adult_verifications",
+   "type": "f",
+   "name": "adult_verifications_user_id_fkey",
+   "rule": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "adult_verifications",
+   "type": "p",
+   "name": "adult_verifications_pkey",
+   "rule": "PRIMARY KEY (user_id)"
+  },
+  {
+   "t": "adult_verifications",
+   "type": "u",
+   "name": "adult_verifications_verification_id_key",
+   "rule": "UNIQUE (verification_id)"
+  },
+  {
+   "t": "applications",
+   "type": "c",
+   "name": "applications_name_check",
+   "rule": "CHECK (((char_length(name) >= 1) AND (char_length(name) <= 40)))"
+  },
+  {
+   "t": "applications",
+   "type": "c",
+   "name": "applications_status_check",
+   "rule": "CHECK ((status = ANY (ARRAY['applied'::text, 'contacted'::text, 'confirmed'::text, 'attended'::text, 'canceled'::text])))"
+  },
+  {
+   "t": "applications",
+   "type": "c",
+   "name": "applications_message_check",
+   "rule": "CHECK ((char_length(message) <= 500))"
+  },
+  {
+   "t": "applications",
+   "type": "c",
+   "name": "applications_people_check",
+   "rule": "CHECK (((people >= 1) AND (people <= 10)))"
+  },
+  {
+   "t": "applications",
+   "type": "c",
+   "name": "applications_phone_check",
+   "rule": "CHECK (((char_length(phone) >= 9) AND (char_length(phone) <= 20)))"
+  },
+  {
+   "t": "applications",
+   "type": "f",
+   "name": "applications_class_id_fkey",
+   "rule": "FOREIGN KEY (class_id) REFERENCES classes(id)"
+  },
+  {
+   "t": "applications",
+   "type": "f",
+   "name": "applications_user_id_fkey",
+   "rule": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "applications",
+   "type": "p",
+   "name": "applications_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "artisans",
+   "type": "f",
+   "name": "artisans_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "artisans",
+   "type": "p",
+   "name": "artisans_pkey",
+   "rule": "PRIMARY KEY (item_id, name)"
+  },
+  {
+   "t": "chatbot_glossary",
+   "type": "p",
+   "name": "chatbot_glossary_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "chatbot_glossary",
+   "type": "u",
+   "name": "chatbot_glossary_standard_term_key",
+   "rule": "UNIQUE (standard_term)"
+  },
+  {
+   "t": "class_alerts",
+   "type": "f",
+   "name": "class_alerts_user_id_fkey",
+   "rule": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "class_alerts",
+   "type": "f",
+   "name": "class_alerts_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "class_alerts",
+   "type": "p",
+   "name": "class_alerts_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "class_alerts",
+   "type": "u",
+   "name": "class_alerts_item_id_user_id_key",
+   "rule": "UNIQUE (item_id, user_id)"
+  },
+  {
+   "t": "classes",
+   "type": "c",
+   "name": "classes_min_people_check",
+   "rule": "CHECK ((min_people > 0))"
+  },
+  {
+   "t": "classes",
+   "type": "c",
+   "name": "classes_price_check",
+   "rule": "CHECK ((price >= 0))"
+  },
+  {
+   "t": "classes",
+   "type": "c",
+   "name": "classes_capacity_check",
+   "rule": "CHECK ((capacity > 0))"
+  },
+  {
+   "t": "classes",
+   "type": "c",
+   "name": "classes_status_check",
+   "rule": "CHECK ((status = ANY (ARRAY['draft'::text, 'manager_check'::text, 'holder_check'::text, 'published'::text, 'closed'::text])))"
+  },
+  {
+   "t": "classes",
+   "type": "c",
+   "name": "classes_level_check",
+   "rule": "CHECK ((length(level) <= 20))"
+  },
+  {
+   "t": "classes",
+   "type": "c",
+   "name": "classes_target_check",
+   "rule": "CHECK ((length(target) <= 40))"
+  },
+  {
+   "t": "classes",
+   "type": "c",
+   "name": "classes_steps_check",
+   "rule": "CHECK ((jsonb_typeof(steps) = 'array'::text))"
+  },
+  {
+   "t": "classes",
+   "type": "f",
+   "name": "classes_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "classes",
+   "type": "p",
+   "name": "classes_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "contents",
+   "type": "c",
+   "name": "contents_status_check",
+   "rule": "CHECK ((status = ANY (ARRAY['draft'::text, 'manager_check'::text, 'holder_check'::text, 'published'::text])))"
+  },
+  {
+   "t": "contents",
+   "type": "c",
+   "name": "contents_kind_check",
+   "rule": "CHECK ((kind = ANY (ARRAY['class_plan'::text, 'funding_plan'::text, 'carousel'::text, 'post'::text])))"
+  },
+  {
+   "t": "contents",
+   "type": "f",
+   "name": "contents_request_id_fkey",
+   "rule": "FOREIGN KEY (request_id) REFERENCES requests(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "contents",
+   "type": "p",
+   "name": "contents_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "decisions",
+   "type": "c",
+   "name": "decisions_status_check",
+   "rule": "CHECK ((status = ANY (ARRAY['대기'::text, '승인'::text, '보류'::text, '삭제'::text])))"
+  },
+  {
+   "t": "decisions",
+   "type": "p",
+   "name": "decisions_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "fundings",
+   "type": "c",
+   "name": "fundings_status_check",
+   "rule": "CHECK ((status = ANY (ARRAY['draft'::text, 'manager_check'::text, 'holder_check'::text, 'published'::text, 'closed'::text])))"
+  },
+  {
+   "t": "fundings",
+   "type": "c",
+   "name": "fundings_price_check",
+   "rule": "CHECK ((price >= 0))"
+  },
+  {
+   "t": "fundings",
+   "type": "c",
+   "name": "fundings_goal_check",
+   "rule": "CHECK ((goal > 0))"
+  },
+  {
+   "t": "fundings",
+   "type": "f",
+   "name": "fundings_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "fundings",
+   "type": "p",
+   "name": "fundings_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "game_logs",
+   "type": "f",
+   "name": "game_logs_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "game_logs",
+   "type": "p",
+   "name": "game_logs_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "heritage_items",
+   "type": "c",
+   "name": "heritage_items_level_check",
+   "rule": "CHECK ((level = ANY (ARRAY['national'::text, 'daegu'::text])))"
+  },
+  {
+   "t": "heritage_items",
+   "type": "p",
+   "name": "heritage_items_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "heritage_items",
+   "type": "u",
+   "name": "heritage_items_name_key",
+   "rule": "UNIQUE (name)"
+  },
+  {
+   "t": "heritage_steps",
+   "type": "f",
+   "name": "heritage_steps_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "heritage_steps",
+   "type": "p",
+   "name": "heritage_steps_pkey",
+   "rule": "PRIMARY KEY (item_id, step_no)"
+  },
+  {
+   "t": "holder_calls",
+   "type": "f",
+   "name": "holder_calls_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "holder_calls",
+   "type": "p",
+   "name": "holder_calls_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "holder_quotes",
+   "type": "c",
+   "name": "holder_quotes_quote_type_check",
+   "rule": "CHECK ((quote_type = ANY (ARRAY['직접 인용'::text, '문답 답변'::text])))"
+  },
+  {
+   "t": "holder_quotes",
+   "type": "f",
+   "name": "holder_quotes_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "holder_quotes",
+   "type": "p",
+   "name": "holder_quotes_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "inquiries",
+   "type": "c",
+   "name": "inquiries_body_check",
+   "rule": "CHECK (((length(body) >= 1) AND (length(body) <= 1000)))"
+  },
+  {
+   "t": "inquiries",
+   "type": "c",
+   "name": "inquiries_category_check",
+   "rule": "CHECK ((category = ANY (ARRAY['product'::text, 'shipping'::text, 'refund'::text, 'class'::text, 'etc'::text])))"
+  },
+  {
+   "t": "inquiries",
+   "type": "c",
+   "name": "inquiries_answer_check",
+   "rule": "CHECK ((length(answer) <= 2000))"
+  },
+  {
+   "t": "inquiries",
+   "type": "f",
+   "name": "inquiries_user_id_fkey",
+   "rule": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "inquiries",
+   "type": "f",
+   "name": "inquiries_order_id_fkey",
+   "rule": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "inquiries",
+   "type": "p",
+   "name": "inquiries_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "manager_items",
+   "type": "c",
+   "name": "manager_items_id_check",
+   "rule": "CHECK (((length(id) >= 1) AND (length(id) <= 80)))"
+  },
+  {
+   "t": "manager_items",
+   "type": "c",
+   "name": "manager_items_kind_check",
+   "rule": "CHECK ((kind = ANY (ARRAY['task'::text, 'content'::text, 'class'::text, 'product'::text])))"
+  },
+  {
+   "t": "manager_items",
+   "type": "p",
+   "name": "manager_items_pkey",
+   "rule": "PRIMARY KEY (kind, id)"
+  },
+  {
+   "t": "measurements",
+   "type": "c",
+   "name": "measurements_method_check",
+   "rule": "CHECK ((method = ANY (ARRAY['manual'::text, 'agent'::text, 'reference'::text, 'estimate'::text])))"
+  },
+  {
+   "t": "measurements",
+   "type": "c",
+   "name": "measurements_run_no_check",
+   "rule": "CHECK (((run_no >= 1) AND (run_no <= 9)))"
+  },
+  {
+   "t": "measurements",
+   "type": "c",
+   "name": "measurements_review_sec_check",
+   "rule": "CHECK ((review_sec >= (0)::numeric))"
+  },
+  {
+   "t": "measurements",
+   "type": "c",
+   "name": "measurements_code_check",
+   "rule": "CHECK ((code = ANY (ARRAY['H1'::text, 'H2'::text, 'H3'::text])))"
+  },
+  {
+   "t": "measurements",
+   "type": "p",
+   "name": "measurements_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "measurements",
+   "type": "u",
+   "name": "measurements_h_uniq",
+   "rule": "UNIQUE NULLS NOT DISTINCT (code, method, run_no, caught_field)"
+  },
+  {
+   "t": "oneday_costs",
+   "type": "c",
+   "name": "oneday_costs_amount_high_check",
+   "rule": "CHECK ((amount_high >= 0))"
+  },
+  {
+   "t": "oneday_costs",
+   "type": "c",
+   "name": "oneday_costs_amount_low_check",
+   "rule": "CHECK ((amount_low >= 0))"
+  },
+  {
+   "t": "oneday_costs",
+   "type": "c",
+   "name": "oneday_costs_amount_check",
+   "rule": "CHECK ((amount >= 0))"
+  },
+  {
+   "t": "oneday_costs",
+   "type": "c",
+   "name": "oneday_costs_scope_check",
+   "rule": "CHECK ((scope = ANY (ARRAY['per_person'::text, 'per_session'::text])))"
+  },
+  {
+   "t": "oneday_costs",
+   "type": "c",
+   "name": "oneday_costs_check",
+   "rule": "CHECK (((amount_low IS NULL) OR (amount_high IS NULL) OR (amount_low <= amount_high)))"
+  },
+  {
+   "t": "oneday_costs",
+   "type": "c",
+   "name": "oneday_costs_check_status_check",
+   "rule": "CHECK ((check_status = ANY (ARRAY['원문 확인'::text, '미검증'::text])))"
+  },
+  {
+   "t": "oneday_costs",
+   "type": "f",
+   "name": "oneday_costs_template_id_fkey",
+   "rule": "FOREIGN KEY (template_id) REFERENCES oneday_templates(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "oneday_costs",
+   "type": "f",
+   "name": "oneday_costs_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "oneday_costs",
+   "type": "p",
+   "name": "oneday_costs_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "oneday_settings",
+   "type": "p",
+   "name": "oneday_settings_pkey",
+   "rule": "PRIMARY KEY (key)"
+  },
+  {
+   "t": "oneday_template_notes",
+   "type": "c",
+   "name": "oneday_template_notes_kind_check",
+   "rule": "CHECK ((kind = ANY (ARRAY['host_supply'::text, 'participant_supply'::text, 'safety'::text, 'differentiation'::text, 'effect'::text, 'check_question'::text, 'story'::text])))"
+  },
+  {
+   "t": "oneday_template_notes",
+   "type": "c",
+   "name": "oneday_template_notes_check_status_check",
+   "rule": "CHECK ((check_status = ANY (ARRAY['원문 확인'::text, '미검증'::text])))"
+  },
+  {
+   "t": "oneday_template_notes",
+   "type": "f",
+   "name": "oneday_template_notes_template_id_fkey",
+   "rule": "FOREIGN KEY (template_id) REFERENCES oneday_templates(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "oneday_template_notes",
+   "type": "p",
+   "name": "oneday_template_notes_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "oneday_template_steps",
+   "type": "c",
+   "name": "oneday_template_steps_step_no_check",
+   "rule": "CHECK ((step_no > 0))"
+  },
+  {
+   "t": "oneday_template_steps",
+   "type": "c",
+   "name": "oneday_template_steps_stage_check",
+   "rule": "CHECK ((stage = ANY (ARRAY['도입'::text, '시연'::text, '실습'::text, '휴식'::text, '마무리'::text])))"
+  },
+  {
+   "t": "oneday_template_steps",
+   "type": "c",
+   "name": "oneday_template_steps_minutes_check",
+   "rule": "CHECK ((minutes > 0))"
+  },
+  {
+   "t": "oneday_template_steps",
+   "type": "c",
+   "name": "oneday_template_steps_check_status_check",
+   "rule": "CHECK ((check_status = ANY (ARRAY['원문 확인'::text, '미검증'::text])))"
+  },
+  {
+   "t": "oneday_template_steps",
+   "type": "f",
+   "name": "oneday_template_steps_template_id_fkey",
+   "rule": "FOREIGN KEY (template_id) REFERENCES oneday_templates(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "oneday_template_steps",
+   "type": "p",
+   "name": "oneday_template_steps_pkey",
+   "rule": "PRIMARY KEY (template_id, step_no)"
+  },
+  {
+   "t": "oneday_templates",
+   "type": "c",
+   "name": "oneday_templates_fee_amount_check",
+   "rule": "CHECK ((fee_amount >= 0))"
+  },
+  {
+   "t": "oneday_templates",
+   "type": "c",
+   "name": "oneday_templates_level_check",
+   "rule": "CHECK ((level = ANY (ARRAY['입문'::text, '초급'::text, '중급'::text])))"
+  },
+  {
+   "t": "oneday_templates",
+   "type": "c",
+   "name": "oneday_templates_check_status_check",
+   "rule": "CHECK ((check_status = ANY (ARRAY['원문 확인'::text, '미검증'::text])))"
+  },
+  {
+   "t": "oneday_templates",
+   "type": "c",
+   "name": "oneday_templates_max_people_check",
+   "rule": "CHECK ((max_people > 0))"
+  },
+  {
+   "t": "oneday_templates",
+   "type": "c",
+   "name": "oneday_templates_duration_min_check",
+   "rule": "CHECK ((duration_min > 0))"
+  },
+  {
+   "t": "oneday_templates",
+   "type": "f",
+   "name": "oneday_templates_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "oneday_templates",
+   "type": "p",
+   "name": "oneday_templates_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "orders",
+   "type": "c",
+   "name": "orders_status_check",
+   "rule": "CHECK ((status = ANY (ARRAY['ordered'::text, 'paid'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text, 'canceled'::text, 'refunded'::text])))"
+  },
+  {
+   "t": "orders",
+   "type": "c",
+   "name": "orders_option_label_check",
+   "rule": "CHECK (((option_label IS NULL) OR (char_length(option_label) <= 40)))"
+  },
+  {
+   "t": "orders",
+   "type": "c",
+   "name": "orders_memo_check",
+   "rule": "CHECK ((length(memo) <= 200))"
+  },
+  {
+   "t": "orders",
+   "type": "c",
+   "name": "orders_qty_check",
+   "rule": "CHECK (((qty >= 1) AND (qty <= 10)))"
+  },
+  {
+   "t": "orders",
+   "type": "c",
+   "name": "orders_receiver_check",
+   "rule": "CHECK (((length(receiver) >= 1) AND (length(receiver) <= 40)))"
+  },
+  {
+   "t": "orders",
+   "type": "c",
+   "name": "orders_address_check",
+   "rule": "CHECK (((length(address) >= 5) AND (length(address) <= 200)))"
+  },
+  {
+   "t": "orders",
+   "type": "c",
+   "name": "orders_zipcode_check",
+   "rule": "CHECK (((length(zipcode) >= 5) AND (length(zipcode) <= 6)))"
+  },
+  {
+   "t": "orders",
+   "type": "c",
+   "name": "orders_phone_check",
+   "rule": "CHECK (((length(phone) >= 9) AND (length(phone) <= 20)))"
+  },
+  {
+   "t": "orders",
+   "type": "c",
+   "name": "orders_engrave_text_check",
+   "rule": "CHECK (((engrave_text IS NULL) OR ((char_length(engrave_text) >= 1) AND (char_length(engrave_text) <= 8))))"
+  },
+  {
+   "t": "orders",
+   "type": "f",
+   "name": "orders_product_id_fkey",
+   "rule": "FOREIGN KEY (product_id) REFERENCES products(id)"
+  },
+  {
+   "t": "orders",
+   "type": "f",
+   "name": "orders_user_id_fkey",
+   "rule": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "orders",
+   "type": "p",
+   "name": "orders_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "page_templates",
+   "type": "c",
+   "name": "page_templates_body_check",
+   "rule": "CHECK ((length(body) <= 20000))"
+  },
+  {
+   "t": "page_templates",
+   "type": "c",
+   "name": "page_templates_kind_check",
+   "rule": "CHECK ((kind = ANY (ARRAY['goods'::text, 'class'::text])))"
+  },
+  {
+   "t": "page_templates",
+   "type": "p",
+   "name": "page_templates_pkey",
+   "rule": "PRIMARY KEY (kind)"
+  },
+  {
+   "t": "pledges",
+   "type": "c",
+   "name": "pledges_qty_check",
+   "rule": "CHECK (((qty >= 1) AND (qty <= 20)))"
+  },
+  {
+   "t": "pledges",
+   "type": "c",
+   "name": "pledges_message_check",
+   "rule": "CHECK ((char_length(message) <= 500))"
+  },
+  {
+   "t": "pledges",
+   "type": "c",
+   "name": "pledges_name_check",
+   "rule": "CHECK (((char_length(name) >= 1) AND (char_length(name) <= 40)))"
+  },
+  {
+   "t": "pledges",
+   "type": "c",
+   "name": "pledges_status_check",
+   "rule": "CHECK ((status = ANY (ARRAY['pledged'::text, 'contacted'::text, 'confirmed'::text, 'canceled'::text])))"
+  },
+  {
+   "t": "pledges",
+   "type": "c",
+   "name": "pledges_phone_check",
+   "rule": "CHECK (((char_length(phone) >= 9) AND (char_length(phone) <= 20)))"
+  },
+  {
+   "t": "pledges",
+   "type": "f",
+   "name": "pledges_funding_id_fkey",
+   "rule": "FOREIGN KEY (funding_id) REFERENCES fundings(id)"
+  },
+  {
+   "t": "pledges",
+   "type": "f",
+   "name": "pledges_user_id_fkey",
+   "rule": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+  },
+  {
+   "t": "pledges",
+   "type": "p",
+   "name": "pledges_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "policies",
+   "type": "c",
+   "name": "policies_check_status_check",
+   "rule": "CHECK ((check_status = ANY (ARRAY['원문 확인'::text, '추정'::text, '시연용 가상 값'::text, '못 찾음'::text])))"
+  },
+  {
+   "t": "policies",
+   "type": "p",
+   "name": "policies_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_stock_limit_check",
+   "rule": "CHECK ((stock_limit > 0))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_ship_type_check",
+   "rule": "CHECK ((ship_type = ANY (ARRAY['재고'::text, '주문 제작'::text])))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_lead_days_check",
+   "rule": "CHECK ((lead_days >= 0))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_weight_g_check",
+   "rule": "CHECK ((weight_g > 0))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "no_liquor_sale",
+   "rule": "CHECK (((item_id <> 'hahyangju'::text) OR (price IS NULL) OR is_sample))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_title_check",
+   "rule": "CHECK (((length(title) >= 1) AND (length(title) <= 60)))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_description_check",
+   "rule": "CHECK ((length(description) <= 2000))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_price_check",
+   "rule": "CHECK ((price > 0))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_status_check",
+   "rule": "CHECK ((status = ANY (ARRAY['draft'::text, 'manager_check'::text, 'holder_check'::text, 'published'::text, 'closed'::text])))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_product_type_check",
+   "rule": "CHECK ((product_type = ANY (ARRAY['전자'::text, '조명'::text, '금속'::text, '술'::text, '잡화'::text])))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_stock_check",
+   "rule": "CHECK (((stock IS NULL) OR (stock >= 0)))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_list_price_check",
+   "rule": "CHECK ((list_price > 0))"
+  },
+  {
+   "t": "products",
+   "type": "c",
+   "name": "products_ship_fee_check",
+   "rule": "CHECK ((ship_fee >= 0))"
+  },
+  {
+   "t": "products",
+   "type": "f",
+   "name": "products_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "products",
+   "type": "p",
+   "name": "products_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "profiles",
+   "type": "c",
+   "name": "profiles_phone_check",
+   "rule": "CHECK (((phone IS NULL) OR (phone ~ '^[0-9-]{9,20}$'::text)))"
+  },
+  {
+   "t": "profiles",
+   "type": "c",
+   "name": "profiles_address_check",
+   "rule": "CHECK (((address IS NULL) OR ((char_length(address) >= 5) AND (char_length(address) <= 200))))"
+  },
+  {
+   "t": "profiles",
+   "type": "c",
+   "name": "profiles_zipcode_check",
+   "rule": "CHECK (((zipcode IS NULL) OR (zipcode ~ '^[0-9]{5}$'::text)))"
+  },
+  {
+   "t": "profiles",
+   "type": "c",
+   "name": "profiles_nickname_check",
+   "rule": "CHECK (((char_length(nickname) >= 1) AND (char_length(nickname) <= 20)))"
+  },
+  {
+   "t": "profiles",
+   "type": "c",
+   "name": "profiles_address_detail_check",
+   "rule": "CHECK (((address_detail IS NULL) OR (char_length(address_detail) <= 100)))"
+  },
+  {
+   "t": "profiles",
+   "type": "f",
+   "name": "profiles_user_id_fkey",
+   "rule": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "profiles",
+   "type": "p",
+   "name": "profiles_pkey",
+   "rule": "PRIMARY KEY (user_id)"
+  },
+  {
+   "t": "quiz_logs",
+   "type": "c",
+   "name": "quiz_logs_known_items_check",
+   "rule": "CHECK ((known_items <@ ARRAY['jogakjang'::text, 'somokjang'::text, 'changhojang'::text, 'dancheongjang'::text, 'daegojang'::text, 'mopiljang'::text, 'hahyangju'::text]))"
+  },
+  {
+   "t": "quiz_logs",
+   "type": "f",
+   "name": "quiz_logs_result_type_fkey",
+   "rule": "FOREIGN KEY (result_type) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "quiz_logs",
+   "type": "p",
+   "name": "quiz_logs_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "quiz_questions",
+   "type": "c",
+   "name": "quiz_questions_options_check",
+   "rule": "CHECK ((jsonb_typeof(options) = 'array'::text))"
+  },
+  {
+   "t": "quiz_questions",
+   "type": "p",
+   "name": "quiz_questions_pkey",
+   "rule": "PRIMARY KEY (ord)"
+  },
+  {
+   "t": "quiz_types",
+   "type": "f",
+   "name": "quiz_types_id_fkey",
+   "rule": "FOREIGN KEY (id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "quiz_types",
+   "type": "p",
+   "name": "quiz_types_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "ref_benchmarks",
+   "type": "c",
+   "name": "ref_benchmarks_price_max_check",
+   "rule": "CHECK ((price_max >= 0))"
+  },
+  {
+   "t": "ref_benchmarks",
+   "type": "c",
+   "name": "ref_benchmarks_duration_min_check",
+   "rule": "CHECK ((duration_min > 0))"
+  },
+  {
+   "t": "ref_benchmarks",
+   "type": "c",
+   "name": "ref_benchmarks_fee_rate_check",
+   "rule": "CHECK (((fee_rate >= (0)::numeric) AND (fee_rate <= (100)::numeric)))"
+  },
+  {
+   "t": "ref_benchmarks",
+   "type": "c",
+   "name": "ref_benchmarks_check_status_check",
+   "rule": "CHECK ((check_status = ANY (ARRAY['원문 확인'::text, '미검증'::text])))"
+  },
+  {
+   "t": "ref_benchmarks",
+   "type": "c",
+   "name": "ref_benchmarks_check",
+   "rule": "CHECK (((price_max IS NULL) OR (price_min IS NULL) OR (price_max >= price_min)))"
+  },
+  {
+   "t": "ref_benchmarks",
+   "type": "c",
+   "name": "ref_benchmarks_capacity_check",
+   "rule": "CHECK ((capacity > 0))"
+  },
+  {
+   "t": "ref_benchmarks",
+   "type": "c",
+   "name": "ref_benchmarks_tier_check",
+   "rule": "CHECK ((tier = ANY (ARRAY['A'::text, 'B'::text, 'C'::text, 'D'::text, 'E'::text, 'F'::text, 'G'::text])))"
+  },
+  {
+   "t": "ref_benchmarks",
+   "type": "c",
+   "name": "ref_benchmarks_kind_check",
+   "rule": "CHECK ((kind = ANY (ARRAY['class'::text, 'goods'::text, 'platform'::text])))"
+  },
+  {
+   "t": "ref_benchmarks",
+   "type": "c",
+   "name": "ref_benchmarks_price_min_check",
+   "rule": "CHECK ((price_min >= 0))"
+  },
+  {
+   "t": "ref_benchmarks",
+   "type": "f",
+   "name": "ref_benchmarks_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "ref_benchmarks",
+   "type": "p",
+   "name": "ref_benchmarks_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "ref_cases",
+   "type": "c",
+   "name": "ref_cases_check_status_check",
+   "rule": "CHECK ((check_status = ANY (ARRAY['원문 확인'::text, '미검증'::text])))"
+  },
+  {
+   "t": "ref_cases",
+   "type": "c",
+   "name": "ref_cases_scope_check",
+   "rule": "CHECK ((scope = ANY (ARRAY['국내 오프라인'::text, '국내 온라인'::text, '해외'::text, '소규모·지역'::text])))"
+  },
+  {
+   "t": "ref_cases",
+   "type": "p",
+   "name": "ref_cases_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "requests",
+   "type": "c",
+   "name": "requests_kind_check",
+   "rule": "CHECK ((kind = ANY (ARRAY['class'::text, 'funding'::text])))"
+  },
+  {
+   "t": "requests",
+   "type": "f",
+   "name": "requests_class_id_fkey",
+   "rule": "FOREIGN KEY (class_id) REFERENCES classes(id)"
+  },
+  {
+   "t": "requests",
+   "type": "f",
+   "name": "requests_funding_id_fkey",
+   "rule": "FOREIGN KEY (funding_id) REFERENCES fundings(id)"
+  },
+  {
+   "t": "requests",
+   "type": "f",
+   "name": "requests_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "requests",
+   "type": "p",
+   "name": "requests_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "research_sources",
+   "type": "c",
+   "name": "research_sources_check_status_check",
+   "rule": "CHECK ((check_status = ANY (ARRAY['원문 확인'::text, '추정'::text, '시연용 가상 값'::text, '못 찾음'::text])))"
+  },
+  {
+   "t": "research_sources",
+   "type": "p",
+   "name": "research_sources_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "reviews",
+   "type": "c",
+   "name": "reviews_body_check",
+   "rule": "CHECK (((char_length(body) >= 1) AND (char_length(body) <= 300)))"
+  },
+  {
+   "t": "reviews",
+   "type": "f",
+   "name": "reviews_application_id_fkey",
+   "rule": "FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "reviews",
+   "type": "f",
+   "name": "reviews_user_id_fkey",
+   "rule": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "reviews",
+   "type": "p",
+   "name": "reviews_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "reviews",
+   "type": "u",
+   "name": "reviews_application_id_key",
+   "rule": "UNIQUE (application_id)"
+  },
+  {
+   "t": "share_logs",
+   "type": "c",
+   "name": "share_logs_check1",
+   "rule": "CHECK (((channel IS NULL) OR (kind = 'share'::text)))"
+  },
+  {
+   "t": "share_logs",
+   "type": "c",
+   "name": "share_logs_check",
+   "rule": "CHECK (((kind = 'like'::text) = (product_id IS NOT NULL)))"
+  },
+  {
+   "t": "share_logs",
+   "type": "c",
+   "name": "share_logs_channel_check",
+   "rule": "CHECK ((channel = ANY (ARRAY['native'::text, 'copy'::text])))"
+  },
+  {
+   "t": "share_logs",
+   "type": "c",
+   "name": "share_logs_product_id_check",
+   "rule": "CHECK ((length(product_id) <= 60))"
+  },
+  {
+   "t": "share_logs",
+   "type": "c",
+   "name": "share_logs_kind_check",
+   "rule": "CHECK ((kind = ANY (ARRAY['share'::text, 'card'::text, 'ai_story'::text, 'like'::text])))"
+  },
+  {
+   "t": "share_logs",
+   "type": "f",
+   "name": "share_logs_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "share_logs",
+   "type": "p",
+   "name": "share_logs_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "sns_account",
+   "type": "c",
+   "name": "sns_account_mode_check",
+   "rule": "CHECK ((mode = ANY (ARRAY['instagram'::text, 'unified'::text])))"
+  },
+  {
+   "t": "sns_account",
+   "type": "c",
+   "name": "sns_account_id_check",
+   "rule": "CHECK ((id = 1))"
+  },
+  {
+   "t": "sns_account",
+   "type": "p",
+   "name": "sns_account_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "staff",
+   "type": "c",
+   "name": "staff_name_check",
+   "rule": "CHECK (((length(name) >= 1) AND (length(name) <= 40)))"
+  },
+  {
+   "t": "staff",
+   "type": "c",
+   "name": "staff_role_check",
+   "rule": "CHECK ((role = ANY (ARRAY['admin'::text, 'member'::text, 'manager'::text])))"
+  },
+  {
+   "t": "staff",
+   "type": "f",
+   "name": "staff_user_id_fkey",
+   "rule": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "staff",
+   "type": "p",
+   "name": "staff_pkey",
+   "rule": "PRIMARY KEY (user_id)"
+  },
+  {
+   "t": "tasks",
+   "type": "c",
+   "name": "tasks_kind_check",
+   "rule": "CHECK ((kind = ANY (ARRAY['class'::text, 'funding'::text])))"
+  },
+  {
+   "t": "tasks",
+   "type": "f",
+   "name": "tasks_item_id_fkey",
+   "rule": "FOREIGN KEY (item_id) REFERENCES heritage_items(id)"
+  },
+  {
+   "t": "tasks",
+   "type": "p",
+   "name": "tasks_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "ulimi_guides",
+   "type": "c",
+   "name": "ulimi_guides_kind_check",
+   "rule": "CHECK ((kind = ANY (ARRAY['faq'::text, 'rule'::text])))"
+  },
+  {
+   "t": "ulimi_guides",
+   "type": "f",
+   "name": "ulimi_guides_policy_id_fkey",
+   "rule": "FOREIGN KEY (policy_id) REFERENCES policies(id)"
+  },
+  {
+   "t": "ulimi_guides",
+   "type": "p",
+   "name": "ulimi_guides_pkey",
+   "rule": "PRIMARY KEY (id)"
+  },
+  {
+   "t": "ulimi_messages",
+   "type": "c",
+   "name": "ulimi_messages_role_check",
+   "rule": "CHECK ((role = ANY (ARRAY['me'::text, 'bot'::text])))"
+  },
+  {
+   "t": "ulimi_messages",
+   "type": "c",
+   "name": "ulimi_messages_feedback_check",
+   "rule": "CHECK ((length(feedback) <= 300))"
+  },
+  {
+   "t": "ulimi_messages",
+   "type": "c",
+   "name": "ulimi_messages_via_check",
+   "rule": "CHECK ((length(via) <= 80))"
+  },
+  {
+   "t": "ulimi_messages",
+   "type": "c",
+   "name": "ulimi_messages_screen_check",
+   "rule": "CHECK ((length(screen) <= 40))"
+  },
+  {
+   "t": "ulimi_messages",
+   "type": "c",
+   "name": "ulimi_messages_go_check",
+   "rule": "CHECK ((length(go) <= 40))"
+  },
+  {
+   "t": "ulimi_messages",
+   "type": "c",
+   "name": "ulimi_messages_text_check",
+   "rule": "CHECK (((length(text) >= 1) AND (length(text) <= 2000)))"
+  },
+  {
+   "t": "ulimi_messages",
+   "type": "f",
+   "name": "ulimi_messages_user_id_fkey",
+   "rule": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+  },
+  {
+   "t": "ulimi_messages",
+   "type": "p",
+   "name": "ulimi_messages_pkey",
+   "rule": "PRIMARY KEY (id)"
+  }
+ ],
+ "policies": [
+  {
+   "t": "activity_log",
+   "name": "activity_admin_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() = 'admin'::text)",
+   "check": null
+  },
+  {
+   "t": "activity_log",
+   "name": "activity_staff_add",
+   "cmd": "INSERT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": null,
+   "check": "(my_role() IS NOT NULL)"
+  },
+  {
+   "t": "adult_verifications",
+   "name": "adult_own_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(user_id = auth.uid())",
+   "check": null
+  },
+  {
+   "t": "applications",
+   "name": "editor_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": null
+  },
+  {
+   "t": "applications",
+   "name": "editor_update",
+   "cmd": "UPDATE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "applications",
+   "name": "내 신청은 내가 본다",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(user_id = auth.uid())",
+   "check": null
+  },
+  {
+   "t": "applications",
+   "name": "내 신청은 내가 취소한다",
+   "cmd": "UPDATE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "((user_id = auth.uid()) AND (status = ANY (ARRAY['applied'::text, 'contacted'::text, 'confirmed'::text])))",
+   "check": "((user_id = auth.uid()) AND (status = 'canceled'::text))"
+  },
+  {
+   "t": "applications",
+   "name": "신청은 로그인한 사람만 넣는다",
+   "cmd": "INSERT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": null,
+   "check": "((user_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM classes c\n  WHERE ((c.id = applications.class_id) AND (c.status = 'published'::text)))))"
+  },
+  {
+   "t": "artisans",
+   "name": "editor_write",
+   "cmd": "ALL",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "artisans",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "chatbot_glossary",
+   "name": "chatbot_glossary_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "true",
+   "check": null
+  },
+  {
+   "t": "class_alerts",
+   "name": "class_alerts_delete_own",
+   "cmd": "DELETE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(user_id = auth.uid())",
+   "check": null
+  },
+  {
+   "t": "class_alerts",
+   "name": "class_alerts_insert_own",
+   "cmd": "INSERT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": null,
+   "check": "(user_id = auth.uid())"
+  },
+  {
+   "t": "class_alerts",
+   "name": "class_alerts_select",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "((user_id = auth.uid()) OR is_editor())",
+   "check": null
+  },
+  {
+   "t": "classes",
+   "name": "editor_write",
+   "cmd": "ALL",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "classes",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "classes",
+   "name": "게시된 클래스는 누구나 본다",
+   "cmd": "SELECT",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "(status = ANY (ARRAY['published'::text, 'closed'::text]))",
+   "check": null
+  },
+  {
+   "t": "contents",
+   "name": "editor_write",
+   "cmd": "ALL",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "contents",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "decisions",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "fundings",
+   "name": "editor_write",
+   "cmd": "ALL",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "fundings",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "fundings",
+   "name": "게시된 펀딩은 누구나 본다",
+   "cmd": "SELECT",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "(status = ANY (ARRAY['published'::text, 'closed'::text]))",
+   "check": null
+  },
+  {
+   "t": "game_logs",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "game_logs",
+   "name": "미니게임 기록을 남긴다",
+   "cmd": "INSERT",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": null,
+   "check": "true"
+  },
+  {
+   "t": "heritage_items",
+   "name": "7종목은 누구나 본다",
+   "cmd": "SELECT",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "true",
+   "check": null
+  },
+  {
+   "t": "heritage_steps",
+   "name": "heritage_steps_read_all",
+   "cmd": "SELECT",
+   "roles": [
+    "public"
+   ],
+   "using": "true",
+   "check": null
+  },
+  {
+   "t": "heritage_steps",
+   "name": "만드는 과정은 누구나 본다",
+   "cmd": "SELECT",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "true",
+   "check": null
+  },
+  {
+   "t": "holder_calls",
+   "name": "editor_write",
+   "cmd": "ALL",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "holder_calls",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "holder_quotes",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "inquiries",
+   "name": "editor_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": null
+  },
+  {
+   "t": "inquiries",
+   "name": "editor_update",
+   "cmd": "UPDATE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "inquiries",
+   "name": "inquiries_own_add",
+   "cmd": "INSERT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": null,
+   "check": "((user_id = auth.uid()) AND (answer IS NULL) AND (answered_at IS NULL) AND ((order_id IS NULL) OR (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = inquiries.order_id) AND (o.user_id = auth.uid()))))))"
+  },
+  {
+   "t": "inquiries",
+   "name": "inquiries_own_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(user_id = auth.uid())",
+   "check": null
+  },
+  {
+   "t": "manager_items",
+   "name": "manager_items_add",
+   "cmd": "INSERT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": null,
+   "check": "is_editor()"
+  },
+  {
+   "t": "manager_items",
+   "name": "manager_items_edit",
+   "cmd": "UPDATE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "manager_items",
+   "name": "manager_items_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": null
+  },
+  {
+   "t": "measurements",
+   "name": "measurements_read_staff",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "oneday_costs",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "oneday_settings",
+   "name": "editor_write",
+   "cmd": "ALL",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "oneday_settings",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "oneday_template_notes",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "oneday_template_steps",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "oneday_templates",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "orders",
+   "name": "editor_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": null
+  },
+  {
+   "t": "orders",
+   "name": "editor_update",
+   "cmd": "UPDATE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "orders",
+   "name": "orders_own_add",
+   "cmd": "INSERT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": null,
+   "check": "(user_id = auth.uid())"
+  },
+  {
+   "t": "orders",
+   "name": "orders_own_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(user_id = auth.uid())",
+   "check": null
+  },
+  {
+   "t": "page_templates",
+   "name": "page_templates_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "page_templates",
+   "name": "page_templates_write",
+   "cmd": "ALL",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() = 'admin'::text)",
+   "check": "(my_role() = 'admin'::text)"
+  },
+  {
+   "t": "pledges",
+   "name": "editor_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": null
+  },
+  {
+   "t": "pledges",
+   "name": "editor_update",
+   "cmd": "UPDATE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "pledges",
+   "name": "내 펀딩 참여는 내가 본다",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(user_id = auth.uid())",
+   "check": null
+  },
+  {
+   "t": "pledges",
+   "name": "내 펀딩 참여는 내가 취소한다",
+   "cmd": "UPDATE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "((user_id = auth.uid()) AND (status = ANY (ARRAY['pledged'::text, 'contacted'::text, 'confirmed'::text])))",
+   "check": "((user_id = auth.uid()) AND (status = 'canceled'::text))"
+  },
+  {
+   "t": "pledges",
+   "name": "펀딩 참여는 누구나 넣는다",
+   "cmd": "INSERT",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": null,
+   "check": "(((user_id IS NULL) OR (user_id = auth.uid())) AND (EXISTS ( SELECT 1\n   FROM fundings f\n  WHERE ((f.id = pledges.funding_id) AND (f.status = 'published'::text)))))"
+  },
+  {
+   "t": "policies",
+   "name": "policies_read_all",
+   "cmd": "SELECT",
+   "roles": [
+    "public"
+   ],
+   "using": "true",
+   "check": null
+  },
+  {
+   "t": "products",
+   "name": "editor_write",
+   "cmd": "ALL",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "products",
+   "name": "products_public_read",
+   "cmd": "SELECT",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "(status = ANY (ARRAY['published'::text, 'closed'::text]))",
+   "check": null
+  },
+  {
+   "t": "products",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "profiles",
+   "name": "내 프로필은 내가 고친다",
+   "cmd": "UPDATE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(user_id = auth.uid())",
+   "check": "(user_id = auth.uid())"
+  },
+  {
+   "t": "profiles",
+   "name": "내 프로필은 내가 만든다",
+   "cmd": "INSERT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": null,
+   "check": "(user_id = auth.uid())"
+  },
+  {
+   "t": "profiles",
+   "name": "내 프로필은 내가 본다",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(user_id = auth.uid())",
+   "check": null
+  },
+  {
+   "t": "quiz_logs",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "quiz_logs",
+   "name": "테스트 결과를 남긴다",
+   "cmd": "INSERT",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": null,
+   "check": "true"
+  },
+  {
+   "t": "quiz_questions",
+   "name": "quiz_questions_read",
+   "cmd": "SELECT",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "true",
+   "check": null
+  },
+  {
+   "t": "quiz_types",
+   "name": "quiz_types_read",
+   "cmd": "SELECT",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "true",
+   "check": null
+  },
+  {
+   "t": "ref_benchmarks",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "ref_cases",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "requests",
+   "name": "editor_write",
+   "cmd": "ALL",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "requests",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "reviews",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "reviews",
+   "name": "내 후기는 내가 고친다",
+   "cmd": "UPDATE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(user_id = auth.uid())",
+   "check": "(user_id = auth.uid())"
+  },
+  {
+   "t": "reviews",
+   "name": "내 후기는 내가 본다",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(user_id = auth.uid())",
+   "check": null
+  },
+  {
+   "t": "reviews",
+   "name": "다녀온 클래스에만 후기를 쓴다",
+   "cmd": "INSERT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": null,
+   "check": "((user_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM applications a\n  WHERE ((a.id = reviews.application_id) AND (a.user_id = auth.uid()) AND (a.status = 'attended'::text)))))"
+  },
+  {
+   "t": "share_logs",
+   "name": "share_logs_add",
+   "cmd": "INSERT",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": null,
+   "check": "true"
+  },
+  {
+   "t": "share_logs",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "staff",
+   "name": "staff_manage",
+   "cmd": "ALL",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() = 'admin'::text)",
+   "check": "(my_role() = 'admin'::text)"
+  },
+  {
+   "t": "staff",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "((user_id = auth.uid()) OR (my_role() = 'admin'::text))",
+   "check": null
+  },
+  {
+   "t": "tasks",
+   "name": "editor_write",
+   "cmd": "ALL",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "is_editor()",
+   "check": "is_editor()"
+  },
+  {
+   "t": "tasks",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "ulimi_guides",
+   "name": "staff_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(my_role() IS NOT NULL)",
+   "check": null
+  },
+  {
+   "t": "ulimi_messages",
+   "name": "ulimi_add",
+   "cmd": "INSERT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": null,
+   "check": "((user_id = auth.uid()) AND (my_role() IS NOT NULL))"
+  },
+  {
+   "t": "ulimi_messages",
+   "name": "ulimi_clear",
+   "cmd": "DELETE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(user_id = auth.uid())",
+   "check": null
+  },
+  {
+   "t": "ulimi_messages",
+   "name": "ulimi_rate",
+   "cmd": "UPDATE",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "((user_id = auth.uid()) AND (role = 'bot'::text) AND (my_role() IS NOT NULL))",
+   "check": "((user_id = auth.uid()) AND (role = 'bot'::text))"
+  },
+  {
+   "t": "ulimi_messages",
+   "name": "ulimi_read",
+   "cmd": "SELECT",
+   "roles": [
+    "authenticated"
+   ],
+   "using": "(((user_id = auth.uid()) AND (my_role() IS NOT NULL)) OR (my_role() = 'admin'::text))",
+   "check": null
+  }
+ ],
+ "functions": [
+  "cancel_order",
+  "class_alert_counts",
+  "fill_activity",
+  "fill_order",
+  "guard_class_capacity",
+  "is_adult",
+  "is_editor",
+  "keep_one_admin",
+  "log_shop_change",
+  "manager_items_stamp",
+  "my_role",
+  "order_adult_check",
+  "order_stock",
+  "page_templates_stamp",
+  "public_counts",
+  "published_posts",
+  "rls_auto_enable",
+  "stamp_published",
+  "touch_updated_at",
+  "ulimi_purge"
+ ],
+ "triggers": [
+  {
+   "t": "classes",
+   "def": "CREATE TRIGGER classes_touch BEFORE UPDATE ON public.classes FOR EACH ROW EXECUTE FUNCTION touch_updated_at()"
+  },
+  {
+   "t": "fundings",
+   "def": "CREATE TRIGGER fundings_touch BEFORE UPDATE ON public.fundings FOR EACH ROW EXECUTE FUNCTION touch_updated_at()"
+  },
+  {
+   "t": "applications",
+   "def": "CREATE TRIGGER applications_touch BEFORE UPDATE ON public.applications FOR EACH ROW EXECUTE FUNCTION touch_updated_at()"
+  },
+  {
+   "t": "pledges",
+   "def": "CREATE TRIGGER pledges_touch BEFORE UPDATE ON public.pledges FOR EACH ROW EXECUTE FUNCTION touch_updated_at()"
+  },
+  {
+   "t": "contents",
+   "def": "CREATE TRIGGER contents_touch BEFORE UPDATE ON public.contents FOR EACH ROW EXECUTE FUNCTION touch_updated_at()"
+  },
+  {
+   "t": "classes",
+   "def": "CREATE TRIGGER classes_published BEFORE UPDATE ON public.classes FOR EACH ROW EXECUTE FUNCTION stamp_published()"
+  },
+  {
+   "t": "fundings",
+   "def": "CREATE TRIGGER fundings_published BEFORE UPDATE ON public.fundings FOR EACH ROW EXECUTE FUNCTION stamp_published()"
+  },
+  {
+   "t": "staff",
+   "def": "CREATE TRIGGER keep_one_admin BEFORE DELETE OR UPDATE ON public.staff FOR EACH ROW EXECUTE FUNCTION keep_one_admin()"
+  },
+  {
+   "t": "orders",
+   "def": "CREATE TRIGGER orders_fill BEFORE INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION fill_order()"
+  },
+  {
+   "t": "orders",
+   "def": "CREATE TRIGGER orders_touch BEFORE UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION touch_updated_at()"
+  },
+  {
+   "t": "products",
+   "def": "CREATE TRIGGER products_touch BEFORE UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION touch_updated_at()"
+  },
+  {
+   "t": "products",
+   "def": "CREATE TRIGGER products_published BEFORE UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION stamp_published()"
+  },
+  {
+   "t": "activity_log",
+   "def": "CREATE TRIGGER activity_fill BEFORE INSERT ON public.activity_log FOR EACH ROW EXECUTE FUNCTION fill_activity()"
+  },
+  {
+   "t": "orders",
+   "def": "CREATE TRIGGER orders_activity AFTER INSERT OR UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION log_shop_change()"
+  },
+  {
+   "t": "products",
+   "def": "CREATE TRIGGER products_activity AFTER INSERT OR UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION log_shop_change()"
+  },
+  {
+   "t": "inquiries",
+   "def": "CREATE TRIGGER inquiries_activity AFTER INSERT OR UPDATE ON public.inquiries FOR EACH ROW EXECUTE FUNCTION log_shop_change()"
+  },
+  {
+   "t": "manager_items",
+   "def": "CREATE TRIGGER manager_items_stamp BEFORE INSERT OR UPDATE ON public.manager_items FOR EACH ROW EXECUTE FUNCTION manager_items_stamp()"
+  },
+  {
+   "t": "ulimi_messages",
+   "def": "CREATE TRIGGER ulimi_messages_purge AFTER INSERT ON public.ulimi_messages FOR EACH STATEMENT EXECUTE FUNCTION ulimi_purge()"
+  },
+  {
+   "t": "orders",
+   "def": "CREATE TRIGGER orders_stock AFTER UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION order_stock()"
+  },
+  {
+   "t": "applications",
+   "def": "CREATE TRIGGER applications_capacity BEFORE INSERT OR UPDATE OF status, people, class_id ON public.applications FOR EACH ROW EXECUTE FUNCTION guard_class_capacity()"
+  },
+  {
+   "t": "page_templates",
+   "def": "CREATE TRIGGER page_templates_stamp BEFORE INSERT OR UPDATE ON public.page_templates FOR EACH ROW EXECUTE FUNCTION page_templates_stamp()"
+  },
+  {
+   "t": "orders",
+   "def": "CREATE TRIGGER orders_adult BEFORE INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION order_adult_check()"
+  }
+ ],
+ "buckets": [
+  {
+   "id": "media",
+   "public": true,
+   "limit": 5242880,
+   "mime": [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+   ]
+  },
+  {
+   "id": "sns-temp",
+   "public": false,
+   "limit": null,
+   "mime": null
+  }
+ ]
+}

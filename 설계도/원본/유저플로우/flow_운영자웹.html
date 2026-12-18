@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공명 운영자 웹 유저플로우</title>
+<meta name="claude:search" content="운영자(매니저)용 관리 웹의 흐름을 가로로 한 장에 그린 순서도(유저플로우)입니다. 로그인 뒤 홈에서 왼쪽 메뉴로 갈라져, 위 칸에서 홍보 카드뉴스를 만들고 확인을 거쳐 게시하고, 아래 칸에서 클래스·굿즈를 올리고 신청·주문에 답합니다. 흑백 바탕에 붉은 강조색, 타원·사각형·마름모·평행사변형·원통 도형을 씁니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#666,#a3a3a3);--line:light-dark(#d9d9d9,#333);--red:light-dark(#c8231b,#ff5c50);--redsoft:light-dark(#fbe9e7,#3a1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+.wrap{max-width:1540px;margin:0 auto;padding:0 20px}
+header{background:#000;color:#fff;padding:36px 0 30px}
+header .wrap{display:grid;gap:10px}
+h1{font-family:"Noto Serif KR",serif;line-height:1.15;margin:0;font-size:clamp(30px,4.4vw,48px)}
+header p{margin:0;max-width:64ch;color:#dcdcdc;font-size:17px}
+header b{color:#ff6a5e}
+.meta{font-size:13px;color:#a8a8a8}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:22px 0 10px;font-size:14px;color:var(--mut);padding:0;list-style:none}
+.legend li{display:inline-flex;align-items:center;gap:8px}
+.legend svg{width:34px;height:20px}
+figure{margin:0 0 64px}
+.map{border:1px solid var(--line)}
+.map svg{display:block;width:100%;min-width:1240px;height:auto;color:var(--ink)}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+svg text{fill:currentColor;font-size:14px;text-anchor:middle;dominant-baseline:middle}
+svg .n{fill:var(--bg);stroke:currentColor;stroke-width:1.6}
+svg .d{fill:var(--redsoft);stroke:var(--red);stroke-width:1.8}
+svg .se{fill:currentColor}
+svg text.w{fill:var(--bg);font-weight:700}
+svg text.b{font-weight:700}
+svg text.s{font-size:12px;fill:var(--mut)}
+svg text.lab{font-size:12.5px;font-weight:700;fill:var(--red)}
+svg text.m{font-size:12px;fill:var(--mut)}
+svg text.h{font-size:15px;font-weight:700;text-anchor:start}
+svg .l{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+svg .memo{fill:none;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:6 5}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>공명 운영자 웹, 한 장으로 보는 유저플로우</h1>
+    <p>운영 계정으로 로그인하면 홈에서 왼쪽 메뉴로 들어가, 위 칸에서 <b>홍보 카드뉴스를 만들고 매니저·무형유산 보유자 확인 뒤 게시</b>하고, 아래 칸에서 <b>클래스·굿즈를 사용자 웹에 올리고 신청·주문·문의에 답합니다</b>.</p>
+    <div class="meta">2026-12-15 운영자 웹 화면 기준 · 버튼은 실제 이름 · 계정·도움 봇·메모 같은 부가 화면은 뺌</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <ul class="legend">
+    <li><svg viewBox="0 0 34 20"><ellipse cx="17" cy="10" rx="15" ry="8" fill="currentColor"/></svg>시작·끝</li>
+    <li><svg viewBox="0 0 34 20"><rect x="2" y="3" width="30" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>화면·상태</li>
+    <li><svg viewBox="0 0 34 20"><rect x="2" y="3" width="30" height="14" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>행동(버튼)</li>
+    <li><svg viewBox="0 0 34 20"><polygon points="17,1 32,10 17,19 2,10" fill="var(--redsoft)" stroke="var(--red)" stroke-width="1.5"/></svg>판단·갈림</li>
+    <li><svg viewBox="0 0 34 20"><polygon points="9,3 32,3 25,17 2,17" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>입력·출력</li>
+    <li><svg viewBox="0 0 34 20"><path d="M7 5v10a10 3 0 0 0 20 0V5" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="17" cy="5" rx="10" ry="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>저장(DB)</li>
+  </ul>
+
+  <figure>
+    <div class="map scroll">
+<svg viewBox="0 0 1480 1615" role="img" aria-label="공명 운영자 웹 유저플로우: 로그인 뒤 홈에서 왼쪽 메뉴로 갈라진다. 위 칸은 카드뉴스 만들기에서 카드뉴스 4종을 만들고, 카드뉴스 확인·올리기에서 초안, 매니저 확인 완료, 클래스·굿즈는 무형유산 보유자 확인을 거쳐 게시 승인, 사용자 웹 공개, 인스타에 올리기로 끝난다. 아래 칸은 클래스 개설·올리기(올리기 전 검토), 굿즈 판매 등록(4단계), 판매·재고 관리, 신청·주문·문의 답하기(상태마다 지금 할 일, 수료서 포함), 일정·할 일, 성과·통계(KPI)다. 홈 카드의 바로가기는 왼쪽 메뉴와 같은 화면으로 간다.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+</defs>
+
+<!-- 시작 · 로그인 · 홈 -->
+<ellipse class="se" cx="100" cy="40" rx="80" ry="20"/>
+<text class="w" x="100" y="40">시작</text>
+<line class="l" x1="100" y1="60" x2="100" y2="88" marker-end="url(#a)"/>
+<rect class="n" x="20" y="90" width="160" height="56"/>
+<text class="b" x="100" y="110">로그인 화면</text>
+<text class="s" x="100" y="130">운영 계정만</text>
+<line class="l" x1="100" y1="146" x2="100" y2="178" marker-end="url(#a)"/>
+<rect class="n" x="20" y="180" width="160" height="72"/>
+<text class="b" x="100" y="200">홈 (대시보드)</text>
+<text class="s" x="100" y="222">업무 현황 4칸 · 누르면 그 화면</text>
+<text class="s" x="100" y="239">카드마다 바로가기</text>
+<text class="m" x="100" y="268">바로가기는 왼쪽 메뉴와 같은 화면으로</text>
+<text class="m" x="100" y="284">'다음 홍보 추천'의 '이 주제로 만들기'는</text>
+<text class="m" x="100" y="299">주제를 골라 둔 채 카드뉴스 만들기로</text>
+<line class="l" x1="180" y1="216" x2="218" y2="216" marker-end="url(#a)"/>
+<polygon class="d" points="300,171 380,216 300,261 220,216"/>
+<text class="b" x="300" y="216">어디로?</text>
+<text class="m" x="290" y="280" style="text-anchor:end">왼쪽 메뉴</text>
+
+<!-- 줄기: 메뉴 갈래 -->
+<polyline class="l" points="300,171 300,136 468,136" marker-end="url(#a)"/>
+<line class="l" x1="300" y1="261" x2="300" y2="1540"/>
+<line class="l" x1="300" y1="360" x2="468" y2="360" marker-end="url(#a)"/>
+<line class="l" x1="300" y1="720" x2="468" y2="720" marker-end="url(#a)"/>
+<line class="l" x1="300" y1="950" x2="468" y2="950" marker-end="url(#a)"/>
+<line class="l" x1="300" y1="1050" x2="468" y2="1050" marker-end="url(#a)"/>
+<line class="l" x1="300" y1="1160" x2="468" y2="1160" marker-end="url(#a)"/>
+<line class="l" x1="300" y1="1450" x2="468" y2="1450" marker-end="url(#a)"/>
+<line class="l" x1="300" y1="1540" x2="468" y2="1540" marker-end="url(#a)"/>
+<text class="lab" x="370" y="122">만들기</text>
+<text class="lab" x="370" y="346">확인·올리기</text>
+<text class="lab" x="370" y="706">만들기</text>
+<text class="lab" x="370" y="936">만들기</text>
+<text class="lab" x="370" y="1036">확인·올리기</text>
+<text class="lab" x="370" y="1146">답하기</text>
+<text class="lab" x="370" y="1436">성과</text>
+<text class="lab" x="370" y="1526">성과</text>
+
+<!-- ===== 위 칸: ① 알리기 · ② 확인하기 ===== -->
+<text class="h" x="470" y="30">① 알리기 · ② 확인하기 — AI가 홍보 초안을 만들고, 매니저·무형유산 보유자가 확인한 뒤 게시</text>
+
+<!-- 카드뉴스 만들기 -->
+<rect class="n" x="470" y="100" width="150" height="72"/>
+<text class="b" x="545" y="120">카드뉴스 만들기</text>
+<text class="s" x="545" y="142">4가지 중 고름</text>
+<text class="s" x="545" y="159">또는 성과를 보고 고르기</text>
+<line class="l" x1="620" y1="136" x2="638" y2="136" marker-end="url(#a)"/>
+<polygon class="d" points="730,96 820,136 730,176 640,136"/>
+<text class="b" x="730" y="136">어떤 카드뉴스?</text>
+<line class="l" x1="820" y1="136" x2="845" y2="136"/>
+<line class="l" x1="845" y1="80" x2="845" y2="248"/>
+<circle cx="845" cy="136" r="3.5" fill="currentColor"/>
+<line class="l" x1="845" y1="80" x2="863" y2="80" marker-end="url(#a)"/>
+<line class="l" x1="845" y1="136" x2="863" y2="136" marker-end="url(#a)"/>
+<line class="l" x1="845" y1="192" x2="863" y2="192" marker-end="url(#a)"/>
+<line class="l" x1="845" y1="248" x2="863" y2="248" marker-end="url(#a)"/>
+<polygon class="n" points="879,58 1105,58 1091,102 865,102"/>
+<text class="b" x="985" y="71">원데이 클래스 카드뉴스</text>
+<text class="s" x="985" y="90">요청 기록·체험 정보·질문 답</text>
+<polygon class="n" points="879,114 1105,114 1091,158 865,158"/>
+<text class="b" x="985" y="127">굿즈 카드뉴스</text>
+<text class="s" x="985" y="146">요청 기록·상품 고르기·질문 답</text>
+<polygon class="n" points="879,170 1105,170 1091,214 865,214"/>
+<text class="b" x="985" y="183">전생 테스트 카드뉴스</text>
+<text class="s" x="985" y="202">홍보 고르기·질문 답</text>
+<polygon class="n" points="879,226 1105,226 1091,270 865,270"/>
+<text class="b" x="985" y="239">기타 공지 카드뉴스</text>
+<text class="s" x="985" y="258">공지 정보</text>
+<line class="l" x1="1098" y1="80" x2="1135" y2="80"/>
+<line class="l" x1="1098" y1="136" x2="1135" y2="136"/>
+<line class="l" x1="1098" y1="192" x2="1135" y2="192"/>
+<line class="l" x1="1098" y1="248" x2="1135" y2="248"/>
+<line class="l" x1="1135" y1="80" x2="1135" y2="248"/>
+<line class="l" x1="1135" y1="164" x2="1153" y2="164" marker-end="url(#a)"/>
+<rect class="n" x="1155" y="136" width="140" height="56" rx="16"/>
+<text class="b" x="1225" y="156">만들기</text>
+<text class="s" x="1225" y="176">AI 초안·사실 확인</text>
+<polyline class="l" points="1225,192 1225,300 545,300 545,330" marker-end="url(#a)"/>
+<text class="m" x="880" y="288">만든 것은 '카드뉴스 확인·올리기'에 모임</text>
+
+<!-- 카드뉴스 확인·올리기 -->
+<rect class="n" x="470" y="332" width="150" height="56"/>
+<text class="b" x="545" y="352">카드뉴스 확인·올리기</text>
+<text class="s" x="545" y="372">홍보물 목록 · 고름</text>
+<line class="l" x1="620" y1="360" x2="648" y2="360" marker-end="url(#a)"/>
+<rect class="n" x="650" y="324" width="160" height="72"/>
+<text class="b" x="730" y="344">초안</text>
+<text class="s" x="730" y="366">직접 고치기 · 다시 쓰기</text>
+<text class="s" x="730" y="383">사실 다시 확인</text>
+<line class="l" x1="810" y1="360" x2="838" y2="360" marker-end="url(#a)"/>
+<rect class="n" x="840" y="332" width="150" height="56" rx="16"/>
+<text class="b" x="915" y="360">매니저 확인 완료</text>
+<line class="l" x1="990" y1="360" x2="1008" y2="360" marker-end="url(#a)"/>
+<polygon class="d" points="1100,318 1190,360 1100,402 1010,360"/>
+<text class="b" x="1100" y="360">보유자 확인 필요?</text>
+
+<!-- 예: 클래스·굿즈 -->
+<polyline class="l" points="1100,402 1100,445 565,445 565,490" marker-end="url(#a)"/>
+<text class="lab" x="1110" y="418" style="text-anchor:start">예</text>
+<text class="m" x="1110" y="434" style="text-anchor:start">클래스·굿즈</text>
+<!-- 아니오: 전생 테스트·기타 공지 -->
+<polyline class="l" points="1190,360 1240,360 1240,470 1025,470 1025,490" marker-end="url(#a)"/>
+<text class="lab" x="1252" y="386" style="text-anchor:start">아니오</text>
+<text class="m" x="1252" y="404" style="text-anchor:start">전생 테스트·기타 공지</text>
+<text class="m" x="1252" y="421" style="text-anchor:start">바로 '게시 승인'</text>
+
+<rect class="n" x="470" y="492" width="190" height="56" rx="16"/>
+<text class="b" x="565" y="512">무형유산 보유자 확인 받기</text>
+<text class="s" x="565" y="532">확인 문자 문구 복사</text>
+<line class="l" x1="660" y1="520" x2="728" y2="520" marker-end="url(#a)"/>
+<text class="lab" x="694" y="506">답 기다림</text>
+<rect class="n" x="730" y="492" width="215" height="56" rx="16"/>
+<text class="b" x="837" y="520">무형유산 보유자가 확인했어요</text>
+<line class="l" x1="945" y1="520" x2="973" y2="520" marker-end="url(#a)"/>
+<rect class="n" x="975" y="492" width="100" height="56" rx="16"/>
+<text class="b" x="1025" y="520">게시 승인</text>
+<line class="l" x1="1075" y1="520" x2="1101" y2="520" marker-end="url(#a)"/>
+<polygon class="n" points="1120,492 1260,492 1240,548 1100,548"/>
+<text class="s" x="1180" y="510">출력</text>
+<text class="b" x="1180" y="530">사용자 웹에 공개</text>
+<line class="l" x1="1250" y1="520" x2="1268" y2="520" marker-end="url(#a)"/>
+<rect class="n" x="1270" y="492" width="160" height="56" rx="16"/>
+<text class="b" x="1350" y="512">인스타에 올리기</text>
+<text class="s" x="1350" y="532">총괄 관리자·운영 매니저</text>
+<line class="l" x1="1350" y1="548" x2="1350" y2="578" marker-end="url(#a)"/>
+<ellipse class="se" cx="1350" cy="600" rx="52" ry="20"/>
+<text class="w" x="1350" y="600">게시 끝</text>
+<text class="m" x="1180" y="614">클래스는 상세페이지도 같이 올라감</text>
+
+<!-- ===== 아래 칸: ③ 올리기 · ④ 손님 응대 ===== -->
+<line x1="200" y1="640" x2="1480" y2="640" stroke="var(--line)" stroke-width="1.5"/>
+<text class="h" x="470" y="668">③ 올리기 · ④ 손님 응대 — 클래스·굿즈를 사용자 웹에 올리고, 신청·주문·문의에 답함</text>
+
+<!-- 클래스 개설·올리기 -->
+<rect class="n" x="470" y="692" width="150" height="56"/>
+<text class="b" x="545" y="712">클래스 개설·올리기</text>
+<text class="s" x="545" y="732">클래스 표</text>
+<line class="l" x1="620" y1="720" x2="648" y2="720" marker-end="url(#a)"/>
+<rect class="n" x="650" y="692" width="150" height="56" rx="16"/>
+<text class="b" x="725" y="720">+ 새 클래스 개설</text>
+<line class="l" x1="800" y1="720" x2="836" y2="720" marker-end="url(#a)"/>
+<polygon class="n" points="858,692 1070,692 1050,748 838,748"/>
+<text class="s" x="954" y="710">입력</text>
+<text class="b" x="954" y="730">날짜·시간·장소·정원·참가비</text>
+<line class="l" x1="1060" y1="720" x2="1088" y2="720" marker-end="url(#a)"/>
+<path class="n" d="M1090 702 v40 a60 12 0 0 0 120 0 v-40"/>
+<ellipse class="n" cx="1150" cy="702" rx="60" ry="12"/>
+<text class="b" x="1150" y="730">클래스 저장</text>
+<line class="l" x1="1210" y1="720" x2="1238" y2="720" marker-end="url(#a)"/>
+<rect class="n" x="1240" y="692" width="170" height="56" rx="16"/>
+<text class="b" x="1325" y="712">검토하고 올리기</text>
+<text class="s" x="1325" y="732">클래스 줄 버튼</text>
+<!-- 올리기 전 검토 -->
+<polyline class="l" points="1325,748 1325,775 940,775 940,805" marker-end="url(#a)"/>
+<rect class="n" x="870" y="807" width="140" height="56"/>
+<text class="b" x="940" y="827">올리기 전 검토</text>
+<text class="s" x="940" y="847">빈 칸·예시 값 경고</text>
+<line class="l" x1="1010" y1="835" x2="1038" y2="835" marker-end="url(#a)"/>
+<polygon class="d" points="1105,800 1170,835 1105,870 1040,835"/>
+<text class="b" x="1105" y="835">빈 칸 있나?</text>
+<polyline class="l" points="1105,870 1105,890 845,890 845,752" marker-end="url(#a)"/>
+<text class="lab" x="1113" y="881" style="text-anchor:start">예</text>
+<text class="lab" x="975" y="904">'고치기'로 채우기</text>
+<line class="l" x1="1170" y1="835" x2="1213" y2="835" marker-end="url(#a)"/>
+<text class="lab" x="1192" y="822">아니오</text>
+<rect class="n" x="1215" y="807" width="195" height="56" rx="16"/>
+<text class="b" x="1312" y="827" style="font-size:13px">승인하고 사용자 웹에 올리기</text>
+<text class="s" x="1312" y="847">'내용을 확인했어요' 체크 뒤</text>
+<text class="m" x="1312" y="882">손님에게 보임 · 고치면 다시 검토</text>
+
+<!-- 굿즈 판매 등록 -->
+<rect class="n" x="470" y="922" width="120" height="56"/>
+<text class="b" x="530" y="942">굿즈 판매 등록</text>
+<text class="s" x="530" y="962">등록 중인 굿즈 목록</text>
+<line class="l" x1="590" y1="950" x2="608" y2="950" marker-end="url(#a)"/>
+<rect class="n" x="610" y="922" width="160" height="56" rx="16"/>
+<text class="b" x="690" y="942" style="font-size:12.5px">+ 새 굿즈 등록하기</text>
+<text class="s" x="690" y="962">또는 '이어서 등록하기'</text>
+<line class="l" x1="770" y1="950" x2="838" y2="950" marker-end="url(#a)"/>
+<polygon class="n" points="860,922 975,922 955,978 840,978"/>
+<text class="s" x="907" y="940">입력</text>
+<text class="b" x="907" y="960" style="font-size:12.5px">① 굿즈 설명 적기</text>
+<line class="l" x1="965" y1="950" x2="983" y2="950" marker-end="url(#a)"/>
+<rect class="n" x="985" y="922" width="135" height="56" rx="16"/>
+<text class="b" x="1052" y="950" style="font-size:12.5px">② AI가 판매 글 쓰기</text>
+<line class="l" x1="1120" y1="950" x2="1138" y2="950" marker-end="url(#a)"/>
+<polygon class="n" points="1160,922 1280,922 1260,978 1140,978"/>
+<text class="s" x="1210" y="940">입력</text>
+<text class="b" x="1210" y="960" style="font-size:12px">③ 가격·수량·사진</text>
+<line class="l" x1="1270" y1="950" x2="1293" y2="950" marker-end="url(#a)"/>
+<rect class="n" x="1295" y="922" width="125" height="56" rx="16"/>
+<text class="b" x="1357" y="950" style="font-size:12px">④ 굿즈샵에 올리기</text>
+<text class="m" x="690" y="1000">팀이 넣어 둔 굿즈는 '수량 정하기' 뒤 바로 올리기</text>
+
+<!-- 판매·재고 관리 -->
+<rect class="n" x="470" y="1022" width="150" height="56"/>
+<text class="b" x="545" y="1042">판매·재고 관리</text>
+<text class="s" x="545" y="1062">판매 중인 굿즈만</text>
+<line class="l" x1="620" y1="1050" x2="648" y2="1050" marker-end="url(#a)"/>
+<rect class="n" x="650" y="1022" width="150" height="56" rx="16"/>
+<text class="b" x="725" y="1042">줄마다 고치기·내리기</text>
+<text class="s" x="725" y="1062">상세페이지 · 수량 · 내리기</text>
+<text class="m" x="725" y="1096">새로 올리기는 '굿즈 판매 등록'에서</text>
+<!-- 게시 승인(굿즈) → 판매 올리기 창 -->
+<path class="l" d="M1170,548 V585 H815 V714 a6,6 0 0 1 0,12 V944 a6,6 0 0 1 0,12 V1050 H848" marker-end="url(#a)"/>
+<text class="lab" x="990" y="572">굿즈는 승인하면 '판매로 올릴까요?' 창</text>
+<rect class="n" x="850" y="1022" width="190" height="56"/>
+<text class="b" x="945" y="1042" style="font-size:12.5px">굿즈샵에도 판매로 올릴까요?</text>
+<text class="s" x="945" y="1062">창 · 아직 굿즈샵에 없을 때</text>
+<line class="l" x1="1040" y1="1050" x2="1068" y2="1050" marker-end="url(#a)"/>
+<rect class="n" x="1070" y="1028" width="120" height="44" rx="14"/>
+<text class="b" x="1130" y="1050">판매로 올리기</text>
+<line class="l" x1="1190" y1="1050" x2="1218" y2="1050" marker-end="url(#a)"/>
+<rect class="n" x="1220" y="1022" width="190" height="56"/>
+<text class="b" x="1315" y="1042">굿즈샵에 보임</text>
+<text class="s" x="1315" y="1062">④ 굿즈샵에 올리기와 같음</text>
+<text class="m" x="945" y="1096">닫으면 나중에 굿즈 판매 등록에서</text>
+
+<!-- 신청·주문·문의 답하기 (실제 사용자 웹 신청·주문, 줄마다 '지금 할 일') -->
+<rect class="n" x="470" y="1132" width="170" height="56"/>
+<text class="b" x="555" y="1152">신청·주문·문의 답하기</text>
+<text class="s" x="555" y="1172">탭 3개</text>
+<line class="l" x1="640" y1="1160" x2="688" y2="1160" marker-end="url(#a)"/>
+<polygon class="d" points="740,1120 790,1160 740,1200 690,1160"/>
+<text class="b" x="740" y="1160">어떤 탭?</text>
+<!-- 클래스 신청 -->
+<line class="l" x1="790" y1="1160" x2="828" y2="1160" marker-end="url(#a)"/>
+<rect class="n" x="830" y="1136" width="90" height="46"/>
+<text class="b" x="875" y="1152" style="font-size:12.5px">클래스 신청 표</text>
+<text class="s" x="875" y="1170">새 신청부터</text>
+<line class="l" x1="920" y1="1160" x2="1000" y2="1160" marker-end="url(#a)"/>
+<text class="lab" x="960" y="1146">연락했어요</text>
+<rect class="n" x="1002" y="1138" width="80" height="44"/>
+<text class="b" x="1042" y="1160">연락함</text>
+<line class="l" x1="1082" y1="1160" x2="1190" y2="1160" marker-end="url(#a)"/>
+<text class="lab" x="1136" y="1146">자리 확정했어요</text>
+<rect class="n" x="1192" y="1138" width="65" height="44"/>
+<text class="b" x="1225" y="1160">확정</text>
+<line class="l" x1="1257" y1="1160" x2="1323" y2="1160" marker-end="url(#a)"/>
+<text class="lab" x="1290" y="1146">참여 완료</text>
+<rect class="n" x="1325" y="1138" width="90" height="44"/>
+<text class="b" x="1370" y="1160">참여 완료</text>
+<!-- 상태마다 ① 할 일 -->
+<line class="l" x1="875" y1="1182" x2="875" y2="1198" marker-end="url(#a)"/>
+<rect class="n" x="810" y="1200" width="130" height="40" rx="14"/>
+<text class="b" x="875" y="1220" style="font-size:12.5px">① 고객 답장 쓰기</text>
+<line class="l" x1="1042" y1="1182" x2="1042" y2="1198" marker-end="url(#a)"/>
+<rect class="n" x="962" y="1200" width="160" height="40" rx="14"/>
+<text class="b" x="1042" y="1220" style="font-size:12.5px">① 보유자께 알릴 글 쓰기</text>
+<line class="l" x1="1225" y1="1182" x2="1225" y2="1198" marker-end="url(#a)"/>
+<rect class="n" x="1150" y="1200" width="150" height="40" rx="14"/>
+<text class="b" x="1225" y="1220" style="font-size:12.5px">① 고객 확정 안내 쓰기</text>
+<line class="l" x1="1370" y1="1182" x2="1370" y2="1198" marker-end="url(#a)"/>
+<rect class="n" x="1310" y="1200" width="120" height="40" rx="14"/>
+<text class="b" x="1370" y="1213" style="font-size:12.5px">① 수료서 만들기</text>
+<text class="s" x="1370" y="1229">인쇄·PDF 저장</text>
+<text class="m" x="1120" y="1258">줄마다 '지금 할 일' ① 쓰기 → ② 다음 상태 버튼 · 취소는 '상태' 칸에서</text>
+<!-- 굿즈 주문 -->
+<polyline class="l" points="740,1200 740,1390 778,1390" marker-end="url(#a)"/>
+<line class="l" x1="740" y1="1300" x2="778" y2="1300" marker-end="url(#a)"/>
+<circle cx="740" cy="1300" r="3.5" fill="currentColor"/>
+<rect class="n" x="780" y="1277" width="85" height="46"/>
+<text class="b" x="822" y="1293" style="font-size:12.5px">굿즈 주문 표</text>
+<text class="s" x="822" y="1311">새 주문부터</text>
+<line class="l" x1="865" y1="1300" x2="938" y2="1300" marker-end="url(#a)"/>
+<text class="lab" x="901" y="1274" style="font-size:11px">결제 끝나면</text>
+<text class="lab" x="901" y="1289" style="font-size:11px">자동</text>
+<rect class="n" x="940" y="1280" width="70" height="40"/>
+<text class="b" x="975" y="1300">결제 확인</text>
+<line class="l" x1="1010" y1="1300" x2="1098" y2="1300" marker-end="url(#a)"/>
+<text class="lab" x="1054" y="1288">배송 준비 시작</text>
+<rect class="n" x="1100" y="1280" width="70" height="40"/>
+<text class="b" x="1135" y="1300">배송 준비</text>
+<line class="l" x1="1170" y1="1300" x2="1238" y2="1300" marker-end="url(#a)"/>
+<text class="lab" x="1204" y="1288">발송했어요</text>
+<rect class="n" x="1240" y="1280" width="40" height="40"/>
+<text class="b" x="1260" y="1300">발송</text>
+<line class="l" x1="1280" y1="1300" x2="1338" y2="1300" marker-end="url(#a)"/>
+<text class="lab" x="1309" y="1288">배송 완료</text>
+<rect class="n" x="1340" y="1280" width="65" height="40"/>
+<text class="b" x="1372" y="1300">배송 완료</text>
+<text class="m" x="1065" y="1338">할 일: 상품 챙기기 → 송장 번호 넣기 · 결제는 카드(온라인 결제 PG)로만</text>
+<!-- 문의 -->
+<rect class="n" x="780" y="1367" width="170" height="46"/>
+<text class="b" x="865" y="1383" style="font-size:12.5px">문의 목록</text>
+<text class="s" x="865" y="1401">줄마다 '답변하기'</text>
+<line class="l" x1="950" y1="1390" x2="978" y2="1390" marker-end="url(#a)"/>
+<polygon class="n" points="1000,1370 1150,1370 1130,1410 980,1410"/>
+<text class="b" x="1065" y="1390">답변 보내기</text>
+<line class="l" x1="1140" y1="1390" x2="1168" y2="1390" marker-end="url(#a)"/>
+<rect class="n" x="1170" y="1370" width="90" height="40"/>
+<text class="b" x="1215" y="1390">답변 완료</text>
+
+<!-- 일정·할 일 -->
+<rect class="n" x="470" y="1422" width="150" height="56"/>
+<text class="b" x="545" y="1442">일정·할 일</text>
+<text class="s" x="545" y="1462">오늘 할 일·급한 것</text>
+<text class="m" x="640" y="1450" style="text-anchor:start">'확인하러 가기' · '신청 보러 가기' · '답변하러 가기' · '게시하러 가기' · '이어서 하기' → 각 화면으로 이동</text>
+
+<!-- 성과·통계 -->
+<rect class="n" x="470" y="1512" width="150" height="56"/>
+<text class="b" x="545" y="1532">성과·통계</text>
+<text class="s" x="545" y="1552">KPI 4칸 · 한 달 목표 대비</text>
+<line class="l" x1="620" y1="1540" x2="648" y2="1540" marker-end="url(#a)"/>
+<rect class="n" x="650" y="1518" width="130" height="44" rx="14"/>
+<text class="b" x="715" y="1540">목표 바꾸기</text>
+<text class="m" x="800" y="1540" style="text-anchor:start">'신청 보기'·'주문 보기'·'홍보 보기'로 각 화면 이동</text>
+</svg>
+    </div>
+    <figcaption>위 칸은 홍보를 만들고 확인해 게시하는 길, 아래 칸은 클래스·굿즈를 올리고 손님에게 답하는 길입니다. 빨간 마름모가 갈림길, 빨간 글씨는 메뉴 묶음·버튼 이름, 작은 점은 선이 합쳐지는 곳, 선이 엇갈리는 곳은 작은 다리(⌒)로 넘어갑니다. 화면이 좁으면 옆으로 밀어서 보세요.</figcaption>
+  </figure>
+</main>
+</body>
+</html>
