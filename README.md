@@ -9,7 +9,7 @@
 [![pull requests](https://img.shields.io/github/issues-pr/kimjoju522/llm-02-p2-team04?style=flat-square)](https://github.com/kimjoju522/llm-02-p2-team04/pulls)
 [![last commit](https://img.shields.io/github/last-commit/kimjoju522/llm-02-p2-team04/main?style=flat-square&label=last%20commit%20(main))](https://github.com/kimjoju522/llm-02-p2-team04/commits/main)
 
-[사⁠용⁠자 웹](https://gongmyeong-web.vercel.app/) · [운⁠영 매⁠니⁠저 웹](https://gongmyeong-manager.vercel.app/) · [기⁠획⁠안 PDF](base/planning/공명_기획안_최종.pdf) · [매⁠니⁠저 웹 기⁠능 구⁠성](base/공명_운영매니저웹_기능구성.pdf) · [팀⁠원⁠별 작⁠업](#팀원별-작업)
+[사⁠용⁠자 웹](https://gongmyeong-web.vercel.app/) · [운⁠영 매⁠니⁠저 웹](https://gongmyeong-manager.vercel.app/) · [기⁠획⁠안 PDF](base/planning/공명_기획안_최종.pdf) · [설⁠계⁠도](base/design-docs/README.md) · [매⁠니⁠저 웹 기⁠능 구⁠성](base/공명_운영매니저웹_기능구성.pdf) · [팀⁠원⁠별 작⁠업](#팀원별-작업)
 
 <img src="base/images/readme_hero.jpg" alt="공명 첫 화면: 선으로 그린 한옥과 문살 너머, 일곱 장인의 방 문구, 아래에 일곱 종목 이름" width="820">
 
@@ -199,7 +199,7 @@ flowchart LR
 ├── research/             조사 문서
 ├── research_data/        조사 통합 SQL
 ├── one-day-class/        원데이 클래스 기획안 에이전트와 자료
-├── base/                 결정 기록, 안내 문서, README 그림
+├── base/                 결정 기록, 안내 문서, README 그림, 설⁠계⁠도
 ├── design-files/         사진·로고·캐릭터·발표 양식 (아래 표)
 ├── archive/              옛 시안·사본·AI 원본 (지금 서비스 아님)
 └── .github/              PR 템플릿, 담당자(CODEOWNERS)
@@ -371,6 +371,7 @@ Vercel⁠에 올⁠라⁠가⁠는 손⁠님⁠용 웹⁠이⁠에⁠요⁠. 서
 
 | 이⁠름 | 들⁠어 있⁠는 것 |
 |---|---|
+| `design-docs` | 설⁠계⁠도 PDF (⁠통⁠합⁠본⁠, 시⁠스⁠템 아⁠키⁠텍⁠처⁠, 화⁠면⁠, DB, API) |
 | `README.md` | 문⁠서 목⁠록⁠과 변⁠경 기⁠록 |
 | `김승희_담당_기능_정리서.md` | 김⁠승⁠희⁠가 만⁠든 기⁠능⁠과 팀⁠원 자⁠료⁠를 웹⁠에 연⁠결⁠한 내⁠용 |
 | `공명_DB_정리표_2026-12-16.md` | DB 표 43⁠개⁠의 쓰⁠임⁠새⁠와 실⁠제 DB 상⁠태 |
