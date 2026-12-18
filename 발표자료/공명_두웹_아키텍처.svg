@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="공명 서비스 구조: 왼쪽 운영 매니저 웹에서 담당자가 사실 값을 넣으면 AI가 초안을 쓰고, 보유자 확인과 게시 승인을 거친다. 가운데 공용 데이터베이스를 거쳐 승인한 것만 오른쪽 사용자 웹에 보이고, 2030의 신청·주문·문의는 다시 매니저 웹 답하기로 들어간다" font-family="Noto Sans KR, Malgun Gothic, sans-serif">
+<defs>
+<marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d1d21"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9534f"/></marker>
+</defs>
+
+<!-- title + legend -->
+<text x="30" y="56" font-size="28" font-weight="700" fill="#1d1d21">공명 서비스 구조</text>
+<text x="272" y="56" font-size="16" fill="#555">두 웹이 하나의 데이터베이스로 이어진다</text>
+<g font-size="13" fill="#444">
+<rect x="880" y="42" width="14" height="14" rx="3" fill="#eef3fe" stroke="#4a7be0"/><text x="900" y="54">AI</text>
+<rect x="938" y="42" width="14" height="14" rx="3" fill="#fdf0f0" stroke="#d9534f"/><text x="958" y="54">사실 값 확인</text>
+<rect x="1046" y="42" width="14" height="14" rx="3" fill="#fffbea" stroke="#d4b03c"/><text x="1066" y="54">사람</text>
+<rect x="1112" y="42" width="14" height="14" rx="3" fill="#ececec" stroke="#a5a5a5"/><text x="1132" y="54">규칙·공통</text>
+</g>
+
+<!-- ===== LEFT: manager web ===== -->
+<rect x="30" y="88" width="520" height="566" rx="12" fill="#fafafa" stroke="#ddd"/>
+<text x="50" y="126" font-size="22" font-weight="700" fill="#1d1d21">운영 매니저 웹</text>
+<rect x="420" y="104" width="110" height="30" rx="15" fill="#1d1d21"/>
+<text x="475" y="124" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">담당자</text>
+
+<rect x="50" y="146" width="480" height="60" rx="8" fill="#fffbea" stroke="#d4b03c" stroke-width="1.5"/>
+<text x="66" y="172" font-size="17" font-weight="700" fill="#1d1d21">① 사실 값 넣기</text>
+<text x="66" y="194" font-size="13" fill="#444">날짜·장소·금액·정원·보유자 말씀</text>
+<line x1="290" y1="207" x2="290" y2="221" stroke="#1d1d21" stroke-width="1.6" marker-end="url(#ak)"/>
+
+<rect x="50" y="224" width="480" height="150" rx="8" fill="#eef3fe" stroke="#4a7be0" stroke-width="1.5"/>
+<text x="66" y="248" font-size="15" font-weight="700" fill="#4a7be0">AI 공명 에이전트가 초안 쓰기</text>
+<g fill="#1d1d21">
+<rect x="62" y="260" width="108" height="64" rx="6" fill="#fff" stroke="#4a7be0"/>
+<text x="72" y="286" font-size="14" font-weight="700">원데이 클래스</text>
+<text x="72" y="308" font-size="13" fill="#444">기획안·상세</text>
+<rect x="178" y="260" width="108" height="64" rx="6" fill="#fff" stroke="#4a7be0"/>
+<text x="188" y="286" font-size="14" font-weight="700">굿즈</text>
+<text x="188" y="308" font-size="13" fill="#444">상세 문구</text>
+<rect x="294" y="260" width="108" height="64" rx="6" fill="#fff" stroke="#4a7be0"/>
+<text x="304" y="286" font-size="14" font-weight="700">마케팅</text>
+<text x="304" y="308" font-size="13" fill="#444">카드뉴스</text>
+<rect x="410" y="260" width="108" height="64" rx="6" fill="#fff" stroke="#4a7be0"/>
+<text x="420" y="286" font-size="14" font-weight="700">울림이</text>
+<text x="420" y="308" font-size="13" fill="#444">사용법 도움</text>
+</g>
+<rect x="62" y="334" width="456" height="30" rx="6" fill="#fdf0f0" stroke="#d9534f" stroke-width="1.5"/>
+<text x="76" y="354" font-size="14" fill="#1d1d21"><tspan font-weight="700">사실 값 확인</tspan>  코드가 날짜·금액·인원 대조 + 다른 AI가 한 번 더</text>
+<line x1="290" y1="375" x2="290" y2="389" stroke="#1d1d21" stroke-width="1.6" marker-end="url(#ak)"/>
+
+<rect x="50" y="392" width="148" height="72" rx="8" fill="#fffbea" stroke="#d4b03c" stroke-width="1.5"/>
+<text x="62" y="418" font-size="16" font-weight="700" fill="#1d1d21">담당자 고치기</text>
+<text x="62" y="440" font-size="13" fill="#444">미리 보고 고친 뒤</text>
+<text x="62" y="456" font-size="13" fill="#444">매니저 확인 완료</text>
+<line x1="199" y1="428" x2="213" y2="428" stroke="#d9534f" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="216" y="392" width="148" height="72" rx="8" fill="#fffbea" stroke="#d4b03c" stroke-width="1.5"/>
+<text x="228" y="418" font-size="16" font-weight="700" fill="#1d1d21">② 보유자 확인</text>
+<text x="228" y="440" font-size="13" fill="#444">클래스: 확인 종이</text>
+<text x="228" y="456" font-size="13" fill="#444">카드뉴스: 문자·읽기</text>
+<line x1="365" y1="428" x2="379" y2="428" stroke="#d9534f" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="382" y="392" width="148" height="72" rx="8" fill="#fffbea" stroke="#d4b03c" stroke-width="1.5"/>
+<text x="394" y="418" font-size="16" font-weight="700" fill="#1d1d21">③ 게시 승인</text>
+<text x="394" y="440" font-size="13" fill="#444">승인한 것만</text>
+<text x="394" y="456" font-size="13" fill="#444">올라감</text>
+
+<rect x="50" y="472" width="480" height="30" rx="8" fill="#fff" stroke="#a5a5a5" stroke-dasharray="5 4"/>
+<text x="62" y="492" font-size="13" fill="#444"><tspan font-weight="700" fill="#1d1d21">굿즈 상세페이지</tspan>는 보유자 확인 없이 '굿즈샵에 올리기'로 바로</text>
+
+<rect x="50" y="510" width="480" height="32" rx="8" fill="#ececec" stroke="#a5a5a5"/>
+<text x="62" y="531" font-size="13" fill="#1d1d21"><tspan font-weight="700">규정 문구 자동</tspan>  정해진 문장 그대로: 환불·KC 인증·전통주(성인 인증)</text>
+
+<rect x="50" y="550" width="480" height="46" rx="8" fill="#fff" stroke="#1d1d21" stroke-width="1.5"/>
+<text x="62" y="578" font-size="13" fill="#444"><tspan font-size="16" font-weight="700" fill="#1d1d21">답하기</tspan>  신청·주문·문의 → 답장 문구 복사·상태 바꾸기</text>
+
+<g font-size="13" fill="#444">
+<rect x="50" y="604" width="232" height="38" rx="8" fill="#fff" stroke="#4a7be0" stroke-dasharray="5 4"/>
+<text x="64" y="628"><tspan font-weight="700" fill="#1d1d21">AI 모델</tspan>  Claude·GPT / Gemini·Groq</text>
+<rect x="298" y="604" width="232" height="38" rx="8" fill="#fff" stroke="#a5a5a5" stroke-dasharray="5 4"/>
+<text x="312" y="628"><tspan font-weight="700" fill="#1d1d21">인스타그램</tspan>  승인한 카드뉴스</text>
+</g>
+
+<!-- ===== CENTER: DB ===== -->
+<g>
+<path d="M575,300 V430 A65,14 0 0 0 705,430 V300" fill="#fff" stroke="#1d1d21" stroke-width="1.6"/>
+<ellipse cx="640" cy="300" rx="65" ry="14" fill="#fff" stroke="#1d1d21" stroke-width="1.6"/>
+<text x="640" y="350" font-size="18" font-weight="700" fill="#1d1d21" text-anchor="middle">공용 DB</text>
+<text x="640" y="372" font-size="13" fill="#555" text-anchor="middle">Supabase</text>
+<text x="640" y="400" font-size="12" fill="#555" text-anchor="middle">클래스·굿즈</text>
+<text x="640" y="418" font-size="12" fill="#555" text-anchor="middle">신청·주문·문의</text>
+</g>
+<text x="640" y="244" font-size="14" font-weight="700" fill="#1d1d21" text-anchor="middle">승인·검토 마친 것만</text>
+<text x="640" y="264" font-size="14" fill="#1d1d21" text-anchor="middle">사용자 웹에 보임 →</text>
+<text x="640" y="482" font-size="14" font-weight="700" fill="#d9534f" text-anchor="middle">신청·주문·문의</text>
+<text x="640" y="502" font-size="14" fill="#d9534f" text-anchor="middle">← 매니저 웹 답하기로</text>
+
+<!-- ===== RIGHT: user web ===== -->
+<rect x="730" y="88" width="520" height="566" rx="12" fill="#fafafa" stroke="#ddd"/>
+<text x="750" y="126" font-size="22" font-weight="700" fill="#1d1d21">사용자 웹</text>
+<rect x="1120" y="104" width="110" height="30" rx="15" fill="#1d1d21"/>
+<text x="1175" y="124" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">2030</text>
+
+<g font-size="15" fill="#1d1d21" text-anchor="middle">
+<rect x="750" y="146" width="228" height="60" rx="8" fill="#fff" stroke="#bbb"/>
+<text x="864" y="182">검색 등으로 접속</text>
+<rect x="1002" y="146" width="228" height="60" rx="8" fill="#fff" stroke="#bbb"/>
+<text x="1116" y="182">인스타 게시물 링크</text>
+</g>
+<line x1="990" y1="207" x2="990" y2="221" stroke="#1d1d21" stroke-width="1.6" marker-end="url(#ak)"/>
+
+<rect x="750" y="224" width="480" height="230" rx="8" fill="#fff" stroke="#1d1d21" stroke-width="1.5"/>
+<text x="766" y="248" font-size="15" font-weight="700" fill="#1d1d21">화면 <tspan font-weight="400" fill="#555">· AI 없이, 게시된 것만 보여 줌</tspan></text>
+<g fill="#1d1d21">
+<rect x="762" y="262" width="146" height="84" rx="6" fill="#fafafa" stroke="#ccc"/>
+<text x="776" y="292" font-size="16" font-weight="700">첫 화면</text>
+<text x="776" y="316" font-size="13" fill="#444">7종목 엿보기</text>
+<rect x="916" y="262" width="146" height="84" rx="6" fill="#fafafa" stroke="#ccc"/>
+<text x="930" y="292" font-size="16" font-weight="700">무형유산 보유자</text>
+<text x="930" y="316" font-size="13" fill="#444">일곱 보유자</text>
+<rect x="1070" y="262" width="148" height="84" rx="6" fill="#fafafa" stroke="#ccc"/>
+<text x="1084" y="292" font-size="16" font-weight="700">전생 테스트</text>
+<text x="1084" y="316" font-size="13" fill="#444">6문항 → 종목</text>
+<rect x="762" y="356" width="224" height="84" rx="6" fill="#fafafa" stroke="#ccc"/>
+<text x="776" y="386" font-size="16" font-weight="700">원데이 클래스</text>
+<text x="776" y="410" font-size="13" fill="#444">상세 → 신청</text>
+<rect x="994" y="356" width="224" height="84" rx="6" fill="#fafafa" stroke="#ccc"/>
+<text x="1008" y="386" font-size="16" font-weight="700">굿즈샵</text>
+<text x="1008" y="410" font-size="13" fill="#444">상세 → 주문서</text>
+</g>
+<line x1="990" y1="455" x2="990" y2="483" stroke="#1d1d21" stroke-width="1.6" marker-end="url(#ak)"/>
+
+<rect x="750" y="486" width="480" height="60" rx="8" fill="#fff" stroke="#d9534f" stroke-width="1.5"/>
+<text x="766" y="512" font-size="17" font-weight="700" fill="#1d1d21">신청·주문·문의</text>
+<text x="766" y="534" font-size="13" fill="#444">로그인 뒤 저장</text>
+
+<g font-size="13" fill="#1d1d21">
+<rect x="750" y="604" width="232" height="38" rx="8" fill="#ececec" stroke="#a5a5a5"/>
+<text x="764" y="628">4개 언어 번역 · 이메일·간편 로그인</text>
+<rect x="998" y="604" width="232" height="38" rx="8" fill="#fff" stroke="#a5a5a5" stroke-dasharray="5 4"/>
+<text x="1012" y="628">굿즈 결제·성인 인증 (시험 중)</text>
+</g>
+
+<!-- arrow 1: approve -> DB -> user screens -->
+<path d="M530,428 H556 V330 H573" fill="none" stroke="#1d1d21" stroke-width="2" marker-end="url(#ak)"/>
+<line x1="707" y1="330" x2="748" y2="330" stroke="#1d1d21" stroke-width="2" marker-end="url(#ak)"/>
+<!-- arrow 2: user requests -> DB -> manager answer -->
+<path d="M750,516 H722 V410 H709" fill="none" stroke="#d9534f" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M575,410 H566 V573 H534" fill="none" stroke="#d9534f" stroke-width="2" marker-end="url(#ar)"/>
+
+<text x="30" y="694" font-size="16" fill="#1d1d21"><tspan font-weight="700">원칙</tspan>  사실은 사람이, 글은 AI가, 규정은 자동으로. AI는 매니저 웹에만 있다.</text>
+</svg>
