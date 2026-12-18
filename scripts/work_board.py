@@ -74,6 +74,51 @@ def to_md(name, tasks):
     return "\n".join(L)
 
 
+AUTHORS = {"김승희": "김승희", "kimjoju522": "김승희", "cherry3782": "원현희", "Hyun": "원현희",
+           "Mjsh24": "신민지", "양유현": "양유현", "예진": "이예진", "skyapple11-ui": "오민주"}
+START = "2026-12-07"
+
+
+def git_counts():
+    """날짜 → 사람 → 커밋 수 (모든 브랜치, 머지 제외)"""
+    r = subprocess.run(["git", "log", "--all", "--exclude=refs/stash", "--no-merges",
+                        f"--since={START} 00:00", "--date=short", "--pretty=%ad|%an"],
+                       cwd=ROOT, capture_output=True, text=True)
+    out = {}
+    for line in r.stdout.splitlines():
+        day, _, a = line.partition("|")
+        if day >= START:
+            who = out.setdefault(day, {})
+            n = AUTHORS.get(a, a)
+            who[n] = who.get(n, 0) + 1
+    return out
+
+
+def read(path):
+    return path.read_text("utf-8") if path.exists() else ""
+
+
+def days_data():
+    counts = git_counts()
+    d, end, out = datetime.strptime(START, "%Y-%m-%d"), today(), []
+    while d.strftime("%Y-%m-%d") <= end:
+        k = d.strftime("%Y-%m-%d")
+        out.append({"day": k, "summary": read(DIR / "_요약" / f"{k}.md"),
+                    "comment": read(DIR / "_코멘트" / f"{k}.md").strip(), "commits": counts.get(k, {})})
+        d += timedelta(days=1)
+    return out[::-1]
+
+
+def write_report():
+    """담당자가 읽을 한 파일: 날짜별 요약 + 커밋 수 + PM 코멘트"""
+    L = ["# 공명 · 일자별 업무 정리", "", "커밋 수는 모든 브랜치 기준(머지 제외)입니다.", ""]
+    for x in days_data()[::-1]:
+        c = " · ".join(f"{n} {v}" for n, v in x["commits"].items()) or "없음"
+        L += [f"## {x['day']}", "", x["summary"].strip(), "", f"커밋: {c}", "",
+              "**PM 코멘트**", "", x["comment"] or "(작성 전)", ""]
+    (DIR / "_요약" / "일자별_업무정리.md").write_text("\n".join(L), encoding="utf-8")
+
+
 def git_push():
     def run(*a):
         return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
@@ -114,6 +159,8 @@ class H(BaseHTTPRequestHandler):
                 ts = parse(f.read_text("utf-8")) if f.exists() else []
                 out[n] = [sum(t["done"] for t in ts), len(ts)]
             return self._send(200, json.dumps(out, ensure_ascii=False))
+        if path == "/api/days":
+            return self._send(200, json.dumps(days_data(), ensure_ascii=False))
         if path == "/api/all":
             names = MEMBERS + [p.stem for p in DIR.glob("*.md") if p.stem not in MEMBERS]
             out = {n: parse((DIR / f"{n}.md").read_text("utf-8")) if (DIR / f"{n}.md").exists() else []
@@ -132,6 +179,14 @@ class H(BaseHTTPRequestHandler):
             name = self._name(q)
             DIR.mkdir(exist_ok=True)
             (DIR / f"{name}.md").write_text(to_md(name, body.get("tasks", [])), encoding="utf-8")
+            return self._send(200, json.dumps({"ok": True}))
+        if path == "/api/comment":
+            day = str(body.get("day", ""))
+            if not re.match(r"^\d{4}-\d{2}-\d{2}$", day):
+                return self._send(400, "{}")
+            (DIR / "_코멘트").mkdir(parents=True, exist_ok=True)
+            (DIR / "_코멘트" / f"{day}.md").write_text(str(body.get("text", "")).strip() + "\n", encoding="utf-8")
+            write_report()
             return self._send(200, json.dumps({"ok": True}))
         if path == "/api/push":
             ok, msg = git_push()
@@ -217,17 +272,24 @@ h2{font-size:12.5px;color:var(--muted);margin:22px 2px 8px;font-weight:700;lette
 .row.redo{border-color:#f1c4be;background:#fff8f7}.card.redo{border-left-color:#d9483b!important}
 .card .mv{margin-left:auto;display:flex;gap:2px}.card .mv button{border:none;background:none;padding:0 5px;color:#b9b0a4;font-size:13px}.card .mv button:hover{color:var(--ink)}
 .col[data-s=done] .card .t{text-decoration:line-through;color:var(--muted)}
+.day{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.day h2{margin:0 0 4px;font-size:17px;color:var(--ink)}.day .head{font-weight:700;color:var(--ok);margin:0 0 8px}
+.day h4{margin:10px 0 3px;font-size:13.5px}.day ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6}
+.day h4 small{color:var(--muted);font-weight:600;margin-left:6px}
+.day textarea{width:100%;margin-top:6px;min-height:80px;font:inherit;font-size:14px;line-height:1.6;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffdf7;resize:vertical}
+.day .cl{display:block;margin-top:14px;font-weight:800;font-size:13.5px}.day .saved{font-size:12px;color:var(--ok);font-weight:600;margin-left:8px}
 .empty{text-align:center;color:#b9b0a4;font-size:13px;padding:24px 0}
 @media (max-width:760px){.cols{grid-template-columns:1fr}.col{min-height:0}.kpis{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.row{grid-template-columns:26px 1fr 28px}.row .ev{grid-column:2/3}.meta{grid-column:2/3}}
 </style></head><body><main>
 <header><div class="brand"><div class="logo">공</div><div><h1>공명 업무 보드</h1>
 <div class="sub">팀원별 work일지/이름.md 에 자동 저장 · 내 컴퓨터에서만 열림</div></div></div>
-<div class="views"><button id="vList" class="on">📝 목록</button><button id="vKan">🗂 칸반</button></div></header>
+<div class="views"><button id="vList" class="on">📝 목록</button><button id="vKan">🗂 칸반</button><button id="vDay">📅 일자별</button></div></header>
 <div class="kpis"><div class="kpi ok"><div class="l">전체 완료율</div><div class="v" id="kpRate">–</div></div>
 <div class="kpi blue"><div class="l">진행 중</div><div class="v" id="kpDoing">–</div></div>
 <div class="kpi amber"><div class="l">남은 할 일</div><div class="v" id="kpTodo">–</div></div>
 <div class="kpi"><div class="l">오늘 추가</div><div class="v" id="kpToday">–</div></div></div>
+<div id="dayView" hidden></div>
 <div id="listView">
 <div class="tabs" id="tabs"></div>
 <div class="new"><input id="w" placeholder="새 업무 입력 후 Enter"><button class="primary" id="add">추가</button></div>
@@ -288,8 +350,27 @@ load();kpis();
 /* ---------- 칸반 ---------- */
 let people={},drag=null;const ORDER=['todo','doing','done'];
 const st=t=>t.done?'done':(t.doing?'doing':'todo');
-function setView(k){$('#listView').hidden=k;$('#kanView').hidden=!k;$('#vList').classList.toggle('on',!k);
+function setView(k){$('#dayView').hidden=true;$('#vDay').classList.remove('on');$('#listView').hidden=k;$('#kanView').hidden=!k;$('#vList').classList.toggle('on',!k);
   $('#vKan').classList.toggle('on',k);document.querySelector('main').classList.toggle('wide',k);k?kload():load()}
+async function dview(){const ds=await (await fetch('/api/days')).json(),V=$('#dayView');
+  $('#listView').hidden=true;$('#kanView').hidden=true;V.hidden=false;document.querySelector('main').classList.remove('wide');
+  $('#vList').classList.remove('on');$('#vKan').classList.remove('on');$('#vDay').classList.add('on');V.innerHTML='';
+  const WD='일월화수목금토';
+  ds.forEach(x=>{const el=document.createElement('section');el.className='day';let h=`<h2>${x.day} (${WD[new Date(x.day).getUTCDay()]})</h2>`,open=false;
+    const seen=new Set();
+    x.summary.split('\n').forEach(l=>{if(l.startsWith('- ')){if(!open){h+='<ul>';open=true}h+=`<li>${esc(l.slice(2))}</li>`;return}
+      if(open){h+='</ul>';open=false}
+      if(l.startsWith('### ')){const n=l.slice(4);seen.add(n);h+=`<h4>${esc(n)}${x.commits[n]?`<small>커밋 ${x.commits[n]}</small>`:''}</h4>`}
+      else if(l.startsWith('**'))h+=`<p class=head>${esc(l.replace(/\*\*/g,''))}</p>`});
+    if(open)h+='</ul>';
+    const rest=Object.entries(x.commits).filter(([n])=>!seen.has(n));
+    if(rest.length)h+=`<p class=sub>요약에 없는 커밋: ${rest.map(([n,v])=>esc(n)+' '+v).join(' · ')}</p>`;
+    h+=`<label class=cl>📝 PM 코멘트<span class=saved></span></label><textarea placeholder="이날 업무에 대한 코멘트">${esc(x.comment)}</textarea>`;
+    el.innerHTML=h;const ta=el.querySelector('textarea'),sv=el.querySelector('.saved');let tm;
+    const send=async()=>{clearTimeout(tm);tm=null;await fetch('/api/comment',{method:'POST',body:JSON.stringify({day:x.day,text:ta.value})});sv.textContent='저장됨'};
+    ta.oninput=()=>{sv.textContent='저장 중…';clearTimeout(tm);tm=setTimeout(send,600)};ta.onblur=()=>{if(tm)send()};
+    V.appendChild(el)})}
+$('#vDay').onclick=dview;
 $('#vList').onclick=()=>setView(false);$('#vKan').onclick=()=>setView(true);
 async function kload(){const r=await (await fetch('/api/all')).json();people=r.people;TODAY=r.today;
   const cur=$('#kWho').value;$('#kWho').innerHTML='<option value="">👥 모든 사람</option>'+Object.keys(people).map(n=>`<option value="${esc(n)}">${n===MEMBERS[0]?'전체(함께)':esc(n)}</option>`).join('');$('#kWho').value=cur;
