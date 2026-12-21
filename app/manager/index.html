@@ -958,8 +958,6 @@ svg.ic2{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;strok
 @media(max-width:900px){.dglance{grid-template-columns:minmax(0,1fr)}}
 
 .dlbl .dmine{font-size:12px;font-weight:700;color:var(--ink)}
-/* 2026-12-17 멘토 피드백(간격): 홍보 단계 네 칸에 여백 */
-.dsteps{gap:6px}.dsteps span{padding:9px 2px 8px;line-height:1.3}.dsteps b{font-size:18px;margin-bottom:2px}
 
 .guidebtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px;margin-top:10px}
@@ -1713,7 +1711,7 @@ function renderSide(){
   return `<button class="nav ${ui.route===k||(k==='carousel'&&TOPICS.includes(ui.route))?'on':''}" data-act="nav" data-to="${k}">${ico(k)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')).join('');
  document.body.classList.toggle('navopen',!!ui.navOpen);
  $('#side').innerHTML=`<div class="brand"><div class="seal">공명</div><div><b>운영 매니저 웹</b><small>대구 무형유산 · 2030에게 알리기</small></div><span class="mcur">${esc(ROUTE_NAME[ui.route]||'')}</span><button class="hbface ${ui.helpOpen?'on':''}" data-act="helptoggle" aria-expanded="${!!ui.helpOpen}" aria-label="${ui.helpOpen?'울림이 닫기':'도움 봇 울림이 열기'}" title="울림이에게 물어보기"><span class="hbchar" aria-hidden="true"></span>${hbNews()&&!ui.helpOpen?'<i class="hbdot" aria-hidden="true"></i>':''}</button><button class="menubtn" data-act="menutoggle" aria-expanded="${!!ui.navOpen}" aria-label="${ui.navOpen?'메뉴 닫기':'메뉴 열기'}">${ui.navOpen?'닫기':'메뉴'}${!ui.navOpen&&tot?`<i class="mdot2" aria-label="할 일 있음"></i>`:''}</button></div>`+navHtml+
- `<div class="sidefoot"><button data-act="reset">예시 데이터로 처음부터</button></div><button class="nav meline ${ui.route==='me'?'on':''}" data-act="nav" data-to="me" title="내 계정 · AI 고르기 · 비밀번호 · 나가기"><span class="mav" aria-hidden="true">${esc(String(S.user||'나').trim().slice(0,1))}</span><span class="mtx"><b>${esc(S.user||'')}</b><small>${esc(ROLEL[sess.role]||'운영 매니저')} · AI: ${esc(aiLabel())}</small></span><span class="mgo" aria-hidden="true">›</span></button>`;
+ `<div class="sidefoot">${HOSTED?'Vercel · 직원':'localhost ·'} 로그인 · AI 있음<br>데이터는 이 브라우저에만 저장돼요 (예시)<br><button data-act="reset">예시 데이터로 처음부터</button></div><button class="nav meline ${ui.route==='me'?'on':''}" data-act="nav" data-to="me" title="내 계정 · AI 고르기 · 비밀번호 · 나가기"><span class="mav" aria-hidden="true">${esc(String(S.user||'나').trim().slice(0,1))}</span><span class="mtx"><b>${esc(S.user||'')}</b><small>${esc(ROLEL[sess.role]||'운영 매니저')} · AI: ${esc(aiLabel())}</small></span><span class="mgo" aria-hidden="true">›</span></button>`;
  placeHelpPill();
 }
 /* 2026-12-16: '내 계정' 쪽 — 다른 앱의 설정·마이페이지처럼 내 정보·AI 설정·사용 기록·화면·계정 관리를 한곳에 모은다.
@@ -1724,7 +1722,7 @@ function vMe(){
  return ph('내 정보·설정','내 계정','내 정보와 AI 설정을 여기서 바꿔요. 이 컴퓨터·브라우저에 저장되고, 다른 사람의 설정은 바뀌지 않아요.')+
  `<div class="mepg"><div class="mecol">
  <section class="card mecard meinfo"><h3>내 정보</h3><div class="meid"><span class="mav big" aria-hidden="true">${esc(String(S.user||'나').trim().slice(0,1))}</span><div><b>${esc(S.user||'')}</b><div class="small muted">${esc(ROLEL[sess.role]||'운영 매니저')}${HOSTED?' · 직원 계정':''}</div></div></div>
-  <div class="row mebtns">${sess.role==='tester'?'':B('비밀번호 바꾸기','chcode',{},'sm')}${B('나가기','logout',{},'sm ghost')}</div>${sess.role==='tester'?'<p class="small muted mt2">여럿이 같이 쓰는 테스터 계정이라 비밀번호는 총괄 관리자만 바꿔요.</p>':''}</section>
+  <div class="row mebtns">${B('비밀번호 바꾸기','chcode',{},'sm')}${B('나가기','logout',{},'sm ghost')}</div></section>
 
  <section class="card mecard"><h3>AI 사용 기록 <span class="small muted">${hi+li}회</span></h3>${recent.length?`<div class="tw"><table><tr><th class="nw">날짜</th><th>요청</th><th>AI</th></tr>${recent.map(c=>`<tr><td class="nw">${c.at}</td><td>${esc(c.title)}</td><td class="muted">${esc(c.via||'예시 문구')}</td></tr>`).join('')}</table></div>${S.costLog.length>5?`<div class="mebtns">${B('전체 기록 보기','cost',{},'sm ghost')}</div>`:''}`:'<div class="empty">아직 AI에 맡긴 일이 없어요.</div>'}</section>
  <section class="card mecard"><h3>화면</h3><label class="aioff"><input type="checkbox" data-act="fontbig" ${big?'checked':''}> 글씨 크게 보기</label></section>
@@ -1826,7 +1824,6 @@ function renderGate(){
  setTimeout(()=>{const f=$('#gname')||$('#gid');f&&f.focus()},50);
 }
 async function chPw(fd){
- if(sess&&sess.role==='tester')return;   /* 2026-12-18: 공용 테스터 계정 — 한 명이 바꾸면 다 못 들어와서 막음 */
  if(HOSTED)return chCloudPw(fd);
  const all=accs(),u=all.users.find(x=>x.id===sess.id);
  if(await hashPw(String(fd.get('cur')),unb64(u.salt))!==u.hash)return toast('지금 비밀번호가 맞지 않아요');
@@ -1876,7 +1873,7 @@ function drawStaff(){
  modal('계정 관리',`<div class="tw"><table><tr><th>이름</th><th>아이디</th><th>역할</th><th></th></tr>${STAFF.staff.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(showId(u.email))}</td><td>${ROLEL[u.role]||esc(u.role)}</td><td>${u.role==='admin'?'':`<div class="row" style="gap:6px">${B('비밀번호','staffpw',{id:u.id},'sm ghost')}${B('빼기','staffdel',{id:u.id},'sm ghost')}</div>`}</td></tr>`).join('')}</table></div>
  <h3 class="mt">계정 더하기</h3>
  <form id="sff" data-form="addstaff" class="fg mt2"><div class="f"><label>이름</label><input name="name" required maxlength="40"></div><div class="f"><label>아이디 <small>영어 소문자·숫자 3~20자 (이메일도 돼요)</small></label><input name="email" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: teacher"></div><div class="f"><label>역할</label><select name="role">${Object.entries(NEWROLE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div class="f"><label>임시 비밀번호 <small>8자 이상</small></label><input name="pw" type="text" required minlength="8" autocomplete="off"></div></form>
- <p class="small muted">공명 테스터와 운영 매니저는 업무 기능을 모두 쓰고, 활동 기록 보기·AI·인스타 연결·계정 관리는 못 해요. 임시 비밀번호는 직접 알려 주고, 운영 매니저는 처음 들어오면 '비밀번호 바꾸기'를 누르라고 해 주세요. 공명 테스터는 여럿이 같이 쓰는 계정이라 비밀번호를 못 바꿔요.</p>`,`<button class="btn ok" form="sff">계정 더하기</button>`);
+ <p class="small muted">공명 테스터와 운영 매니저는 업무 기능을 모두 쓰고, 활동 기록 보기·AI·인스타 연결·계정 관리는 못 해요. 임시 비밀번호는 직접 알려 주고, 처음 들어오면 '비밀번호 바꾸기'를 누르라고 해 주세요.</p>`,`<button class="btn ok" form="sff">계정 더하기</button>`);
 }
 async function addStaff(f,fd){
  if(!isAdmin())return;
@@ -2195,7 +2192,7 @@ function optCell(o){
 /* 직원 계정(Supabase)과 연결 전이면 화면 맨 위에 한 줄로 알리고, 버튼을 누르면 연결 창이 뜬다 */
 function sbBar(){
  if(!(sess&&SB&&!SBS))return '';
- return `<div class="sbbar" role="status"><span><b>직원 계정 연결 전</b> · 지금은 연습용 예시예요.</span>${B('직원 계정 연결하기','sbconnect',{},'sm ok')}</div>`;
+ return `<div class="sbbar" role="status"><span><b>직원 계정 연결 전</b> · 지금은 연습용 예시예요. 연결하면 사용자 웹의 실제 신청·주문·문의를 다뤄요.</span>${B('직원 계정 연결하기','sbconnect',{},'sm ok')}</div>`;
 }
 function sbConnect(){
  modal('직원 계정 연결',`<p class="small muted">직원으로 등록된 이메일 계정으로 한 번 로그인해요. 비밀번호는 저장하지 않아요.</p><form data-form="sblogin" id="sbf" class="mt2"><div class="f"><label for="sbm">이메일</label><input id="sbm" name="email" type="email" autocomplete="username" required></div><div class="f"><label for="sbp">비밀번호</label><input id="sbp" name="pw" type="password" autocomplete="current-password" required></div></form>`,'<button class="btn ok" type="submit" form="sbf">연결하기</button>');
@@ -2745,14 +2742,14 @@ function vDash(x){
  const SN={draft:'초안',mgr:'매니저 확인',elder:'보유자 확인',pub:'게시'};
  const steps=k=>{const bs=mineC.filter(b=>b.kind===k),me=new Set(bs.filter(b=>nextOf(b).who==='me').map(b=>b.status));
   const myN=k==='quiz'?meOf('quiz')+meOf('notice'):meOf(k);
-  return `<div><div class="dlbl"><span>홍보 단계</span>${myN?`<span class="dmine">내 차례 ${myN}개 →</span>`:''}</div><button class="dsteps" data-act="nav" data-to="review" aria-label="${KS[k]} 홍보 단계 보기">${STAGES.map(([st])=>`<span class="${me.has(st)?'on':''}"><b>${bs.filter(b=>b.status===st).length}</b>${SN[st]}</span>`).join('')}</button></div>`};
+  return `<div><div class="dlbl"><span>${KS[k]} 홍보가 어디까지 왔나</span>${myN?`<span class="dmine">내가 확인할 것 ${myN}개 →</span>`:''}</div><button class="dsteps" data-act="nav" data-to="review" aria-label="${KS[k]} 홍보 단계 보기">${STAGES.map(([st])=>`<span class="${me.has(st)?'on':''}"><b>${bs.filter(b=>b.status===st).length}</b>${SN[st]}</span>`).join('')}</button></div>`};
  const pr2={month:'이번 달',week:'지난 7일',all:'전체'}[pr];
  const perfWrap=(k,inner)=>`<div class="dperfw"><div class="dlbl"><span>성과 · ${k==='quiz'&&live?'전체 기간':pr2}</span>${!live&&!oWait&&!oErr?'<span class="q" title="직원 계정을 연결하면 실제 기록으로 바뀌어요">예시 숫자</span>':''}</div>${oWait?'<div class="note">실제 기록을 불러오는 중이에요…</div>':oErr?`<div class="note">실제 기록을 못 불러왔어요 ${B('다시 불러오기','sbload',{},'sm ghost')}</div>`:inner}</div>`;
  const bar=p=>`<div class="dbar" role="img" aria-label="${p}%"><i style="width:${p}%"></i></div>`;
  const perf={
-  class:perfWrap('class',`<div class="dperf"><b>${x.cN}<small>명 신청</small></b><div class="note">${x.cCap?`정원 ${x.cCap}명 중 ${pc(x.cN,x.cCap)}%`:'열린 클래스가 없어요'}</div></div><div class="mcl">클래스별 신청</div>${meters(x.clsM,'var(--k-class)','정원이 있는 다가오는 클래스가 없어요.')}${miniCols({pts:x.cPts,pr,col:'var(--k-class)',name:'신청',unit:'명'})}`),
-  goods:perfWrap('goods',`<div class="dperf"><b>${won(x.gWon)}<small>매출</small></b><div class="note">주문 ${x.pOrd.length}건 · 재고 ${x.gStock}개</div></div>${miniCols({pts:x.gPts,pr,col:'var(--k-goods)',name:'주문',unit:'개'})}<div class="mcl">상품별 팔린 비율</div>${meters(x.gdsM,'var(--k-goods)','판매 중인 굿즈가 없어요.')}`),
-  quiz:perfWrap('quiz',x.qWait?'<div class="note">불러오는 중이에요…</div>':x.qN?`<div class="dperf"><b>${x.qN}<small>명 참여</small></b><div class="note">1위 ${esc(x.qTop[0].name)} ${pc(x.qTop[0].n,x.qN)}%</div></div>${x.qPts?miniCols({pts:x.qPts,pr,col:'var(--k-quiz)',name:'테스트 참여',unit:'명'}):''}<div class="mcl">결과 유형</div>${meters(x.quizM,'var(--k-quiz)','',1)}`:'<div class="note">아직 전생 테스트 기록이 없어요</div>'),
+  class:perfWrap('class',`<div class="dperf"><b>${x.cN}<small>명 신청</small></b><div class="note">${x.cCap?`다가오는 클래스 정원 ${x.cCap}명 중 ${pc(x.cN,x.cCap)}%`:'열린 클래스가 아직 없어요'}<br>참가비 예상 ${won(x.cWon)}</div></div><div class="mcl">클래스별 신청 · 적은 순</div>${meters(x.clsM,'var(--k-class)','정원이 있는 다가오는 클래스가 없어요.')}${miniCols({pts:x.cPts,pr,col:'var(--k-class)',name:'신청',unit:'명'})}`),
+  goods:perfWrap('goods',`<div class="dperf"><b>${won(x.gWon)}<small>매출</small></b><div class="note">주문 ${x.pOrd.length}건 · ${x.gQ}개 팔림<br>재고 ${x.gStock}개 남음</div></div>${miniCols({pts:x.gPts,pr,col:'var(--k-goods)',name:'주문',unit:'개'})}<div class="mcl">상품별 팔린 비율 · 재고 적은 것 먼저</div>${meters(x.gdsM,'var(--k-goods)','판매 중인 굿즈가 없어요.')}`),
+  quiz:perfWrap('quiz',x.qWait?'<div class="note">불러오는 중이에요…</div>':x.qN?`<div class="dperf"><b>${x.qN}<small>명 참여</small></b><div class="note">가장 많이 나온 유형 ${esc(x.qTop[0].name)} ${pc(x.qTop[0].n,x.qN)}%</div></div>${x.qPts?miniCols({pts:x.qPts,pr,col:'var(--k-quiz)',name:'테스트 참여',unit:'명'}):''}<div class="mcl">결과 유형 · 많이 나온 순</div>${meters(x.quizM,'var(--k-quiz)','',1)}`:'<div class="note">아직 전생 테스트 기록이 없어요</div>'),
   quiz0:perfWrap('quiz',x.qWait?'<div class="note">불러오는 중이에요…</div>':(()=>{const top=x.qTop,mx=Math.max(1,top[0]?.n||0),rest=top.slice(2).reduce((n,v)=>n+v.n,0);
    return `<div class="dperf"><b>${x.qN}<small>명 참여</small></b><div class="dtypes">${x.qN?[...top.slice(0,2),{name:`그 외 ${top.length-2}`,n:rest,o:1}].map(v=>`<div><span>${esc(v.name)}</span>${bar(pc(v.n,v.o?Math.max(mx,v.n):mx))}<span>${v.n}명</span></div>`).join(''):'<div class="note">아직 기록이 없어요</div>'}</div></div><div class="note">많이 나온 결과 유형이에요${!live?` · 결과 공유 ${S.quiz.shares}번`:''}</div>`})())};
  const btns={
@@ -2776,7 +2773,7 @@ function vDash(x){
  const range=`<span class="prange" role="group" aria-label="기간">${[['month','이번 달'],['week','지난 7일'],['all','전체']].map(([k,l])=>`<button class="${pr===k?'on':''}" data-act="prange" data-k="${k}" aria-pressed="${pr===k}">${l}</button>`).join('')}</span>`;
  const DAY='일월화수목금토'[new Date().getDay()];
  return `<div class="dash3">
- <div class="dhd"><h1>안녕하세요, ${esc(S.user)}님</h1><p>${mdk(t)} (${DAY}) · ${nTodo?`지금 할 일 <b class="hot" title="아래 세 칸의 ‘지금 할 일’ + 답변 기다리는 문의 + 오늘 할 일">${nTodo}개</b>`:'지금 할 일 없음'}</p><div class="dfil">${range}</div></div>
+ <div class="dhd"><h1>안녕하세요, ${esc(S.user)}님</h1><p>${mdk(t)} (${DAY}) · ${nTodo?`지금 할 일 <b class="hot" title="아래 세 칸의 ‘지금 할 일’ + 답변 기다리는 문의 + 오늘 할 일">${nTodo}개</b>예요. ‘여기부터’부터 하면 돼요.`:'지금 할 일이 없어요. 새 홍보를 만들어 볼까요?'}</p><div class="dfil">${range}</div></div>
  ${whoBar()}
  <!-- 2026-12-16: '일하는 순서' 4칸은 세 칸의 할 일과 겹쳐 뺐다. 순서·기능 설명은 오른쪽 위 '사용 설명서'로 -->
  <div class="d3">${card('class')}${card('goods')}${card('quiz')}</div>
@@ -4162,7 +4159,7 @@ menutoggle(){ui.navOpen=!ui.navOpen;renderSide();if(ui.navOpen)window.scrollTo(0
    setSess({id:email,name:me?.[0]?.name||showId(email).split('@')[0],role:role==='admin'?'admin':role==='member'?'tester':'staff'});
   }catch(e){setSbs(null);return redrawGate(e.message)}
   gateMsg='';save();render();loadProviders();loadConn();loadOnline()},
- chcode(d){if(sess&&sess.role==='tester')return toast('테스터 계정 비밀번호는 총괄 관리자만 바꿔요');modal('비밀번호 바꾸기',`${d&&d.temp?'<div class="banner">임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.</div>':''}<form id="ccf" data-form="chcode"><div class="f"><label>지금 비밀번호</label><input name="cur" type="password" autocomplete="current-password"></div><div class="f"><label>새 비밀번호 <small>8자 이상</small></label><input name="n1" type="password" autocomplete="new-password"></div><div class="f"><label>새 비밀번호 한 번 더</label><input name="n2" type="password" autocomplete="new-password"></div></form>`,`<button class="btn ok" form="ccf">바꾸기</button>`)},
+ chcode(d){modal('비밀번호 바꾸기',`${d&&d.temp?'<div class="banner">임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.</div>':''}<form id="ccf" data-form="chcode"><div class="f"><label>지금 비밀번호</label><input name="cur" type="password" autocomplete="current-password"></div><div class="f"><label>새 비밀번호 <small>8자 이상</small></label><input name="n1" type="password" autocomplete="new-password"></div><div class="f"><label>새 비밀번호 한 번 더</label><input name="n2" type="password" autocomplete="new-password"></div></form>`,`<button class="btn ok" form="ccf">바꾸기</button>`)},
  accts(){HOSTED?staffModal():acctModal()},
  staffpw(d){if(!isAdmin())return;const u=STAFF.staff.find(x=>x.id===d.id);if(!u)return;modal('비밀번호 다시 정하기 — '+esc(u.name),`<form id="spf" data-form="staffpw" data-id="${esc(u.id)}"><div class="f"><label>새 임시 비밀번호 <small>8자 이상. 직접 알려 주세요</small></label><input name="pw" type="text" required minlength="8" autocomplete="off"></div></form>`,'<button class="btn ok" form="spf">바꾸기</button>')},
  staffdel(d){if(!isAdmin())return;const u=STAFF.staff.find(x=>x.id===d.id);if(!u)return;modal('직원에서 빼기',`<p><b>${esc(u.name)}</b> (${esc(u.email)}) 님을 직원에서 뺄까요? 이 웹에 더 들어올 수 없어요.</p>`,B('빼기','staffdelok',{id:u.id},'pri'))},
